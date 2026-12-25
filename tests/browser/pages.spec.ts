@@ -1,5 +1,29 @@
 import { expect, test } from '@playwright/test'
+import { readFileSync } from 'node:fs'
 import { open, pageIsFine } from './help.ts'
+
+/** How wide each printed word is in the whole typeface, for letters 1000 high. */
+const WIDTHS = JSON.parse(readFileSync('tests/browser/widths.json', 'utf8')) as Record<string, Record<string, number>>
+
+test('letters that join in a word are joined, in nine scripts', async ({ page }) => {
+  await open(page, '/voices')
+  // A cut typeface that lost a joined letter shows its parts side by side, and the word gets wider.
+  const wrong = await page.evaluate(async (all) => {
+    const pen = document.createElement('canvas').getContext('2d')!
+    const out: string[] = []
+    for (const [script, words] of Object.entries(all)) {
+      const font = script === 'hi' || script === 'ta' ? "400 1000px 'Anek Story'" : "800 1000px 'Anek Ask'"
+      await document.fonts.load(font, Object.keys(words).join(''))
+      pen.font = font
+      for (const [word, wide] of Object.entries(words)) {
+        const now = pen.measureText(word).width
+        if (Math.abs(now - wide) > 8) out.push(`${script} ${word}: ${Math.round(now)} and not ${wide}`)
+      }
+    }
+    return out
+  }, WIDTHS)
+  expect(wrong).toEqual([])
+})
 
 test('how it works: every check on the page is the real one, and can be tried', async ({ page }) => {
   const { sounds } = await open(page, '/how')
