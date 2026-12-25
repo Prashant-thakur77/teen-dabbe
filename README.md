@@ -12,7 +12,7 @@ No login, nothing to install. The page `/try` walks through the same three.
 
 1. **Guess.** Open the home page and tap the king. Which feeling do you hear?
 2. **Be the grandfather.** On `/try`, make a private copy of the sample comic. Open his page, guess, draw box four. Then open her page and see it arrive.
-3. **Make your own.** On `/make`, draw anything, touch who is talking, say or type a line, pick a face. "Behind the curtain" lists every call to Sarvam that the box took.
+3. **Make your own.** On `/make`, draw anything, touch who is talking, say or type a line, pick a face. In the grown-up's part, "Behind the curtain" lists every call to Sarvam that each box took. Open `/make?curtain` to see the list under each box while you make it.
 
 On paper instead: print the sheet at `/paper`, draw with real crayons, write a line under each box, take one photo.
 
@@ -35,11 +35,11 @@ This needs no key. To use your own words with the real voices, copy `.env.exampl
 | `npm run check:release` | Refuses a build with a stand-in sound, a missing clip or a key in it |
 | `npm run kit` | A blind listening test for your own voice lines. See [kit/](kit/README.md) |
 
-## Nobody has to read
+## For people who cannot read
 
 A five-year-old cannot read yet, and many grandparents never learned. In the 2011 census, 28% of women and 59% of men aged 60 and over could read and write ([Ministry of Statistics](https://mospi.gov.in/sites/default/files/publication_reports/Elderly%20in%20India%202021.pdf), table 5.1).
 
-So the child's page and the grandparent's page both come in eleven languages, and each question on them is read out loud. A button turns this off. And when a box speaks, its words light up one by one, at the moment the voice says them. In a 2022 study in rural India, 70% of 136 weak readers read along with film subtitles in the language they heard, without being asked to ([eye-tracking study](https://doi.org/10.16910/jemr.15.5.4)). We have not tested if Teen Dabbe helps anybody read, so we do not say that it does.
+So the child's page and the grandparent's page both come in eleven languages, and each question on them is read out loud. A button turns this off. The four voices and the four faces are pictures. One part does need a reader: the grown-up who checks the words and makes the link. And when a box speaks, its words light up one by one, at the moment the voice says them. In a 2022 study in rural India, 70% of 136 weak readers read along with film subtitles in the language they heard, without being asked to ([eye-tracking study](https://doi.org/10.16910/jemr.15.5.4)). We have not tested if Teen Dabbe helps anybody read, so we do not say that it does.
 
 ## It asks. It never tells
 
@@ -52,13 +52,14 @@ A review of five studies with over 300 preschool children found that open questi
 ## What happens to one line
 
 1. She draws, and touches who is talking. Only that figure will move.
-2. She says the line. It is heard twice, and the two hearings have to agree. If they do not, a grown-up types it, or her own recording plays.
+2. She says the line. It is heard twice, and the two hearings have to agree. If they do not, the page says it is not sure and shows what it heard. A grown-up then says yes to it, has it said again, or types it. Her own recording can also play instead.
 3. She picks a face. The line goes to the voice as text, with the feeling. Recordings of people never do.
-4. The finished performance is listened to and compared with her line, word by word. A word off means one more take. If it is still off, the box says so.
+4. The finished performance is listened to and compared with her line, word by word. A lost or added word means one more take, and if it is still off, the box says which word. A word that only came out in another spelling, such as cycle for साइकिल, gets a dotted line for the grown-up to look at.
 5. A grown-up checks the words, picks a language and makes the link. Each line is carried across, and a guard asks if the translation adds or loses anything. In doubt he hears her own language, with a label. The names they call each other can go on the page too. They travel in the part of the link after `#`, which a browser never sends to a website, so we never get them.
 6. He guesses before he sees any face. The server holds the answer until then.
 7. When the guesses are in, the comic can be kept: as a film that their phone makes by itself, or on paper. The film is never uploaded.
-8. The comic deletes itself after 1, 7 or 30 days.
+8. The story can go on. The last box of this comic stands before box one of the next, drawn by the other one of the two.
+9. The comic deletes itself after 1, 7 or 30 days.
 
 ## Where Sarvam does the work
 
@@ -66,10 +67,10 @@ A review of five studies with over 300 preschool children found that open questi
 | Sarvam product | In the story | What it does here | Where |
 |---|---|---|---|
 | Saaras v4 | Kaan | Writes down her line word for word, twice, to see if both agree. Later it listens to every performance, reports each word that was lost or added, and says when each word was spoken, so the words light up with the voice. | [worker/kaan.ts:10](worker/kaan.ts#L10) |
-| Sarvam's latest TTS model | Natak | Performs one line with one feeling: angry, sad, laughing or whispering. | [worker/natak.ts:25](worker/natak.ts#L25) |
+| Sarvam's latest TTS model | Natak | Performs one line with one feeling: angry, sad, laughing or whispering. | [worker/natak.ts:28](worker/natak.ts#L28) |
 | Bulbul v4 Flash | Natak | Reads the same lines with no feeling, as the comparison in the listening test. Reads out each question on the page, for a child or a grandparent who cannot read. Steps in when the latest voice is out of reach. | [worker/sarvam.ts:147](worker/sarvam.ts#L147) |
 | Sarvam 105B | Hunkara | Listens to the boxes so far and asks one question about them, so that nobody is stuck before a bare box. It never writes any of the story. A question that tells her something is thrown away. | [worker/hunkara.ts:44](worker/hunkara.ts#L44) |
-| Mayura | Dubhashi | Carries her line into his language, in everyday speech. | [worker/dubhashi.ts:11](worker/dubhashi.ts#L11) |
+| Mayura | Dubhashi | Carries her line into his language, in everyday speech. | [worker/dubhashi.ts:14](worker/dubhashi.ts#L14) |
 | Sarvam Translate | Dubhashi | Tries again when the guard turns the first translation down. | [worker/sarvam.ts:156](worker/sarvam.ts#L156) |
 | Sarvam Prism | Pehredaar | Gives the probability of a yes. Does this translation add something, or lose something? Is this line unfit for a small child? Does this question tell her something she has not said? | [worker/pehredaar.ts:62](worker/pehredaar.ts#L62) |
 | Transliterate | Munshi | Turns mera aam, typed in English letters, into मेरा आम. | [worker/sarvam.ts:179](worker/sarvam.ts#L179) |
@@ -84,7 +85,7 @@ The methods were written before the runs: [docs/EVAL.md](docs/EVAL.md). Each fig
 - It copies nobody's voice.
 - It has not been tested with the speech of five-year-olds. Until it has, a child's microphone needs a code that a parent gets after signing a consent form. Typing and drawing need none.
 - The translated pages have not all been read by a native speaker. Each page that has not says so.
-- If Sarvam's latest model is out of reach, new boxes use Bulbul v4 Flash. It has no feelings, so it gets speed, pitch and loudness only, and the page says it is plainer.
+- If Sarvam's latest model refuses, fails or does not answer in time, the box is read by Bulbul v4 Flash. That voice has no feelings, so it gets speed, pitch and loudness only, and the page says it is plainer.
 
 ## How it is built
 

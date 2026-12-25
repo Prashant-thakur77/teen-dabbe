@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
-import { drawMan, open, touchMouth } from './help.ts'
+import { ta } from '../../src/text/ta.ts'
+import { drawMan, open, pageIsFine, touchMouth } from './help.ts'
 
 test.use({ serviceWorkers: 'allow' })
 
@@ -58,4 +59,12 @@ test('when a page cannot be fetched, it says so and offers another try', async (
   await page.unroute('**/assets/Results-*.js')
   await page.getByRole('link', { name: 'Try again' }).click()
   await expect(page.getByRole('heading', { name: 'Can you hear a feeling' })).toBeVisible()
+})
+
+test('a page that breaks says so in his language instead of going blank', async ({ page }) => {
+  await page.route('**/api/comic/*', (r) => r.fulfill({ json: { mine: false, childLang: 'hi-IN', elderLang: 'ta-IN', boxes: null } }))
+  await open(page, '/c/aaaaaaaaaaaaaaaaaaaaaa#l=ta-IN')
+  await expect(page.getByRole('heading', { name: ta.broke })).toBeVisible()
+  await expect(page.getByRole('button', { name: ta.tryAgain })).toBeVisible()
+  await pageIsFine(page)
 })

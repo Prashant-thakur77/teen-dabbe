@@ -3,6 +3,7 @@ import { ta } from '../../src/text/ta.ts'
 import { createExecutionContext, env } from 'cloudflare:test'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { HOME } from '../../shared/lines.ts'
+import { FIRST_END, FIRST_START } from '../../shared/pages.ts'
 import type { View } from '../../shared/types.ts'
 import app from '../../worker/index.ts'
 import type { Env } from '../../worker/env.ts'
@@ -64,7 +65,16 @@ describe('the sample comic', () => {
     expect(sent).not.toMatch(/Mithi|king/)
     expect(res.headers.get('x-robots-tag')).toBe('noindex')
 
-    const unknown = await (await call('GET', '/c/aaaaaaaaaaaaaaaaaaaaaa', undefined, undefined, page)).text()
-    expect(unknown).toContain(`content="${en.hello}"`)
+    const unknown = await call('GET', '/c/aaaaaaaaaaaaaaaaaaaaaa', undefined, undefined, page)
+    expect(unknown.status).toBe(404)
+    expect(await unknown.text()).toContain(`content="${en.hello}"`)
+  })
+  it.each([['/make', 200], ['/paper', 200], ['/results', 200], ['/try', 200], ['/listen/a', 200], ['/nowhere', 404], ['/make/more', 404], ['/wp-admin.php', 404]])('answers %s with %i', async (path, status) => {
+    const page = { ASSETS: { fetch: async () => new Response(`<div id="app">${FIRST_START}<h1>Mithi</h1>${FIRST_END}</div>`, { headers: { 'content-type': 'text/html' } }) } }
+    const res = await call('GET', path, undefined, undefined, page)
+    expect(res.status).toBe(status)
+    // What the file shows before its script has loaded belongs to the home page alone.
+    expect(await res.text()).toBe('<div id="app"></div>')
+    expect(res.headers.get('content-security-policy')).toContain("default-src 'none'")
   })
 })

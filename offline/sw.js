@@ -20,11 +20,18 @@ addEventListener('fetch', (e) => {
   if (request.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/api/')) return
   if (request.mode === 'navigate') {
     // The newest page when there is internet, the kept one when there is none. Every address opens the same page.
-    e.respondWith(fetch(request).catch(async () => (await caches.match('/', FIND)) ?? Response.error()))
+    e.respondWith(fetch(request).catch(() => keptPage(url.pathname)))
     return
   }
   e.respondWith(keptOrFetched(request, url))
 })
+
+async function keptPage(path) {
+  const page = await caches.match('/', FIND)
+  if (!page) return Response.error()
+  if (path === '/') return page
+  return new Response((await page.text()).replace(/<!--first-->[\s\S]*<!--\/first-->/, ''), { headers: page.headers })
+}
 
 async function keptOrFetched(request, url) {
   const kept = await caches.match(request, FIND)

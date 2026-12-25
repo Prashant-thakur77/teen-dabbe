@@ -53,6 +53,18 @@ test('the ear game without the internet says so and keeps the page alive', async
   await expect(page.getByRole('heading', { name: 'Line 1. Which face?' })).toBeVisible()
 })
 
+test('an answer that never comes is given up on, and the page says so', async ({ page }) => {
+  await page.clock.install()
+  await open(page, '/results')
+  await page.route('**/api/sample/deal', () => {})
+  await page.getByRole('button', { name: 'Play six lines' }).click()
+  await page.clock.fastForward(21_000)
+  await expect(page.getByRole('alert')).toHaveText('The answer took too long. Try again.')
+  await page.unroute('**/api/sample/deal')
+  await page.getByRole('button', { name: 'Play six lines' }).click()
+  await expect(page.getByRole('heading', { name: 'Line 1. Which face?' })).toBeVisible()
+})
+
 test('the listening test refuses stand-in sounds', async ({ page }) => {
   await open(page, '/listen/a')
   await pageIsFine(page)

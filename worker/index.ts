@@ -2,6 +2,7 @@ import { Hono, type Context } from 'hono'
 import { LISTENING, readControls, readPanel, whatPeopleHeard, type MissRow } from '../shared/evidence.ts'
 import { PAGE_HEADERS } from '../shared/headers.ts'
 import { cleanLine } from '../shared/line.ts'
+import { isPage, withoutFirst } from '../shared/pages.ts'
 import { READERS, type Reader } from '../shared/lines.ts'
 import { WRITTEN_BYTES, writtenName } from '../shared/sheet.ts'
 import { isFace, isLang, isVoice, LIMITS, type Carried, type Face, type Lang, type StoredBox, type Told, type Trace, type VoiceId } from '../shared/types.ts'
@@ -84,6 +85,10 @@ const stageOf = (env: Env): Stage => ({
   secret: secretOf(env),
 })
 
+/** What happened for a box, for "Behind the curtain". Without a key nothing was called, and it says so. */
+const told = (env: Env, trace: Trace[]): Trace[] =>
+  env.STANDIN === '1' ? trace.map((t) => ({ ...t, product: `stand-in for ${t.product}` })) : trace
+
 const ledger = (env: Env) => env.LEDGER.get(env.LEDGER.idFromName('main'))
 const room = (env: Env, id: string) => env.COMICS.get(env.COMICS.idFromName(id))
 
@@ -138,7 +143,8 @@ app.post('/api/hear', async (c) => {
   }
   await allow(c, 'hear')
   const sound = checkSound({ mime: file.type.replace(/\s/g, ''), b64: toBase64(new Uint8Array(await file.arrayBuffer())) })
-  return c.json(await kaanListens(transportOf(c.env), sound, lang, Number(form.seconds) || 0))
+  const heard = await kaanListens(transportOf(c.env), sound, lang, Number(form.seconds) || 0)
+  return c.json({ ...heard, trace: told(c.env, heard.trace) })
 })
 
 app.post('/api/perform', async (c) => {
@@ -151,7 +157,7 @@ app.post('/api/perform', async (c) => {
   show.catch(() => {})
   const trace = await mayGoOn(stage.transport, p.line)
   const done = await show
-  return c.json({ take: done.take, trace: [trace, ...done.trace] })
+  return c.json({ take: done.take, trace: told(c.env, [trace, ...done.trace]) })
 })
 
 /** Stops a line that does not suit a small child's page. No answer from the guard is not a yes. */
@@ -176,29 +182,34 @@ app.post('/api/carry', async (c) => {
     guard: across.guard,
     take: done?.take ?? null,
   })
-  return c.json({ carried, trace: [checked, ...across.trace, ...(done?.trace ?? [])] })
+  return c.json({ carried, trace: told(c.env, [checked, ...across.trace, ...(done?.trace ?? [])]) })
 })
+
+/** Three boxes, and the four of the comic they carry on from. */
+const STORY_BOXES = 7
 
 /** One question about the lines so far. The page has its own if this finds none, so it is never an error that she sees. */
 app.post('/api/ask', async (c) => {
   const b = await body<{ story: { line: unknown; face: unknown }[]; lang: Lang; last: boolean }>(c)
   const { lang } = b
-  if (!isLang(lang) || !Array.isArray(b.story) || b.story.length > 3) throw new Say('bad_input', 'There is no story here yet.')
+  if (!isLang(lang) || !Array.isArray(b.story) || b.story.length > STORY_BOXES) throw new Say('bad_input', 'There is no story here yet.')
   const story = b.story.flatMap((told): Told[] => {
     const says = typeof told?.line === 'string' ? cleanLine(told.line.slice(0, 2000), lang).line : ''
     return says ? [{ says, feeling: isFace(told.face) ? told.face : null }] : []
   })
   if (!story.length) throw new Say('bad_input', 'There is no story here yet.')
   await allow(c, 'ask')
-  return c.json(await hunkaraAsks(transportOf(c.env), story, lang, b.last === true))
+  const { asked, trace } = await hunkaraAsks(transportOf(c.env), story, lang, b.last === true)
+  return c.json({ asked, trace: told(c.env, trace) })
 })
 
 app.post('/api/letters', async (c) => {
   const b = await body<{ line: string; lang: Lang }>(c)
   if (typeof b.line !== 'string' || !isLang(b.lang)) throw new Say('bad_input', 'There are no words here yet.')
   await allow(c, 'hear')
-  const line = await transliterate(transportOf(c.env), cleanLine(b.line.slice(0, 500), 'en-IN').line, b.lang)
-  return c.json({ line: cleanLine(line, b.lang).line })
+  const t0 = Date.now()
+  const { line } = cleanLine(await transliterate(transportOf(c.env), cleanLine(b.line.slice(0, 500), 'en-IN').line, b.lang), b.lang)
+  return c.json({ line, trace: told(c.env, [{ who: 'Munshi', product: 'Transliterate', did: 'wrote the line in its own letters', ms: Date.now() - t0, result: line }]) })
 })
 
 /** Up to three pictures, each with one written line. The drawings never come here. */
@@ -215,7 +226,8 @@ app.post('/api/paper', async (c) => {
   if (files.some((f) => f.bytes.length > WRITTEN_BYTES)) throw new Say('too_big', 'That picture is too big.')
   if (files.some((f) => PNG.some((v, i) => f.bytes[i] !== v))) throw new Say('bad_input', 'That picture cannot be used.')
   await allow(c, 'paper')
-  return c.json(await munshiReads(transportOf(c.env), files, form.lang))
+  const { lines, trace } = await munshiReads(transportOf(c.env), files, form.lang)
+  return c.json({ lines, trace: told(c.env, trace) })
 })
 
 // ---------- family comics ----------
@@ -281,7 +293,7 @@ async function openRoom(c: C) {
 app.get('/api/comic/:id', async (c) => {
   const { r, key } = await openRoom(c)
   c.header('X-Robots-Tag', 'noindex')
-  return c.json(await r.view(key))
+  return c.json(await r.view(key, c.req.query('look') === '1'))
 })
 
 app.get('/api/comic/:id/state', async (c) => c.json(await (await openRoom(c)).r.state()))
@@ -295,7 +307,7 @@ app.post('/api/comic/:id/guess', async (c) => {
   if (g.counted) {
     await ledger(c.env).guess({ source: 'family', set: 'family', ...g.counted, meant: g.meant, heard: g.heard, heardMs: 1000, player: 'family', round: `${id}:${b.n}` })
   }
-  return c.json({ meant: g.meant, right: g.right })
+  return c.json({ meant: g.meant, right: g.right, first: g.first })
 })
 
 app.post('/api/comic/:id/four', async (c) => {
@@ -425,18 +437,26 @@ app.all('/api/*', () => {
 
 // ---------- pages ----------
 
-app.get('/c/:id', async (c) => {
+/** The one page there is. Its script shows what belongs to the address. */
+async function pageAt(c: C, status: 200 | 404, change = (html: string) => html): Promise<Response> {
   const page = await c.env.ASSETS!.fetch(new URL('/', c.req.url).toString())
-  const id = c.req.param('id')
-  const lang = /^[\w-]{22}$/.test(id) ? await room(c.env, id).guestLang() : null
-  const html = previewFor(await page.text(), lang ?? 'en-IN', new URL(c.req.url).origin)
-  const res = new Response(html, page)
+  const html = change(withoutFirst(await page.text()))
+  const res = new Response(html, { status, headers: page.headers })
   for (const [name, value] of Object.entries(PAGE_HEADERS)) res.headers.set(name, value)
   // The development server adds scripts of its own to the page, which the policy would block.
   if (html.includes('/@vite/client')) res.headers.delete('Content-Security-Policy')
+  return res
+}
+
+app.get('/c/:id', async (c) => {
+  const id = c.req.param('id')
+  const lang = /^[\w-]{22}$/.test(id) ? await room(c.env, id).guestLang() : null
+  const res = await pageAt(c, lang ? 200 : 404, (html) => previewFor(html, lang ?? 'en-IN', new URL(c.req.url).origin))
   res.headers.set('X-Robots-Tag', 'noindex')
   res.headers.set('Cache-Control', 'no-store')
   return res
 })
+
+app.get('*', (c) => pageAt(c, isPage(new URL(c.req.url).pathname) ? 200 : 404))
 
 export default app

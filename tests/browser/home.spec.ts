@@ -20,6 +20,22 @@ test('one tap plays the king, and the guess is answered', async ({ page }) => {
   await pageIsFine(page)
 })
 
+test('a slow phone sees the king before the script has come, and only on the home page', async ({ page, request }) => {
+  let letGo = () => {}
+  const held = new Promise<void>((r) => (letGo = r))
+  await page.route('**/assets/index-*.js', async (r) => { await held; await r.continue() })
+  await page.goto('/', { waitUntil: 'commit' })
+  await expect(page.locator('#first path').first()).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('cannot write yet')
+  await expect(page.locator('#first')).toHaveCSS('opacity', '1')
+  await pageIsFine(page)
+  letGo()
+  await expect(page.getByRole('button', { name: "Play the king's line" })).toBeVisible()
+  await expect(page.locator('#first')).toHaveCount(0)
+  expect(await (await request.get('/')).text()).toContain('id="first"')
+  expect(await (await request.get('/make')).text()).not.toContain('id="first"')
+})
+
 test('the words light up one after another while he says them', async ({ page }) => {
   await open(page, '/')
   await page.getByRole('button', { name: "Play the king's line" }).click()

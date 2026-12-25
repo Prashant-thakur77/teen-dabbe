@@ -1,9 +1,11 @@
 import '@fontsource-variable/baloo-2'
 import { StrictMode, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { titleOf } from '../shared/pages.ts'
 import { takePass } from './keep.ts'
 import { Home } from './pages/Home.tsx'
 import './style.css'
+import { Unbroken } from './ui/Broken.tsx'
 
 /** The first page comes with the script. Every other one is fetched when it is opened. */
 async function page(path: string): Promise<ReactNode> {
@@ -31,7 +33,8 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 }
 
 takePass()
+document.title = titleOf(location.pathname)
 const root = createRoot(document.getElementById('app')!)
 void page(location.pathname.replace(/\/+$/, '') || '/')
   .catch(() => <main className="plain"><h1>This page did not load.</h1><a className="button" href={location.pathname}>Try again</a></main>)
-  .then((shown) => root.render(<StrictMode>{shown}</StrictMode>))
+  .then((shown) => root.render(<StrictMode><Unbroken>{shown}</Unbroken></StrictMode>))

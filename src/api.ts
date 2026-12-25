@@ -12,7 +12,30 @@ export class ApiFail extends Error {
   }
 }
 
-async function ask<T>(method: string, path: string, body?: unknown, headers: Record<string, string> = {}, signal?: AbortSignal): Promise<T> {
+/** A button that waits for ever looks broken. Small questions get this long, big ones `LONG`. */
+const SHORT = 20_000
+/** For whatever carries sound over a slow line, or makes some. */
+const LONG = 180_000
+type Extra = { headers?: Record<string, string>; signal?: AbortSignal | undefined; wait?: number }
+
+async function ask<T>(method: string, path: string, body?: unknown, { headers = {}, signal, wait = SHORT }: Extra = {}): Promise<T> {
+  const limit = new AbortController()
+  let late = false
+  const clock = setTimeout(() => { late = true; limit.abort() }, wait)
+  const leave = () => limit.abort()
+  signal?.addEventListener('abort', leave)
+  try {
+    return await askOnce<T>(method, path, body, headers, limit.signal)
+  } catch (e) {
+    if (late) throw new ApiFail('server', 'The answer took too long. Try again.', true)
+    throw e
+  } finally {
+    clearTimeout(clock)
+    signal?.removeEventListener('abort', leave)
+  }
+}
+
+async function askOnce<T>(method: string, path: string, body: unknown, headers: Record<string, string>, signal: AbortSignal): Promise<T> {
   let res: Response
   try {
     const judge = localStorage.getItem('td.judge')
@@ -24,7 +47,7 @@ async function ask<T>(method: string, path: string, body?: unknown, headers: Rec
         ...headers,
       },
       ...(body ? { body: body instanceof FormData ? body : JSON.stringify(body) } : {}),
-      ...(signal ? { signal } : {}),
+      signal,
     })
   } catch (e) {
     if (e instanceof DOMException && e.name === 'AbortError') throw e
@@ -32,12 +55,15 @@ async function ask<T>(method: string, path: string, body?: unknown, headers: Rec
   }
   if (res.status === 204) return undefined as T
   const json = (await res.json().catch(() => null)) as T | ApiError | null
+  signal.throwIfAborted()
   if (!res.ok || !json) {
     const err = (json as ApiError | null)?.error
     throw new ApiFail(err?.code ?? 'server', err?.say ?? 'Something broke on our side. Your comic is safe.', err?.retry ?? true)
   }
   return json as T
 }
+
+const owner = (key?: string): Record<string, string> => (key ? { 'x-owner-key': key } : {})
 
 export type Heard = { line: string; cut: boolean; sure: boolean; why: string; langHeard: string | null; trace: Trace[] }
 export type Part = { line: string; lang: Lang; face: Face; voice: VoiceId }
@@ -48,30 +74,31 @@ export const api = {
     const bytes = Uint8Array.from(atob(r.clip.b64), (c) => c.charCodeAt(0))
     form.append('audio', new File([bytes], 'line.wav', { type: r.clip.mime }))
     for (const [k, v] of Object.entries({ lang, whose, familyCode, seconds: String(r.seconds) })) form.append(k, v)
-    return ask('POST', '/api/hear', form)
+    return ask('POST', '/api/hear', form, { wait: LONG })
   },
-  perform: (p: Part, engine?: 'plain', signal?: AbortSignal) => ask<{ take: Take; trace: Trace[] }>('POST', '/api/perform', { ...p, engine }, {}, signal),
-  carry: (p: Part, to: Lang) => ask<{ carried: Carried; trace: Trace[] }>('POST', '/api/carry', { ...p, to }),
-  ask: (story: { line: string; face: Face | null }[], lang: Lang, last: boolean) => ask<{ asked: Asked | null; trace: Trace[] }>('POST', '/api/ask', { story, lang, last }),
-  letters: (line: string, lang: Lang) => ask<{ line: string }>('POST', '/api/letters', { line, lang }),
+  perform: (p: Part, engine?: 'plain', signal?: AbortSignal) => ask<{ take: Take; trace: Trace[] }>('POST', '/api/perform', { ...p, engine }, { signal, wait: LONG }),
+  carry: (p: Part, to: Lang) => ask<{ carried: Carried; trace: Trace[] }>('POST', '/api/carry', { ...p, to }, { wait: LONG }),
+  ask: (story: { line: string; face: Face | null }[], lang: Lang, last: boolean) => ask<{ asked: Asked | null; trace: Trace[] }>('POST', '/api/ask', { story, lang, last }, { wait: LONG }),
+  letters: (line: string, lang: Lang) => ask<{ line: string; trace: Trace[] }>('POST', '/api/letters', { line, lang }),
 
   /** Only pictures of the written lines go out. The drawings stay here. */
   paper(written: { name: string; png: Blob }[], lang: Lang): Promise<{ lines: string[]; trace: Trace[] }> {
     const form = new FormData()
     form.append('lang', lang)
     for (const { name, png } of written) form.append(name, new File([png], name, { type: 'image/png' }))
-    return ask('POST', '/api/paper', form)
+    return ask('POST', '/api/paper', form, { wait: LONG })
   },
 
   makeComic: (b: { boxes: StoredBox[]; childLang: Lang; elderLang: Lang; days: 1 | 7 | 30; guardian: boolean; ownVoice: boolean; shareCounts: boolean; back: boolean }) =>
-    ask<{ id: string; ownerKey: string; expires: number }>('POST', '/api/comic', b),
+    ask<{ id: string; ownerKey: string; expires: number }>('POST', '/api/comic', b, { wait: LONG }),
   sampleComic: (to: Lang) => ask<{ id: string; ownerKey: string; expires: number }>('POST', '/api/comic/sample', { to }),
-  comic: (id: string, key?: string) => ask<View>('GET', `/api/comic/${id}`, undefined, key ? { 'x-owner-key': key } : {}),
+  /** `look` is the maker's look at the other page: with the answers, and without any guess. */
+  comic: (id: string, key?: string, look = false) => ask<View>('GET', `/api/comic/${id}${look ? '?look=1' : ''}`, undefined, { headers: owner(key), wait: LONG }),
   comicState: (id: string) => ask<{ guesses: number; four: boolean; version: number }>('GET', `/api/comic/${id}/state`),
   guessComic: (id: string, n: number, face: Face, key?: string) =>
-    ask<{ meant: Face; right: boolean }>('POST', `/api/comic/${id}/guess`, { n, face }, key ? { 'x-owner-key': key } : {}),
-  sendFour: (id: string, box: StoredBox, ownVoice: boolean) => ask<void>('POST', `/api/comic/${id}/four`, { box, ownVoice }),
-  endComic: (id: string, key: string) => ask<void>('DELETE', `/api/comic/${id}`, undefined, { 'x-owner-key': key }),
+    ask<{ meant: Face; right: boolean; first: boolean }>('POST', `/api/comic/${id}/guess`, { n, face }, { headers: owner(key) }),
+  sendFour: (id: string, box: StoredBox, ownVoice: boolean) => ask<void>('POST', `/api/comic/${id}/four`, { box, ownVoice }, { wait: LONG }),
+  endComic: (id: string, key: string) => ask<void>('DELETE', `/api/comic/${id}`, undefined, { headers: owner(key) }),
 
   deal: (seen: string[]) => ask<{ round: string; clip: string; figure: string; standin: boolean }>('POST', '/api/sample/deal', { seen }),
   guess: (b: { round: string; face: Face; heardMs: number; player: string }) =>

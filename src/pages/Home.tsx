@@ -5,6 +5,7 @@ import { beatsIn, clip, hasClip } from '../clips.ts'
 import { Performer } from '../stage/Performer.tsx'
 import { DRAWINGS, MOUTHS, type Figure } from '../../shared/drawings.ts'
 import { FacePicker, faceWord } from '../ui/faces.tsx'
+import { FIRST_ASK, HERO } from './First.tsx'
 import { Brand, Foot } from '../ui/Foot.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { SpokenLine } from '../ui/SpokenLine.tsx'
@@ -17,6 +18,9 @@ const LISTEN_FIRST = 700
 /** Her three boxes come first. The fourth is her grandfather's. */
 const HERS = HOME.length
 const HAS_HIS = hasClip(HOME_FOUR.id)
+/** On a slow phone the king is already on the page when this script comes. He is not drawn a second time. */
+const still = document.getElementById('first')
+const WAS_THERE = !!still && Number(getComputedStyle(still).opacity) > 0
 
 export function Home() {
   return (
@@ -88,13 +92,13 @@ function GuessFirst() {
   return (
     <section className="show" aria-labelledby="hero">
       <div className="show-head">
-        <h1 id="hero">Mithi is five and cannot write yet. Her drawing tells her story out loud.</h1>
+        <h1 id="hero">{HERO}</h1>
       </div>
 
       <div className="show-paper">
         <button type="button" className={`paper tap${step === 'ready' ? ' waiting' : ''}`} onClick={() => void listen()}>
           <span className="unseen">Play {NAME[box.figure]}'s line. </span>
-          <Performer key={box.id} drawing={box.drawing} mouth={MOUTHS[box.figure]} face={step === 'guess' || step === 'ready' ? null : box.face} playing={playing} drawIn />
+          <Performer key={box.id} drawing={box.drawing} mouth={MOUTHS[box.figure]} face={step === 'guess' || step === 'ready' ? null : box.face} playing={playing} drawIn={at > 0 || !WAS_THERE} />
           {step === 'ready' && (
             <span className="tap-him">
               Tap {NAME[box.figure]} <span lang="hi">छुओ</span>
@@ -108,7 +112,7 @@ function GuessFirst() {
           <>
             <p className="big">
               {at === 0
-                ? 'She drew three boxes, said what happens in each, and picked a feeling. Tap the king and listen. Is he angry, sad, laughing or whispering?'
+                ? FIRST_ASK
                 : his ? 'Then her grandfather drew this. He spoke Tamil, and she hears it in Hindi. Which face did he pick?'
                 : box.figure === 'cat' ? 'Box two. The cat knows something. How does she say it?' : 'Box three. The king again. How does he say it this time?'}
             </p>

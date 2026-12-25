@@ -1,6 +1,8 @@
 // One short request to each Sarvam product the app uses. Says yes or no and how long it took.
 import { compareTranslation, fitForChildren } from '../worker/pehredaar.ts'
-import { hear, speakLatest, speakPlain, translate, transliterate, type Spoken } from '../worker/sarvam.ts'
+import { readFileSync } from 'node:fs'
+import { findQuestion } from '../worker/hunkara.ts'
+import { hear, readHandwriting, speakLatest, speakPlain, translate, transliterate, type Spoken } from '../worker/sarvam.ts'
 import { CAST } from '../shared/cast.ts'
 import { latestModel, studio, why } from './studio.ts'
 
@@ -30,4 +32,7 @@ await check('Sarvam Translate', () => translate(t, 'sarvam-translate', line, 'hi
 await check('Transliterate', () => transliterate(t, 'mera aam kahan gaya', 'hi-IN'), String)
 await check('Sarvam Prism, suits a child', () => fitForChildren(t, line), (r) => String(r.fit))
 await check('Sarvam Prism, translation', () => compareTranslation(t, line, 'hi-IN', 'என் மாம்பழம் எங்கே போச்சு?', 'ta-IN'), (r) => `adds ${r.adds}, loses ${r.loses}`)
+await check('Sarvam 105B', () => findQuestion(t, [{ says: line, feeling: 'sad' }], 'hi-IN', false), (r) => r.question ?? 'no question passed')
+const photo = { name: 'page.jpg', bytes: new Uint8Array(readFileSync('public/paper/made-photo.jpg')) }
+await check('Document AI', () => readHandwriting(t, [photo], 'hi-IN'), (r) => Object.values(r).join(' ').slice(0, 60) || 'no words')
 process.exit(failed ? 1 : 0)
