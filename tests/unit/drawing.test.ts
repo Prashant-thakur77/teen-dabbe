@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { boundsOf, figureAt, groupStrokes } from '../../shared/figures.ts'
+import { actorsIn, boundsOf, figureAt, groupStrokes } from '../../shared/figures.ts'
 import { pose } from '../../shared/motion.ts'
 import { FACES, type Stroke } from '../../shared/types.ts'
 import { figureInPicture } from '../../src/stage/split.ts'
@@ -36,6 +36,24 @@ describe('which strokes are the figure', () => {
   })
   it('measures', () => {
     expect(boundsOf([line(100, 200, 300, 600)])).toEqual({ x: 95, y: 195, w: 210, h: 410 })
+  })
+})
+
+describe('who can come back in a later box', () => {
+  const king = [circle(250, 300, 90), line(250, 395, 250, 640), line(150, 500, 350, 500)]
+  const tree = [circle(750, 600, 200), line(750, 690, 750, 990)]
+  const mouth = { x: 250, y: 330 }
+
+  it('brings the one who talked, without the tree beside him', () => {
+    expect(actorsIn([{ drawing: { strokes: [...king, ...tree] }, mouth, voice: 'raja' }])).toEqual([{ drawing: { strokes: king }, mouth, voice: 'raja' }])
+  })
+  it('names each of them once, and nobody who never talked', () => {
+    const twice = { drawing: { strokes: king }, mouth }
+    expect(actorsIn([twice, twice, { drawing: { strokes: tree } }, { drawing: { strokes: [] }, mouth }])).toHaveLength(1)
+  })
+  it('keeps a figure cut out of a photo whole', () => {
+    const photo = { drawing: { strokes: [], image: 'data:image/png;base64,AA' }, mouth }
+    expect(actorsIn([photo])).toEqual([photo])
   })
 })
 

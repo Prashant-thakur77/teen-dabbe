@@ -1,4 +1,5 @@
 import { langOf } from '../../shared/languages.ts'
+import type { Actor } from '../../shared/figures.ts'
 import type { Names } from '../../shared/names.ts'
 import { isFace, isLang, isVoice, type Asked, type Drawing, type Face, type Lang, type Plays, type Point, type Sound, type Stroke, type Take, type Trace, type VoiceId } from '../../shared/types.ts'
 
@@ -40,7 +41,7 @@ export type About = {
   /** The comic behind that link. Deleting it takes this draft along. */
   link?: string
   /** The comic this one carries on from: its lines, for Hunkara, and its last drawing. */
-  before?: { id: string; lines: StoryLine[]; last: Drawing }
+  before?: { id: string; lines: StoryLine[]; last: Drawing; cast?: Actor[] }
 }
 export type StoryLine = { line: string; face: Face | null }
 export type Draft = { lang: Lang; boxes: Box[]; at: number; about: About }

@@ -54,32 +54,37 @@ export function GrownUp({ boxes, lang, about, play, onAbout, onChange, onFix }: 
       </div>
     )
   }
+  // Every word of every box came back, so the list is folded. Anything else lies open.
+  const sure = boxes.every((b) => b.plays === 'silent' || (b.plays === 'performed' && b.take?.check.clean && !b.take.check.near?.length))
   return (
     <div className="grown">
       <section aria-labelledby="check">
         <h2 id="check">{t.checkTitle}</h2>
-        <ol className="checks">
-          {boxes.map((b, i) => (
-            <li key={i}>
-              <b>{fill(t.box, { n: i + 1 })}</b>
-              <Words box={b} lang={lang} />
-              <div className="row">
-                {b.take && b.plays === 'performed' && <button type="button" className="quiet" onClick={() => void play(loadClip(b.take!.clip))}><Icon name="play" /> {t.theVoice}</button>}
-                {b.own && <button type="button" className="quiet" onClick={() => void play(loadClip(b.own!))}><Icon name="play" /> {t.theTape}</button>}
-              </div>
-              <details>
-                <summary>{t.changeThis}</summary>
+        <details className="all-words" open={!sure}>
+          <summary>{sure ? t.allThere : t.yourWords}</summary>
+          <ol className="checks">
+            {boxes.map((b, i) => (
+              <li key={i}>
+                <b>{fill(t.box, { n: i + 1 })}</b>
+                <Words box={b} lang={lang} />
                 <div className="row">
-                  <button type="button" className="quiet" onClick={() => onFix(i)}>{b.plays === 'silent' ? t.giveWords : t.fix}</button>
-                  {b.own && b.plays === 'performed' && <button type="button" className="quiet" onClick={() => onChange({ plays: 'own' }, i)}>{t.useTape}</button>}
-                  {b.take && b.plays === 'own' && <button type="button" className="quiet" onClick={() => onChange({ plays: 'performed' }, i)}>{t.useVoice}</button>}
-                  {b.plays !== 'silent' && <button type="button" className="quiet" onClick={() => onChange({ plays: 'silent' }, i)}>{t.leaveSilent}</button>}
+                  {b.take && b.plays === 'performed' && <button type="button" className="quiet" onClick={() => void play(loadClip(b.take!.clip))}><Icon name="play" /> {t.theVoice}</button>}
+                  {b.own && <button type="button" className="quiet" onClick={() => void play(loadClip(b.own!))}><Icon name="play" /> {t.theTape}</button>}
                 </div>
-              </details>
-              <Curtain trace={[...(b.asked?.trace ?? []), ...b.trace]} />
-            </li>
-          ))}
-        </ol>
+                <details>
+                  <summary>{t.changeThis}</summary>
+                  <div className="row">
+                    <button type="button" className="quiet" onClick={() => onFix(i)}>{b.plays === 'silent' ? t.giveWords : t.fix}</button>
+                    {b.own && b.plays === 'performed' && <button type="button" className="quiet" onClick={() => onChange({ plays: 'own' }, i)}>{t.useTape}</button>}
+                    {b.take && b.plays === 'own' && <button type="button" className="quiet" onClick={() => onChange({ plays: 'performed' }, i)}>{t.useVoice}</button>}
+                    {b.plays !== 'silent' && <button type="button" className="quiet" onClick={() => onChange({ plays: 'silent' }, i)}>{t.leaveSilent}</button>}
+                  </div>
+                </details>
+                <Curtain trace={[...(b.asked?.trace ?? []), ...b.trace]} />
+              </li>
+            ))}
+          </ol>
+        </details>
       </section>
       <LinkForm boxes={boxes} lang={lang} about={about} onAbout={onAbout} />
       <section>

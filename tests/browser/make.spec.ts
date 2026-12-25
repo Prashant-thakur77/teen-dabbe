@@ -43,6 +43,21 @@ test('Hunkara asks one question about her story, and says who wrote it', async (
   await expect(page.locator('.curtain')).toContainText('Hunkara')
 })
 
+test('somebody from the first box comes back in the second with one tap', async ({ page }) => {
+  await open(page, '/make')
+  await expect(page.getByRole('button', { name: /Bring someone back/ })).toHaveCount(0)
+  await makeBox(page, 'राजा आ गया', 'Angry')
+  await page.getByRole('button', { name: 'Next box' }).click()
+  await pageIsFine(page)
+  await page.getByRole('button', { name: 'Bring someone back 1' }).click()
+  // She can draw around him first. Where he talks is known, so nobody asks for it again.
+  await expect(page.getByLabel('Box 2. Crayons: 5')).toBeVisible()
+  await page.getByRole('button', { name: 'Done drawing' }).click()
+  await expect(page.getByRole('button', { name: 'Raja' })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'This one' }).click()
+  await expect(page.getByRole('heading', { name: 'What do they say?' })).toBeVisible()
+})
+
 test('with no question to ask, the page keeps its own', async ({ page }) => {
   await open(page, '/make')
   await page.route('**/api/ask', (r) => r.fulfill({ status: 503, json: { error: { code: 'busy', message: 'Busy.' } } }))

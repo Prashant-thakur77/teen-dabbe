@@ -93,6 +93,7 @@ export const en = {
   // Making a comic
   keptEarlier: 'That try lost a word, so the earlier one stays.',
   borrow: 'Use a ready drawing',
+  bringBack: 'Bring someone back',
   first: 'Draw the first bit.',
   then: 'Then what happens?',
   last: 'And how does it end?',

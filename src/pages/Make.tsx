@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { actorsIn } from '../../shared/figures.ts'
 import { LANGUAGES, webLang } from '../../shared/languages.ts'
 import { LANGS, type Drawing, type Lang } from '../../shared/types.ts'
 import { Bench } from '../make/Bench.tsx'
@@ -85,6 +86,11 @@ function Maker({ lang, onLang }: { lang: Lang; onLang(l: Lang): void }) {
   // Once she has begun to draw, no question comes in between.
   useAsked(boxes, about.before?.lines ?? [], lang, (n, asked) => setBoxes((all) => all.map((b, i) => (i === n && !hasInk(b) ? { ...b, asked } : b))))
 
+  const cast = useMemo(
+    () => actorsIn([...(about.before?.cast ?? []), ...boxes.slice(0, at).map((b) => ({ drawing: drawingOf(b), mouth: b.mouth, voice: b.voice }))]),
+    [about.before, boxes, at],
+  )
+
   const goTo = (n: number) => {
     hush()
     setAt(n)
@@ -116,6 +122,7 @@ function Maker({ lang, onLang }: { lang: Lang; onLang(l: Lang): void }) {
           adult={!!about.back}
           title={at === 0 && about.before ? 'then' : TITLES[at]!}
           under={about.back ? t.anyScribble : t.childHolds}
+          cast={cast}
           speaks={<Speaks lang={lang} onLang={onLang} />}
           next={at === 2 ? t.seeComic : t.nextBox}
           boardLabel={`${fill(t.box, { n: at + 1 })}. ${t.crayons}: ${box.strokes.length}`}

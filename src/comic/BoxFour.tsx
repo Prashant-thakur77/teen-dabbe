@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { actorsIn } from '../../shared/figures.ts'
 import { webLang } from '../../shared/languages.ts'
 import type { Carried, StoredBox, View } from '../../shared/types.ts'
 import { api, ApiFail } from '../api.ts'
@@ -19,6 +20,8 @@ export function BoxFour({ id, view, question, onSent }: { id: string; view: View
   const [say, setSay] = useState('')
   const change = useCallback((p: Partial<Box>) => setBox((b) => ({ ...b, ...p })), [])
   const own = box.plays === 'own'
+  // One who never draws can let her figure answer.
+  const cast = useMemo(() => actorsIn(view.boxes.filter((b) => b.by === 'child')), [view.boxes])
   useEffect(() => void saveFour(id, box), [id, box])
   useEffect(() => {
     if (question) setBox((b) => (hasInk(b) || b.asked ? b : { ...b, asked: question }))
@@ -54,6 +57,7 @@ export function BoxFour({ id, view, question, onSent }: { id: string; view: View
       adult={!view.back}
       title="draw"
       under={t.anyScribble}
+      cast={cast}
       next={t.next}
       boardLabel={`${t.draw} ${box.strokes.length}`}
       onChange={change}

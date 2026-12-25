@@ -1,4 +1,4 @@
-import type { Point, Stroke } from './types.ts'
+import type { Drawing, Point, Stroke, VoiceId } from './types.ts'
 
 const NEAR = 45
 const STEP = 15
@@ -92,6 +92,23 @@ export function figureAt(strokes: Stroke[], touch: Point, reach = 200): number[]
   const all = strokes.map((_, i) => i)
   // When nearly everything is one figure, the few loose strokes belong to it too.
   return ink(chosen) > ink(all) * 0.85 ? all : chosen
+}
+
+/** One who has been in the story: only the figure, without what was drawn around it. */
+export type Actor = { drawing: Drawing; mouth?: Point; voice?: VoiceId }
+
+/** Everybody who has talked so far, each of them once. They can come back in a later box. */
+export function actorsIn(boxes: Actor[]): Actor[] {
+  const seen = new Set<string>()
+  return boxes.flatMap(({ drawing, mouth, voice }) => {
+    if (!mouth) return []
+    const mine = new Set(drawing.image ? [] : figureAt(drawing.strokes, mouth, 1500))
+    const alone: Drawing = drawing.image ? drawing : { strokes: drawing.strokes.filter((_, i) => mine.has(i)) }
+    const mark = JSON.stringify(alone)
+    if (seen.has(mark) || (!alone.image && !alone.strokes.length)) return []
+    seen.add(mark)
+    return [{ drawing: alone, mouth, ...(voice ? { voice } : {}) }]
+  })
 }
 
 export function boundsOf(strokes: Stroke[]): { x: number; y: number; w: number; h: number } {

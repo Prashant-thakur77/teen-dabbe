@@ -1,3 +1,4 @@
+import { actorsIn } from '../../shared/figures.ts'
 import type { HiddenBox } from '../../shared/types.ts'
 import type { Scene } from '../film/film.ts'
 import type { About, StoryLine } from '../make/draft.ts'
@@ -20,7 +21,7 @@ export const linesOf = (boxes: HiddenBox[]): StoryLine[] =>
 /** What the next comic has to know, so that the story can go on from the last box of this one. */
 export const carryOn = (id: string, boxes: HiddenBox[]): Pick<About, 'before'> => {
   const last = boxes.at(-1)
-  return last ? { before: { id, lines: linesOf(boxes), last: last.drawing } } : {}
+  return last ? { before: { id, lines: linesOf(boxes), last: last.drawing, cast: actorsIn(boxes) } } : {}
 }
 
 export const isGuessed = (b: HiddenBox | undefined): boolean => !!b && (!!b.guess || b.plays !== 'performed')

@@ -12,7 +12,7 @@ No login, nothing to install. The page `/try` walks through the same three.
 
 1. **Guess.** Open the home page and tap the king. Which feeling do you hear?
 2. **Be the grandfather.** On `/try`, make a private copy of the sample comic. Open his page, guess, draw box four. Then open her page and see it arrive.
-3. **Make your own.** On `/make`, draw anything, touch who is talking, say or type a line, pick a face. In the grown-up's part, "Behind the curtain" lists every call to Sarvam that each box took. Open `/make?curtain` to see the list under each box while you make it.
+3. **Make your own.** On `/make`, draw anything, touch who is talking, say or type a line, pick a face. Open `/make?curtain` to see "Behind the curtain" under each box: every call to Sarvam that it took, with its result. The grown-up's part has the same list, folded under the words.
 
 On paper instead: print the sheet at `/paper`, draw with real crayons, write a line under each box, take one photo.
 

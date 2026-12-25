@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { DRAWINGS, MOUTHS, type Figure } from '../../shared/drawings.ts'
-import { figureAt } from '../../shared/figures.ts'
+import { figureAt, type Actor } from '../../shared/figures.ts'
 import type { SaidKey } from '../../shared/page-voice.ts'
 import { LIMITS, type Lang, type Stroke } from '../../shared/types.ts'
 import { Board } from '../stage/Board.tsx'
@@ -28,6 +28,8 @@ type Props = {
   under: string
   /** Which language the words will be in. Asked while the paper is bare. */
   speaks?: ReactNode
+  /** Those who have been in the story. With one tap they stand on the bare paper, and she can draw around them. */
+  cast?: Actor[]
   /** What the last button says. */
   next: string
   boardLabel: string
@@ -38,7 +40,7 @@ type Props = {
 }
 
 /** One box, from bare paper to a figure that speaks: draw, touch, say, pick a face, hear. */
-export function Bench({ box, lang, adult = false, title, under, speaks, next, boardLabel, onChange, onNext, finished }: Props) {
+export function Bench({ box, lang, adult = false, title, under, speaks, cast = [], next, boardLabel, onChange, onNext, finished }: Props) {
   const t = useText()
   const [colour, setColour] = useState(0)
   const [thick, setThick] = useState(false)
@@ -121,6 +123,16 @@ export function Bench({ box, lang, adult = false, title, under, speaks, next, bo
               <button type="button" className="button" onClick={() => { setNote(''); onChange({ step: 'touch', take: null, face: box.image ? box.face : null, trace: [], tries: 0 }) }}>{t.doneDrawing} <Icon name="next" /></button>
             ) : (
               <>
+                {cast.length > 0 && (
+                  <div className="ready-made" role="group" aria-label={t.bringBack}>
+                    <p>{t.bringBack}</p>
+                    {cast.map(({ drawing: d, mouth, voice }, i) => (
+                      <button key={i} type="button" className="tile" aria-label={`${t.bringBack} ${i + 1}`} onClick={() => { setNote(''); scrollTo(0, 0); onChange({ strokes: d.strokes, image: d.image, mouth, ...(voice ? { voice } : {}) }) }}>
+                        <Performer tiny drawing={d} face={null} playing={null} />
+                      </button>
+                    ))}
+                  </div>
+                )}
                 <p className="big">{under}</p>
                 {speaks}
                 <div className="ready-made" role="group" aria-label={t.borrow}>
