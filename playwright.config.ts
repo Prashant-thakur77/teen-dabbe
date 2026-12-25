@@ -22,7 +22,7 @@ export default defineConfig({
     { name: 'desktop', use: { viewport: { width: 1440, height: 900 } } },
   ],
   webServer: {
-    command: `node scripts/standin-clips.ts --if-missing && vite --port ${PORT} --strictPort`,
+    command: `node scripts/standin-clips.ts --if-missing && npm run -s build -- --logLevel error && vite preview --port ${PORT} --strictPort`,
     env: { STANDIN: '1', CLOUDFLARE_INCLUDE_PROCESS_ENV: 'true', ROUND_SECRET: 'browser-tests' },
     port: PORT,
     reuseExistingServer: false,
