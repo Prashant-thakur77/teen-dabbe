@@ -25,7 +25,7 @@ export async function kaanListens(t: Transport, sound: Sound, lang: Lang, second
         product: 'Saaras v4',
         did: 'heard the line twice',
         ms: Date.now() - start,
-        result: sure ? `${count} words, both times the same` : 'not sure',
+        result: sure ? `${count} words, both times the same` : `not sure: ${told.text || 'nothing'} / ${open.text || 'nothing'}`,
       },
     ],
   }

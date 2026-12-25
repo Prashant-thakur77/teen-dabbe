@@ -12,13 +12,16 @@ export type Performance = { line: string; lang: Lang; face: Face; voice: VoiceId
 export type Stage = { transport: Transport; latestModel?: string; secret: string }
 
 const CLOSED_FOR = 30 * 60_000
+/** Busy or too slow. The next box should not have to wait for the same silence. */
+const RESTS_FOR = 2 * 60_000
 let closedUntil = 0
 /** A line the latest voice can always take, if this account may use it at all. */
 const EASY = 'नमस्ते।'
 export const latestIsOpen = (model?: string): boolean => !!model && Date.now() >= closedUntil
 export const reopen = (): void => void (closedUntil = 0)
 
-const faults = (c: WordCheck, spoken: Spoken) => c.missing.length + c.added.length + (feelingWasChanged(spoken) ? 1 : 0)
+/** A word that only nearly matches breaks a tie, and never costs another take. */
+const faults = (c: WordCheck, spoken: Spoken) => c.missing.length + c.added.length + (feelingWasChanged(spoken) ? 1 : 0) + (c.near?.length ?? 0) / 100
 /** Sarvam warns when it swapped a feeling for another one. */
 const feelingWasChanged = (s: Spoken) => s.warnings.some((w) => /tag/i.test(w))
 
@@ -29,13 +32,18 @@ export async function natakPerforms(stage: Stage, p: Performance): Promise<{ tak
 
   const speak = async (): Promise<Spoken> => {
     if (arm === 'latest') {
+      const t0 = Date.now()
       try {
         return await speakLatest(stage.transport, stage.latestModel!, withFeeling(p.line, p.face), p.lang, speaker)
       } catch (e) {
-        // 422 comes back when the voice is not open for this account, and also when it refuses one line.
+        // Whatever the latest voice cannot do, the plainer one does, and the page says which of them she hears.
+        // Only an empty account or a wrong key stops both.
+        if (!(e instanceof SarvamError) || e.status === 401 || e.status === 402) throw e
+        // A refusal can mean that the voice is not open for this account, or only that it will not say this line.
         // One easy line tells them apart, so an odd line never takes the voice away from everybody.
-        if (!(e instanceof SarvamError) || e.status !== 422) throw e
-        if (await isClosed(stage)) closedUntil = Date.now() + CLOSED_FOR
+        if (!refused(e)) closedUntil = Date.now() + RESTS_FOR
+        else if (await isClosed(stage)) closedUntil = Date.now() + CLOSED_FOR
+        trace.push({ who: 'Natak', product: "Sarvam's latest TTS model", did: 'could not perform the line', ms: Date.now() - t0, result: 'the plainer voice takes it' })
         arm = 'plain-mood'
       }
     }
@@ -62,12 +70,14 @@ export async function natakPerforms(stage: Stage, p: Performance): Promise<{ tak
   return { take, trace }
 }
 
+const refused = (e: SarvamError) => e.status >= 400 && e.status < 500 && e.status !== 429
+
 async function isClosed(stage: Stage): Promise<boolean> {
   try {
     await speakLatest(stage.transport, stage.latestModel!, EASY, 'hi-IN', CAST.raja.speaker)
     return false
   } catch (e) {
-    return e instanceof SarvamError && e.status === 422
+    return e instanceof SarvamError && refused(e)
   }
 }
 
@@ -95,14 +105,20 @@ export async function bestOfTwo(
       product: 'Saaras v4',
       did: 'listened to the performance',
       ms: Date.now() - t1,
-      result: check.clean ? `${total} of ${total} words, none added` : `${total - check.missing.length} of ${total} words, ${check.added.length} added`,
+      result: [
+        `${total - check.missing.length} of ${total} words`,
+        check.missing.length ? `lost: ${check.missing.join(' ')}` : '',
+        check.added.length ? `added: ${check.added.join(' ')}` : 'none added',
+        check.near?.length ? `to look at: ${check.near.map(([a, b]) => `${a.join(' ')} / ${b.join(' ')}`).join(', ')}` : '',
+      ].filter(Boolean).join(', '),
     })
     const beats = beatsOf(p.line, heard.words)
     tries.push({ spoken, check, ...(beats ? { beats } : {}), requestId: spoken.requestId, kept: false, faults: faults(check, spoken) })
-    if (tries.at(-1)!.faults === 0) break
+    if (tries.at(-1)!.faults < 1) break
   }
   const best = tries.reduce((a, b) => (b.faults < a.faults ? b : a))
   best.kept = true
+  if (tries.length > 1) trace.push({ who: 'Natak', product: 'a count in plain code', did: `kept take ${tries.indexOf(best) + 1} and threw the other away`, ms: 0, result: `${tries.map((x) => Math.floor(x.faults)).join(' and ')} words off` })
   return { spoken: best.spoken, check: best.check, ...(best.beats ? { beats: best.beats } : {}), tries: tries.map(({ check, requestId, kept }) => ({ check, requestId, kept })) }
 }
 

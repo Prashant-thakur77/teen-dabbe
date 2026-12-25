@@ -22,6 +22,9 @@ export type WordCheck = {
   heard: string
   missing: string[]
   added: string[]
+  /** Words that match but are not written alike, hers and the ear's. A grown-up looks at these. */
+  near?: [string[], string[]][]
+  /** Nothing lost and nothing added. */
   clean: boolean
   laughSounds: number
 }

@@ -78,6 +78,26 @@ describe('performing', () => {
     expect(s.to('/text-to-speech').filter((c) => c.json!.model === 'test:expressive')).toHaveLength(2)
   })
 
+  it.each([
+    ['a request it does not take', 400], ['a closed door', 403], ['a name it no longer knows', 404], ['too many callers', 429], ['a crash', 500], ['a long silence', 504], ['an answer without sound', 200],
+  ])('never loses her box to %s from the latest voice', async (_, status) => {
+    const latest = (c: { path: string; json?: Record<string, unknown> }) => c.path === '/text-to-speech' && c.json!.model === 'test:expressive'
+    const s = fakeSarvam((c) => (latest(c) ? { status, body: status === 200 ? { audios: [] } : { error: { code: 'x', message: 'no' } } } : undefined))
+    const { take, trace } = (await (await post('/api/perform', king)).json()) as { take: Take; trace: { did: string }[] }
+    expect(take).toMatchObject({ arm: 'plain-mood', check: { clean: true } })
+    expect(trace.map((t) => t.did)).toContain('could not perform the line')
+    // The next box goes straight to the voice that answers.
+    const asked = s.to('/text-to-speech').filter(latest).length
+    await post('/api/perform', king)
+    expect(s.to('/text-to-speech').filter(latest)).toHaveLength(asked)
+  })
+
+  it('says so when the account itself is empty', async () => {
+    const s = fakeSarvam((c) => (c.path === '/text-to-speech' ? { status: 402, body: { error: { code: 'x', message: 'no' } } } : undefined))
+    expect(await (await post('/api/perform', king)).json()).toMatchObject({ error: { code: 'voice_off' } })
+    expect(s.to('/text-to-speech')).toHaveLength(1)
+  })
+
   it('keeps the latest voice for everyone else when it refuses one odd line', async () => {
     fakeSarvam((c) =>
       c.path === '/text-to-speech' && c.json!.model === 'test:expressive' && String(c.json!.text).includes('अजीब') ? { status: 422, body: { error: { code: 'x', message: 'no' } } } : undefined,

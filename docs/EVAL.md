@@ -37,7 +37,7 @@ Ten silent recordings and ten of noise, all made by us. The right result is no w
 
 ## 4. Does the guard catch a bad translation?
 
-Eighty pairs of a Hindi line with a Tamil or English one, half of them spoiled: a fact added, a person lost, a number or a name changed. The pairs were made for this test, apart from the code, and no native Tamil speaker has checked them yet. Forty were used to choose the cut-off. The other forty were kept back, and only those are reported.
+Eighty pairs of a Hindi line with a Tamil or English one, half of them spoiled: a fact added, a person lost, a number or a name changed. The pairs were made for this test, apart from the code, and no native Tamil speaker has checked them yet. Forty are for choosing the cut-off. The other forty are kept back until it is chosen, and only those are reported.
 
 ## 5. Can pretend play go on stage?
 

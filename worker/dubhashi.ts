@@ -4,6 +4,9 @@ import type { Guard, Lang, Trace, VoiceId } from '../shared/types.ts'
 import { compareTranslation } from './pehredaar.ts'
 import { translate, type Transport } from './sarvam.ts'
 
+/** Prism's own number, from 0 for no to 1 for yes. */
+const score = (n: number | null): string => (n === null ? 'no answer' : n.toFixed(2))
+
 /**
  * Dubhashi, the interpreter. Carries a line into another language and has the guard compare it.
  * Two tries with two translators. After that her own language stays.
@@ -38,7 +41,7 @@ export async function dubhashiCarries(
         product: 'Sarvam Prism',
         did: 'asked if it says more or less than she did',
         ms: Date.now() - t1,
-        result: answer.passed ? 'the same' : 'in doubt',
+        result: `${answer.passed ? 'the same' : 'in doubt'} (more ${score(answer.adds)}, less ${score(answer.loses)})`,
       })
       if (answer.passed) return { line: carried.line, guard: last, trace }
     } catch {
