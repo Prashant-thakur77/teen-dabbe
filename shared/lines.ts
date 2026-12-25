@@ -1,24 +1,25 @@
-import type { Figure } from './drawings.ts'
-import type { Face, VoiceId } from './types.ts'
+import { DRAWINGS, withMango, type Figure } from './drawings.ts'
+import type { Drawing, Face, VoiceId } from './types.ts'
 
 export type TestLine = { id: string; face: Face; voice: VoiceId; line: string; english: string }
 
 /** A stored clip must load fast on a slow line. */
 export const MOST_CLIP_BYTES = 160_000
 
+type HomeLine = TestLine & { figure: Figure; drawing: Drawing; tamil: string }
 /** The sample story on the home page. Written in three languages by us, so no translator is needed for it. */
-export const HOME: (TestLine & { figure: Figure; tamil: string })[] = [
-  { id: 'h1', figure: 'king', face: 'angry', voice: 'raja', line: 'मेरा आम कहाँ गया?', english: 'Where has my mango gone?', tamil: 'என் மாம்பழம் எங்கே போச்சு?' },
-  { id: 'h2', figure: 'cat', face: 'whisper', voice: 'billi', line: 'आम तो राजा की टोपी में है।', english: "The mango is in the king's hat.", tamil: 'மாம்பழம் ராஜாவோட தொப்பியில இருக்கு.' },
-  { id: 'h3', figure: 'king', face: 'laugh', voice: 'raja', line: 'अरे, आम तो मेरी टोपी में था!', english: 'Oh! It was in my own hat!', tamil: 'அட, மாம்பழம் என் தொப்பியிலேயே இருந்துச்சு!' },
+export const HOME: HomeLine[] = [
+  { id: 'h1', figure: 'king', drawing: DRAWINGS.king, face: 'angry', voice: 'raja', line: 'मेरा आम कहाँ गया?', english: 'Where has my mango gone?', tamil: 'என் மாம்பழம் எங்கே போச்சு?' },
+  { id: 'h2', figure: 'cat', drawing: DRAWINGS.cat, face: 'whisper', voice: 'billi', line: 'आम तो राजा की टोपी में है।', english: "The mango is in the king's hat.", tamil: 'மாம்பழம் ராஜாவோட தொப்பியில இருக்கு.' },
+  { id: 'h3', figure: 'king', drawing: withMango(DRAWINGS.king), face: 'laugh', voice: 'raja', line: 'अरे, आम तो मेरी टोपी में था!', english: 'Oh! It was in my own hat!', tamil: 'அட, மாம்பழம் என் தொப்பியிலேயே இருந்துச்சு!' },
 ]
 /** The languages the sample comic can be read in. */
 export const READERS = ['en-IN', 'ta-IN', 'hi-IN'] as const
 export type Reader = (typeof READERS)[number]
 
 /** Her grandfather's box. He speaks Tamil and she hears it in Hindi. Not counted. */
-export const HOME_FOUR: TestLine & { figure: Figure; tamil: string } = {
-  id: 'h4', figure: 'elephant', face: 'sad', voice: 'dost', line: 'अब मैं क्या खाऊँ?', english: 'Now what will I eat?', tamil: 'இப்போ நான் என்ன சாப்பிடுவேன்?',
+export const HOME_FOUR: HomeLine = {
+  id: 'h4', figure: 'elephant', drawing: DRAWINGS.elephant, face: 'sad', voice: 'dost', line: 'अब मैं क्या खाऊँ?', english: 'Now what will I eat?', tamil: 'இப்போ நான் என்ன சாப்பிடுவேன்?',
 }
 
 /** The listening test. Each voice says each face once, so a voice gives no hint of the face. */

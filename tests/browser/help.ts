@@ -51,7 +51,15 @@ export async function touchMouth(page: Page): Promise<void> {
   await page.locator('.touch-layer').click({ position: { x: paper.width / 2, y: paper.height * 0.42 } })
 }
 
-export async function noAxeErrors(page: Page): Promise<void> {
+/** No accessibility error, and nothing that runs off the side of the screen. */
+export async function pageIsFine(page: Page): Promise<void> {
+  const cut = await page.evaluate(() =>
+    [...document.querySelectorAll('main *, header *, footer *')]
+      .filter((e) => !e.closest('.performer, .unseen, .wide-table, pre, svg') && e.getClientRects().length > 0)
+      .filter((e) => { const r = e.getBoundingClientRect(); return r.right > innerWidth + 1 || r.left < -1 })
+      .map((e) => `${e.tagName}.${e.className} ${Math.round(e.getBoundingClientRect().right)}`),
+  )
+  expect(cut).toEqual([])
   const { violations } = await new AxeBuilder({ page }).analyze()
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
 }

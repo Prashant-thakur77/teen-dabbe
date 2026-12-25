@@ -1,4 +1,4 @@
-import { DRAWINGS, MOUTHS } from '../shared/drawings.ts'
+import { MOUTHS } from '../shared/drawings.ts'
 import home from '../shared/home-clips.json' with { type: 'json' }
 import { HOME, type Reader } from '../shared/lines.ts'
 import type { Lang, Sound, StoredBox, Take } from '../shared/types.ts'
@@ -29,7 +29,7 @@ export function sampleBoxes(assets: Assets, secret: string, to: Reader): Promise
         })
       const his = to === 'en-IN' ? { id: `${b.id}-en`, line: b.english } : { id: `${b.id}-ta`, line: b.tamil }
       return {
-        n: (i + 1) as 1 | 2 | 3, by: 'child', drawing: DRAWINGS[b.figure], mouth: MOUTHS[b.figure], plays: 'performed', lang: 'hi-IN', own: null,
+        n: (i + 1) as 1 | 2 | 3, by: 'child', drawing: b.drawing, mouth: MOUTHS[b.figure], plays: 'performed', lang: 'hi-IN', own: null,
         take: await take(b.id, b.line, 'hi-IN'),
         carried: to === 'hi-IN' ? null : await sealCarried(secret, b.line, {
           lang: to, line: his.line, guard: { by: 'none', adds: null, loses: null, passed: true }, take: await take(his.id, his.line, to),

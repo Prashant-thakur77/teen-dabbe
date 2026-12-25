@@ -53,7 +53,7 @@ export function Try() {
             <div><dt>If a clip plays</dt><dd>Code compares the performance with her line, word by word. A word off means one more take. If it is still off, the box says so.</dd></div>
             <div><dt>If a heard line is used</dt><dd>Two hearings have to agree. If they do not, her own recording plays, or a grown-up types the line.</dd></div>
             <div><dt>If a translation is used</dt><dd>Both of the guard's answers have to pass a fixed mark. Otherwise he hears her own language, with a label.</dd></div>
-            <div><dt>Who sees a face</dt><dd>The server keeps it until the guess is in. It is not in the page before that, so looking at the source does not help.</dd></div>
+            <div><dt>Who sees a face</dt><dd>In a family's comic and in the counted ear game, the server keeps it until the guess is in, so looking at the page's source does not help. The sample story on the first page is not counted and holds its own answers.</dd></div>
             <div><dt>When a comic is deleted</dt><dd>After 1, 7 or 30 days, by an alarm set when the link is made. Or at once, by the person who made it.</dd></div>
           </dl>
         </section>

@@ -8,7 +8,6 @@ import { FacePicker, faceWord } from '../ui/faces.tsx'
 import { Brand, Foot } from '../ui/Foot.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { usePlayer } from '../usePlayer.ts'
-import { EarGame } from './EarGame.tsx'
 
 const BOXES = [...HOME, HOME_FOUR]
 const NAME: Record<Figure, string> = { king: 'the king', cat: 'the cat', elephant: 'the elephant' }
@@ -25,7 +24,6 @@ export function Home() {
       <main>
         <GuessFirst />
         <SameWords />
-        <EarGame />
       </main>
       <Foot />
     </div>
@@ -39,7 +37,7 @@ function GuessFirst() {
   const [open, setOpen] = useState(false)
   const [heardOnce, setHeardOnce] = useState(false)
   const [quiet, setQuiet] = useState(false)
-  const { playing, play } = usePlayer()
+  const { playing, play, stop } = usePlayer()
   const next = useRef<HTMLButtonElement>(null)
   const box = BOXES[at]!
   const guess = guesses[at] ?? null
@@ -76,6 +74,8 @@ function GuessFirst() {
   )
 
   const openBox = (n: number) => {
+    // The last box may still be talking.
+    stop()
     setAt(n)
     setStep('ready')
     setOpen(false)
@@ -91,7 +91,7 @@ function GuessFirst() {
       <div className="show-paper">
         <button type="button" className={`paper tap${step === 'ready' ? ' waiting' : ''}`} onClick={() => void listen()}>
           <span className="unseen">Play {NAME[box.figure]}'s line. </span>
-          <Performer key={box.id} drawing={DRAWINGS[box.figure]} mouth={MOUTHS[box.figure]} face={step === 'guess' || step === 'ready' ? null : box.face} playing={playing} drawIn />
+          <Performer key={box.id} drawing={box.drawing} mouth={MOUTHS[box.figure]} face={step === 'guess' || step === 'ready' ? null : box.face} playing={playing} drawIn />
           {step === 'ready' && (
             <span className="tap-him">
               Tap {NAME[box.figure]} <span lang="hi">छुओ</span>
@@ -163,12 +163,12 @@ function GuessFirst() {
         {BOXES.slice(0, HERS).map((b, i) => (
           <li key={b.id} className={i === at && step !== 'end' ? 'on' : i < at || step === 'end' ? 'done' : ''}>
             <span className="tile">
-              {i <= at || step === 'end' ? <Performer tiny drawing={DRAWINGS[b.figure]} mouth={MOUTHS[b.figure]} face={null} playing={null} /> : <b>{i + 1}</b>}
+              {i <= at || step === 'end' ? <Performer tiny drawing={b.drawing} mouth={MOUTHS[b.figure]} face={null} playing={null} /> : <b>{i + 1}</b>}
             </span>
           </li>
         ))}
         <li className={`his${his ? ' on' : ''}`}>
-          <span className="tile">{his ? <Performer tiny drawing={DRAWINGS.elephant} mouth={MOUTHS.elephant} face={null} playing={null} /> : <b>4</b>}</span>
+          <span className="tile">{his ? <Performer tiny drawing={HOME_FOUR.drawing} mouth={MOUTHS.elephant} face={null} playing={null} /> : <b>4</b>}</span>
           <span>{his ? 'His box' : 'Her grandfather draws the ending'}</span>
         </li>
       </ol>
@@ -200,6 +200,7 @@ function SameWords() {
         {hasClip('n1-plain') && (
           <button type="button" className="quiet" aria-pressed={face === 'plain'} onClick={() => say('plain')}><Icon name="play" /> Now the plain voice, with no feeling</button>
         )}
+        <p><a href="/results#ears">Can you tell the two voices apart?</a></p>
       </div>
       <div className="paper">
         <Performer drawing={DRAWINGS.king} mouth={MOUTHS.king} face={now} playing={playing} />

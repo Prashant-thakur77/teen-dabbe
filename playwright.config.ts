@@ -6,7 +6,8 @@ const PORT = Number(process.env.PORT ?? 5321)
 export default defineConfig({
   testDir: 'tests/browser',
   fullyParallel: true,
-  workers: 4,
+  // Each worker is a browser of its own. More of them need more memory.
+  workers: Number(process.env.WORKERS ?? 2),
   reporter: 'list',
   outputDir: 'node_modules/.playwright',
   use: {
@@ -20,7 +21,7 @@ export default defineConfig({
     },
   },
   projects: [
-    { name: 'phone', use: { viewport: { width: 390, height: 844 }, hasTouch: true } },
+    { name: 'phone', use: { viewport: { width: 360, height: 780 }, hasTouch: true } },
     { name: 'desktop', use: { viewport: { width: 1440, height: 900 } } },
   ],
   webServer: {

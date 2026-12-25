@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test'
-import { noAxeErrors, open } from './help.ts'
+import { pageIsFine, open } from './help.ts'
 
 test('one tap plays the king, and the guess is answered', async ({ page }) => {
   const { sounds } = await open(page, '/')
   await expect(page.getByRole('heading', { level: 1 })).toContainText('cannot write yet')
-  await noAxeErrors(page)
+  await pageIsFine(page)
 
   await page.getByRole('button', { name: "Play the king's line" }).click()
   await expect.poll(sounds).toBe(1)
@@ -17,7 +17,7 @@ test('one tap plays the king, and the guess is answered', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'She picked angry. You heard sad.' })).toBeVisible()
   await expect(page.getByText('मेरा आम कहाँ गया?')).toBeVisible()
   await expect.poll(sounds).toBe(2)
-  await noAxeErrors(page)
+  await pageIsFine(page)
 })
 
 test('three boxes, then the count', async ({ page }) => {

@@ -51,7 +51,7 @@ This needs no key. To use your own words with the real voices, copy `.env.exampl
 | Sarvam product | In the story | What it does here | Where |
 |---|---|---|---|
 | Saaras v4 | Kaan | Writes down her line word for word, twice, to see if both agree. Later it listens to every performance and reports each word that was lost or added. | [worker/kaan.ts:10](worker/kaan.ts#L10) |
-| Sarvam's latest TTS model | Natak | Performs one line with one feeling: angry, sad, laughing or whispering. | [worker/natak.ts:23](worker/natak.ts#L23) |
+| Sarvam's latest TTS model | Natak | Performs one line with one feeling: angry, sad, laughing or whispering. | [worker/natak.ts:25](worker/natak.ts#L25) |
 | Bulbul v4 Flash | Natak | Reads the same lines with no feeling, as the comparison in the listening test. Steps in when the latest voice is out of reach. | [worker/sarvam.ts:145](worker/sarvam.ts#L145) |
 | Mayura | Dubhashi | Carries her line into his language, in everyday speech. | [worker/dubhashi.ts:11](worker/dubhashi.ts#L11) |
 | Sarvam Translate | Dubhashi | Tries again when the guard turns the first translation down. | [worker/sarvam.ts:154](worker/sarvam.ts#L154) |

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { noAxeErrors, open } from './help.ts'
+import { pageIsFine, open } from './help.ts'
 
 test("her grandfather's box comes after her three, in two languages", async ({ page }) => {
   const { sounds } = await open(page, '/')
@@ -22,7 +22,7 @@ test("her grandfather's box comes after her three, in two languages", async ({ p
 })
 
 test('the ear game deals six lines and says which voice it was only after the guess', async ({ page }) => {
-  await open(page, '/')
+  await open(page, '/results')
   const replies: string[] = []
   page.on('response', async (r) => {
     if (r.url().includes('/api/sample/deal')) replies.push(await r.text())
@@ -37,24 +37,25 @@ test('the ear game deals six lines and says which voice it was only after the gu
     await ears.getByRole('button', { name: /Next line|How did I do/ }).click()
   }
   await expect(ears.getByRole('heading', { name: /You heard \d of 6/ })).toBeVisible()
-  await noAxeErrors(page)
+  await pageIsFine(page)
   // What the browser is told before a guess holds no line, face or voice.
   expect(replies).toHaveLength(6)
   for (const r of replies) expect(Object.keys(JSON.parse(r) as object).sort()).toEqual(['clip', 'figure', 'round', 'standin'])
 })
 
 test('the ear game without the internet says so and keeps the page alive', async ({ page, context }) => {
-  await open(page, '/')
+  await open(page, '/results')
   await context.setOffline(true)
   await page.getByRole('button', { name: 'Play six lines' }).click()
   await expect(page.getByText('The ear game needs the internet.')).toBeVisible()
-  await page.getByRole('button', { name: "Play the king's line" }).click()
-  await expect(page.getByRole('heading', { name: 'Which face did she pick?' })).toBeVisible()
+  await context.setOffline(false)
+  await page.getByRole('button', { name: 'Play six lines' }).click()
+  await expect(page.getByRole('heading', { name: 'Line 1. Which face?' })).toBeVisible()
 })
 
 test('the listening test refuses stand-in sounds', async ({ page }) => {
   await open(page, '/listen/a')
-  await noAxeErrors(page)
+  await pageIsFine(page)
   await page.getByRole('group', { name: /understand Hindi/ }).getByLabel('Yes').check()
   await page.getByRole('group', { name: /first time/ }).getByLabel('Yes').check()
   await page.getByRole('button', { name: 'Start' }).click()
@@ -90,5 +91,5 @@ test('the results page is honest before the test has run', async ({ page }) => {
   await open(page, '/results')
   await expect(page.getByText('The listening test has not run yet.')).toBeVisible()
   await expect(page.getByText('No counted guesses yet.')).toBeVisible()
-  await noAxeErrors(page)
+  await pageIsFine(page)
 })

@@ -6,6 +6,7 @@ import { FACES, LANGS } from '../../shared/types.ts'
 import { api } from '../api.ts'
 import { FaceIcon, faceWord } from '../ui/faces.tsx'
 import { Brand, Foot } from '../ui/Foot.tsx'
+import { EarGame } from './EarGame.tsx'
 
 const PANEL = readPanel(LISTENING.rows)
 const CONTROLS = readControls()
@@ -44,6 +45,7 @@ export function Results() {
         </section>
         {tested && <ByFace title="By feeling" heard={PANEL.heard} />}
         {tested && <Instead heard={PANEL.heard} title="What they heard instead" />}
+        <EarGame />
         <Visitors live={live} />
         <Checks />
         <section>
@@ -140,7 +142,7 @@ function Visitors({ live }: { live: Live | null | 'away' }) {
       <section>
         <h2>Visitors to this page</h2>
         {all.total === 0 ? (
-          <p>No counted guesses yet. <a href="/#ears">Play six lines</a> and yours will be the first.</p>
+          <p>No counted guesses yet. <a href="#ears">Play six lines</a> and yours will be the first.</p>
         ) : (
           <>
             <p>{all.total} guesses in the ear game so far. Anyone can play, so this is kept apart from the test.</p>

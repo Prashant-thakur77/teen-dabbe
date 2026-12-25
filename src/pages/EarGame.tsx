@@ -129,7 +129,7 @@ export function EarGame() {
               <dd>{score('flat')}</dd>
             </dl>
             <div className="row">
-              <a className="button" href="/results">See what everyone heard <Icon name="next" /></a>
+              <a className="button" href="/results">Count mine too <Icon name="again" /></a>
               {left > 0 && <button type="button" className="quiet" onClick={() => { setAnswers([]); void deal() }}>More lines</button>}
             </div>
           </>

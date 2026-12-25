@@ -1,14 +1,14 @@
 import { expect, test } from '@playwright/test'
 import { en } from '../../src/text/en.ts'
-import { makeBox, noAxeErrors, open } from './help.ts'
+import { makeBox, pageIsFine, open } from './help.ts'
 
 test('one visitor is the grandfather and then the child, from the sample comic', async ({ page, context }) => {
   test.setTimeout(60_000)
   await open(page, '/try')
-  await noAxeErrors(page)
+  await pageIsFine(page)
   await page.getByRole('button', { name: 'Make the copy' }).click()
   await expect(page.getByRole('img', { name: 'His link as a code' })).toBeVisible()
-  await noAxeErrors(page)
+  await pageIsFine(page)
 
   const [his] = await Promise.all([context.waitForEvent('page'), page.getByRole('link', { name: 'His page' }).click()])
   await his.getByRole('button', { name: en.open }).click()
