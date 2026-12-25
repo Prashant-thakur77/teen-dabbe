@@ -3,7 +3,8 @@ import { webLang } from '../../shared/languages.ts'
 import type { Face, HiddenBox } from '../../shared/types.ts'
 import { loadClip } from '../sound.ts'
 import { Performer } from '../stage/Performer.tsx'
-import { fill, useText } from '../text/index.tsx'
+import { ApiFail } from '../api.ts'
+import { fill, sayFail, useText } from '../text/index.tsx'
 import { FacePicker } from '../ui/faces.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { usePlayer } from '../usePlayer.ts'
@@ -26,6 +27,7 @@ export function GuessBox({ box, whose, onGuess, onNext, next }: Props) {
   const [open, setOpen] = useState(false)
   const [started, setStarted] = useState(false)
   const [sending, setSending] = useState(false)
+  const [say, setSay] = useState('')
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const sound = useMemo(() => (box.clip ? loadClip(box.clip) : null), [box.clip])
   const guess = box.guess ?? null
@@ -43,13 +45,16 @@ export function GuessBox({ box, whose, onGuess, onNext, next }: Props) {
 
   const pick = useCallback(async (face: Face) => {
     setSending(true)
+    setSay('')
     try {
       await onGuess(face)
       if (sound) void play(sound).catch(() => {})
+    } catch (e) {
+      setSay(sayFail(e instanceof ApiFail ? e : { code: 'server', message: t.broke }, t))
     } finally {
       setSending(false)
     }
-  }, [onGuess, play, sound])
+  }, [onGuess, play, sound, t])
 
   const note = box.label === 'translated' ? t.translated : box.label === 'her-words' ? t.herWords : box.label === 'own-voice' ? t.ownVoice : ''
   const ask = whose === 'her' ? t.which : t.whichHis
@@ -95,6 +100,7 @@ export function GuessBox({ box, whose, onGuess, onNext, next }: Props) {
             <h1 id="step">{ask}</h1>
             <FacePicker label={ask} locked={!open || sending} onPick={(f) => void pick(f)} />
             {started && <button type="button" className="quiet" onClick={listen}><Icon name="again" /> {t.again}</button>}
+            {say && <p role="alert" className="alert">{say}</p>}
             {note && <p className="hint">{note} {t.aiVoice}</p>}
           </>
         )}

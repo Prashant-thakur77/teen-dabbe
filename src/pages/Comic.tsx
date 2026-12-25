@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
-import { LANGUAGES } from '../../shared/languages.ts'
+import { LANGUAGES, webLang } from '../../shared/languages.ts'
 import type { Carried, Face, StoredBox, View } from '../../shared/types.ts'
 import { api, ApiFail } from '../api.ts'
 import { forgetComic, keyOf } from '../keep.ts'
 import { Bench } from '../make/Bench.tsx'
-import { drawingOf, emptyBox, type Box } from '../make/draft.ts'
+import { clearFour, drawingOf, emptyBox, loadFour, saveFour, type Box } from '../make/draft.ts'
 import { loadClip } from '../sound.ts'
 import { Performer } from '../stage/Performer.tsx'
 import { fill, InLanguage, sayFail, useText } from '../text/index.tsx'
@@ -115,27 +115,29 @@ function His({ id, view, reload }: { id: string; view: View; reload(): Promise<v
 
 function BoxFour({ id, view, onSent }: { id: string; view: View; onSent(): void }) {
   const t = useText()
-  const [box, setBox] = useState<Box>(() => ({ ...emptyBox(), voice: 'dost' }))
+  const [box, setBox] = useState<Box>(() => loadFour(id, view.elderLang) ?? { ...emptyBox(), voice: 'dost' })
   const [allow, setAllow] = useState(false)
   const [busy, setBusy] = useState(false)
   const [say, setSay] = useState('')
   const change = useCallback((p: Partial<Box>) => setBox((b) => ({ ...b, ...p })), [])
   const own = box.plays === 'own'
+  useEffect(() => saveFour(id, box), [id, box])
 
   const send = async () => {
     setBusy(true)
     setSay('')
     try {
       let carried: Carried | null = null
-      if (box.plays === 'performed' && box.take && view.elderLang !== view.childLang) {
-        const { line, face, voice } = box.take
-        carried = (await api.carry({ line, lang: view.elderLang, face, voice }, view.childLang)).carried
+      if (box.plays === 'performed' && box.take && box.take.lang !== view.childLang) {
+        const { line, lang, face, voice } = box.take
+        carried = (await api.carry({ line, lang, face, voice }, view.childLang)).carried
       }
       const four: StoredBox = {
-        n: 4, by: 'elder', drawing: drawingOf(box), ...(box.mouth ? { mouth: box.mouth } : {}), plays: box.plays, lang: view.elderLang,
+        n: 4, by: 'elder', drawing: drawingOf(box), ...(box.mouth ? { mouth: box.mouth } : {}), plays: box.plays, lang: box.lang ?? view.elderLang,
         ...(box.line ? { line: box.line } : {}), take: box.plays === 'performed' ? box.take : null, carried, own: own ? box.own : null,
       }
       await api.sendFour(id, four, allow)
+      clearFour()
       onSent()
     } catch (e) {
       setSay(sayFail(e instanceof ApiFail ? e : { code: 'server', message: t.broke }, t))
@@ -157,7 +159,7 @@ function BoxFour({ id, view, onSent }: { id: string; view: View; onSent(): void 
       finished={
         <>
           <h1 id="step">{box.take ? fill(t.saidIt, { name: t.voices[box.voice] }) : t.yourTurn}</h1>
-          {box.line && <blockquote className="line"><p>{box.line}</p>{box.face && <p className="second">{t.faces[box.face]}</p>}</blockquote>}
+          {box.line && <blockquote className="line"><p lang={webLang(box.lang ?? view.elderLang)}>{box.line}</p>{box.face && <p className="second">{t.faces[box.face]}</p>}</blockquote>}
           {own && <label className="tick"><input type="checkbox" checked={allow} onChange={(e) => setAllow(e.target.checked)} /> <span>{t.ownTick}</span></label>}
           <div className="row">
             <button type="button" className="button" disabled={busy || (own && !allow)} onClick={() => void send()}>{busy ? t.sending : t.send} {!busy && <Icon name="next" />}</button>
@@ -177,9 +179,11 @@ function Hers({ id, ownerKey, view, reload }: { id: string; ownerKey: string; vi
   const [now, setNow] = useState<number | null>(null)
   const [sure, setSure] = useState(false)
   const [gone, setGone] = useState(false)
-  const [skipped, setSkipped] = useState(false)
   const hers = view.boxes.filter((b) => b.by === 'child')
   const four = view.boxes.find((b) => b.n === 4)
+  /** His box has the page to itself until she has seen its answer and pressed on. */
+  const [seen, setSeen] = useState(!!four?.guess)
+  const [say, setSay] = useState('')
   const asked = hers.filter((b) => b.plays === 'performed')
   const guessed = asked.filter((b) => b.guess)
   const finished = !!four && (!!four.guess || four.plays !== 'performed')
@@ -210,14 +214,14 @@ function Hers({ id, ownerKey, view, reload }: { id: string; ownerKey: string; vi
       <header className="top"><Brand /></header>
       <main className="whole">
         <h1>{four ? 'Box four is here.' : guessed.length === 0 ? 'Waiting for his first guess.' : guessed.length < asked.length ? 'He is guessing now.' : 'He guessed them all.'}</h1>
-        {four && !skipped && !finished ? (
-          <GuessBox key="four" box={four} whose="his" next="See all four" onNext={() => setSkipped(true)} onGuess={async (f) => { await api.guessComic(id, 4, f, ownerKey); await reload() }} />
+        {four && !seen ? (
+          <GuessBox key="four" box={four} whose="his" next="See all four" onNext={() => setSeen(true)} onGuess={async (f) => { await api.guessComic(id, 4, f, ownerKey); await reload() }} />
         ) : (
           !four && <p className="big">{guessed.length === asked.length && asked.length > 0 ? 'Now he can draw the last box.' : 'Leave this page open. It looks again by itself.'}</p>
         )}
         {asked.length > 0 && guessed.length === asked.length && <p className="big">He knew her face {guessed.filter((b) => b.guess!.right).length} out of {asked.length} times.</p>}
         <div className="strip four">
-          {view.boxes.filter((b) => b.by === 'child' || finished).map((b) => (
+          {view.boxes.filter((b) => b.by === 'child' || seen).map((b) => (
             <figure key={b.n}>
               <button
                 type="button"
@@ -242,13 +246,14 @@ function Hers({ id, ownerKey, view, reload }: { id: string; ownerKey: string; vi
           <a className="quiet" target="_blank" rel="noreferrer" href={`/c/${id}?as=him`}>Open his page yourself</a>
           {sure ? (
             <>
-              <button type="button" className="button danger" onClick={() => void api.endComic(id, ownerKey).then(() => { forgetComic(id); setGone(true) }, () => setSure(false))}>Yes, delete it for good</button>
-              <button type="button" className="quiet" onClick={() => setSure(false)}>Keep it</button>
+              <button type="button" className="button danger" onClick={() => void api.endComic(id, ownerKey).then(() => { forgetComic(id); setGone(true) }, (e: ApiFail) => setSay(e.message))}>Yes, delete it for good</button>
+              <button type="button" className="quiet" onClick={() => { setSure(false); setSay('') }}>Keep it</button>
             </>
           ) : (
             <button type="button" className="quiet" onClick={() => setSure(true)}><Icon name="bin" /> Delete this comic now</button>
           )}
         </div>
+        {say && <p role="alert" className="alert">{say}</p>}
         <p className="hint">It deletes itself on {new Date(view.expires).toLocaleDateString('en-IN', { day: 'numeric', month: 'long' })}.</p>
       </main>
       <footer className="foot"><p>The voices are AI voices.</p></footer>
