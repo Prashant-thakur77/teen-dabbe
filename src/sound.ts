@@ -44,6 +44,11 @@ export class Loaded {
     this.shape = envelope(buffer)
   }
 
+  /** Loudness at a moment of the clip, from 0 to 1. */
+  levelAt(seconds: number): number {
+    return this.shape[Math.floor(seconds * PER_SECOND)] ?? 0
+  }
+
   /** Starts this clip and stops any other. */
   play(): Playing {
     current?.stop()
@@ -64,7 +69,7 @@ export class Loaded {
     source.onended = () => end(true)
     const seconds = () => Math.max(0, a.currentTime - began - (a.outputLatency || 0))
     const playing: Playing = {
-      level: () => (over ? 0 : (this.shape[Math.floor(seconds() * PER_SECOND)] ?? 0)),
+      level: () => (over ? 0 : this.levelAt(seconds())),
       seconds,
       over: () => over,
       done,

@@ -5,7 +5,9 @@ import { toWords } from '../../shared/words.ts'
 import { loadClip, type Loaded } from '../sound.ts'
 import { fill, useText } from '../text/index.tsx'
 import { Icon } from '../ui/icons.tsx'
-import type { About, Box } from './draft.ts'
+import type { Scene } from '../film/film.ts'
+import { KeepFilm } from '../film/KeepFilm.tsx'
+import { drawingOf, type About, type Box } from './draft.ts'
 import { differs } from './HearStep.tsx'
 import { LinkForm } from './LinkForm.tsx'
 
@@ -78,9 +80,22 @@ export function GrownUp({ boxes, lang, about, play, onAbout, onChange, onFix }: 
         </ol>
       </section>
       <LinkForm boxes={boxes} lang={lang} about={about} onAbout={onAbout} />
+      <section>
+        <KeepFilm key={boxes.map((b) => `${b.plays}${b.take?.sig ?? ''}`).join()} scenes={() => scenesOf(boxes)} names={about.names} />
+      </section>
     </div>
   )
 }
+
+const scenesOf = (boxes: Box[]): Promise<Scene[]> =>
+  Promise.all(boxes.map(async (b) => {
+    const performed = b.plays === 'performed' && b.take
+    const clip = performed ? performed.clip : b.plays === 'own' ? b.own : null
+    return {
+      drawing: drawingOf(b), mouth: b.mouth, face: performed ? performed.face : null,
+      line: performed ? performed.line : clip ? b.line : undefined, beats: performed ? performed.beats : undefined, clip: clip && (await loadClip(clip)),
+    }
+  }))
 
 /** What was meant and what the voice said, side by side. */
 function Words({ box, lang }: { box: Box; lang: Lang }): ReactNode {

@@ -3,6 +3,8 @@ import { LANGUAGES, webLang } from '../../shared/languages.ts'
 import { bothNames, namesIn, nameTag, type Names } from '../../shared/names.ts'
 import type { Carried, Face, HiddenBox, StoredBox, View } from '../../shared/types.ts'
 import { api, ApiFail } from '../api.ts'
+import type { Scene } from '../film/film.ts'
+import { KeepFilm } from '../film/KeepFilm.tsx'
 import { forgetComic, hersIsShown, keepReads, mineOf, readsIn, showHers } from '../keep.ts'
 import { Bench } from '../make/Bench.tsx'
 import { clearFour, drawingOf, emptyBox, loadFour, saveFour, type Box } from '../make/draft.ts'
@@ -73,6 +75,13 @@ function NoComic({ fail, onAgain }: { fail: ApiFail; onAgain(): void }) {
 
 const Who = ({ names }: { names: Names | undefined }) => (names ? <p className="names">{bothNames(names)}</p> : null)
 
+/** What the film shows: only boxes whose answer this reader has already seen. */
+const scenesOf = (boxes: HiddenBox[]) => (): Promise<Scene[]> =>
+  Promise.all(boxes.map(async (b) => ({
+    drawing: b.drawing, mouth: b.mouth, face: b.truth?.meant ?? null, heard: b.guess?.face,
+    line: b.truth?.line ?? b.caption?.line, beats: b.truth?.beats, clip: b.clip && (await loadClip(b.clip)),
+  })))
+
 // ---------- the one who guesses ----------
 
 function Guest({ id, view, names, reload }: { id: string; view: View; names: Names | undefined; reload(): Promise<void> }) {
@@ -126,6 +135,7 @@ function Guest({ id, view, names, reload }: { id: string; view: View; names: Nam
             <Ask of="sent" />
             {asked.length > 0 && <p className="big">{fill(t.score, { n: right, of: asked.length })}</p>}
             <a className="button" href={`/make?lang=${view.elderLang}&to=${view.childLang}${view.back ? '' : '&by=elder'}${names ? nameTag({ from: names.to, to: names.from }) : ''}`}>{t.makeBack}</a>
+            {view.four && <KeepFilm scenes={scenesOf(view.boxes)} names={names} />}
           </section>
         )}
       </main>
@@ -249,7 +259,7 @@ function Maker({ id, ownerKey, view, names, reload, switcher }: MakerProps) {
   return (
     <div className="page">
       <header className="top"><Brand /><div className="speaks">{switcher}</div></header>
-      <main className="whole">
+      <main className="whole finished">
         <Who names={names} />
         <h1>{four ? t.fourHere : guessed.length === 0 ? t.waiting : all ? t.allGuessed : t.guessing}</h1>
         {four && !seen ? (
@@ -271,6 +281,12 @@ function Maker({ id, ownerKey, view, names, reload, switcher }: MakerProps) {
             </figure>
           ))}
         </div>
+        {all && (!four || seen) && (
+          <>
+            <KeepFilm key={view.version} scenes={scenesOf(view.boxes)} names={names} />
+            <button type="button" className="quiet" onClick={() => print()}><Icon name="print" /> {t.printIt}</button>
+          </>
+        )}
         <div className="row">
           <a className="quiet" target="_blank" rel="noreferrer" href={`/c/${id}?as=guest${nameTag(names)}`}>{t.openTheirs}</a>
           {sure ? (

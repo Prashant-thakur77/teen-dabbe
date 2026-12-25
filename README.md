@@ -49,7 +49,8 @@ So the child's page and the grandparent's page both come in eleven languages, an
 4. The finished performance is listened to and compared with her line, word by word. A word off means one more take. If it is still off, the box says so.
 5. A grown-up checks the words, picks a language and makes the link. Each line is carried across, and a guard asks if the translation adds or loses anything. In doubt he hears her own language, with a label. The names they call each other can go on the page too. They travel in the part of the link after `#`, which a browser never sends to a website, so we never get them.
 6. He guesses before he sees any face. The server holds the answer until then.
-7. The comic deletes itself after 1, 7 or 30 days.
+7. When the guesses are in, the comic can be kept: as a film that their phone makes by itself, or on paper. The film is never uploaded.
+8. The comic deletes itself after 1, 7 or 30 days.
 
 ## Where Sarvam does the work
 
