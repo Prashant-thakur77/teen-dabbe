@@ -55,6 +55,11 @@ export class ComicRoom extends DurableObject<Env> {
     return (await this.ctx.storage.get<Comic>('comic'))!.childLang
   }
 
+  /** For the picture and words above the link. Nothing once the comic has ended. */
+  async guestLang(): Promise<Lang | null> {
+    return (await this.ctx.storage.get<Comic>('comic'))?.elderLang ?? null
+  }
+
   /** Boxes 1 to 3 are for him to guess, box 4 for her. The first guess stands. */
   async guess(n: number, face: Face, key: string | null) {
     const owner = await this.isOwner(key)

@@ -16,6 +16,7 @@ import { kaanListens } from './kaan.ts'
 import { explain, latestIsOpen, natakPerforms, type Stage } from './natak.ts'
 import { munshiReads } from './munshi.ts'
 import { fitForChildren } from './pehredaar.ts'
+import { previewFor } from './preview.ts'
 import { replay } from './replay.ts'
 import { asCsv, reportRows } from './report.ts'
 import { sampleBoxes } from './sample-comic.ts'
@@ -411,7 +412,9 @@ app.all('/api/*', () => {
 
 app.get('/c/:id', async (c) => {
   const page = await c.env.ASSETS!.fetch(new URL('/', c.req.url).toString())
-  const html = forHim(await page.text())
+  const id = c.req.param('id')
+  const lang = /^[\w-]{22}$/.test(id) ? await room(c.env, id).guestLang() : null
+  const html = previewFor(await page.text(), lang ?? 'en-IN', new URL(c.req.url).origin)
   const res = new Response(html, page)
   for (const [name, value] of Object.entries(PAGE_HEADERS)) res.headers.set(name, value)
   // The development server adds scripts of its own to the page, which the policy would block.
@@ -420,11 +423,5 @@ app.get('/c/:id', async (c) => {
   res.headers.set('Cache-Control', 'no-store')
   return res
 })
-
-/** What a chat app shows above a private link. It names nobody and gives nothing away. */
-const forHim = (html: string): string =>
-  html
-    .replace(/(<meta property="og:title" content=")[^"]*/, '$1A small comic for you')
-    .replace(/(<meta (?:property="og:description"|name="description") content=")[^"]*/g, '$1Three boxes that talk. The fourth one is yours to draw.')
 
 export default app

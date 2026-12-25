@@ -1,3 +1,5 @@
+import { en } from '../../src/text/en.ts'
+import { ta } from '../../src/text/ta.ts'
 import { createExecutionContext, env } from 'cloudflare:test'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { HOME } from '../../shared/lines.ts'
@@ -50,13 +52,19 @@ describe('the sample comic', () => {
     const res = await call('POST', '/api/comic/sample', { to: 'en-IN' }, undefined, none)
     expect(await res.json()).toMatchObject({ error: { code: 'voice_off' } })
   })
-  it('shows a chat app a line that gives nothing away', async () => {
-    const html = '<title>x</title><meta name="description" content="a"><meta property="og:title" content="Teen Dabbe: b" /><meta property="og:description" content="Mithi" />'
+  it('greets in the language of the one who gets the link, and gives nothing away', async () => {
+    const html = '<title>x</title><meta name="description" content="a"><meta property="og:title" content="Teen Dabbe: b" /><meta property="og:description" content="Mithi" /><meta property="og:image" content="https://x.test/share.png" /><meta property="og:image:alt" content="the king" />'
     const page = { ASSETS: { fetch: async () => new Response(html, { headers: { 'content-type': 'text/html' } }) } }
-    const res = await call('GET', '/c/aaaaaaaaaaaaaaaaaaaaaa', undefined, undefined, page)
+    const { id } = (await (await call('POST', '/api/comic/sample', { to: 'ta-IN' })).json()) as { id: string }
+    const res = await call('GET', `/c/${id}`, undefined, undefined, page)
     const sent = await res.text()
-    expect(sent).toContain('<meta property="og:title" content="A small comic for you" />')
-    expect(sent).not.toContain('Mithi')
+    expect(sent).toContain(`<meta property="og:title" content="${ta.hello}" />`)
+    expect(sent).toContain(`<meta property="og:description" content="${ta.which}" />`)
+    expect(sent).toMatch(/og:image" content="https?:\/\/[^"]+\/share-comic\.png"/)
+    expect(sent).not.toMatch(/Mithi|king/)
     expect(res.headers.get('x-robots-tag')).toBe('noindex')
+
+    const unknown = await (await call('GET', '/c/aaaaaaaaaaaaaaaaaaaaaa', undefined, undefined, page)).text()
+    expect(unknown).toContain(`content="${en.hello}"`)
   })
 })
