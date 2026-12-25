@@ -4,20 +4,73 @@ import { LANGS, type Drawing, type Lang } from '../../shared/types.ts'
 import { Bench } from '../make/Bench.tsx'
 import { clearDraft, drawingOf, emptyBox, hasInk, loadDraft, saveDraft, type Box } from '../make/draft.ts'
 import { GrownUp } from '../make/GrownUp.tsx'
+import { hersIsShown, showHers } from '../keep.ts'
+import { useOnlyTab } from '../onlyTab.ts'
 import { hush, loadClip, type Loaded } from '../sound.ts'
 import { Performer } from '../stage/Performer.tsx'
+import { fill, InLanguage, useText } from '../text/index.tsx'
 import { Brand, Foot } from '../ui/Foot.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { usePlayer } from '../usePlayer.ts'
 
-const TITLES = ['Draw the first bit.', 'Then what happens?', 'And how does it end?']
-
+/** The page speaks English or her language. A grown-up picks with one button, and a phone set to her language starts in it. */
 export function Make() {
+  const [lang, setLang] = useState<Lang>(() => loadDraft().lang)
+  const [hers, setHers] = useState(() => hersIsShown(lang))
+  const { mine, takeOver } = useOnlyTab()
+  if (mine === null) return null
+  return (
+    <InLanguage lang={hers ? lang : 'en-IN'}>
+      <div className="page make">
+        <header className="top">
+          <Brand />
+          <Speaks lang={lang} hers={hers} onLang={setLang} onHers={(yes) => { setHers(yes); showHers(yes) }} />
+        </header>
+        {mine ? <Maker lang={lang} /> : <Elsewhere onHere={takeOver} />}
+        <Foot />
+      </div>
+    </InLanguage>
+  )
+}
+
+type SpeaksProps = { lang: Lang; hers: boolean; onLang(l: Lang): void; onHers(yes: boolean): void }
+
+function Speaks({ lang, hers, onLang, onHers }: SpeaksProps) {
+  const t = useText()
+  return (
+    <div className="speaks">
+      {lang !== 'en-IN' && (
+        <button type="button" className="quiet" lang={hers ? 'en' : webLang(lang)} onClick={() => onHers(!hers)}>
+          <span className="unseen" lang="en">Show this page in </span>{hers ? 'English' : LANGUAGES[lang].own}
+        </button>
+      )}
+      <label>
+        <span>{t.sheSpeaks}</span>
+        <select value={lang} onChange={(e) => onLang(e.target.value as Lang)}>
+          {LANGS.map((l) => <option key={l} value={l} lang={webLang(l)}>{LANGUAGES[l].own}</option>)}
+        </select>
+      </label>
+    </div>
+  )
+}
+
+function Elsewhere({ onHere }: { onHere(): void }) {
+  const t = useText()
+  return (
+    <main className="plain">
+      <h1>{t.otherTab}</h1>
+      <button type="button" className="button" onClick={onHere}>{t.useHere}</button>
+    </main>
+  )
+}
+
+function Maker({ lang }: { lang: Lang }) {
+  const t = useText()
   const [draft] = useState(loadDraft)
-  const [lang, setLang] = useState<Lang>(draft.lang)
   const [boxes, setBoxes] = useState<Box[]>(draft.boxes)
   const [at, setAt] = useState(draft.at)
   const box = boxes[at] ?? null
+  const titles = [t.first, t.then, t.last]
 
   useEffect(() => saveDraft({ lang, boxes, at }), [lang, boxes, at])
 
@@ -29,68 +82,60 @@ export function Make() {
     hush()
     setAt(n)
   }
+  const goNext = () => {
+    // The next bare box starts with the voice of this one.
+    if (box && boxes[at + 1] && !hasInk(boxes[at + 1]!)) change({ voice: box.voice }, at + 1)
+    goTo(at + 1)
+  }
 
   return (
-    <div className="page make">
-      <header className="top">
-        <Brand />
-        <label className="speaks">
-          <span>She speaks</span>
-          <select value={lang} onChange={(e) => setLang(e.target.value as Lang)} disabled={boxes.some((b) => b.take)}>
-            {LANGS.map((l) => <option key={l} value={l} lang={webLang(l)}>{LANGUAGES[l].own}</option>)}
-          </select>
-        </label>
-      </header>
+    <main>
+      <ol className="tiles small" aria-label={t.threeBoxes}>
+        {boxes.map((b, i) => (
+          <li key={i} className={i === at ? 'on' : b.step === 'done' ? 'done' : ''}>
+            <button type="button" className="tile" aria-label={fill(t.box, { n: i + 1 })} aria-current={i === at} disabled={i > at && !hasInk(b) && boxes[i - 1]?.step !== 'done'} onClick={() => goTo(i)}>
+              {hasInk(b) ? <Still {...drawingOf(b)} /> : <b>{i + 1}</b>}
+            </button>
+          </li>
+        ))}
+      </ol>
 
-      <main>
-        <ol className="tiles small" aria-label="Your three boxes">
-          {boxes.map((b, i) => (
-            <li key={i} className={i === at ? 'on' : b.step === 'done' ? 'done' : ''}>
-              <button type="button" className="tile" aria-label={`Box ${i + 1}`} aria-current={i === at} disabled={i > at && !hasInk(b) && boxes[i - 1]?.step !== 'done'} onClick={() => goTo(i)}>
-                {hasInk(b) ? <Still {...drawingOf(b)} /> : <b>{i + 1}</b>}
-              </button>
-            </li>
-          ))}
-        </ol>
-
-        {box ? (
-          <Bench
-            key={at}
-            box={box}
-            lang={lang}
-            title={TITLES[at]!}
-            under="Any scribble will do. She holds the crayon."
-            next={at === 2 ? 'See the comic' : 'Next box'}
-            boardLabel={`Paper for box ${at + 1}. ${box.strokes.length} crayon lines.`}
-            onChange={change}
-            onNext={() => goTo(at + 1)}
-            finished={
-              <>
-                <h1 id="step">Box {at + 1} is ready.</h1>
-                <div className="row">
-                  <button type="button" className="button" onClick={() => { const open = boxes.findIndex((b) => b.step !== 'done'); goTo(open < 0 ? 3 : open) }}>Go on <Icon name="next" /></button>
-                  <button type="button" className="quiet" onClick={() => change({ step: box.plays === 'silent' ? 'touch' : 'hear' })}>Open this box again</button>
-                </div>
-              </>
-            }
-          />
-        ) : (
-          <Whole
-            boxes={boxes}
-            lang={lang}
-            onChange={change}
-            onOpen={goTo}
-            onAgain={() => {
-              clearDraft()
-              setBoxes([emptyBox(), emptyBox(), emptyBox()])
-              goTo(0)
-            }}
-          />
-        )}
-        {boxes.every((b) => !hasInk(b)) && <p className="other-way">She likes real crayons better? <a href="/paper">Print a sheet and take a photo of it.</a></p>}
-      </main>
-      <Foot />
-    </div>
+      {box ? (
+        <Bench
+          key={at}
+          box={box}
+          lang={lang}
+          title={titles[at]!}
+          under={t.sheHolds}
+          next={at === 2 ? t.seeComic : t.nextBox}
+          boardLabel={`${fill(t.box, { n: at + 1 })}. ${t.crayons}: ${box.strokes.length}`}
+          onChange={change}
+          onNext={goNext}
+          finished={
+            <>
+              <h1 id="step">{fill(t.boxReady, { n: at + 1 })}</h1>
+              <div className="row">
+                <button type="button" className="button" onClick={() => { const open = boxes.findIndex((b) => b.step !== 'done'); goTo(open < 0 ? 3 : open) }}>{t.goOn} <Icon name="next" /></button>
+                <button type="button" className="quiet" onClick={() => change({ step: box.plays === 'silent' ? 'touch' : 'hear' })}>{t.openAgain}</button>
+              </div>
+            </>
+          }
+        />
+      ) : (
+        <Whole
+          boxes={boxes}
+          lang={lang}
+          onChange={change}
+          onOpen={goTo}
+          onAgain={() => {
+            clearDraft()
+            setBoxes([emptyBox(), emptyBox(), emptyBox()])
+            goTo(0)
+          }}
+        />
+      )}
+      {boxes.every((b) => !hasInk(b)) && <p className="other-way">{t.realCrayons} <a href="/paper">{t.printSheet}</a></p>}
+    </main>
   )
 }
 
@@ -103,6 +148,7 @@ type WholeProps = { boxes: Box[]; lang: Lang; onChange(p: Partial<Box>, n: numbe
 
 /** The finished comic. Each box waits for the one before it. */
 function Whole({ boxes, lang, onChange, onOpen, onAgain }: WholeProps) {
+  const t = useText()
   const { playing, play, stop } = usePlayer()
   const [now, setNow] = useState<number | null>(null)
   const running = useRef(0)
@@ -124,22 +170,22 @@ function Whole({ boxes, lang, onChange, onOpen, onAgain }: WholeProps) {
 
   return (
     <section className="whole" aria-labelledby="whole">
-      <h1 id="whole">Three boxes. Your comic.</h1>
+      <h1 id="whole">{t.threeBoxes}</h1>
       <div className="strip">
         {boxes.map((b, i) => (
-          <button key={i} type="button" className={`paper${now === i ? ' speaking' : ''}`} aria-label={`Play box ${i + 1}`} onClick={() => void show(i, true)}>
+          <button key={i} type="button" className={`paper${now === i ? ' speaking' : ''}`} aria-label={`${t.again}: ${fill(t.box, { n: i + 1 })}`} onClick={() => void show(i, true)}>
             <Performer drawing={drawings[i]!} {...(b.mouth ? { mouth: b.mouth } : {})} face={b.face} playing={now === i ? playing : null} />
           </button>
         ))}
       </div>
       <div className="row">
         {now === null ? (
-          <button type="button" className="button" onClick={() => void show()}><Icon name="play" /> Play it all</button>
+          <button type="button" className="button" onClick={() => void show()}><Icon name="play" /> {t.playAll}</button>
         ) : (
-          <button type="button" className="button" onClick={() => { running.current++; stop(); setNow(null) }}><Icon name="stop" /> Stop</button>
+          <button type="button" className="button" onClick={() => { running.current++; stop(); setNow(null) }}><Icon name="stop" /> {t.stop}</button>
         )}
-        <button type="button" className="quiet" onClick={() => onOpen(0)}>Change a box</button>
-        <button type="button" className="quiet" onClick={onAgain}><Icon name="bin" /> Start a new comic</button>
+        <button type="button" className="quiet" onClick={() => onOpen(0)}>{t.changeBox}</button>
+        <button type="button" className="quiet" onClick={onAgain}><Icon name="bin" /> {t.startNew}</button>
       </div>
       <GrownUp boxes={boxes} lang={lang} play={play} onChange={onChange} onFix={(n) => { onChange({ step: 'say' }, n); onOpen(n) }} />
     </section>

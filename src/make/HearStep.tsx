@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { webLang } from '../../shared/languages.ts'
-import type { Lang, Take, VoiceId } from '../../shared/types.ts'
+import type { Lang, Take } from '../../shared/types.ts'
 import type { MissRow } from '../../shared/evidence.ts'
 import { api, ApiFail } from '../api.ts'
 import { sharesCounts } from '../keep.ts'
@@ -11,7 +11,7 @@ import { Curtain } from '../ui/Curtain.tsx'
 import { Icon } from '../ui/icons.tsx'
 import type { usePlayer } from '../usePlayer.ts'
 import type { Box } from './draft.ts'
-import { CAST_NAMES } from './TouchStep.tsx'
+import { nameOf } from './TouchStep.tsx'
 
 const MOST_TRIES = 3
 
@@ -32,6 +32,8 @@ export function HearStep({ box, next, lang, player, onWaiting, onChange, onNext 
   const [slow, setSlow] = useState<0 | 1 | 2>(0)
   const [fail, setFail] = useState<ApiFail | null>(null)
   const [wrong, setWrong] = useState(false)
+  /** The last try lost a word that the one before it had, so that one stays. */
+  const [earlier, setEarlier] = useState(false)
   const call = useRef<AbortController | null>(null)
   const { play } = player
 
@@ -48,10 +50,12 @@ export function HearStep({ box, next, lang, player, onWaiting, onChange, onNext 
     onWaiting(true)
     try {
       const { take, trace } = await api.perform({ line: box.line, lang, face: box.face, voice: box.voice }, engine, mine.signal)
-      const sound = await loadClip(take.clip)
+      const kept = better(box.take, take)
+      const sound = await loadClip(kept.clip)
       if (mine.signal.aborted) return
       onWaiting(false)
-      onChange({ take: better(box.take, take), trace, tries, plays: 'performed' })
+      setEarlier(kept !== take)
+      onChange({ take: kept, trace, tries, plays: 'performed' })
       setBusy(false)
       void play(sound)
     } catch (e) {
@@ -84,7 +88,7 @@ export function HearStep({ box, next, lang, player, onWaiting, onChange, onNext 
     api.miss({ kind, face, lang, voice, arm, take: box.tries + 1, missing: check.missing.length, added: check.added.length }).catch(() => {})
   }
 
-  const name = CAST_NAMES[box.voice as VoiceId]
+  const name = nameOf(box.voice, t)
   if (busy) {
     return (
       <div role="status">
@@ -127,6 +131,7 @@ export function HearStep({ box, next, lang, player, onWaiting, onChange, onNext 
         <p lang={webLang(lang)}>{box.line}</p>
         <p className="second">{t.faces[box.face!]}{box.take.arm === 'plain-mood' ? `. ${t.plainToday}` : ''}</p>
       </blockquote>
+      {earlier && <p className="hint" role="status">{t.keptEarlier}</p>}
       {!check.clean && <p className="hint">{differs(box.take, t)}</p>}
       <div className="row">
         <button type="button" className="button" onClick={onNext}>{next} <Icon name="next" /></button>

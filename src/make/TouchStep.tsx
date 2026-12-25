@@ -1,11 +1,14 @@
 import { VOICES, type VoiceId } from '../../shared/types.ts'
 import { clip, hasClip } from '../clips.ts'
 import type { Loaded } from '../sound.ts'
+import { en, type Text } from '../text/en.ts'
 import { useText } from '../text/index.tsx'
 import { Icon } from '../ui/icons.tsx'
 import type { Box } from './draft.ts'
 
-export const CAST_NAMES: Record<VoiceId, string> = { raja: 'Raja', billi: 'Billi', dost: 'Dost', daadi: 'Daadi' }
+const CAST_NAMES: Record<VoiceId, string> = { raja: 'Raja', billi: 'Billi', dost: 'Dost', daadi: 'Daadi' }
+/** On other pages a voice is called by what it sounds like, in the letters of that page. */
+export const nameOf = (v: VoiceId, t: Text): string => (t === en ? CAST_NAMES[v] : t.voices[v])
 
 type Props = { box: Box; onVoice(v: VoiceId): void; play(s: Promise<Loaded>): Promise<boolean>; onBack(): void; onSilent(): void; onDone(): void }
 
@@ -38,8 +41,8 @@ export function TouchStep({ box, onVoice, play, onBack, onSilent, onDone }: Prop
               if (hasClip(`v-${v}`)) play(clip(`v-${v}`)).catch(() => {})
             }}
           >
-            <b>{CAST_NAMES[v]}</b>
-            <span>{t.voices[v]}</span>
+            <b>{nameOf(v, t)}</b>
+            {t === en && <span>{t.voices[v]}</span>}
           </button>
         ))}
       </div>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { webLang } from '../../shared/languages.ts'
+import { langOf, webLang } from '../../shared/languages.ts'
 import { LIMITS, type Lang } from '../../shared/types.ts'
 import { api, ApiFail, type Heard } from '../api.ts'
 import { loadClip, record, wake, type Loaded, type Recorder, type Recording } from '../sound.ts'
@@ -85,30 +85,30 @@ export function SayStep({ box, lang, adult = false, play, stop, onChange }: Prop
     }
   }
 
-  const use = (line: string, spoken: boolean) => onChange({ line, spoken, own: spoken ? (tape?.clip ?? box.own) : null, take: null, step: 'face', plays: 'performed' })
+  const use = (line: string, spoken: boolean) => onChange({ line, lang: langOf(line, lang), spoken, own: spoken ? (tape?.clip ?? box.own) : null, take: null, step: 'face', plays: 'performed' })
 
   if (mode === 'whose') {
     return (
       <>
-        <h1 id="step">Whose voice is this?</h1>
+        <h1 id="step">{t.whose}</h1>
         <div className="row">
-          <button type="button" className="button" onClick={() => { speaker = { whose: 'grown-up', code: '' }; void start() }}>A grown-up's</button>
-          <button type="button" className="button" onClick={() => setMode('code')}>A child's</button>
+          <button type="button" className="button" onClick={() => { speaker = { whose: 'grown-up', code: '' }; void start() }}>{t.grownUps}</button>
+          <button type="button" className="button" onClick={() => setMode('code')}>{t.childs}</button>
         </div>
-        <p className="hint">The recording goes to Sarvam to be written down. We do not keep it.</p>
+        <p className="hint">{t.notKept}</p>
       </>
     )
   }
   if (mode === 'code') {
     return (
       <form onSubmit={(e) => { e.preventDefault(); speaker = { whose: 'child', code: code.trim() }; void start() }}>
-        <h1 id="step">Say her line for her.</h1>
-        <p className="big">Say it just as she said it. A child's own voice needs a code that we give to a family after a parent has signed.</p>
+        <h1 id="step">{t.sayForHer}</h1>
+        <p className="big">{t.justAsShe}</p>
         <div className="row">
-          <button type="button" className="button" onClick={() => { speaker = { whose: 'grown-up', code: '' }; void start() }}><Icon name="mic" /> I will say it</button>
+          <button type="button" className="button" onClick={() => { speaker = { whose: 'grown-up', code: '' }; void start() }}><Icon name="mic" /> {t.iSay}</button>
         </div>
-        <label className="field"><span>We have a family code</span><input value={code} onChange={(e) => setCode(e.target.value)} autoComplete="off" /></label>
-        <button type="submit" className="quiet" disabled={!code.trim()}>Use the code</button>
+        <label className="field"><span>{t.haveCode}</span><input value={code} onChange={(e) => setCode(e.target.value)} autoComplete="off" /></label>
+        <button type="submit" className="quiet" disabled={!code.trim()}>{t.useCode}</button>
       </form>
     )
   }
@@ -147,7 +147,7 @@ export function SayStep({ box, lang, adult = false, play, stop, onChange }: Prop
           <button type="button" className="quiet" onClick={() => setMode('type')}>{t.fix}</button>
           {tape && <button type="button" className="quiet" onClick={() => void play(loadClip(tape.clip))}><Icon name="play" /> {t.hearTape}</button>}
           {tape && !heard.sure && (
-            <button type="button" className="quiet" onClick={() => onChange({ line: heard.line, spoken: true, own: tape.clip, take: null, plays: 'own', step: 'hear', face: null })}>{t.useTape}</button>
+            <button type="button" className="quiet" onClick={() => onChange({ line: heard.line, lang: langOf(heard.line, lang), spoken: true, own: tape.clip, take: null, plays: 'own', step: 'hear', face: null })}>{t.useTape}</button>
           )}
         </div>
       </>

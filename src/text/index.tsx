@@ -21,6 +21,9 @@ const PACKS: Record<Lang, () => Promise<Pack>> = {
   'od-IN': async () => (await import('@fontsource-variable/baloo-bhaina-2'), { text: (await import('./od.ts')).od, font: 'Baloo Bhaina 2 Variable' }),
 }
 
+/** The words of one language, for a message to someone who reads it. */
+export const textIn = (lang: Lang): Promise<Text> => PACKS[lang]().then((p) => p.text, () => en)
+
 const Words = createContext<Text>(en)
 export const useText = (): Text => useContext(Words)
 

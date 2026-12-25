@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { en } from '../../src/text/en.ts'
 import { claims, DOCUMENTS, fill, withoutFigures } from '../../shared/claims.ts'
 
 const root = new URL('../../', import.meta.url)
@@ -34,5 +35,24 @@ describe('the words we use', () => {
       [...read(f).matchAll(/\]\((?!https?:)([^)#]+)/g)].map((m) => new URL(m[1]!, new URL(f, root))).filter((u) => !existsSync(u)).map((u) => `${f}: ${u.pathname}`),
     )
     expect(broken).toEqual([])
+  })
+})
+
+/** Flesch-Kincaid grade: the school year that can read it. Letters are counted, so it is close, not exact. */
+function grade(text: string): number {
+  const sentences = text.split(/[.!?:]+(?=\s|$)|\n+/).filter((s) => /[a-z]{2}/i.test(s)).length
+  const words = text.match(/[a-z']+/gi) ?? []
+  const syllables = words.reduce((sum, w) => sum + Math.max(1, (w.toLowerCase().replace(/(?:[^laeiouy]es|[^t]ed|[^l]e)$/, '').match(/[aeiouy]{1,2}/g) ?? []).length), 0)
+  return 0.39 * (words.length / sentences) + 11.8 * (syllables / words.length) - 15.59
+}
+const prose = (md: string) => md.replace(/```[\s\S]*?```/g, '').replace(/^\|.*$/gm, '').replace(/`[^`]*`/g, 'it').replace(/\]\([^)]*\)/g, ']').replace(/[#*[\]>]/g, '')
+
+describe('reading level', () => {
+  it.each(['README.md', 'docs/EVAL.md', 'kit/README.md'])('%s can be read in school year 8', (file) => {
+    expect(grade(prose(read(file)))).toBeLessThanOrEqual(8)
+  })
+  it('the words on the bench can be read in school year 5', () => {
+    const lines = Object.values(en).flatMap((v) => (typeof v === 'string' ? [v.replace(/\{\w+\}/g, 'Raja')] : Object.values(v)))
+    expect(grade(lines.join('\n'))).toBeLessThanOrEqual(5)
   })
 })

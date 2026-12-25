@@ -24,3 +24,20 @@ export const LANGUAGES: Record<Lang, Language> = {
 
 /** Sarvam writes Odia as `od`. Browsers and screen readers know it as `or`. */
 export const webLang = (l: Lang): string => (l === 'od-IN' ? 'or-IN' : l)
+
+const LETTERS: [RegExp, Lang][] = [
+  [/\p{Script=Devanagari}/gu, 'hi-IN'], [/\p{Script=Bengali}/gu, 'bn-IN'], [/\p{Script=Gujarati}/gu, 'gu-IN'], [/\p{Script=Kannada}/gu, 'kn-IN'],
+  [/\p{Script=Malayalam}/gu, 'ml-IN'], [/\p{Script=Oriya}/gu, 'od-IN'], [/\p{Script=Gurmukhi}/gu, 'pa-IN'], [/\p{Script=Tamil}/gu, 'ta-IN'], [/\p{Script=Telugu}/gu, 'te-IN'],
+]
+
+/**
+ * The language a line is in. Its letters win over the picked language, so a Hindi line is never
+ * spoken as Tamil. Latin letters may stand for any of them, and then the picked one holds.
+ */
+export function langOf(line: string, picked: Lang): Lang {
+  const [most] = LETTERS.map(([script, lang]) => ({ lang, n: line.match(script)?.length ?? 0 })).sort((a, b) => b.n - a.n)
+  const latin = line.match(/\p{Script=Latin}/gu)?.length ?? 0
+  if (!most || most.n === 0 || (picked === 'en-IN' && latin > most.n)) return picked
+  // Marathi is written with the letters of Hindi.
+  return most.lang === 'hi-IN' && picked === 'mr-IN' ? picked : most.lang
+}

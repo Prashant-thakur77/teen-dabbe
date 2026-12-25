@@ -1,21 +1,23 @@
 import { expect, test } from '@playwright/test'
-import { drawMan, makeBox, noAxeErrors, open, touchMouth } from './help.ts'
+import { drawMan, makeBox, pageIsFine, open, touchMouth } from './help.ts'
+import { hi } from '../../src/text/hi.ts'
+import { ta } from '../../src/text/ta.ts'
 
 test('draw, touch, type, pick a face, hear it, and make a comic', async ({ page }) => {
   const { sounds } = await open(page, '/make')
-  await noAxeErrors(page)
+  await pageIsFine(page)
   const story = [['राजा आ गया', 'Angry'], ['आम यहाँ है', 'Whispering'], ['सब लोग बाहर हैं', 'Laughing']] as const
   for (const [line, face] of story) {
     const before = await sounds()
     await makeBox(page, line, face)
     await expect.poll(sounds).toBeGreaterThan(before)
-    await noAxeErrors(page)
+    await pageIsFine(page)
     await page.getByRole('button', { name: /Next box|See the comic/ }).click()
   }
   await expect(page.getByRole('heading', { name: 'Three boxes. Your comic.' })).toBeVisible()
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Three boxes. Your comic.' })).toBeVisible()
-  await noAxeErrors(page)
+  await pageIsFine(page)
 })
 
 test('a grown-up says the line', async ({ page }) => {
@@ -65,9 +67,88 @@ test('a touch on bare paper asks again, and a box can be silent', async ({ page 
 test('undo and clear', async ({ page }) => {
   await open(page, '/make')
   await drawMan(page)
-  await expect(page.getByLabel('Paper for box 1. 5 crayon lines.')).toBeVisible()
+  await expect(page.getByLabel('Box 1. Crayons: 5')).toBeVisible()
   await page.getByRole('button', { name: 'Undo' }).click()
-  await expect(page.getByLabel('Paper for box 1. 4 crayon lines.')).toBeVisible()
+  await expect(page.getByLabel('Box 1. Crayons: 4')).toBeVisible()
   await page.getByRole('button', { name: 'Clear this box' }).click()
   await expect(page.getByRole('button', { name: 'Done drawing' })).toBeDisabled()
+})
+
+test('the whole page can be in her language', async ({ page }) => {
+  await open(page, '/make')
+  await page.getByRole('button', { name: /Show this page in/ }).click()
+  await expect(page.getByRole('heading', { name: hi.first })).toBeVisible()
+  await pageIsFine(page)
+  await page.reload()
+  await expect(page.getByRole('heading', { name: hi.first })).toBeVisible()
+  await page.getByRole('combobox').selectOption('ta-IN')
+  await expect(page.getByRole('heading', { name: ta.first })).toBeVisible()
+  await pageIsFine(page)
+  await page.getByRole('button', { name: `${ta.borrow} 1` }).click()
+  await expect(page.getByRole('button', { name: ta.voices.raja })).toBeVisible()
+  await pageIsFine(page)
+})
+
+test('with the keyboard alone, a ready drawing speaks', async ({ page }) => {
+  await open(page, '/make')
+  await page.getByRole('button', { name: 'Use a ready drawing 2' }).press('Enter')
+  await page.getByRole('button', { name: 'This one' }).press('Enter')
+  await page.getByRole('button', { name: 'Type it' }).press('Enter')
+  await page.keyboard.type('आम यहाँ है')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { name: 'Which face?' })).toBeVisible()
+  await page.keyboard.press('4')
+  await expect(page.getByRole('heading', { name: 'Raja said it.' })).toBeVisible()
+})
+
+test('a line keeps its language when another one is picked later', async ({ page }) => {
+  const asked: { line: string; lang: string }[] = []
+  page.on('request', (r) => r.url().endsWith('/api/perform') && asked.push(r.postDataJSON() as (typeof asked)[number]))
+  await open(page, '/make')
+  await page.getByRole('button', { name: 'Use a ready drawing 1' }).click()
+  await page.getByRole('button', { name: 'This one' }).click()
+  await page.getByRole('button', { name: 'Type it' }).click()
+  await page.getByLabel('The words').fill('राजा आ गया')
+  await page.getByRole('button', { name: 'These words' }).click()
+  await page.getByRole('combobox').selectOption('ta-IN')
+  await page.getByRole('button', { name: /Angry/ }).click()
+  await expect(page.getByRole('heading', { name: 'Raja said it.' })).toBeVisible()
+  expect(asked.map((a) => a.lang)).toEqual(['hi-IN'])
+})
+
+test('a second tab does not write over the first', async ({ page, context }) => {
+  await open(page, '/make')
+  await page.getByRole('button', { name: 'Use a ready drawing 1' }).click()
+  const second = await context.newPage()
+  await second.goto('/make')
+  await expect(second.getByRole('heading', { name: 'This comic is open in another tab.' })).toBeVisible()
+  await second.getByRole('button', { name: 'Go on here' }).click()
+  // The drawing from the first tab is here, and the first tab has let go.
+  await expect(second.getByRole('heading', { name: 'What voice?' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'This comic is open in another tab.' })).toBeVisible()
+  await second.close()
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'What voice?' })).toBeVisible()
+})
+
+test('when a second try loses a word, the first one stays and the page says so', async ({ page }) => {
+  let n = 0
+  await page.route('**/api/perform', async (r) => {
+    const reply = await r.fetch()
+    const body = (await reply.json()) as { take: { check: { missing: string[]; clean: boolean } } }
+    if (n++ === 1) body.take.check = { ...body.take.check, missing: ['राजा'], clean: false }
+    await r.fulfill({ response: reply, json: body })
+  })
+  await open(page, '/make')
+  await makeBox(page, 'राजा आ गया', 'Angry')
+  await page.getByRole('button', { name: 'Not like that' }).click()
+  await page.getByRole('button', { name: 'Wrong feeling' }).click()
+  await expect(page.getByText('That try lost a word, so the earlier one stays.')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Raja said it.' })).toBeVisible()
+})
+
+test('a pass in the link raises the limit and leaves the address bar', async ({ page }) => {
+  await open(page, '/make#pass=four-mangoes')
+  expect(page.url()).toMatch(/\/make$/)
+  expect(await page.evaluate(() => localStorage.getItem('td.judge'))).toBe('four-mangoes')
 })

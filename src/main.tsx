@@ -1,6 +1,7 @@
 import '@fontsource-variable/baloo-2'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { takePass } from './keep.ts'
 import { Comic } from './pages/Comic.tsx'
 import { Home } from './pages/Home.tsx'
 import { Listen } from './pages/Listen.tsx'
@@ -28,4 +29,5 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   addEventListener('load', () => void navigator.serviceWorker.register('/sw.js').catch(() => {}))
 }
 
+takePass()
 createRoot(document.getElementById('app')!).render(<StrictMode>{page(location.pathname.replace(/\/+$/, '') || '/')}</StrictMode>)

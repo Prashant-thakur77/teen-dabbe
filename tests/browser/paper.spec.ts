@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { noAxeErrors, open } from './help.ts'
+import { pageIsFine, open } from './help.ts'
 import { madePhoto, type Shot } from './made-photo.ts'
 
 const give = (page: Page, photo: Buffer) => page.setInputFiles('input[type=file]', { name: 'photo.jpg', mimeType: 'image/jpeg', buffer: photo })
@@ -8,7 +8,7 @@ const chosen = (page: Page) =>
 
 test('a photo of paper becomes a comic that talks', async ({ page }) => {
   const { sounds } = await open(page, '/paper')
-  await noAxeErrors(page)
+  await pageIsFine(page)
   // Everything the page sends out, by name.
   await page.evaluate(() => {
     const w = window as unknown as { sent: string[][] }
@@ -25,12 +25,12 @@ test('a photo of paper becomes a comic that talks', async ({ page }) => {
   expect(await chosen(page)).toEqual(['Angry', 'Whispering', 'Laughing'])
   // Nothing leaves before somebody asks for the lines to be read. Then only the three lines go.
   expect(await sent()).toEqual([])
-  await noAxeErrors(page)
+  await pageIsFine(page)
   await page.getByRole('button', { name: 'Read the handwriting' }).click()
   await expect(page.getByLabel('Box 1: the words')).toHaveValue('राजा आ गया।')
   await expect(page.getByLabel('Box 3: the words')).toHaveValue('सब लोग बाहर हैं।')
   expect(await sent()).toEqual([['/api/paper', 'lang', 'line-1.png', 'line-2.png', 'line-3.png']])
-  await noAxeErrors(page)
+  await pageIsFine(page)
 
   await page.getByRole('button', { name: 'Bring them to life' }).click()
   for (let box = 1; box <= 3; box++) {
@@ -120,5 +120,5 @@ test('what is missing on the paper is asked on the screen', async ({ page, brows
   expect(await chosen(page)).toEqual([null, null, 'Laughing'])
   await expect(page.locator('.strips img')).toHaveCount(1)
   await expect(page.getByText('Nothing is drawn here.')).toBeVisible()
-  await noAxeErrors(page)
+  await pageIsFine(page)
 })

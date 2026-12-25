@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { langOf } from '../../shared/languages.ts'
 import type { Lang } from '../../shared/types.ts'
 import { bn } from '../../src/text/bn.ts'
 import { en, type Text } from '../../src/text/en.ts'
@@ -45,5 +46,23 @@ describe.each(Object.entries(SCRIPT))('the page in %s', (_, [text, script]) => {
 
   it('uses four different words for the four faces', () => {
     expect(new Set(Object.values(text.faces)).size).toBe(4)
+  })
+})
+
+describe('the language a line is in', () => {
+  it.each([
+    ['राजा आ गया', 'ta-IN', 'hi-IN'],
+    ['राजा आला', 'mr-IN', 'mr-IN'],
+    ['ராஜா வந்தார்', 'hi-IN', 'ta-IN'],
+    ['ରାଜା ଆସିଲେ', 'od-IN', 'od-IN'],
+    ['The king has come', 'en-IN', 'en-IN'],
+    ['The king said अरे', 'en-IN', 'en-IN'],
+    ['राजा said it', 'en-IN', 'en-IN'],
+    ['राजा आ गया', 'en-IN', 'hi-IN'],
+    ['raja aa gaya', 'hi-IN', 'hi-IN'],
+    ['राजा का birthday है', 'hi-IN', 'hi-IN'],
+    ['123!', 'te-IN', 'te-IN'],
+  ] as const)('%s, picked %s, is %s', (line, picked, real) => {
+    expect(langOf(line, picked)).toBe(real)
   })
 })

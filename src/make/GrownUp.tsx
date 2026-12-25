@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { LANGUAGES, webLang } from '../../shared/languages.ts'
 import { LANGS, type Carried, type Lang, type StoredBox } from '../../shared/types.ts'
 import { toWords } from '../../shared/words.ts'
@@ -6,6 +6,7 @@ import { api, ApiFail } from '../api.ts'
 import { keepComic, myComics, setSharesCounts, sharesCounts, type Mine } from '../keep.ts'
 import { loadClip, type Loaded } from '../sound.ts'
 import { en } from '../text/en.ts'
+import { textIn } from '../text/index.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { Qr } from '../ui/Qr.tsx'
 import { drawingOf, type Box } from './draft.ts'
@@ -26,7 +27,7 @@ export function GrownUp({ boxes, lang, play, onChange, onFix }: Props) {
   }
   if (!open) {
     return (
-      <div className="gate">
+      <div className="gate" lang="en">
         <h2>Send it to her grandfather</h2>
         <p>He opens a private link in his own language, guesses her three faces, and draws box four.</p>
         <button
@@ -45,7 +46,7 @@ export function GrownUp({ boxes, lang, play, onChange, onFix }: Props) {
     )
   }
   return (
-    <div className="grown">
+    <div className="grown" lang="en">
       <WordCheck boxes={boxes} lang={lang} play={play} onChange={onChange} onFix={onFix} />
       <LinkForm boxes={boxes} lang={lang} />
     </div>
@@ -63,13 +64,13 @@ function WordCheck({ boxes, lang, play, onChange, onFix }: Props) {
             {b.plays === 'silent' ? (
               <p>Silent. Nobody talks here.</p>
             ) : b.plays === 'own' || !b.take ? (
-              <p>Plays the recording: <span lang={webLang(lang)}>{b.line}</span></p>
+              <p>Plays the recording: <span lang={webLang(b.lang ?? lang)}>{b.line}</span></p>
             ) : (
               <dl>
                 <dt>{b.spoken ? 'She said' : b.image ? 'On the paper' : 'Typed'}</dt>
-                <dd lang={webLang(lang)}><Marked line={b.line} words={b.take.check.missing} /></dd>
+                <dd lang={webLang(b.take.lang)}><Marked line={b.line} words={b.take.check.missing} /></dd>
                 <dt>The voice said</dt>
-                <dd lang={webLang(lang)}><Marked line={b.take.check.heard || '(nothing we could hear)'} words={b.take.check.added} /></dd>
+                <dd lang={webLang(b.take.lang)}><Marked line={b.take.check.heard || '(nothing we could hear)'} words={b.take.check.added} /></dd>
                 <dt>Checked by listening</dt>
                 <dd>{b.take.check.clean ? 'Every word is there. None added.' : differs(b.take, en)}</dd>
               </dl>
@@ -77,11 +78,16 @@ function WordCheck({ boxes, lang, play, onChange, onFix }: Props) {
             <div className="row">
               {b.take && b.plays === 'performed' && <button type="button" className="quiet" onClick={() => void play(loadClip(b.take!.clip))}><Icon name="play" /> The voice</button>}
               {b.own && <button type="button" className="quiet" onClick={() => void play(loadClip(b.own!))}><Icon name="play" /> The recording</button>}
-              <button type="button" className="quiet" onClick={() => onFix(i)}>{b.plays === 'silent' ? 'Give it words' : 'Fix the words'}</button>
-              {b.own && b.plays === 'performed' && <button type="button" className="quiet" onClick={() => onChange({ plays: 'own' }, i)}>Play the recording instead</button>}
-              {b.take && b.plays === 'own' && <button type="button" className="quiet" onClick={() => onChange({ plays: 'performed' }, i)}>Play the voice instead</button>}
-              {b.plays !== 'silent' && <button type="button" className="quiet" onClick={() => onChange({ plays: 'silent' }, i)}>Leave it silent</button>}
             </div>
+            <details>
+              <summary>Change this box</summary>
+              <div className="row">
+                <button type="button" className="quiet" onClick={() => onFix(i)}>{b.plays === 'silent' ? 'Give it words' : 'Fix the words'}</button>
+                {b.own && b.plays === 'performed' && <button type="button" className="quiet" onClick={() => onChange({ plays: 'own' }, i)}>Play the recording instead</button>}
+                {b.take && b.plays === 'own' && <button type="button" className="quiet" onClick={() => onChange({ plays: 'performed' }, i)}>Play the voice instead</button>}
+                {b.plays !== 'silent' && <button type="button" className="quiet" onClick={() => onChange({ plays: 'silent' }, i)}>Leave it silent</button>}
+              </div>
+            </details>
           </li>
         ))}
       </ol>
@@ -121,27 +127,25 @@ function LinkForm({ boxes, lang }: { boxes: Box[]; lang: Lang }) {
     setSay('')
     const set = (n: number, row: Partial<Row>) => setRows((all) => all.map((r) => (r.n === n ? { ...r, ...row } : r)))
     const performed = boxes.map((b, i) => ({ b, n: i + 1 })).filter(({ b }) => b.plays === 'performed' && b.take)
-    setRows(performed.map(({ n }) => ({ n, state: lang === his ? 'same' : 'working' })))
+    setRows(performed.map(({ b, n }) => ({ n, state: b.take!.lang === his ? 'same' : 'working' })))
     try {
       const across = new Map<number, Carried>()
-      if (lang !== his) {
-        await Promise.all(performed.map(async ({ b, n }) => {
-          const { line, face, voice, sig } = b.take!
-          // A box that already made it across is not asked for twice.
-          const key = `${sig}:${his}`
-          const c = carried.current.get(key) ?? (await api.carry({ line, lang, face, voice }, his)).carried
-          carried.current.set(key, c)
-          across.set(n, c)
-          set(n, c.take ? { state: 'done', line: c.line } : { state: 'hers' })
-        }))
-      }
+      await Promise.all(performed.filter(({ b }) => b.take!.lang !== his).map(async ({ b, n }) => {
+        const { line, lang, face, voice, sig } = b.take!
+        // A box that already made it across is not asked for twice.
+        const key = `${sig}:${his}`
+        const c = carried.current.get(key) ?? (await api.carry({ line, lang, face, voice }, his)).carried
+        carried.current.set(key, c)
+        across.set(n, c)
+        set(n, c.take ? { state: 'done', line: c.line } : { state: 'hers' })
+      }))
       const stored = boxes.map((b, i): StoredBox => ({
         n: (i + 1) as 1 | 2 | 3,
         by: 'child',
         drawing: drawingOf(b),
         ...(b.mouth ? { mouth: b.mouth } : {}),
         plays: b.plays,
-        lang,
+        lang: b.lang ?? lang,
         ...(b.line ? { line: b.line } : {}),
         take: b.plays === 'performed' ? b.take : null,
         carried: b.plays === 'performed' ? (across.get(i + 1) ?? null) : null,
@@ -206,6 +210,9 @@ function LinkForm({ boxes, lang }: { boxes: Box[]; lang: Lang }) {
 function Link({ comic, his }: { comic: Mine; his: Lang }) {
   const url = `${location.origin}/c/${comic.id}`
   const [copied, setCopied] = useState(false)
+  const [hello, setHello] = useState('')
+  // The message is in his language, so he knows what the link is before he opens it.
+  useEffect(() => void textIn(his).then((t) => setHello(t.hello)), [his])
   return (
     <section aria-labelledby="ready" className="ready">
       <div>
@@ -214,7 +221,7 @@ function Link({ comic, his }: { comic: Mine; his: Lang }) {
         <label className="field"><span>Private link</span><input readOnly value={url} onFocus={(e) => e.target.select()} /></label>
         <div className="row">
           <button type="button" className="button" onClick={() => void navigator.clipboard.writeText(url).then(() => setCopied(true), () => setCopied(false))}>{copied ? 'Copied' : 'Copy the link'}</button>
-          <a className="quiet" target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encodeURIComponent(url)}`}>Send on WhatsApp</a>
+          <a className="quiet" target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encodeURIComponent(`${hello}\n${url}`)}`}>Send on WhatsApp</a>
         </div>
         <div className="row">
           <a className="quiet" href={`/c/${comic.id}`}>Wait for his guesses</a>

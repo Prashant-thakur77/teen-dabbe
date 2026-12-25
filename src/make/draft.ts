@@ -1,3 +1,4 @@
+import { langOf } from '../../shared/languages.ts'
 import { isFace, isLang, isVoice, type Drawing, type Face, type Lang, type Plays, type Point, type Sound, type Stroke, type Take, type Trace, type VoiceId } from '../../shared/types.ts'
 
 export type Step = 'draw' | 'touch' | 'say' | 'face' | 'hear' | 'done'
@@ -9,6 +10,8 @@ export type Box = {
   mouth?: Point | undefined
   voice: VoiceId
   line: string
+  /** The language of the line. Set with it, so picking another language later does not change it. */
+  lang?: Lang | undefined
   spoken: boolean
   /** Her recording. Kept in this page's memory only. */
   own: Sound | null
@@ -27,7 +30,7 @@ export const drawingOf = ({ strokes, image }: Box): Drawing => ({ strokes, ...(i
 export const hasInk = (b: Box): boolean => b.strokes.length > 0 || !!b.image
 
 export const emptyBox = (): Box => ({
-  step: 'draw', strokes: [], image: undefined, mouth: undefined, voice: 'raja', line: '', spoken: false, own: null, face: null, take: null, trace: [], plays: 'silent', tries: 0,
+  step: 'draw', strokes: [], image: undefined, mouth: undefined, voice: 'raja', line: '', lang: undefined, spoken: false, own: null, face: null, take: null, trace: [], plays: 'silent', tries: 0,
 })
 
 export function loadDraft(): Draft {
@@ -35,19 +38,23 @@ export function loadDraft(): Draft {
   try {
     const d = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Draft | null
     if (!d || !isLang(d.lang) || d.boxes.length !== 3) return fresh
-    const boxes = d.boxes.map((b): Box => {
-      const box = { ...emptyBox(), ...b, own: null }
-      if (!isVoice(box.voice) || (box.face && !isFace(box.face)) || !Array.isArray(box.strokes)) return emptyBox()
-      // A box that played a recording has lost it, so it goes back to its words.
-      if (box.plays === 'own') return { ...box, step: 'say', plays: 'silent' }
-      if (!box.take && (box.step === 'hear' || (box.step === 'done' && box.plays === 'performed'))) return { ...box, step: box.line ? 'face' : 'say' }
-      return box
-    })
+    const boxes = d.boxes.map((b) => revive(b, d.lang))
     const open = boxes.findIndex((b) => b.step !== 'done')
     return { lang: d.lang, boxes, at: open < 0 ? 3 : Math.min(d.at, open) }
   } catch {
     return fresh
   }
+}
+
+/** A stored box, brought back to a step that still makes sense. */
+function revive(b: Partial<Box>, picked: Lang): Box {
+  const box: Box = { ...emptyBox(), ...b, own: null }
+  if (!isVoice(box.voice) || (box.face && !isFace(box.face)) || !Array.isArray(box.strokes)) return emptyBox()
+  if (box.line && !isLang(box.lang)) box.lang = box.take?.lang ?? langOf(box.line, picked)
+  // A box that played a recording has lost it, so it goes back to its words.
+  if (box.plays === 'own') return { ...box, step: 'say', plays: 'silent' }
+  if (!box.take && (box.step === 'hear' || (box.step === 'done' && box.plays === 'performed'))) return { ...box, step: box.line ? 'face' : 'say' }
+  return box
 }
 
 /** Saves everything but her recording. When the browser is full, the sounds are left out too. */
@@ -65,3 +72,25 @@ export function saveDraft(d: Draft): void {
 }
 
 export const clearDraft = (): void => localStorage.removeItem(KEY)
+
+const FOUR = 'td.four.v1'
+
+/** Grandfather's unsent box. One at a time, and gone once it is sent. */
+export function loadFour(id: string, lang: Lang): Box | null {
+  try {
+    const kept = JSON.parse(localStorage.getItem(FOUR) ?? 'null') as { id: string; box: Partial<Box> } | null
+    return kept?.id === id ? revive(kept.box, lang) : null
+  } catch {
+    return null
+  }
+}
+export function saveFour(id: string, box: Box): void {
+  for (const kept of [{ ...box, own: null }, { ...box, own: null, take: null }]) {
+    try {
+      return localStorage.setItem(FOUR, JSON.stringify({ id, box: kept }))
+    } catch {
+      // Tries once more without the sound. After that it lives until the page is closed.
+    }
+  }
+}
+export const clearFour = (): void => localStorage.removeItem(FOUR)

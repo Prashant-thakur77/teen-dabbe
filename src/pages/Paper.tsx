@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { cleanLine } from '../../shared/line.ts'
-import { LANGUAGES, webLang } from '../../shared/languages.ts'
+import { LANGUAGES, langOf, webLang } from '../../shared/languages.ts'
 import { writtenName } from '../../shared/sheet.ts'
 import { LANGS, LIMITS, type Face, type Lang, type Trace } from '../../shared/types.ts'
 import { api, ApiFail } from '../api.ts'
@@ -120,7 +120,7 @@ function Found({ made, rows, lang, onChange, onAgain }: FoundProps) {
   const go = () => {
     const boxes = rows.map(({ image, line, face }) => {
       const words = cleanLine(line, lang).line
-      return { ...emptyBox(), ...(image ? { image, step: 'touch' as const } : {}), line: words, face: words ? face : null }
+      return { ...emptyBox(), ...(image ? { image, step: 'touch' as const } : {}), line: words, lang: words ? langOf(words, lang) : undefined, face: words ? face : null }
     })
     saveDraft({ lang, boxes, at: 0 })
     location.assign('/make')

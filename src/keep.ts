@@ -1,3 +1,6 @@
+import { webLang } from '../shared/languages.ts'
+import type { Lang } from '../shared/types.ts'
+
 /** The comics made in this browser. The key lets their maker see the guesses and delete them. */
 export type Mine = { id: string; ownerKey: string; expires: number }
 const KEY = 'td.comics.v1'
@@ -37,5 +40,36 @@ export const setSharesCounts = (yes: boolean): void => {
     else localStorage.removeItem(SHARE)
   } catch {
     // Stays off.
+  }
+}
+
+/** A link that ends in `#pass=` raises the daily limit in this browser. The part after # never reaches a server's log. */
+export function takePass(): void {
+  const pass = /^#pass=([\w-]{1,80})$/.exec(location.hash)?.[1]
+  if (!pass) return
+  try {
+    localStorage.setItem('td.judge', pass)
+  } catch {
+    // The usual limit stays.
+  }
+  history.replaceState(null, '', location.pathname + location.search)
+}
+
+const PAGE = 'td.page'
+/** Whether the maker's page is in her language. Until someone picks, the browser's own language decides. */
+export function hersIsShown(hers: Lang): boolean {
+  try {
+    const picked = localStorage.getItem(PAGE)
+    if (picked) return picked === 'hers'
+  } catch {
+    // Falls through to the browser's language.
+  }
+  return navigator.language.slice(0, 2) === webLang(hers).slice(0, 2)
+}
+export function showHers(yes: boolean): void {
+  try {
+    localStorage.setItem(PAGE, yes ? 'hers' : 'english')
+  } catch {
+    // Holds until the page is closed.
   }
 }
