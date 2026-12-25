@@ -10,6 +10,7 @@ import { Alert } from '../ui/Alert.tsx'
 import { Ask } from '../ui/Ask.tsx'
 import { FacePicker } from '../ui/faces.tsx'
 import { Icon } from '../ui/icons.tsx'
+import { Mood, Stamp } from '../ui/Reveal.tsx'
 import { SpokenLine } from '../ui/SpokenLine.tsx'
 import { usePlayer } from '../usePlayer.ts'
 
@@ -70,10 +71,12 @@ export function GuessBox({ box, onGuess, onNext, next, elsewhere = false }: Prop
 
   return (
     <section className="bench guess" aria-labelledby="step">
+      <Mood face={meant} />
       <div className="bench-paper">
         <button type="button" className={`paper tap${started || !sound ? '' : ' waiting'}`} disabled={!sound} onClick={listen}>
           <span className="unseen">{fill(t.box, { n: box.n })}. </span>
           <Performer drawing={box.drawing} {...(box.mouth ? { mouth: box.mouth } : {})} face={meant} playing={playing} drawIn />
+          <Stamp face={meant} />
           {sound && !started && !guess && <span className="tap-him">{t.tap}</span>}
         </button>
       </div>

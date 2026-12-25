@@ -8,6 +8,7 @@ import { FacePicker, faceWord } from '../ui/faces.tsx'
 import { FIRST_ASK, HERO } from './First.tsx'
 import { Brand, Foot } from '../ui/Foot.tsx'
 import { Icon } from '../ui/icons.tsx'
+import { Mood, Stamp } from '../ui/Reveal.tsx'
 import { SpokenLine } from '../ui/SpokenLine.tsx'
 import { usePlayer } from '../usePlayer.ts'
 
@@ -51,6 +52,8 @@ function GuessFirst() {
   const next = useRef<HTMLButtonElement>(null)
   const box = BOXES[at]!
   const guess = guesses[at] ?? null
+  /** Known to the guesser by now. */
+  const told = step === 'answer' ? box.face : null
   const right = BOXES.filter((b, i) => i < HERS && guesses[i] === b.face).length
   const his = at === HERS
   const who = his ? 'he' : 'she'
@@ -95,6 +98,7 @@ function GuessFirst() {
 
   return (
     <section className="show" aria-labelledby="hero">
+      <Mood face={told} />
       <div className="show-head">
         <h1 id="hero">{HERO}</h1>
       </div>
@@ -103,6 +107,7 @@ function GuessFirst() {
         <button type="button" className={`paper tap${step === 'ready' ? ' waiting' : ''}`} onClick={() => void listen()}>
           <span className="unseen">Play {NAME[box.figure]}'s line. </span>
           <Performer key={box.id} drawing={box.drawing} mouth={MOUTHS[box.figure]} face={step === 'guess' || step === 'ready' ? null : box.face} playing={playing} drawIn={at > 0 || !WAS_THERE} />
+          <Stamp face={told} />
           {step === 'ready' && (
             <span className="tap-him">
               Tap {NAME[box.figure]} <span lang="hi">छुओ</span>

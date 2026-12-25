@@ -44,6 +44,12 @@ main { flex: 1; }
 /* Paper */
 .paper { position: relative; display: block; width: 100%; aspect-ratio: 1; padding: 0; background: var(--paper); border: var(--line) solid var(--ink); border-radius: var(--cut); color: inherit; font: inherit; }
 button.paper { cursor: pointer; }
+/* The answer: the page fills with the colour of the feeling, and its face is pressed onto the paper. */
+.mood { position: fixed; z-index: -1; inset: 0; pointer-events: none; animation: flood .7s cubic-bezier(.3, .7, .3, 1) both; }
+@keyframes flood { from { clip-path: circle(0 at var(--from, 32% 46%)); } to { clip-path: circle(150% at var(--from, 32% 46%)); } }
+.stamp { position: absolute; right: -2%; top: -6%; width: 34%; pointer-events: none; transform: rotate(9deg); transform-origin: 100% 0; animation: press .34s cubic-bezier(.2, .8, .3, 1) .12s backwards; }
+.stamp .face-icon { display: block; width: 100%; }
+@keyframes press { from { opacity: 0; transform: rotate(1deg) scale(1.9); } 62% { opacity: 1; transform: rotate(10deg) scale(.93); } }
 .performer { position: absolute; inset: -18%; width: 136%; height: 136%; pointer-events: none; }
 .under { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; }
 .board { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; border-radius: inherit; }
@@ -266,6 +272,8 @@ html:has(.elder) { font-size: 131.25%; }
 .hold::before { content: ''; position: absolute; inset: 0; background: var(--red); transform: scaleX(0); transform-origin: left; z-index: 0; mix-blend-mode: lighten; }
 .hold.holding::before { transform: scaleX(1); transition: transform 1.2s linear; }
 .grown { display: grid; gap: 44px; width: 100%; padding-top: 32px; border-top: var(--line) solid var(--ink); }
+.all-words { width: 100%; }
+.all-words > summary { min-height: 48px; padding: 8px 0 14px; font-weight: 700; cursor: pointer; }
 .checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 22px; width: 100%; }
 .checks li { display: grid; gap: 12px; align-content: start; padding: 18px 20px; background: var(--paper); border-radius: var(--cut); }
 .checks .quiet { min-height: 46px; padding: 4px 14px; font-size: 1rem; }
@@ -431,6 +439,7 @@ input[type='checkbox'], input[type='radio'] { flex: none; width: 26px; height: 2
   .elder .voice-art { width: 44px; }
   .elder .voice b { font-size: .86rem; }
   .hunkara { grid-template-columns: 64px minmax(0, 1fr); column-gap: 14px; }
+  .hunkara .hint { grid-column: 1 / -1; margin-top: 6px; }
   .bubble { gap: 6px; padding: 10px 10px 10px 14px; }
   .bench-panel .bubble h1 { font-size: 1.2rem; }
   .elder.page:has(.undo) .brand > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
