@@ -1,15 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { LANGUAGES, webLang } from '../../shared/languages.ts'
-import { bothNames, cleanName, hasNames, nameTag, type Names } from '../../shared/names.ts'
-import { LANGS, type Carried, type Lang, type StoredBox } from '../../shared/types.ts'
+import { bothNames, cleanName, hasNames, linkTag, type Names } from '../../shared/names.ts'
+import { LANGS, type Carried, type Lang, type StoredBox, type Trace } from '../../shared/types.ts'
 import { api, ApiFail } from '../api.ts'
 import { keepComic, myComics, setSharesCounts, sharesCounts, type Mine } from '../keep.ts'
 import { en, type Text } from '../text/en.ts'
 import { dayIn, fill, langName, sayFail, textIn, useLang, useText } from '../text/index.tsx'
+import { Curtain } from '../ui/Curtain.tsx'
 import { Qr } from '../ui/Qr.tsx'
 import { drawingOf, type About, type Box } from './draft.ts'
-
-/** Another language's name inside a sentence: its own, or the English one on the English page. */
 
 type Row = { n: number; state: 'working' | 'done' | 'stays' | 'same'; line?: string }
 type Props = { boxes: Box[]; lang: Lang; about: About; onAbout(a: About): void }
@@ -27,8 +26,8 @@ export function LinkForm({ boxes, lang, about, onAbout }: Props) {
   const [rows, setRows] = useState<Row[]>([])
   const [busy, setBusy] = useState(false)
   const [say, setSay] = useState('')
-  const [made, setMade] = useState<{ comic: Mine; theirs: Lang } | null>(null)
-  const carried = useRef(new Map<string, Carried>())
+  const [made, setMade] = useState<{ comic: Mine; theirs: Lang; trace: Trace[] } | null>(null)
+  const carried = useRef(new Map<string, { carried: Carried; trace: Trace[] }>())
   const playsOwn = boxes.some((b) => b.plays === 'own')
   const allSilent = boxes.every((b) => b.plays === 'silent')
 
@@ -44,8 +43,9 @@ export function LinkForm({ boxes, lang, about, onAbout }: Props) {
         const { line, lang, face, voice, sig } = b.take!
         // A box that already made it across is not asked for twice.
         const key = `${sig}:${theirs}`
-        const c = carried.current.get(key) ?? (await api.carry({ line, lang, face, voice }, theirs)).carried
-        carried.current.set(key, c)
+        const done = carried.current.get(key) ?? (await api.carry({ line, lang, face, voice }, theirs))
+        carried.current.set(key, done)
+        const c = done.carried
         across.set(n, c)
         set(n, c.take ? { state: 'done', line: c.line } : { state: 'stays' })
       }))
@@ -64,8 +64,8 @@ export function LinkForm({ boxes, lang, about, onAbout }: Props) {
       const link = await api.makeComic({ boxes: stored, childLang: lang, elderLang: theirs, days, guardian, ownVoice, shareCounts, back: !!about.back })
       const comic = hasNames(names) ? { ...link, names } : link
       keepComic(comic)
-      onAbout({ sent: true, to: theirs })
-      setMade({ comic, theirs })
+      onAbout({ sent: true, to: theirs, link: comic.id })
+      setMade({ comic, theirs, trace: [...carried.current].flatMap(([key, done]) => (key.endsWith(`:${theirs}`) ? done.trace : [])) })
     } catch (e) {
       setSay(sayFail(e instanceof ApiFail ? e : { code: 'server', message: 'Something broke on our side. Your comic is safe.' }, t))
     } finally {
@@ -73,7 +73,7 @@ export function LinkForm({ boxes, lang, about, onAbout }: Props) {
     }
   }
 
-  if (made) return <Link comic={made.comic} theirs={made.theirs} />
+  if (made) return <Link {...made} />
   const before = myComics()
   const call = (part: Partial<Names>) => onAbout({ names: { ...names, ...part } })
   return (
@@ -142,18 +142,22 @@ function InEnglish({ tape, text }: { tape: boolean; text: Text }) {
   )
 }
 
-function Link({ comic, theirs }: { comic: Mine; theirs: Lang }) {
+function Link({ comic, theirs, trace }: { comic: Mine; theirs: Lang; trace: Trace[] }) {
   const t = useText()
   const page = useLang()
-  const tag = nameTag(comic.names)
+  const tag = linkTag(theirs, comic.names)
   const url = `${location.origin}/c/${comic.id}${tag}`
   const [copied, setCopied] = useState(false)
   const [hello, setHello] = useState('')
   // The message is in the reader's language, so the link explains itself before it is opened.
   useEffect(() => void textIn(theirs).then((text) => setHello(text.hello)), [theirs])
+  // The form above was long. The link must not be off the screen.
+  const top = useRef<HTMLElement>(null)
+  // The newest browsers give a promise back here, which is not a way to undo an effect.
+  useEffect(() => void top.current?.scrollIntoView({ block: 'start' }), [])
   const message = [comic.names ? bothNames(comic.names) : '', hello, url].filter(Boolean).join('\n')
   return (
-    <section aria-labelledby="ready" className="ready">
+    <section ref={top} aria-labelledby="ready" className="ready">
       <div>
         <h2 id="ready">{t.linkReady}</h2>
         {comic.names && <p className="names">{bothNames(comic.names)}</p>}
@@ -165,9 +169,10 @@ function Link({ comic, theirs }: { comic: Mine; theirs: Lang }) {
         </div>
         <div className="row">
           <a className="quiet" href={`/c/${comic.id}`}>{t.waitHere}</a>
-          <a className="quiet" target="_blank" rel="noreferrer" href={`/c/${comic.id}?as=guest${tag}`}>{t.openTheirs}</a>
+          <a className="quiet" target="_blank" rel="noreferrer" href={`/c/${comic.id}?look=1${tag}`}>{t.openTheirs}</a>
         </div>
         <p className="hint">{t.onlyHere}</p>
+        <Curtain trace={trace} />
       </div>
       <Qr url={url} label={t.qr} />
     </section>

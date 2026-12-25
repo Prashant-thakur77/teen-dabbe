@@ -4,6 +4,7 @@ import type { Face, HiddenBox } from '../../shared/types.ts'
 import { loadClip } from '../sound.ts'
 import { Performer } from '../stage/Performer.tsx'
 import { ApiFail } from '../api.ts'
+import { TwoFaces } from '../comic/Strip.tsx'
 import { fill, sayFail, useText } from '../text/index.tsx'
 import { Ask } from '../ui/Ask.tsx'
 import { FacePicker } from '../ui/faces.tsx'
@@ -18,10 +19,12 @@ type Props = {
   onGuess(face: Face): Promise<void>
   onNext(): void
   next: string
+  /** Somebody with the same link has already guessed this box, on another phone. */
+  elsewhere?: boolean
 }
 
 /** One hidden box: touch it, hear it, guess the face, then see it perform. */
-export function GuessBox({ box, onGuess, onNext, next }: Props) {
+export function GuessBox({ box, onGuess, onNext, next, elsewhere = false }: Props) {
   const t = useText()
   const { playing, play } = usePlayer()
   const [open, setOpen] = useState(false)
@@ -88,11 +91,11 @@ export function GuessBox({ box, onGuess, onNext, next }: Props) {
           </>
         ) : guess && meant ? (
           <>
-            <h1 id="step">
+            {elsewhere ? <><Ask of="guessedBefore" /><TwoFaces box={box} /></> : <h1 id="step">
               {guess.right
                 ? fill(t.yes, { face: t.faces[meant] })
                 : fill(t.no, { face: t.faces[meant], heard: t.faces[guess.face] })}
-            </h1>
+            </h1>}
             {box.truth && <blockquote className="line"><SpokenLine line={box.truth.line} beats={box.truth.beats} playing={other ? null : playing} />{note && <p className="second">{note}</p>}</blockquote>}
             <div className="row">
               <button type="button" className="quiet" onClick={listen}><Icon name="again" /> {t.again}</button>

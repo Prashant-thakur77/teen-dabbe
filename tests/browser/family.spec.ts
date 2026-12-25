@@ -1,5 +1,4 @@
 import { expect, test, type Page } from '@playwright/test'
-import { nameTag } from '../../shared/names.ts'
 import { drawMan, makeBox, pageIsFine, open, touchMouth } from './help.ts'
 import { ta } from '../../src/text/ta.ts'
 import { hi } from '../../src/text/hi.ts'
@@ -51,6 +50,20 @@ test('she sends it, he guesses in Tamil and draws box four, she guesses his face
   await expect(his.getByRole('heading', { name: ta.hello })).toBeVisible()
   await expect(his.getByText('Mithi → நானா')).toBeVisible()
   await pageIsFine(his)
+  // A look at his page first. She can try it, and it takes no guess from him.
+  const look = await (async () => {
+    const opened = hers.waitForEvent('popup')
+    await hers.getByRole('link', { name: 'Open their page yourself' }).click()
+    return opened
+  })()
+  await expect(look.getByRole('note')).toHaveText(ta.onlyLook)
+  await look.getByRole('button', { name: ta.open }).click()
+  await look.locator('.paper').click()
+  await look.getByRole('button', { name: ta.faces.sad }).click()
+  await expect(look.locator('#step')).toContainText(ta.faces.angry)
+  await pageIsFine(look)
+  await look.close()
+
   await his.getByRole('button', { name: ta.open }).click()
   for (const face of [ta.faces.angry, ta.faces.sad, ta.faces.laugh]) {
     await his.locator('.paper').click()
@@ -67,6 +80,15 @@ test('she sends it, he guesses in Tamil and draws box four, she guesses his face
   await expect(his.getByRole('heading', { name: ta.score.replace('{n}', '2').replace('{of}', '3') })).toBeVisible()
   await expect(hers.getByRole('heading', { name: 'All the guesses are in.' })).toBeVisible({ timeout: 15_000 })
   await expect(hers.getByRole('definition').filter({ hasText: 'Sad' })).toHaveCount(1)
+
+  // The same link on another phone. The answers are there, and nobody is told that they guessed wrong.
+  const other = await (await browser.newContext({ viewport: hers.viewportSize() })).newPage()
+  await open(other, new URL(url).pathname + new URL(url).hash)
+  await other.getByRole('button', { name: ta.open }).click()
+  await expect(other.getByRole('heading', { name: ta.guessedBefore })).toBeVisible()
+  await expect(other.locator('.two-faces')).toContainText(ta.faces.angry)
+  await pageIsFine(other)
+  await other.close()
 
   await his.getByRole('button', { name: ta.draw.replace('.', '') }).click()
   // Hunkara has heard the three boxes in his language, and asks him for the fourth.
@@ -96,6 +118,11 @@ test('she sends it, he guesses in Tamil and draws box four, she guesses his face
   await hers.waitForTimeout(400)
   await pageIsFine(hers)
   await hers.getByRole('button', { name: 'See all four' }).click()
+  // The ending is the same on both phones: whole, played through, and everybody bows.
+  await expect(hers.getByRole('heading', { name: 'The comic is whole. You made it together.' })).toBeVisible()
+  await expect(hers.locator('.strip.bow')).toBeVisible({ timeout: 20_000 })
+  await expect(his.getByRole('heading', { name: ta.whole })).toBeVisible({ timeout: 15_000 })
+  await pageIsFine(his)
   await expect(hers.getByRole('definition').filter({ hasText: 'Sad' })).toHaveCount(3)
   await pageIsFine(hers)
 
@@ -106,19 +133,33 @@ test('she sends it, he guesses in Tamil and draws box four, she guesses his face
   await hers.context().setOffline(false)
   await hers.getByRole('button', { name: 'Yes, delete it for good' }).click()
   await expect(hers.getByRole('heading', { name: 'Deleted.' })).toBeVisible()
-  await his.reload()
+  // Nothing of it stays in this browser either.
+  expect(await hers.evaluate(() => Object.keys(localStorage).filter((k) => /draft|four|comics/.test(k)).map((k) => localStorage.getItem(k)).join())).not.toMatch(/strokes":\[\{|राजा|ownerKey/)
+  expect((await hers.request.get(new URL(url).pathname)).status()).toBe(404)
+  // He goes on with the story. When the comic is deleted, his copy of its last box goes with the page he had.
+  await his.getByRole('button', { name: ta.makeBack }).click()
+  await expect(his.locator('.tiles .was')).toHaveCount(1)
+  await his.goBack()
   await expect(his.getByRole('heading', { name: ta.ended })).toBeVisible()
   // The names lived in the link and in the two browsers. No request carried them.
   expect(sentOut.length).toBeGreaterThan(20)
-  for (const sent of sentOut) expect(sent).not.toMatch(/Mithi|நானா|#n=|WyJNaXRoa/)
+  for (const sent of sentOut) expect(sent).not.toMatch(/Mithi|நானா|#[ln]=|WyJNaXRoa/)
 })
+
+/** What the last page of a comic leaves for the next one: the two people the other way round, and the story so far. */
+const NEXT = {
+  lang: 'hi-IN', at: 0, boxes: [{}, {}, {}],
+  about: { to: 'ta-IN', back: true, names: { from: 'Nana', to: 'Mithi' }, before: { id: 'gone', lines: [{ line: 'राजा आ गया', face: 'angry' }], last: { strokes: [{ c: 0, w: 13, p: [200, 200, 800, 800] }] } } },
+}
 
 test('a grandparent makes one back, and the child who opens it is asked whose voice it is', async ({ page: elder, browser }) => {
   test.setTimeout(90_000)
-  await open(elder, `/make?lang=hi-IN&to=ta-IN&by=elder${nameTag({ from: 'Nana', to: 'Mithi' })}`)
-  await expect(elder).toHaveURL(/\/make$/)
-  // The page keeps his language, and speaks to a grown-up.
-  await expect(elder.getByRole('heading', { name: hi.first })).toBeVisible()
+  await open(elder, '/try')
+  await elder.evaluate((next) => { localStorage.setItem('td.draft.v1', JSON.stringify(next)); localStorage.setItem('td.page', 'hers') }, NEXT)
+  await elder.goto('/make')
+  // The page keeps his language and speaks to a grown-up. The story goes on from the last box, and Hunkara remembers it.
+  await expect(elder.locator('.tiles .was')).toHaveCount(1)
+  await expect(elder.getByRole('heading', { name: 'फिर राजा ने क्या किया?' })).toBeVisible()
   await expect(elder.getByText(hi.anyScribble)).toBeVisible()
   for (const [i, [line, face]] of STORY.entries()) {
     await elder.locator('.ready-made .tile').nth(i).click()

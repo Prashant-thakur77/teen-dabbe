@@ -1,6 +1,5 @@
 import { langOf } from '../../shared/languages.ts'
-import { namesIn, type Names } from '../../shared/names.ts'
-import { showHers } from '../keep.ts'
+import type { Names } from '../../shared/names.ts'
 import { isFace, isLang, isVoice, type Asked, type Drawing, type Face, type Lang, type Plays, type Point, type Sound, type Stroke, type Take, type Trace, type VoiceId } from '../../shared/types.ts'
 
 export type Step = 'draw' | 'touch' | 'say' | 'face' | 'hear' | 'done'
@@ -36,7 +35,12 @@ export type About = {
   back?: boolean
   /** Its link is made, so the next comic may take its place. */
   sent?: boolean
+  /** The comic behind that link. Deleting it takes this draft along. */
+  link?: string
+  /** The comic this one carries on from: its lines, for Hunkara, and its last drawing. */
+  before?: { id: string; lines: StoryLine[]; last: Drawing }
 }
+export type StoryLine = { line: string; face: Face | null }
 export type Draft = { lang: Lang; boxes: Box[]; at: number; about: About }
 
 const KEY = 'td.draft.v1'
@@ -88,21 +92,22 @@ export function saveDraft(d: Draft): void {
   }
 }
 
-/** The last page of a grandparent's link leads here. A comic somebody is still drawing stays. */
-export function takeTurn(): void {
-  const q = new URLSearchParams(location.search)
-  const [lang, to] = [q.get('lang'), q.get('to')]
-  if (!isLang(lang) || !isLang(to)) return
+/** The next comic of the same two people. A comic somebody is still drawing stays. */
+export function startNext(lang: Lang, about: About): void {
   const kept = loadDraft()
-  if (kept.about.sent || !kept.boxes.some(hasInk)) {
-    const names = namesIn(location.hash)
-    saveDraft({ lang, boxes: threeBare(), at: 0, about: { to, ...(names ? { names } : {}), back: q.get('by') === 'elder' } })
-    showHers(true)
-  }
-  history.replaceState(null, '', location.pathname)
+  if (!kept.about.sent && kept.boxes.some(hasInk)) return
+  saveDraft({ lang, boxes: threeBare(), at: 0, about })
 }
 
 export const clearDraft = (): void => localStorage.removeItem(KEY)
+/** A deleted comic leaves nothing here either, unless somebody has gone on drawing in it since. */
+export function clearDraftOf(link: string): void {
+  const draft = loadDraft()
+  const { before, ...about } = draft.about
+  if (about.sent && about.link === link) clearDraft()
+  else if (before?.id === link) saveDraft({ ...draft, about })
+  if (localStorage.getItem(FOUR)?.includes(link)) clearFour()
+}
 
 const FOUR = 'td.four.v1'
 

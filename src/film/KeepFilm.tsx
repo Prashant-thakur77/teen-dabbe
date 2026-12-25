@@ -59,7 +59,7 @@ export function KeepFilm({ scenes, names }: Props) {
           </div>
         </>
       ) : (
-        <button type="button" className="button" disabled={part !== null} onClick={() => void make()}>
+        <button type="button" className="quiet" disabled={part !== null} onClick={() => void make()}>
           <Icon name="film" /> <span className="count" aria-live="polite">{part === null ? t.keepFilm : fill(t.filmMaking, { n: Math.round(part * 100) })}</span>
         </button>
       )}

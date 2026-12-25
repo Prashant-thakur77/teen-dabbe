@@ -1,6 +1,6 @@
 import { webLang } from '../shared/languages.ts'
 import type { Names } from '../shared/names.ts'
-import { isLang, type Lang } from '../shared/types.ts'
+import { isLang, LANGS, type Lang } from '../shared/types.ts'
 
 /** The comics made in this browser. The key lets their maker see the guesses and delete them. */
 export type Mine = { id: string; ownerKey: string; expires: number; names?: Names }
@@ -76,20 +76,40 @@ export function showHers(yes: boolean): void {
 }
 
 const READS = 'td.reads'
-/** The language of the last comic opened here, so "it has ended" can be said in it too. */
+/** The language of the last comic opened here, or of the browser, so "it has ended" can be said in it too. */
 export function readsIn(): Lang {
   try {
     const kept = localStorage.getItem(READS)
     if (isLang(kept)) return kept
   } catch {
-    // Falls through to English.
+    // Falls through to the browser's languages.
   }
-  return 'en-IN'
+  const known = navigator.languages.map((l) => LANGS.find((ours) => webLang(ours).slice(0, 2) === l.slice(0, 2)))
+  return known.find(Boolean) ?? 'en-IN'
 }
 export function keepReads(lang: Lang): void {
   try {
     localStorage.setItem(READS, lang)
   } catch {
     // English then.
+  }
+}
+
+const DONE = 'td.done'
+const done = (): string[] => {
+  try {
+    const kept: unknown = JSON.parse(localStorage.getItem(DONE) ?? '[]')
+    return Array.isArray(kept) ? kept.map(String) : []
+  } catch {
+    return []
+  }
+}
+/** A link can be opened on two phones. Only the one that guessed a box may say "you heard", and only the one that sent box four "sent". */
+export const doneHere = (id: string, what: number | 'four'): boolean => done().includes(`${id} ${what}`)
+export function keepDone(id: string, what: number | 'four'): void {
+  try {
+    localStorage.setItem(DONE, JSON.stringify([`${id} ${what}`, ...done()].slice(0, 80)))
+  } catch {
+    // Then this phone speaks of the guess as somebody else's after a reload.
   }
 }

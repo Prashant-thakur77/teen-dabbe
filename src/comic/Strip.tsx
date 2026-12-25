@@ -1,0 +1,45 @@
+import type { Names } from '../../shared/names.ts'
+import type { HiddenBox } from '../../shared/types.ts'
+import { Performer } from '../stage/Performer.tsx'
+import { fill, useText } from '../text/index.tsx'
+import { FaceIcon } from '../ui/faces.tsx'
+import { SpokenLine } from '../ui/SpokenLine.tsx'
+import type { useShow } from '../useShow.ts'
+
+type Props = { boxes: HiddenBox[]; names: Names | undefined; show: ReturnType<typeof useShow> }
+
+/** The boxes side by side, each with the face that was picked and the face that was heard. */
+export function Strip({ boxes, names, show: { now, ends, playing, show } }: Props) {
+  const t = useText()
+  return (
+    <div key={ends} className={`strip four${ends ? ' bow' : ''}`}>
+      {boxes.map((b, i) => (
+        <figure key={b.n}>
+          <button type="button" className={`paper${now === i ? ' speaking' : ''}`} aria-label={`${t.again}: ${fill(t.box, { n: b.n })}`} onClick={() => void show(i, true)}>
+            <Performer drawing={b.drawing} {...(b.mouth ? { mouth: b.mouth } : {})} face={b.truth?.meant ?? null} playing={now === i ? playing : null} />
+          </button>
+          <figcaption>
+            {b.truth && <SpokenLine line={b.truth.line} beats={b.truth.beats} playing={now === i ? playing : null} />}
+            {b.plays === 'performed' ? <TwoFaces box={b} names={names && (b.by === 'child' ? names : { from: names.to, to: names.from })} /> : b.plays === 'own' ? t.ownVoice : t.silent}
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  )
+}
+
+/** The face that was picked, and the face that was heard. */
+export function TwoFaces({ box, names }: { box: HiddenBox; names?: Names | undefined }) {
+  const t = useText()
+  const rows = [[t.picked, names?.from, box.truth?.meant], [t.heardAs, names?.to, box.guess?.face]] as const
+  return (
+    <dl className="two-faces">
+      {rows.map(([did, name, face]) => (
+        <div key={did}>
+          <dt>{name ? <>{name}<span className="unseen">: {did}</span></> : did}</dt>
+          <dd>{face ? <><FaceIcon face={face} /> {t.faces[face]}</> : t.notYet}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}

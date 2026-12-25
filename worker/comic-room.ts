@@ -21,14 +21,20 @@ export class ComicRoom extends DurableObject<Env> {
     return !!key && key === (await this.ctx.storage.get<string>('ownerKey'))
   }
 
-  /** The owner sees her own three boxes in full and his box hidden. He sees the reverse. */
-  async view(key: string | null): Promise<View> {
-    const mine = await this.isOwner(key)
+  /**
+   * The owner sees her own three boxes in full and his box hidden. He sees the reverse.
+   * With `look` the owner sees his page before it is sent: her three boxes in his language with their answers, and no guess.
+   */
+  async view(key: string | null, look = false): Promise<View> {
+    const owner = await this.isOwner(key)
+    const mine = owner && !look
     const comic = (await this.ctx.storage.get<Comic>('comic'))!
     const boxes: HiddenBox[] = []
-    for (const n of [1, 2, 3, 4]) {
+    for (const n of owner && look ? [1, 2, 3] : [1, 2, 3, 4]) {
       const box = await this.ctx.storage.get<StoredBox>(`box:${n}`)
-      if (box) boxes.push(show(box, mine, await this.ctx.storage.get<Guess>(`guess:${n}`)))
+      if (!box) continue
+      if (owner && look) boxes.push(show(box, false, undefined, true))
+      else boxes.push(show(box, mine, await this.ctx.storage.get<Guess>(`guess:${n}`)))
     }
     return {
       mine,
@@ -68,7 +74,7 @@ export class ComicRoom extends DurableObject<Env> {
     if (!box?.take || box.plays !== 'performed') return { error: 'not_found' as const }
     const meant = box.take.face
     const earlier = await this.ctx.storage.get<Guess>(`guess:${n}`)
-    if (earlier) return { meant, right: earlier.right, heard: earlier.face, counted: false as const }
+    if (earlier) return { meant, right: earlier.right, heard: earlier.face, first: false, counted: false as const }
     const right = meant === face
     await this.ctx.storage.put(`guess:${n}`, { face, right } satisfies Guess)
     await this.bump()
@@ -78,6 +84,7 @@ export class ComicRoom extends DurableObject<Env> {
       meant,
       right,
       heard: face,
+      first: true,
       counted: comic.shareCounts ? { lang: played.lang, voice: played.voice, arm: played.arm } : (false as const),
     }
   }
@@ -116,7 +123,7 @@ export class ComicRoom extends DurableObject<Env> {
   }
 }
 
-function show(box: StoredBox, ownerLooks: boolean, guess?: Guess): HiddenBox {
+function show(box: StoredBox, ownerLooks: boolean, guess?: Guess, answers = false): HiddenBox {
   const mineToKnow = ownerLooks === (box.by === 'child')
   const translated = !mineToKnow && box.carried?.take ? box.carried.take : null
   const played = translated ?? box.take
@@ -127,7 +134,7 @@ function show(box: StoredBox, ownerLooks: boolean, guess?: Guess): HiddenBox {
     : translated ? 'translated'
     : !mineToKnow && box.carried ? 'her-words'
     : 'none'
-  const open = mineToKnow || !!guess
+  const open = mineToKnow || !!guess || answers
   return {
     n: box.n,
     by: box.by,

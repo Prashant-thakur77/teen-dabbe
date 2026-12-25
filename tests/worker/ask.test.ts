@@ -64,7 +64,7 @@ describe('Hunkara asks', () => {
 
   it('asks nothing without a story, and stops at the day\'s limit', async () => {
     const s = fakeSarvam()
-    for (const bad of [{ ...story, story: [] }, { ...story, story: [{ line: '   ' }] }, { ...story, lang: 'fr-FR' }, { ...story, story: [told, told, told, told] }, { ...story, story: [null, 7] }, null]) expect((await ask(bad)).status).toBe(400)
+    for (const bad of [{ ...story, story: [] }, { ...story, story: [{ line: '   ' }] }, { ...story, lang: 'fr-FR' }, { ...story, story: Array(8).fill(told) }, { ...story, story: [null, 7] }, null]) expect((await ask(bad)).status).toBe(400)
     expect(s.calls).toHaveLength(0)
     for (let i = 0; i < 20; i++) expect((await ask(story)).status).toBe(200)
     expect((await ask(story)).status).toBe(429)

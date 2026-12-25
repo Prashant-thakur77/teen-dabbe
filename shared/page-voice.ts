@@ -5,7 +5,7 @@ import type { Lang } from './types.ts'
  * Keys of the page text. None of them has a name or a number in it, so each is one stored clip.
  */
 export const SAID = [
-  'hello', 'tap', 'which', 'silent', 'yourTurn', 'sent',
+  'hello', 'tap', 'which', 'silent', 'guessedBefore', 'yourTurn', 'sent', 'whole',
   'draw', 'first', 'then', 'last', 'who', 'voice', 'what', 'whichFace', 'threeBoxes',
 ] as const
 export type SaidKey = (typeof SAID)[number]

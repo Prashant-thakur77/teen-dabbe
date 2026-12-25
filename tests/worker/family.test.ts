@@ -46,7 +46,7 @@ describe('the link', () => {
     expect(Object.keys(box).sort()).toEqual(['by', 'clip', 'drawing', 'label', 'n', 'original', 'plays'])
     expect(box.label).toBe('translated')
 
-    expect(await (await call('POST', `/api/comic/${id}/guess`, { n: 1, face: 'sad' })).json()).toEqual({ meant: 'laugh', right: false })
+    expect(await (await call('POST', `/api/comic/${id}/guess`, { n: 1, face: 'sad' })).json()).toEqual({ meant: 'laugh', right: false, first: true })
     const after = ((await (await call('GET', `/api/comic/${id}`)).json()) as View).boxes[0]!
     // His line is lit in his language, so the times belong to the clip he hears.
     const lit = [[0, 0.4], [0.5, 0.9], [1, 1.4], [1.5, 1.9]]
@@ -65,7 +65,18 @@ describe('the link', () => {
     fakeSarvam()
     const { id } = await comic([await performed('angry')])
     await call('POST', `/api/comic/${id}/guess`, { n: 1, face: 'sad' })
-    expect(await (await call('POST', `/api/comic/${id}/guess`, { n: 1, face: 'angry' })).json()).toEqual({ meant: 'angry', right: false })
+    // A second phone is told that this box was guessed already, so nobody calls it a wrong answer of its own.
+    expect(await (await call('POST', `/api/comic/${id}/guess`, { n: 1, face: 'angry' })).json()).toEqual({ meant: 'angry', right: false, first: false })
+  })
+
+  it('lets only the maker look at his page, with the answers in hand and without a guess', async () => {
+    fakeSarvam()
+    const { id, ownerKey } = await comic([await performed('laugh')])
+    const seen = async (key?: string) => (await (await call('GET', `/api/comic/${id}?look=1`, undefined, key)).json()) as View
+    const look = await seen(ownerKey)
+    expect(look).toMatchObject({ mine: false, boxes: [{ label: 'translated', truth: { meant: 'laugh', line: 'என் மாம்பழம் எங்கே போனது?' } }] })
+    for (const key of [undefined, 'x'.repeat(ownerKey.length)]) expect((await seen(key)).boxes[0]!.truth).toBeUndefined()
+    expect(((await (await call('GET', `/api/comic/${id}`)).json()) as View).boxes[0]!.guess).toBeUndefined()
   })
 
   it('plays her own language when the guard doubts both translations', async () => {
@@ -93,7 +104,7 @@ describe('the link', () => {
     expect(hers.boxes[1]).not.toHaveProperty('truth')
     expect((await call('POST', `/api/comic/${id}/guess`, { n: 4, face: 'sad' })).status).toBe(403)
     expect((await call('POST', `/api/comic/${id}/guess`, { n: 1, face: 'sad' }, ownerKey)).status).toBe(403)
-    expect(await (await call('POST', `/api/comic/${id}/guess`, { n: 4, face: 'sad' }, ownerKey)).json()).toEqual({ meant: 'sad', right: true })
+    expect(await (await call('POST', `/api/comic/${id}/guess`, { n: 4, face: 'sad' }, ownerKey)).json()).toEqual({ meant: 'sad', right: true, first: true })
     expect((await call('POST', `/api/comic/${id}/four`, { box: his })).status).toBe(400)
   })
 })

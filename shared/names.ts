@@ -1,3 +1,5 @@
+import { isLang, type Lang } from './types.ts'
+
 /**
  * What the two of them call each other. The names travel after the # of a link, which a browser
  * never sends to a server, so we never get them.
@@ -12,17 +14,23 @@ export const cleanName = (s: string): string =>
 const tidy = (n: Names): Names => ({ from: cleanName(n.from).trim(), to: cleanName(n.to).trim() })
 export const hasNames = (n: Names | undefined): n is Names => !!n && (!!n.from || !!n.to)
 
-/** The part of a link after #, or nothing when both names are empty. */
-export function nameTag(names: Names | undefined): string {
+/** The part of a link after #: the language its reader reads, so the page can speak it before anything has loaded, and the names if there are any. */
+export const linkTag = (reads: Lang, names: Names | undefined): string => `#${['l=' + reads, pack(names) && 'n=' + pack(names)].filter(Boolean).join('&')}`
+export function readsInLink(hash: string): Lang | undefined {
+  const lang = /[#&]l=([\w-]{5})(?:&|$)/.exec(hash)?.[1]
+  return isLang(lang) ? lang : undefined
+}
+
+function pack(names: Names | undefined): string {
   if (!hasNames(names)) return ''
   const { from, to } = tidy(names)
   if (!from && !to) return ''
   const bytes = new TextEncoder().encode(JSON.stringify([from, to]))
-  return `#n=${btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 }
 
 export function namesIn(hash: string): Names | undefined {
-  const packed = /^#n=([\w-]{1,400})$/.exec(hash)?.[1]
+  const packed = /[#&]n=([\w-]{1,400})$/.exec(hash)?.[1]
   if (!packed) return undefined
   try {
     const bytes = Uint8Array.from(atob(packed.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))
