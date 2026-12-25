@@ -15,6 +15,8 @@ async function page(path: string): Promise<ReactNode> {
   if (path === '/') return <Home />
   if (path === '/make') return make((await import('./pages/Make.tsx')).Make)
   if (path === '/paper') return make((await import('./pages/Paper.tsx')).Paper)
+  if (path === '/how') return make((await import('./pages/How.tsx')).How)
+  if (path === '/voices') return make((await import('./pages/Voices.tsx')).Voices)
   if (path === '/results') return make((await import('./pages/Results.tsx')).Results)
   if (path === '/try' || path === '/judges') return make((await import('./pages/Try.tsx')).Try)
   const panel = /^\/listen\/([a-z0-9-]{1,24})$/.exec(path)?.[1]

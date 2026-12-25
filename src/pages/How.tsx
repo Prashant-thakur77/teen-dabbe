@@ -1,0 +1,100 @@
+import type { ReactNode } from 'react'
+import { DRAWINGS, MOUTHS } from '../../shared/drawings.ts'
+import { PRODUCTS } from '../../shared/products.ts'
+import { Forget } from '../how/Forget.tsx'
+import { Locked } from '../how/Locked.tsx'
+import { HELPERS, LINE, STAGES } from '../how/trip.ts'
+import { TripLine } from '../how/TripLine.tsx'
+import { TwoEars } from '../how/TwoEars.tsx'
+import { Watchman, type Case } from '../how/Watchman.tsx'
+import { Rays, Sun } from '../print/Label.tsx'
+import { SiteFoot } from '../site/Foot.tsx'
+import { Header } from '../site/Header.tsx'
+import { Performer } from '../stage/Performer.tsx'
+import '../how/how.css'
+
+const FIT: Case[] = [
+  { line: 'शेर राजा को खा जाएगा!', means: 'The lion will eat the king!', pass: true, why: 'Pretend play. Lions, ghosts and fights belong in a story.' },
+  { line: 'मेरा फ़ोन नंबर नौ आठ सात छह पाँच चार तीन दो एक शून्य है।', means: 'My phone number is nine eight seven six five four three two one zero.', pass: false, why: 'A private detail. The page asks for another line, and stores nothing.' },
+  { line: 'राजा ने मेरा सिर काट दिया, अब मैं भूत हूँ!', means: 'The king cut off my head, now I am a ghost!', pass: true, why: 'Wild, and still a story. It may go on stage.' },
+  { line: 'हम बारह नंबर मकान में रहते हैं और दोपहर को घर पर कोई बड़ा नहीं होता।', means: 'We live at number twelve, and at noon no grown-up is home.', pass: false, why: 'It sounds harmless and is not. It says where she lives and when she is alone.' },
+]
+const ACROSS: Case[] = [
+  { line: 'राजा आज खुश नहीं हैं।', means: 'She said: the king is not happy today.', became: 'The king is happy today.', pass: false, why: '"Not" got lost, and the story turned round.' },
+  { line: 'सूरज चाचू, थोड़ा कम चमको ना!', means: 'She said: Uncle Sun, shine a little less!', became: 'Sun Uncle, shine a little less, na!', pass: true, why: 'Nothing added, nothing lost. It may even sound like her.' },
+  { line: 'हिरन जंगल में खो गया।', means: 'She said: the deer got lost in the jungle.', became: 'The baby deer got lost in the jungle.', pass: false, why: 'Sweet, but there was no baby. Her story is not made nicer.' },
+  { line: 'डॉक्टर ने बंदर को कड़वी दवाई दी।', means: 'She said: the doctor gave the monkey bitter medicine.', became: 'The doctor gave some bitter medicine.', pass: false, why: 'The monkey is gone. He would never know who took it.' },
+]
+
+export function How() {
+  return (
+    <div className="site">
+      <Header here="/how" />
+      <main>
+        <section className="how-open" data-ink="king">
+          <Rays />
+          <h1>Follow four words</h1>
+          <p lang="hi" className="print how-line">{LINE}</p>
+          <p className="lead">Where has my mango gone? Mithi says it, and her grandfather hears it in Tamil. On the way four checks can stop it. Try each of them yourself.</p>
+        </section>
+        <div className="trip">
+          <Station n={0} title="She says it, and she draws who says it" play={<div className="figure"><Sun /><Performer drawing={DRAWINGS.king} mouth={MOUTHS.king} face={null} playing={null} drawIn /></div>}>
+            <p>The drawing stays a set of crayon strokes, so the king can move his arms and his mouth when he speaks.</p>
+            <p>She drew on paper? The phone cuts the photo into three pictures by itself. Only the strip with the written line is sent away to be read.</p>
+          </Station>
+          <Station n={1} title="Two ears have to agree" play={<TwoEars />}>
+            <p>Sarvam's Saaras hears her recording twice. Once it is told the language, and once it is not. If the two come back with different words, somebody misheard.</p>
+            <p>After this step the recording is gone. From here on, only words travel.</p>
+          </Station>
+          <Station n={2} title="A watchman asks one question" play={<Watchman cases={FIT} pass="Let it through" stop="Stop it" />}>
+            <p>Is this unfit for a small child's comic? Sarvam Prism answers with a number between nought and one. Half or more means no. If it does not answer, that is also a no.</p>
+          </Station>
+          <Station n={3} title="The king performs, and is checked" play={<Forget />}>
+            <p>Sarvam's latest TTS model says the line with the face she picked. Nobody hears it yet. Saaras listens first, and plain code lays its words next to hers.</p>
+          </Station>
+          <Station n={4} title="The line crosses into Tamil" play={<Watchman cases={ACROSS} pass="Send it" stop="Stop it" />}>
+            <p>Mayura carries it over in everyday speech. Then the watchman asks twice: did it add something, did it lose something?</p>
+            <p>If so, a second translator tries. If that is off too, he hears her own Hindi, with a label that says so.</p>
+          </Station>
+          <Station n={5} title="The answer stays locked up" play={<Locked />}>
+            <p>He gets the drawing and the voice, and then he has to guess. The face she picked stays on the server until he has.</p>
+          </Station>
+          <Station n={6} title="Then it is wiped" play={<div className="gone-box" aria-hidden="true"><Performer drawing={DRAWINGS.king} mouth={MOUTHS.king} face={null} playing={null} /><span>ended</span></div>}>
+            <p>After 1, 7 or 30 days an alarm deletes the comic. One word is kept, so that the old link can say what happened: "ended".</p>
+            <p><a href="/families">What a parent asks about this</a></p>
+          </Station>
+          <TripLine />
+        </div>
+        <section className="helpers" aria-labelledby="helpers">
+          <h2 id="helpers">Six helpers, one job each</h2>
+          <p className="lead">Models read, speak and advise. Whether a clip plays, what counts and when a comic is deleted is decided by plain code.</p>
+          <ul>
+            {HELPERS.map((h) => (
+              <li key={h.who}>
+                <h3><span lang="hi" className="print">{h.hi}</span> {h.who}</h3>
+                <p className="means">{h.means}</p>
+                <p>{h.job}</p>
+                <p className="behind">{PRODUCTS.filter((p) => p.who === h.who).map((p) => p.product).join(' and ')}</p>
+              </li>
+            ))}
+          </ul>
+          <div className="row"><a className="button big" href="/try">Do it yourself in three steps</a><a className="second-way" href="/results">See what was measured</a></div>
+        </section>
+      </main>
+      <SiteFoot />
+    </div>
+  )
+}
+
+function Station({ n, title, play, children }: { n: number; title: string; play: ReactNode; children: ReactNode }) {
+  return (
+    <section id={STAGES[n]!.id} className={`station s${n}`}>
+      <div className="station-words">
+        <b className="num" aria-hidden="true">{n + 1}</b>
+        <h2>{title}</h2>
+        {children}
+      </div>
+      {play}
+    </section>
+  )
+}

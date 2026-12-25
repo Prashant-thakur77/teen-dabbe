@@ -3,8 +3,10 @@ const PAGES: [RegExp, string][] = [
   [/^\/$/, 'Teen Dabbe: three boxes that talk'],
   [/^\/make$/, 'Make a comic'],
   [/^\/paper$/, 'Draw on paper'],
+  [/^\/how$/, 'How it works'],
+  [/^\/voices$/, 'The voices'],
   [/^\/results$/, 'What people heard'],
-  [/^\/(?:try|judges)$/, 'How it works'],
+  [/^\/(?:try|judges)$/, 'Three steps for judges'],
   [/^\/listen\/[a-z0-9-]{1,24}$/, 'Listening test'],
   [/^\/c\/[\w-]{22}$/, 'A comic for you'],
 ]
