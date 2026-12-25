@@ -11,7 +11,7 @@ export function SiteFoot({ bare = false }: { /** The page above has an empty box
         <div className="and-then">
           <div>
             <h2><span lang="hi" className="print">फिर?</span> <span lang="ta" className="print">அப்புறம்?</span> And then?</h2>
-            <p className="lead">That is all a listener has to say. Here is an empty box.</p>
+            <p className="lead">That is all a listener has to say. Draw somebody in the box, and they say it too.</p>
           </div>
           <Scribble />
         </div>

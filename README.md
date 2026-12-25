@@ -14,7 +14,7 @@ The voices come from Sarvam's latest TTS model. Take the feeling out of the voic
 
 No login, nothing to install. The page `/try` walks through the same three.
 
-1. **Guess.** Open the home page and tap the king. Which feeling do you hear?
+1. **Guess.** Open the home page and tap the king. Which feeling do you hear? At the foot of every page is an empty box: scribble in it, tap a face, and your own drawing talks.
 2. **Be the grandfather.** On `/try`, make a private copy of the sample comic. Open his page, guess, draw box four. Then open her page and see it arrive.
 3. **Make your own.** On `/make`, draw anything, touch who is talking, say or type a line, pick a face. Open `/make?curtain` to see "Behind the curtain" under each box: every call to Sarvam that it took, with its result. The grown-up's part has the same list, folded under the words.
 

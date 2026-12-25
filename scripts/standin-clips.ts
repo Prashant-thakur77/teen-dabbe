@@ -2,7 +2,7 @@
 // Each list is marked `standin: true`, and a release refuses to go out with one.
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { FITTING, HOME, HOME_FOUR, NEUTRAL } from '../shared/lines.ts'
+import { AND_THEN, andThenClip, FITTING, HOME, HOME_FOUR, NEUTRAL } from '../shared/lines.ts'
 import { mumble, readMumble } from '../shared/mumble.ts'
 import { SAID, saidName, type SaidList } from '../shared/page-voice.ts'
 import { THREES, threeClip } from '../shared/threes.ts'
@@ -22,7 +22,7 @@ if (!now.standin) {
 if (process.argv.includes('--if-missing')) {
   const { files } = JSON.parse(readFileSync(at('shared/home-clips.json'), 'utf8')) as { files: Record<string, string> }
   const all = Object.values(files)
-  if (files['three-od'] && existsSync(at('public/say/list.json')) && all.every((f) => existsSync(at(`public${f}`)))) process.exit(0)
+  if (files['then-sad'] && existsSync(at('public/say/list.json')) && all.every((f) => existsSync(at(`public${f}`)))) process.exit(0)
 }
 
 for (const dir of ['public/sample/home/', 'public/sample/c/']) {
@@ -49,6 +49,7 @@ home('n1-plain', NEUTRAL[0]!.line, 'flat')
 for (const b of BOARD.slice(1)) for (const face of FACES) home(`${b.id}-${face}`, b.line, face)
 for (const m of NEW_IN_MANGO) home(m.id, m.line, MANGO_AS.face)
 for (const t of THREES) home(threeClip(t.id), t.word, 'flat')
+for (const face of FACES) home(andThenClip(face), AND_THEN.line, face)
 for (const v of VOICES) home(`v-${v}`, 'एक दो तीन', 'flat')
 writeFileSync(at('shared/home-clips.json'), JSON.stringify({ standin: true, files, beats }) + '\n')
 

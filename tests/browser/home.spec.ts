@@ -120,7 +120,36 @@ test('a drawing begun at the foot of the page is box one of her comic', async ({
   await page.mouse.move(again.x + 90, again.y + 130, { steps: 4 })
   await page.mouse.up()
   await foot.getByRole('button', { name: 'This is box one' }).click()
-  await expect(foot.locator('.scribble').getByRole('status')).toContainText('already have a comic')
+  await expect(foot.locator('.scribble .hint')).toContainText('already have a comic')
+})
+
+test('whatever is drawn in the last box talks with the face that is picked', async ({ page }) => {
+  const { sounds } = await open(page, '/')
+  const box = page.getByRole('contentinfo').locator('.scribble')
+  const says = box.locator('.scribble-says')
+  // Nobody has drawn yet, so the cat steps in.
+  await box.getByRole('button', { name: /Whispering/ }).click()
+  await expect(says).toHaveText('फिर क्या हुआ?')
+  await expect(box.locator('.scribble-ask')).toHaveText('It asks: And then what happened?')
+  await expect.poll(sounds).toBe(1)
+  const board = box.locator('.board')
+  await board.scrollIntoViewIfNeeded()
+  const at = (await board.boundingBox())!
+  await page.mouse.move(at.x + 60, at.y + 60)
+  await page.mouse.down()
+  // The box is hers again as soon as she draws.
+  await expect(says).toBeHidden()
+  await page.mouse.move(at.x + 160, at.y + 130, { steps: 4 })
+  await page.mouse.up()
+  await box.getByRole('button', { name: /Angry/ }).click()
+  await expect(box.locator('.paper')).toHaveAttribute('data-face', 'angry')
+  await expect.poll(sounds).toBe(2)
+  await box.getByRole('button', { name: 'Take back the last line' }).click()
+  await expect(box.getByRole('link', { name: 'Make yours' })).toBeVisible()
+  // The keys 1 to 4 belong to the game at the top.
+  await page.keyboard.press('1')
+  await expect(says).toBeHidden()
+  await pageIsFine(page)
 })
 
 test('the boxes at the foot of the page say three in one language after another', async ({ page }) => {

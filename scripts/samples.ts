@@ -5,7 +5,7 @@ import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { CAST } from '../shared/cast.ts'
 import type { WordRow } from '../shared/evidence.ts'
 import { withFeeling } from '../shared/line.ts'
-import { FITTING, HOME, HOME_FOUR, NEUTRAL } from '../shared/lines.ts'
+import { AND_THEN, andThenClip, FITTING, HOME, HOME_FOUR, NEUTRAL } from '../shared/lines.ts'
 import { THREES, threeClip } from '../shared/threes.ts'
 import { BOARD, MANGO_AS, NEW_IN_MANGO } from '../shared/voices.ts'
 import { FACES, VOICES, type Beat, type Face, type Lang, type VoiceId } from '../shared/types.ts'
@@ -27,6 +27,7 @@ const jobs: Job[] = [
   ...BOARD.slice(1).flatMap((b) => FACES.map((face): Job => ({ id: `${b.id}-${face}`, line: b.line, lang: hi, face, voice: b.voice, arm: 'latest' }))),
   ...NEW_IN_MANGO.map((m): Job => ({ id: m.id, line: m.line, lang: m.lang, ...MANGO_AS, arm: 'latest' })),
   ...THREES.map((n): Job => ({ id: threeClip(n.id), line: n.word, lang: n.lang, face: 'laugh', voice: 'raja', arm: 'flat' })),
+  ...FACES.map((face): Job => ({ id: andThenClip(face), line: AND_THEN.line, lang: hi, face, voice: AND_THEN.voice, arm: 'latest' })),
   ...VOICES.map((v): Job => ({ id: `v-${v}`, line: 'एक, दो, तीन।', lang: hi, face: 'laugh', voice: v, arm: 'flat' })),
   ...FITTING.flatMap((l) => (['latest', 'flat'] as const).map((arm): Job => ({ id: `${l.id}-${arm}`, line: l.line, lang: hi, face: l.face, voice: l.voice, arm, counted: { line: l.id, set: 'fitting' } }))),
   ...NEUTRAL.flatMap((l) => FACES.map((face): Job => ({ id: `${l.id}-${face}`, line: l.line, lang: hi, face, voice: l.voice, arm: 'latest', counted: { line: l.id, set: 'neutral' } }))),

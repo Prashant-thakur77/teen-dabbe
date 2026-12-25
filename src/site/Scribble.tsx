@@ -1,32 +1,57 @@
-import { useState } from 'react'
-import type { Stroke } from '../../shared/types.ts'
+import { useMemo, useState } from 'react'
+import { DRAWINGS, MOUTHS } from '../../shared/drawings.ts'
+import { AND_THEN, andThenClip } from '../../shared/lines.ts'
+import type { Face, Stroke } from '../../shared/types.ts'
+import { beatsIn, clip } from '../clips.ts'
 import { beginWith } from '../make/draft.ts'
 import { Board } from '../stage/Board.tsx'
 import { CRAYONS } from '../stage/colours.ts'
+import { Performer } from '../stage/Performer.tsx'
+import { FacePicker } from '../ui/faces.tsx'
 import { Icon } from '../ui/icons.tsx'
+import { SpokenLine } from '../ui/SpokenLine.tsx'
+import { usePlayer } from '../usePlayer.ts'
 
-/** An empty box at the end of every public page. What is drawn here is box one when /make opens. */
+/** An empty box at the end of every public page. Whatever is drawn in it can talk, and it is box one when /make opens. */
 export function Scribble() {
   const [strokes, setStrokes] = useState<Stroke[]>([])
   const [colour, setColour] = useState(1)
   const [kept, setKept] = useState(true)
+  /** The face it talked with last. Null while somebody draws. */
+  const [face, setFace] = useState<Face | null>(null)
+  const { playing, play, stop } = usePlayer()
+  /** Nobody drawn yet? Then the cat steps in. */
+  const mine = strokes.length > 0
+  const drawing = useMemo(() => (mine ? { strokes } : DRAWINGS.cat), [mine, strokes])
+  const talk = (f: Face) => {
+    setFace(f)
+    play(clip(andThenClip(f))).catch(() => {})
+  }
+  const draw = () => {
+    stop()
+    setFace(null)
+  }
   const go = () => {
     if (beginWith(strokes)) location.href = '/make'
     else setKept(false)
   }
   return (
     <div className="scribble">
-      <div className="paper">
+      <div className={`paper${face ? ' talks' : ''}`} data-face={face ?? undefined} onPointerDownCapture={draw}>
         <Board strokes={strokes} colour={colour} width={26} onStroke={(s) => setStrokes((all) => [...all, s])} label="An empty box. Draw in it." />
-        {strokes.length === 0 && <span className="scribble-hint">Draw here</span>}
+        {face && <Performer drawing={drawing} {...(mine ? {} : { mouth: MOUTHS.cat })} face={face} playing={playing} atOnce />}
+        {!mine && !face && <span className="scribble-hint">Draw here</span>}
+        {face && <div className={`scribble-says acts print as-${face}`}><SpokenLine line={AND_THEN.line} lang="hi-IN" beats={beatsIn(andThenClip(face))} playing={playing} /></div>}
       </div>
       <div className="scribble-row">
         <div className="scribble-crayons" role="group" aria-label="Crayons">
           {CRAYONS.map((c, i) => <button key={c} type="button" className="crayon" style={{ background: c }} aria-pressed={colour === i} aria-label={`Crayon ${i + 1}`} onClick={() => setColour(i)} />)}
         </div>
-        {strokes.length > 0 && <button type="button" className="tool" aria-label="Take back the last line" onClick={() => setStrokes((all) => all.slice(0, -1))}><Icon name="undo" /></button>}
+        {mine && <button type="button" className="tool" aria-label="Take back the last line" onClick={() => { draw(); setStrokes((all) => all.slice(0, -1)) }}><Icon name="undo" /></button>}
       </div>
-      {strokes.length > 0
+      <p className="scribble-ask" role="status">{face ? <>It asks: {AND_THEN.english}</> : 'Pick a face, and the drawing talks.'}</p>
+      <FacePicker label="How the drawing talks" chosen={face} onPick={talk} keys={false} />
+      {mine
         ? <button type="button" className="button big" onClick={go}>This is box one <Icon name="next" /></button>
         : <a className="button big" href="/make">Make yours <Icon name="next" /></a>}
       {!kept && <p className="hint" role="status">You already have a comic on the go. <a href="/make">Go on with that one</a></p>}

@@ -22,6 +22,10 @@ export const HOME_FOUR: HomeLine = {
   id: 'h4', figure: 'elephant', drawing: DRAWINGS.elephant, face: 'sad', voice: 'dost', line: 'अब मैं क्या खाऊँ?', english: 'Now what will I eat?', tamil: 'இப்போ நான் என்ன சாப்பிடுவேன்?',
 }
 
+/** What the drawing in the last box of a page asks. It has no feeling of its own, so the face alone decides. */
+export const AND_THEN = { voice: 'billi' as VoiceId, line: 'फिर क्या हुआ?', english: 'And then what happened?' }
+export const andThenClip = (face: Face): string => `then-${face}`
+
 /** The listening test. Each voice says each face once, so a voice gives no hint of the face. */
 export const FITTING: TestLine[] = [
   { id: 'a1', face: 'angry', voice: 'raja', line: 'मेरा आम किसने खाया?', english: 'Who ate my mango?' },
