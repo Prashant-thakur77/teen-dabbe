@@ -16,7 +16,7 @@ export function Strip({ boxes, names, show: { now, ends, playing, show } }: Prop
       {boxes.map((b, i) => (
         <figure key={b.n}>
           <button type="button" className={`paper${now === i ? ' speaking' : ''}`} aria-label={`${t.again}: ${fill(t.box, { n: b.n })}`} onClick={() => void show(i, true)}>
-            <Performer drawing={b.drawing} {...(b.mouth ? { mouth: b.mouth } : {})} face={b.truth?.meant ?? null} playing={now === i ? playing : null} />
+            <Performer atOnce drawing={b.drawing} {...(b.mouth ? { mouth: b.mouth } : {})} face={b.truth?.meant ?? null} playing={now === i ? playing : null} />
           </button>
           <figcaption>
             {b.truth && <SpokenLine line={b.truth.line} beats={b.truth.beats} playing={now === i ? playing : null} />}

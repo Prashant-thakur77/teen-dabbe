@@ -3,7 +3,7 @@ import { figureAt } from '../../shared/figures.ts'
 import { pose } from '../../shared/motion.ts'
 import type { Drawing, Face, Point } from '../../shared/types.ts'
 import type { Playing } from '../sound.ts'
-import { MARGIN, paint, prepare, type Scene } from './crayon.ts'
+import { growing, MARGIN, paint, prepare, type Scene } from './crayon.ts'
 
 const lessMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -19,14 +19,22 @@ type Props = {
   tiny?: boolean
   /** The strokes appear one after another. */
   drawIn?: boolean
+  /** Painted even when it is far below the screen, because the page may be printed. */
+  atOnce?: boolean
 }
 
-/** A drawing whose figure moves with the voice. */
-export function Performer({ drawing: whole, mouth, face, playing, waiting = false, tiny = false, drawIn = false }: Props) {
+/** As many dots as the screen can show in the room the drawing has, and no more. */
+function dotsFor(canvas: HTMLCanvasElement): number {
+  const paper = (canvas.clientWidth / (1 + 2 * MARGIN)) * Math.min(2, devicePixelRatio || 1)
+  return Math.min(1100, Math.max(160, Math.ceil(paper / 80) * 80))
+}
+
+/** A drawing whose figure moves with the voice. It is painted when it is nearly in sight, unless it has to be there at once. */
+export function Performer({ drawing: whole, mouth, face, playing, waiting = false, tiny = false, drawIn = false, atOnce = false }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null)
-  const [scene, setScene] = useState<Scene | null>(null)
+  const [size, setSize] = useState(0)
+  const [done, setDone] = useState<{ scene: Scene; size: number } | null>(null)
   const drawnOnce = useRef(false)
-  const size = useMemo(() => tiny ? 160 : Math.min(1100, Math.round(560 * Math.min(2, devicePixelRatio || 1))), [tiny])
   const drawing = useMemo(() => (tiny ? { ...whole, strokes: whole.strokes.map((s) => ({ ...s, w: s.w * 1.5 + 14 })) } : whole), [whole, tiny])
   const members = useMemo(
     () => (mouth && drawing.strokes.length ? figureAt(drawing.strokes, mouth, 1500) : drawing.strokes.map((_, i) => i)),
@@ -34,18 +42,49 @@ export function Performer({ drawing: whole, mouth, face, playing, waiting = fals
   )
 
   useEffect(() => {
+    const el = canvas.current!
+    let near = atOnce
+    // A drawing that gets a little bigger stays as it is. One that gets much bigger is painted again.
+    const measure = () => {
+      if (near && el.clientWidth) setSize((now) => { const best = tiny ? 160 : dotsFor(el); return best > now * 1.25 ? best : now })
+    }
+    const room = new ResizeObserver(measure)
+    const sight = new IntersectionObserver(([e]) => {
+      if (!e?.isIntersecting) return
+      near = true
+      sight.disconnect()
+      measure()
+    }, { rootMargin: '70% 50%' })
+    measure()
+    room.observe(el)
+    sight.observe(el)
+    return () => {
+      room.disconnect()
+      sight.disconnect()
+    }
+  }, [tiny, atOnce])
+
+  useEffect(() => {
+    if (!size) return
     let gone = false
     let timer: ReturnType<typeof setTimeout> | undefined
-    const show = async (count: number) => {
-      const part = { ...drawing, strokes: drawing.strokes.slice(0, count) }
-      const next = await prepare(part, members.filter((i) => i < count), mouth, size)
+    const all = async () => {
+      const scene = await prepare(drawing, members, mouth, size)
       if (gone) return
-      setScene(next)
-      if (count < drawing.strokes.length) timer = setTimeout(() => void show(count + 1), 900 / drawing.strokes.length)
-      else drawnOnce.current = true
+      drawnOnce.current = true
+      setDone({ scene, size })
     }
     // Only on first sight. Fresh data for the same box must not draw it all over again.
-    void show(drawIn && !drawnOnce.current && !lessMotion() ? 1 : drawing.strokes.length)
+    if (drawIn && !drawnOnce.current && !lessMotion() && !drawing.image && drawing.strokes.length > 1) {
+      const { scene, add } = growing(drawing, size)
+      const next = (i: number) => {
+        if (i === drawing.strokes.length) return void all()
+        add(i)
+        setDone({ scene, size })
+        timer = setTimeout(() => next(i + 1), 900 / drawing.strokes.length)
+      }
+      next(0)
+    } else void all()
     return () => {
       gone = true
       clearTimeout(timer)
@@ -54,7 +93,7 @@ export function Performer({ drawing: whole, mouth, face, playing, waiting = fals
 
   useEffect(() => {
     const g = canvas.current?.getContext('2d')
-    if (!g || !scene) return
+    if (!g || !done) return
     const calm = lessMotion()
     const began = performance.now()
     let id = 0
@@ -62,13 +101,13 @@ export function Performer({ drawing: whole, mouth, face, playing, waiting = fals
       const t = (performance.now() - began) / 1000
       const cough = waiting ? Math.max(0, Math.sin(t * 7)) * (Math.sin(t * 1.9) > 0.2 ? 0.5 : 0) : 0
       const level = playing ? playing.level() : cough
-      paint(g, scene, pose(waiting ? null : playing ? face : null, level, t, calm), size, playing || waiting ? t : 0, playing ? level : 0, face, calm)
+      paint(g, done.scene, pose(waiting ? null : playing ? face : null, level, t, calm), done.size, playing || waiting ? t : 0, playing ? level : 0, face, calm)
       if (playing || waiting) id = requestAnimationFrame(frame)
     }
     frame()
     return () => cancelAnimationFrame(id)
-  }, [scene, playing, waiting, face, size])
+  }, [done, playing, waiting, face])
 
-  const full = size + 2 * Math.round(size * MARGIN)
+  const full = done ? done.size + 2 * Math.round(done.size * MARGIN) : 1
   return <canvas ref={canvas} width={full} height={full} className="performer" aria-hidden="true" />
 }

@@ -182,7 +182,7 @@ function Whole({ boxes, lang, about, onAbout, onChange, onOpen, onAgain }: Whole
         {boxes.map((b, i) => (
           <figure key={i}>
             <button type="button" className={`paper${now === i ? ' speaking' : ''}`} aria-label={`${t.again}: ${fill(t.box, { n: i + 1 })}`} onClick={() => void show(i, true)}>
-              <Performer drawing={drawings[i]!} {...(b.mouth ? { mouth: b.mouth } : {})} face={b.face} playing={now === i ? playing : null} />
+              <Performer atOnce drawing={drawings[i]!} {...(b.mouth ? { mouth: b.mouth } : {})} face={b.face} playing={now === i ? playing : null} />
             </button>
             {b.plays === 'performed' && b.take && <figcaption><SpokenLine line={b.take.line} lang={b.take.lang} beats={b.take.beats} playing={now === i ? playing : null} /></figcaption>}
           </figure>

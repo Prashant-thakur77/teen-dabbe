@@ -13,6 +13,7 @@ import { Stamp } from '../ui/Reveal.tsx'
 import { SpokenLine } from '../ui/SpokenLine.tsx'
 import { usePlayer } from '../usePlayer.ts'
 import { Band } from './Band.tsx'
+import { whenCalm } from './calm.ts'
 import { BOXES, FIRST_ASK, HERO, HERS, INKS, NAME } from './words.ts'
 
 /** Faces open a moment after the voice starts, so a guess is always about something heard. */
@@ -51,9 +52,9 @@ export function Game() {
   const who = his ? 'he' : 'she'
   const Who = his ? 'He' : 'She'
 
-  useEffect(() => {
-    for (const id of [...BOXES.map((b) => b.id), 'h4-ta']) clip(id).catch(() => {})
-  }, [])
+  useEffect(() => whenCalm(async () => {
+    for (const id of [...BOXES.map((b) => b.id), 'h4-ta']) await clip(id).catch(() => {})
+  }), [])
 
   const listen = useCallback(async () => {
     setQuiet(false)

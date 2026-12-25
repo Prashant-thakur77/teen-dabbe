@@ -66,7 +66,7 @@ export function FacePicker({ onPick, locked = false, chosen = null, meant = null
         >
           <FaceIcon face={face} />
           <span>{t.faces[face]}</span>
-          {t === en && <span lang="hi" className="second">{HINDI[face]}</span>}
+          {t === en && <span lang="hi" className="second print">{HINDI[face]}</span>}
         </button>
       ))}
     </div></div>

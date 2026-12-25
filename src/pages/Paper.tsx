@@ -167,7 +167,7 @@ function FoundBox({ n, row, lang, onChange }: { n: number; row: Row; lang: Lang;
   const drawing = useMemo(() => ({ strokes: [], ...(row.image ? { image: row.image } : {}) }), [row.image])
   return (
     <>
-      <div className="paper">{row.image ? <Performer drawing={drawing} face={null} playing={null} /> : <p className="empty">Nothing is drawn here. It can be drawn on the screen.</p>}</div>
+      <div className="paper">{row.image ? <Performer atOnce drawing={drawing} face={null} playing={null} /> : <p className="empty">Nothing is drawn here. It can be drawn on the screen.</p>}</div>
       <label className="field">
         <span>Box {n}: the words</span>
         <textarea rows={2} lang={webLang(lang)} maxLength={LIMITS.line} value={row.line} placeholder={row.written ? '' : 'Nobody talks here'} onChange={(e) => onChange({ line: e.target.value })} />

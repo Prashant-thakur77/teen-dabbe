@@ -152,6 +152,35 @@ export async function prepare(drawing: Drawing, members: number[], mouth: Point 
   }
 }
 
+/** The figure while it draws itself. Each stroke is painted once, on top of the ones before it, so a slow phone keeps up. */
+export function growing(drawing: Drawing, size: number): { scene: Scene; add(i: number): void } {
+  const [whole, g] = sheet(size)
+  const [one, h] = sheet(size)
+  const k = size / 1000
+  const pattern = h.createPattern(grainTile(), 'repeat')!
+  const add = (i: number) => {
+    const s = drawing.strokes[i]!
+    const b = boundsOf([s])
+    const room = s.w / 2 + 8
+    const x = Math.max(0, Math.floor((b.x - room) * k))
+    const y = Math.max(0, Math.floor((b.y - room) * k))
+    const w = Math.min(size - x, Math.ceil((b.w + room * 2) * k) + 1)
+    const tall = Math.min(size - y, Math.ceil((b.h + room * 2) * k) + 1)
+    if (w <= 0 || tall <= 0) return
+    h.setTransform(1, 0, 0, 1, 0, 0)
+    h.globalCompositeOperation = 'source-over'
+    h.clearRect(x, y, w, tall)
+    h.setTransform(k, 0, 0, k, 0, 0)
+    drawStroke(h, s, dice(i * 31 + 1), 5)
+    h.setTransform(1, 0, 0, 1, 0, 0)
+    h.globalCompositeOperation = 'destination-out'
+    h.fillStyle = pattern
+    h.fillRect(x, y, w, tall)
+    g.drawImage(one, x, y, w, tall, x, y, w, tall)
+  }
+  return { scene: { figure: [whole], rest: [], foot: { x: 500, y: 980 }, mouth: { x: 500, y: 500 } }, add }
+}
+
 /** One frame of the performance. */
 export function paint(g: CanvasRenderingContext2D, scene: Scene, p: Pose, size: number, seconds: number, level: number, face: Face | null, calm: boolean): void {
   const frame = calm ? 0 : Math.floor(seconds * 8) % FRAMES
@@ -166,7 +195,7 @@ export function paint(g: CanvasRenderingContext2D, scene: Scene, p: Pose, size: 
   g.rotate(p.turn)
   g.scale(p.sx, p.sy)
   g.translate(-x * k, -y * k)
-  const sheetNow = scene.figure[frame]!
+  const sheetNow = scene.figure[frame % scene.figure.length]!
   if (p.bold > 0.5) {
     const d = (p.bold * k) / 2
     for (const [ox, oy] of [[d, 0], [-d, 0], [0, d], [0, -d]] as const) g.drawImage(sheetNow, ox, oy)
