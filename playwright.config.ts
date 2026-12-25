@@ -13,6 +13,8 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}`,
     ...(process.env.CI ? {} : { channel: 'chrome' }),
     permissions: ['microphone'],
+    // Requests that go through a service worker cannot be watched or answered by a test.
+    serviceWorkers: 'block',
     launchOptions: {
       args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'],
     },

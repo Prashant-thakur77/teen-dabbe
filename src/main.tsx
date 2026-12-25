@@ -22,4 +22,8 @@ function page(path: string) {
   return <Missing />
 }
 
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  addEventListener('load', () => void navigator.serviceWorker.register('/sw.js').catch(() => {}))
+}
+
 createRoot(document.getElementById('app')!).render(<StrictMode>{page(location.pathname.replace(/\/+$/, '') || '/')}</StrictMode>)

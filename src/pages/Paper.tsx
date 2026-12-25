@@ -30,11 +30,11 @@ export function Paper() {
   const [say, setSay] = useState('')
   const [made, setMade] = useState(false)
 
-  const take = async (photo: Blob, isMade = false) => {
+  const take = async (photo: Blob | (() => Promise<Blob>), isMade = false) => {
     setBusy(true)
     setSay('')
     try {
-      const found = await readSheet(await openPhoto(photo))
+      const found = await readSheet(await openPhoto(typeof photo === 'function' ? await photo() : photo))
       if ('none' in found) return setSay(TROUBLE[found.none])
       if (found.cuts.every((c) => !c.drawing)) return setSay('The three boxes on this sheet are empty. If they are not, press harder with the crayon or take the photo in brighter light.')
       setRows(await Promise.all(found.cuts.map(async ({ drawing, face, written }) => {
@@ -62,15 +62,14 @@ export function Paper() {
         </label>
       </header>
       <main>
-        {rows ? <Found made={made} rows={rows} lang={lang} onChange={setRows} onAgain={() => setRows(null)} /> : <Start busy={busy} say={say} onPhoto={(p, isMade) => void take(p, isMade)} />}
+        {rows ? <Found made={made} rows={rows} lang={lang} onChange={setRows} onAgain={() => setRows(null)} /> : <Start busy={busy} say={say} onPhoto={(p) => void take(p)} onSample={() => void take(async () => (await fetch('/paper/made-photo.jpg')).blob(), true)} />}
       </main>
       <Foot />
     </div>
   )
 }
 
-function Start({ busy, say, onPhoto }: { busy: boolean; say: string; onPhoto(p: Blob, isMade?: boolean): void }) {
-  const sample = async () => onPhoto(await (await fetch('/paper/made-photo.jpg')).blob(), true)
+function Start({ busy, say, onPhoto, onSample }: { busy: boolean; say: string; onPhoto(p: Blob): void; onSample(): void }) {
   return (
     <div className="paper-start">
       <div className="paper-words">
@@ -85,7 +84,7 @@ function Start({ busy, say, onPhoto }: { busy: boolean; say: string; onPhoto(p: 
         </div>
         {say && <p role="alert" className="alert">{say}</p>}
         <p>Hold the phone flat above the sheet. All four black corners in view.</p>
-        <p className="hint">The photo stays in this browser. No printer? <a href="/make">Draw on the screen</a>, or <button type="button" className="link" disabled={busy} onClick={() => void sample().catch(() => {})}>try our sample sheet</button>.</p>
+        <p className="hint">The photo stays in this browser. No printer? <a href="/make">Draw on the screen</a>, or <button type="button" className="link" disabled={busy} onClick={onSample}>try our sample sheet</button>.</p>
       </div>
       <Sheet />
     </div>
