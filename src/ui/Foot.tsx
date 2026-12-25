@@ -1,0 +1,25 @@
+export function Foot() {
+  return (
+    <footer className="foot">
+      <p>The voices are AI voices. Mithi and Thatha are a made-up family.</p>
+      <nav aria-label="More">
+        <a href="/make">Make a comic</a>
+        <a href="/">Guess first</a>
+      </nav>
+    </footer>
+  )
+}
+
+export function Brand() {
+  return (
+    <a href="/" className="brand" aria-label="Teen Dabbe, home">
+      <svg viewBox="0 0 92 34" aria-hidden="true">
+        <path d="M4 6l22-2 1 24-23 1zM35 5l22 1-1 23-22-1zM66 4l22 2-2 23-21-1z" />
+        <path className="b1" d="M10 21l3-9 4 6 4-7 2 10z" />
+        <path className="b2" d="M40 21q6-13 12 0" />
+        <path className="b3" d="M71 12v.1M81 12v.1M70 18q6 7 12 0" />
+      </svg>
+      <span>Teen Dabbe</span>
+    </a>
+  )
+}

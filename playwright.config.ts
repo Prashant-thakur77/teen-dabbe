@@ -1,0 +1,31 @@
+import { defineConfig } from '@playwright/test'
+
+const PORT = 5321
+
+/** Runs the real pages and the real server, with stand-in answers in place of Sarvam. */
+export default defineConfig({
+  testDir: 'tests/browser',
+  fullyParallel: true,
+  workers: 4,
+  reporter: 'list',
+  outputDir: 'node_modules/.playwright',
+  use: {
+    baseURL: `http://localhost:${PORT}`,
+    ...(process.env.CI ? {} : { channel: 'chrome' }),
+    permissions: ['microphone'],
+    launchOptions: {
+      args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'],
+    },
+  },
+  projects: [
+    { name: 'phone', use: { viewport: { width: 390, height: 844 }, hasTouch: true } },
+    { name: 'desktop', use: { viewport: { width: 1440, height: 900 } } },
+  ],
+  webServer: {
+    command: `node scripts/standin-clips.ts --if-missing && vite --port ${PORT} --strictPort`,
+    env: { STANDIN: '1', CLOUDFLARE_INCLUDE_PROCESS_ENV: 'true', ROUND_SECRET: 'browser-tests' },
+    port: PORT,
+    reuseExistingServer: false,
+    timeout: 60_000,
+  },
+})

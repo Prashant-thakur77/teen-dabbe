@@ -1,0 +1,18 @@
+const PATHS = {
+  play: 'M8 5l12 7-12 7z',
+  again: 'M5 12a7 7 0 1 0 2.4-5.3M5 4v4.5h4.5',
+  mic: 'M12 4a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3zM6 11.5a6 6 0 0 0 12 0M12 17.5V21',
+  type: 'M3.5 7h17v10h-17zM7 10.5h.1M10.300 10.5h.1M13.700 10.5h.1M17 10.500h.1M8.500 14h7',
+  undo: 'M9 6L4.500 10.500 9 15M5 10.500h9a5 5 0 0 1 0 9.500h-3',
+  bin: 'M5 7h14M9.500 7V4.500h5V7M7 7l1 13h8l1-13',
+  stop: 'M7 7h10v10H7z',
+  next: 'M5 12h13M12.500 6l6 6-6 6',
+} as const
+
+export function Icon({ name }: { name: keyof typeof PATHS }) {
+  return (
+    <svg viewBox="0 0 24 24" className={`icon icon-${name}`} aria-hidden="true">
+      <path d={PATHS[name]} />
+    </svg>
+  )
+}

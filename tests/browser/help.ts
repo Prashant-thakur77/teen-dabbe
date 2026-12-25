@@ -1,0 +1,54 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, type Page } from '@playwright/test'
+
+/** Counts the sounds that really start, and fails the test on any error in the page. */
+export async function open(page: Page, path: string): Promise<{ sounds(): Promise<number>; playing(): Promise<number> }> {
+  page.on('pageerror', (e) => {
+    throw e
+  })
+  await page.addInitScript(() => {
+    const w = window as unknown as { started: number; playing: number }
+    w.started = w.playing = 0
+    const start = AudioBufferSourceNode.prototype.start
+    AudioBufferSourceNode.prototype.start = function (...a: []) {
+      if (this.context instanceof AudioContext) {
+        w.started++
+        w.playing++
+        this.addEventListener('ended', () => w.playing--)
+      }
+      return start.apply(this, a)
+    }
+  })
+  await page.goto(path)
+  return {
+    sounds: () => page.evaluate(() => (window as unknown as { started: number }).started),
+    playing: () => page.evaluate(() => (window as unknown as { playing: number }).playing),
+  }
+}
+
+/** A stick man on the drawing board: head, body, arms, legs and a mouth. */
+export async function drawMan(page: Page): Promise<void> {
+  const paper = (await page.locator('.board').boundingBox())!
+  const go = async (points: [number, number][]) => {
+    const [first, ...rest] = points.map(([x, y]) => [paper.x + paper.width * x, paper.y + paper.height * y] as const)
+    await page.mouse.move(...first!)
+    await page.mouse.down()
+    for (const p of rest) await page.mouse.move(...p)
+    await page.mouse.up()
+  }
+  await go(Array.from({ length: 21 }, (_, i) => [0.5 + 0.16 * Math.sin(i / 3.18), 0.34 - 0.16 * Math.cos(i / 3.18)]))
+  await go([[0.5, 0.5], [0.5, 0.65], [0.5, 0.8]])
+  await go([[0.3, 0.6], [0.5, 0.58], [0.7, 0.6]])
+  await go([[0.38, 0.95], [0.5, 0.8], [0.62, 0.95]])
+  await go([[0.43, 0.42], [0.5, 0.43], [0.57, 0.42]])
+}
+
+export async function touchMouth(page: Page): Promise<void> {
+  const paper = (await page.locator('.touch-layer').boundingBox())!
+  await page.locator('.touch-layer').click({ position: { x: paper.width / 2, y: paper.height * 0.42 } })
+}
+
+export async function noAxeErrors(page: Page): Promise<void> {
+  const { violations } = await new AxeBuilder({ page }).analyze()
+  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
+}

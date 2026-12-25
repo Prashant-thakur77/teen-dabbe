@@ -1,0 +1,103 @@
+import { useEffect } from 'react'
+import { FACES, type Face } from '../../shared/types.ts'
+
+export const FACE_WORDS: Record<Face, { en: string; hi: string; picked: string; heard: string }> = {
+  angry: { en: 'Angry', hi: 'गुस्सा', picked: 'angry', heard: 'angry' },
+  sad: { en: 'Sad', hi: 'उदास', picked: 'sad', heard: 'sad' },
+  laugh: { en: 'Laughing', hi: 'हँसी', picked: 'laughing', heard: 'laughing' },
+  whisper: { en: 'Whispering', hi: 'चुपके से', picked: 'whispering', heard: 'whispering' },
+}
+
+const SKIN: Record<Face, string> = { angry: '#ff9c8a', sad: '#a9cdfb', laugh: '#ffd95e', whisper: '#eab4dc' }
+
+function Features({ face }: { face: Face }) {
+  switch (face) {
+    case 'angry':
+      return (
+        <>
+          <path d="M24 34l20 10M77 33L57 44" />
+          <path className="dot" d="M36 50v.1M65 50v.1" />
+          <path d="M31 73l8-8 7 7 7-7 7 7 8-7" />
+        </>
+      )
+    case 'sad':
+      return (
+        <>
+          <path d="M26 41q8-8 16-7M75 41q-8-8-16-7" />
+          <path className="dot" d="M36 50v.1M65 50v.1" />
+          <path d="M34 75q16-16 33-1" />
+          <path className="tear" d="M70 56q9 12 1 15-9-2-1-15z" />
+        </>
+      )
+    case 'laugh':
+      return (
+        <>
+          <path d="M25 45q9-14 19 0M57 45q9-14 19 0" />
+          <path className="mouth" d="M27 57q24 5 47 0-3 26-24 26-20-1-23-26z" />
+        </>
+      )
+    case 'whisper':
+      return (
+        <>
+          <path d="M27 37q8-6 16-3M59 34q8-3 15 3" />
+          <path className="dot" d="M40 47v.1M70 47v.1" />
+          <path d="M44 68q5-5 9 0-4 6-9 0z" />
+          <path className="mouth-dots" d="M62 68h.1M71 66h.1M80 64h.1" />
+        </>
+      )
+  }
+}
+
+export function FaceIcon({ face }: { face: Face }) {
+  return (
+    <svg viewBox="0 0 100 100" className="face-icon" aria-hidden="true">
+      <path className="skin" style={{ fill: SKIN[face] }} d="M50 7c25-2 43 17 43 42 1 26-17 44-43 44C24 94 6 75 7 49 8 24 25 8 50 7z" />
+      <Features face={face} />
+    </svg>
+  )
+}
+
+type Props = {
+  onPick(face: Face): void
+  locked?: boolean
+  chosen?: Face | null
+  /** After a guess: the face she picked. */
+  meant?: Face | null
+  only?: readonly Face[]
+  /** Off when another picker on the page uses the keys. */
+  keys?: boolean
+  label: string
+}
+
+/** The four faces. Keys 1 to 4 pick them too. */
+export function FacePicker({ onPick, locked = false, chosen = null, meant = null, only = FACES, keys = true, label }: Props) {
+  useEffect(() => {
+    if (locked || !keys) return
+    const press = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName)) return
+      const face = FACES[Number(e.key) - 1]
+      if (face && only.includes(face)) onPick(face)
+    }
+    addEventListener('keydown', press)
+    return () => removeEventListener('keydown', press)
+  }, [locked, keys, onPick, only])
+
+  return (
+    <div className="faces" role="group" aria-label={label}>
+      {only.map((face) => (
+        <button
+          key={face}
+          type="button"
+          className={`face${chosen === face ? ' chosen' : ''}${meant === face ? ' meant' : ''}`}
+          aria-pressed={chosen === face}
+          disabled={locked}
+          onClick={() => onPick(face)}
+        >
+          <FaceIcon face={face} />
+          <span>{FACE_WORDS[face].en}</span>
+          <span lang="hi" className="second">{FACE_WORDS[face].hi}</span>
+        </button>
+      ))}
+    </div>
+  )
+}
