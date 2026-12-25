@@ -9,18 +9,25 @@ import { api, ApiFail } from '../api.ts'
 import { keepComic, type Mine } from '../keep.ts'
 import { Performer } from '../stage/Performer.tsx'
 import { Alert } from '../ui/Alert.tsx'
-import { Brand, Foot } from '../ui/Foot.tsx'
+import { Command } from '../builders/Command.tsx'
+import { Rays, Sun } from '../print/Label.tsx'
+import { SiteFoot } from '../site/Foot.tsx'
+import { Header } from '../site/Header.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { Qr } from '../ui/Qr.tsx'
+import '../builders/builders.css'
+import '../try/try.css'
 
 export function Try() {
   return (
-    <div className="page">
-      <header className="top"><Brand /></header>
-      <main className="try">
-        <section>
-          <h1>Three steps, and you have seen all of it.</h1>
-          <p className="big">No login and nothing to install. Turn the sound on.</p>
+    <div className="site">
+      <Header here="/try" />
+      <main>
+        <section className="try-open">
+          <div className="try-words">
+            <h1>Three steps, and you have seen all of it</h1>
+            <p className="lead">No login and nothing to install. Turn the sound on.</p>
+          </div>
           <ol className="steps">
             <Step n={1} title="Guess a feeling" art={<Figure of="king" />}>
               <p>Tap the king, listen, and pick the face you hear. Three boxes, then one from her grandfather.</p>
@@ -35,7 +42,7 @@ export function Try() {
           </ol>
         </section>
 
-        <section>
+        <section className="try-part">
           <h2>What each Sarvam model does here</h2>
           <p>The names in bold are the ones you meet behind the curtain. A test fails when a line number here is out of date.</p>
           <dl className="crew">
@@ -48,7 +55,7 @@ export function Try() {
           </dl>
         </section>
 
-        <section>
+        <section className="try-part decides">
           <h2>What the models do not decide</h2>
           <dl className="crew">
             <div><dt>If a clip plays</dt><dd>Code compares the performance with her line, word by word. A lost, added or changed word means one more take. If it is still off, the box says which word.</dd></div>
@@ -61,7 +68,7 @@ export function Try() {
 
         <Count />
 
-        <section>
+        <section className="try-part not">
           <h2>What it does not do</h2>
           <ul className="plain-list">
             <li>It writes no story, corrects no words and gives a child no score.</li>
@@ -71,19 +78,21 @@ export function Try() {
           </ul>
         </section>
       </main>
-      <Foot />
+      <SiteFoot />
     </div>
   )
 }
 
-const Figure = ({ of }: { of: 'king' | 'cat' | 'elephant' }) => <Performer drawing={DRAWINGS[of]} mouth={MOUTHS[of]} face={null} playing={null} />
+const Figure = ({ of }: { of: 'king' | 'cat' | 'elephant' }) => <div className="figure"><Sun /><Performer drawing={DRAWINGS[of]} mouth={MOUTHS[of]} face={null} playing={null} /></div>
 
 function Step({ n, title, art, children }: { n: number; title: string; art: ReactNode; children: ReactNode }) {
   return (
     <li id={`step-${n}`}>
-      <div className="paper">{art}</div>
-      <h2><span className="unseen">Step {n}. </span>{title}</h2>
-      {children}
+      <div className="step-art"><Rays /><b className="num" aria-hidden="true">{n}</b>{art}</div>
+      <div className="step-words">
+        <h2><span className="unseen">Step {n}. </span>{title}</h2>
+        {children}
+      </div>
     </li>
   )
 }
@@ -146,14 +155,14 @@ function Count() {
     ['Questions that would tell the story', ASK.ran],
   ] as const
   return (
-    <section>
+    <section className="try-part count">
       <h2>Count the figures yourself</h2>
       <p>Each figure on this site is counted from saved rows in <code>docs/evidence</code>. This needs no key and makes no call:</p>
-      <pre><code>npm install{'\n'}npm run evidence</code></pre>
-      <dl className="crew">
+      <Command>{'npm install\nnpm run evidence'}</Command>
+      <dl className="runs">
         {runs.map(([name, ran]) => <div key={name}><dt>{name}</dt><dd>{ran ? `Run on ${ran}.` : 'Not run yet.'}</dd></div>)}
       </dl>
-      <p><a href="/results">See the results</a></p>
+      <p><a href="/results">See the results</a> or <a href="/builders">see which model works when</a></p>
     </section>
   )
 }

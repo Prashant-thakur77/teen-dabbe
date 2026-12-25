@@ -5,8 +5,13 @@ import { LANGUAGES } from '../../shared/languages.ts'
 import { FACES, LANGS } from '../../shared/types.ts'
 import { api } from '../api.ts'
 import { FaceIcon, faceWord } from '../ui/faces.tsx'
-import { Brand, Foot } from '../ui/Foot.tsx'
+import { DRAWINGS, MOUTHS } from '../../shared/drawings.ts'
+import { Rays, Sun } from '../print/Label.tsx'
+import { SiteFoot } from '../site/Foot.tsx'
+import { Header } from '../site/Header.tsx'
+import { Performer } from '../stage/Performer.tsx'
 import { EarGame } from './EarGame.tsx'
+import '../results/results.css'
 
 const PANEL = readPanel(LISTENING.rows)
 const CONTROLS = readControls()
@@ -30,27 +35,38 @@ export function Results() {
   }, [])
   const tested = PANEL.listeners > 0
   return (
-    <div className="page">
-      <header className="top"><Brand /></header>
+    <div className="site">
+      <Header here="/results" />
       <main className="results">
-        <section>
-          <h1>Can you hear a feeling that nobody told you about?</h1>
-          {tested ? (
-            <>
-              <p className="big">Listeners knew the face {inTen(PANEL.heard.latest)} times in 10 with the performed voice, and {inTen(PANEL.heard.flat)} times in 10 with the plain voice. Pure guessing gets 2.5.</p>
-              <p>{PANEL.listeners} adults who understand Hindi each heard twelve lines once or twice: six performed, six plain. They were not told which.</p>
-            </>
-          ) : (
-            <p className="big">The listening test has not run yet. This page will fill itself from the raw guesses when it has.</p>
-          )}
+        <section className="results-open" data-ink="elephant">
+          <Rays />
+          <div className="results-say">
+            <h1>Can you hear a feeling that nobody told you about?</h1>
+            {tested ? (
+              <>
+                <p className="lead">Listeners knew the face {inTen(PANEL.heard.latest)} times in 10 with the performed voice, and {inTen(PANEL.heard.flat)} times in 10 with the plain voice. Pure guessing gets 2.5.</p>
+                <p>{PANEL.listeners} adults who understand Hindi each heard twelve lines once or twice: six performed, six plain. They were not told which.</p>
+              </>
+            ) : (
+              <p className="lead">The listening test has not run yet. This page will fill itself from the raw guesses when it has. Until then, your own ears can try six lines.</p>
+            )}
+          </div>
+          <div className="figure"><Sun /><Performer drawing={DRAWINGS.elephant} mouth={MOUTHS.elephant} face={null} playing={null} drawIn /></div>
         </section>
+        {tested && (
+          <section className="tenths" aria-label="In ten guesses">
+            <Ten name="Performed voice" n={share(PANEL.heard.latest) * 10} colour="#7fb0ff" />
+            <Ten name="Plain voice" n={share(PANEL.heard.flat) * 10} colour="var(--orange)" />
+            <Ten name="Pure guessing" n={2.5} colour="#8d93c4" />
+          </section>
+        )}
         {tested && <ByFace title="By feeling" heard={PANEL.heard} />}
         {tested && <Instead heard={PANEL.heard} title="What they heard instead" />}
         <EarGame />
         <Visitors live={live} />
         <Languages />
         <Checks />
-        <section>
+        <section className="sheet-part">
           <h2>Everything that did not land, in one file</h2>
           <p>One row for each miss: the feeling meant, the feeling heard, the language, the voice and the take. Lines are included only when they are our own sample lines.</p>
           <div className="row">
@@ -59,7 +75,18 @@ export function Results() {
           </div>
         </section>
       </main>
-      <Foot />
+      <SiteFoot />
+    </div>
+  )
+}
+
+/** Ten boxes for ten guesses, filled as far as they were right. */
+function Ten({ name, n, colour }: { name: string; n: number; colour: string }) {
+  return (
+    <div className="tenths-row">
+      <span>{name}</span>
+      <div className="tenths-boxes" aria-hidden="true">{Array.from({ length: 10 }, (_, i) => <i key={i} style={{ '--full': Math.max(0, Math.min(1, n - i)), '--col': colour } as React.CSSProperties} />)}</div>
+      <b>{n.toFixed(1).replace(/\.0$/, '')}</b>
     </div>
   )
 }
@@ -81,7 +108,7 @@ const Key = () => (
 function ByFace({ title, heard }: { title: string; heard: Heard }) {
   const rows = [{ name: 'All four', latest: heard.latest, flat: heard.flat }, { name: 'Without laughing', ...heard.noLaugh }, ...heard.byFace.map((f) => ({ name: f.face, latest: f.latest, flat: f.flat }))]
   return (
-    <section>
+    <section className="sheet-part">
       <h2>{title}</h2>
       <Key />
       <table className="by-face">
@@ -107,7 +134,7 @@ function ByFace({ title, heard }: { title: string; heard: Heard }) {
 function Instead({ heard, title }: { heard: Heard; title: string }) {
   const totals = Object.fromEntries(FACES.map((m) => [m, FACES.reduce((s, h) => s + heard.instead[m][h], 0)]))
   return (
-    <section>
+    <section className="sheet-part in-pink">
       <h2>{title}</h2>
       <p>Performed voice only. Read across: when the face was angry, how many heard angry, sad, laughing or whispering?</p>
       <div className="wide-table">
@@ -135,13 +162,13 @@ function Instead({ heard, title }: { heard: Heard; title: string }) {
 }
 
 function Visitors({ live }: { live: Live | null | 'away' }) {
-  if (live === null) return <section><h2>Visitors</h2><p className="hint">Counting…</p></section>
-  if (live === 'away') return <section><h2>Visitors</h2><p>The live count is out of reach right now. The test results on this page are stored with it and still stand.</p></section>
+  if (live === null) return <section className="sheet-part in-mango"><h2>Visitors</h2><p className="hint">Counting…</p></section>
+  if (live === 'away') return <section className="sheet-part in-mango"><h2>Visitors</h2><p>The live count is out of reach right now. The test results on this page are stored with it and still stand.</p></section>
   const heard = whatPeopleHeard(live.visitors)
   const all = tally(live.visitors)
   return (
     <>
-      <section>
+      <section className="sheet-part in-mango">
         <h2>Visitors to this page</h2>
         {all.total === 0 ? (
           <p>No counted guesses yet. <a href="#ears">Play six lines</a> and yours will be the first.</p>
@@ -163,7 +190,7 @@ function Visitors({ live }: { live: Live | null | 'away' }) {
 function Families({ counts }: { counts: Count[] }) {
   if (counts.length === 0) return null
   return (
-    <section>
+    <section className="sheet-part">
       <h2>Families who chose to be counted</h2>
       <table className="plain-table">
         <thead><tr><th scope="col">Language he heard</th><th scope="col">Faces known</th></tr></thead>
@@ -182,7 +209,7 @@ function Families({ counts }: { counts: Count[] }) {
 function Languages() {
   if (!ELEVEN) return null
   return (
-    <section>
+    <section className="sheet-part in-pink">
       <h2>Does every word survive the acting?</h2>
       <p className="big">Every word came back in {ELEVEN.latest.right} of {ELEVEN.latest.total} performed clips, and in {ELEVEN.flat.right} of {ELEVEN.flat.total} plain ones.</p>
       <p>Three short lines in eleven languages, first take, no second try. Another model writes down what it hears. A word that is lost in the plain clip too was probably lost by the listener, or by our spelling.</p>
@@ -207,7 +234,7 @@ function Checks() {
   const { words, silent, guard, fit } = CONTROLS
   if (!words && !silent && !guard && !fit) return null
   return (
-    <section>
+    <section className="sheet-part">
       <h2>Does it know when to do nothing?</h2>
       <dl className="big checks-list">
         {words && <><dt>Sample clips with a word lost, added or perhaps changed, first take</dt><dd>{words.firstTake} of {words.clips}</dd><dt>After it listened to itself and tried again</dt><dd>{words.kept} of {words.clips}</dd></>}

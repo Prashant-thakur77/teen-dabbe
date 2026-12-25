@@ -15,10 +15,10 @@ test("her grandfather's box comes after her three, in two languages", async ({ p
   await expect(page.getByRole('heading', { name: 'He picked sad. You heard angry.' })).toBeVisible()
   await expect(page.getByText('இப்போ நான் என்ன சாப்பிடுவேன்?')).toBeVisible()
   const before = await sounds()
-  await page.getByRole('button', { name: 'In his Tamil' }).click()
+  await page.locator('.label').getByRole('button', { name: 'In his Tamil' }).click()
   await expect.poll(sounds).toBe(before + 1)
   await page.getByRole('button', { name: 'My turn' }).click()
-  await expect(page.getByRole('link', { name: 'Make yours' })).toHaveAttribute('href', '/make')
+  await expect(page.getByRole('main').getByRole('link', { name: 'Make yours' })).toHaveAttribute('href', '/make')
 })
 
 test('the ear game deals six lines and says which voice it was only after the guess', async ({ page }) => {
