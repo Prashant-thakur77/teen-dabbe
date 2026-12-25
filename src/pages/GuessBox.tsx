@@ -1,0 +1,101 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { webLang } from '../../shared/languages.ts'
+import type { Face, HiddenBox, Lang } from '../../shared/types.ts'
+import { loadClip } from '../sound.ts'
+import { Performer } from '../stage/Performer.tsx'
+import { fill, useText } from '../text/index.tsx'
+import { FacePicker } from '../ui/faces.tsx'
+import { Icon } from '../ui/icons.tsx'
+import { usePlayer } from '../usePlayer.ts'
+
+const LISTEN_FIRST = 700
+
+type Props = {
+  box: HiddenBox
+  /** Whose face is hidden here. */
+  whose: 'her' | 'his'
+  lang: Lang
+  onGuess(face: Face): Promise<void>
+  onNext(): void
+  next: string
+}
+
+/** One hidden box: touch it, hear it, guess the face, then see it perform. */
+export function GuessBox({ box, whose, lang, onGuess, onNext, next }: Props) {
+  const t = useText()
+  const { playing, play } = usePlayer()
+  const [open, setOpen] = useState(false)
+  const [started, setStarted] = useState(false)
+  const [sending, setSending] = useState(false)
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const sound = useMemo(() => (box.clip ? loadClip(box.clip) : null), [box.clip])
+  const guess = box.guess ?? null
+  const meant = guess && box.truth ? box.truth.meant : null
+  const canGuess = box.plays === 'performed'
+
+  useEffect(() => () => clearTimeout(timer.current), [])
+
+  const listen = () => {
+    if (!sound) return
+    setStarted(true)
+    timer.current = setTimeout(() => setOpen(true), LISTEN_FIRST)
+    void play(sound).catch(() => setOpen(true))
+  }
+
+  const pick = useCallback(async (face: Face) => {
+    setSending(true)
+    try {
+      await onGuess(face)
+      if (sound) void play(sound).catch(() => {})
+    } finally {
+      setSending(false)
+    }
+  }, [onGuess, play, sound])
+
+  const note = box.label === 'translated' ? t.translated : box.label === 'her-words' ? t.herWords : box.label === 'own-voice' ? t.ownVoice : ''
+  const ask = whose === 'her' ? t.which : t.whichHis
+
+  return (
+    <section className="bench" aria-labelledby="step">
+      <div className="bench-paper">
+        <button type="button" className={`paper tap${started || !sound ? '' : ' waiting'}`} disabled={!sound} onClick={listen}>
+          <span className="unseen">{fill(t.box, { n: box.n })}. </span>
+          <Performer drawing={box.drawing} {...(box.mouth ? { mouth: box.mouth } : {})} face={meant} playing={playing} drawIn />
+          {sound && !started && !guess && <span className="tap-him">{t.tap}</span>}
+        </button>
+      </div>
+      <div className="bench-panel" aria-live="polite">
+        {!sound ? (
+          <h1 id="step">{t.silent}</h1>
+        ) : !canGuess ? (
+          <>
+            <h1 id="step">{fill(t.box, { n: box.n })}</h1>
+            <p>{note}</p>
+            {box.truth?.line && <blockquote className="line"><p lang={webLang(lang)}>{box.truth.line}</p></blockquote>}
+          </>
+        ) : guess && meant ? (
+          <>
+            <h1 id="step">
+              {guess.right
+                ? fill(whose === 'her' ? t.yes : t.yesHis, { face: t.faces[meant] })
+                : fill(whose === 'her' ? t.no : t.noHis, { face: t.faces[meant], heard: t.faces[guess.face] })}
+            </h1>
+            {box.truth && <blockquote className="line"><p>{box.truth.line}</p>{note && <p className="second">{note}</p>}</blockquote>}
+            <div className="row">
+              <button type="button" className="quiet" onClick={listen}><Icon name="again" /> {t.again}</button>
+              {box.original && <button type="button" className="quiet" onClick={() => void play(loadClip(box.original!))}><Icon name="play" /> {t.hearHers}</button>}
+            </div>
+          </>
+        ) : (
+          <>
+            <h1 id="step">{ask}</h1>
+            <FacePicker label={ask} locked={!open || sending} onPick={(f) => void pick(f)} />
+            {started && <button type="button" className="quiet" onClick={listen}><Icon name="again" /> {t.again}</button>}
+            {note && <p className="hint">{note} {t.aiVoice}</p>}
+          </>
+        )}
+        {(guess || !canGuess) && <button type="button" className="button" onClick={onNext}>{next} <Icon name="next" /></button>}
+      </div>
+    </section>
+  )
+}

@@ -86,7 +86,7 @@ export type HiddenBox = {
   truth?: { meant: Face; line: string }
   guess?: { face: Face; right: boolean }
 }
-export type View = { mine: boolean; childLang: Lang; elderLang: Lang; expires: number; boxes: HiddenBox[]; four: boolean }
+export type View = { mine: boolean; childLang: Lang; elderLang: Lang; expires: number; boxes: HiddenBox[]; four: boolean; version: number }
 
 /** One line of "Behind the curtain": who did what, with which product, how long, and the result. */
 export type Trace = {

@@ -37,6 +37,7 @@ export class ComicRoom extends DurableObject<Env> {
       expires: comic.expires,
       boxes,
       four: boxes.some((b) => b.n === 4),
+      version: await this.version(),
     }
   }
 
@@ -45,7 +46,7 @@ export class ComicRoom extends DurableObject<Env> {
     return {
       guesses: guesses.size,
       four: !!(await this.ctx.storage.get('box:4')),
-      version: (await this.ctx.storage.get<number>('version')) ?? 0,
+      version: await this.version(),
     }
   }
 
@@ -89,8 +90,13 @@ export class ComicRoom extends DurableObject<Env> {
     await this.erase()
   }
 
+  /** Goes up with every guess and every box four, so an open page knows when to look again. */
+  private async version(): Promise<number> {
+    return (await this.ctx.storage.get<number>('version')) ?? 0
+  }
+
   private async bump(): Promise<void> {
-    await this.ctx.storage.put('version', ((await this.ctx.storage.get<number>('version')) ?? 0) + 1)
+    await this.ctx.storage.put('version', (await this.version()) + 1)
   }
 
   private async erase(): Promise<void> {

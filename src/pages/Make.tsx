@@ -3,6 +3,7 @@ import { LANGUAGES, webLang } from '../../shared/languages.ts'
 import { LANGS, type Lang, type Stroke } from '../../shared/types.ts'
 import { Bench } from '../make/Bench.tsx'
 import { clearDraft, emptyBox, loadDraft, saveDraft, type Box } from '../make/draft.ts'
+import { GrownUp } from '../make/GrownUp.tsx'
 import { hush, loadClip, type Loaded } from '../sound.ts'
 import { Performer } from '../stage/Performer.tsx'
 import { Brand, Foot } from '../ui/Foot.tsx'
@@ -76,6 +77,8 @@ export function Make() {
         ) : (
           <Whole
             boxes={boxes}
+            lang={lang}
+            onChange={change}
             onOpen={goTo}
             onAgain={() => {
               clearDraft()
@@ -95,10 +98,10 @@ function Still({ strokes }: { strokes: Stroke[] }) {
   return <Performer tiny drawing={drawing} face={null} playing={null} />
 }
 
-type WholeProps = { boxes: Box[]; onOpen(n: number): void; onAgain(): void }
+type WholeProps = { boxes: Box[]; lang: Lang; onChange(p: Partial<Box>, n: number): void; onOpen(n: number): void; onAgain(): void }
 
 /** The finished comic. Each box waits for the one before it. */
-function Whole({ boxes, onOpen, onAgain }: WholeProps) {
+function Whole({ boxes, lang, onChange, onOpen, onAgain }: WholeProps) {
   const { playing, play, stop } = usePlayer()
   const [now, setNow] = useState<number | null>(null)
   const running = useRef(0)
@@ -137,6 +140,7 @@ function Whole({ boxes, onOpen, onAgain }: WholeProps) {
         <button type="button" className="quiet" onClick={() => onOpen(0)}>Change a box</button>
         <button type="button" className="quiet" onClick={onAgain}><Icon name="bin" /> Start a new comic</button>
       </div>
+      <GrownUp boxes={boxes} lang={lang} play={play} onChange={onChange} onFix={(n) => { onChange({ step: 'say' }, n); onOpen(n) }} />
     </section>
   )
 }
