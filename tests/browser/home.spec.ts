@@ -11,11 +11,12 @@ test('one tap plays the king, and the guess is answered', async ({ page }) => {
   const faces = page.getByRole('group', { name: 'Which face did she pick?' })
   await expect(faces.getByRole('button')).toHaveCount(4)
   // Nothing on the page gives the answer away before the guess.
-  await expect(page.getByText('मेरा आम कहाँ गया?')).toHaveCount(0)
+  await expect(page.locator('.label').getByText('मेरा आम कहाँ गया?')).toHaveCount(0)
+  await expect(page.locator('.as-angry')).toHaveCount(0)
 
   await faces.getByRole('button', { name: /Sad/ }).click()
   await expect(page.getByRole('heading', { name: 'She picked angry. You heard sad.' })).toBeVisible()
-  await expect(page.getByText('मेरा आम कहाँ गया?')).toBeVisible()
+  await expect(page.locator('.label').getByText('मेरा आम कहाँ गया?')).toBeVisible()
   await expect.poll(sounds).toBe(2)
   await pageIsFine(page)
 })
@@ -44,9 +45,9 @@ test('the words light up one after another while he says them', async ({ page })
     const seen: string[] = []
     ;(window as unknown as { lit: string[] }).lit = seen
     new MutationObserver(() => {
-      const now = [...document.querySelectorAll('.show .said-now')].map((e) => e.textContent).join('+')
+      const now = [...document.querySelectorAll('.label .said-now')].map((e) => e.textContent).join('+')
       if (now && seen.at(-1) !== now) seen.push(now)
-    }).observe(document.querySelector('.show')!, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] })
+    }).observe(document.querySelector('.label')!, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] })
   })
   await page.getByRole('group', { name: 'Which face did she pick?' }).getByRole('button', { name: /Angry/ }).click()
   await expect.poll(() => page.evaluate(() => (window as unknown as { lit: string[] }).lit)).toEqual(['मेरा', 'आम', 'कहाँ', 'गया?'])
@@ -61,7 +62,7 @@ test('three boxes, then the count', async ({ page }) => {
     await page.getByRole('button', { name: /Next box|How did I do/ }).click()
   }
   await expect(page.getByRole('heading', { name: 'You heard 2 of 3.' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Make yours' })).toHaveAttribute('href', '/make')
+  await expect(page.locator('.label').getByRole('link', { name: 'Make yours' })).toHaveAttribute('href', '/make')
 })
 
 test('keys 1 to 4 pick a face', async ({ page }) => {
@@ -82,6 +83,54 @@ test('same three words: a new tap takes over at once', async ({ page }) => {
   }
   await expect.poll(playing).toBe(1)
   await expect(faces.getByRole('button', { name: /Whispering/ })).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('the menu opens over the page, holds the keys, and closes with Escape', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 })
+  await open(page, '/')
+  await page.getByRole('button', { name: 'Menu' }).click()
+  const menu = page.getByRole('dialog', { name: 'Menu' })
+  await expect(menu.getByRole('link', { name: 'For families' })).toBeVisible()
+  await pageIsFine(page)
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Menu' })).toBeFocused()
+})
+
+test('a drawing begun at the foot of the page is box one of her comic', async ({ page }) => {
+  await open(page, '/')
+  const foot = page.getByRole('contentinfo')
+  const board = foot.locator('.board')
+  await board.scrollIntoViewIfNeeded()
+  const box = (await board.boundingBox())!
+  await page.mouse.move(box.x + 60, box.y + 60)
+  await page.mouse.down()
+  await page.mouse.move(box.x + 160, box.y + 130, { steps: 4 })
+  await page.mouse.up()
+  await foot.getByRole('button', { name: 'This is box one' }).click()
+  await expect(page).toHaveURL(/\/make$/)
+  await expect(page.getByRole('button', { name: 'Done drawing' })).toBeEnabled()
+
+  // A comic somebody is still drawing is never replaced.
+  await page.goto('/')
+  await board.scrollIntoViewIfNeeded()
+  const again = (await board.boundingBox())!
+  await page.mouse.move(again.x + 60, again.y + 60)
+  await page.mouse.down()
+  await page.mouse.move(again.x + 90, again.y + 130, { steps: 4 })
+  await page.mouse.up()
+  await foot.getByRole('button', { name: 'This is box one' }).click()
+  await expect(foot.getByRole('status')).toContainText('already have a comic')
+})
+
+test('the four labels play in his language and in hers', async ({ page }) => {
+  const { sounds } = await open(page, '/')
+  await page.getByRole('button', { name: 'Box 4: hear the elephant' }).click()
+  await expect.poll(sounds).toBe(1)
+  await expect(page.locator('.four-line [lang^=ta]')).toHaveText('இப்போ நான் என்ன சாப்பிடுவேன்?')
+  await page.getByRole('button', { name: 'In her Hindi' }).click()
+  await expect.poll(sounds).toBe(2)
+  await expect(page.locator('.four-line [lang^=hi]')).toHaveText('अब मैं क्या खाऊँ?')
 })
 
 test('nothing sticks out sideways', async ({ page }) => {

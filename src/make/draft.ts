@@ -102,6 +102,14 @@ export function startNext(lang: Lang, about: About): void {
   saveDraft({ lang, boxes: threeBare(), at: 0, about })
 }
 
+/** Puts a drawing from another page into box one. A comic somebody is still drawing stays as it is, and the answer is no. */
+export function beginWith(strokes: Stroke[]): boolean {
+  const kept = loadDraft()
+  if (!kept.about.sent && kept.boxes.some(hasInk)) return false
+  saveDraft({ lang: kept.lang, boxes: [{ ...emptyBox(), strokes }, emptyBox(), emptyBox()], at: 0, about: {} })
+  return true
+}
+
 export const clearDraft = (): void => localStorage.removeItem(KEY)
 /** A deleted comic leaves nothing here either, unless somebody has gone on drawing in it since. */
 export function clearDraftOf(link: string): void {

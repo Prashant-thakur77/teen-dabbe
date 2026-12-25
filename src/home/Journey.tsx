@@ -1,0 +1,81 @@
+import { useState, type ReactNode } from 'react'
+import { DRAWINGS, MOUTHS } from '../../shared/drawings.ts'
+import { HOME } from '../../shared/lines.ts'
+import { beatsIn, clip } from '../clips.ts'
+import { rays } from '../print/ink.ts'
+import { LOGO } from '../print/logo.ts'
+import { Performer } from '../stage/Performer.tsx'
+import { Listener } from '../ui/Hunkara.tsx'
+import { Icon } from '../ui/icons.tsx'
+import { SpokenLine } from '../ui/SpokenLine.tsx'
+import { usePlayer } from '../usePlayer.ts'
+
+const KING = HOME[0]!
+const SUN = rays(50, 62, 120, 20, 11)
+
+/** The lid of one box: a numeral of the logo, as large as the box. */
+function Lid({ n }: { n: 'en' | 'hi' | 'ta' }) {
+  const { w, d } = LOGO[`three.${n}`]
+  const s = Math.min(0.3, 62 / w)
+  return (
+    <svg className="lid" viewBox="0 0 100 124" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect width="100" height="124" />
+      <path className="lid-sun" d={SUN} />
+      <path className="lid-num" transform={`translate(${50 - (w * s) / 2} ${62 - 100 * s}) scale(${s})`} d={d} />
+    </svg>
+  )
+}
+
+function Box({ n, lid, title, scene, children }: { n: number; lid: 'en' | 'hi' | 'ta'; title: string; scene: ReactNode; children: ReactNode }) {
+  return (
+    <li className={`step-box b${n}`}>
+      <div className="open-box"><div className="tray">{scene}</div><Lid n={lid} /></div>
+      <h3>{title}</h3>
+      <p>{children}</p>
+    </li>
+  )
+}
+
+/** One line on its way. Each box slides open as the page is scrolled; where that is not possible, all three stand open. */
+export function Journey() {
+  const hindi = usePlayer()
+  const tamil = usePlayer()
+  /** The feeling shows only once somebody has asked to hear it, so the guess at the top of the page is not given away. */
+  const [heard, setHeard] = useState(false)
+  const how = `acts print as-${heard ? KING.face : 'none'}`
+  return (
+    <section className="journey" aria-labelledby="journey">
+      <div className="journey-stay">
+        <h2 id="journey">One line, from her mouth to his ear</h2>
+        <ol>
+          <Box n={1} lid="en" title="She says it" scene={
+            <div className="heard print" lang="hi">
+              <span>{KING.line}</span><Icon name="yes" />
+              <span>{KING.line}</span><Icon name="yes" />
+            </div>
+          }>
+            In her own words. It is written down twice, and if the two do not agree, the page asks. It never guesses for her.
+          </Box>
+          <Box n={2} lid="hi" title="The king says it her way" scene={
+            <button type="button" className="scene" onClick={() => { setHeard(true); void hindi.play(clip(KING.id)).catch(() => {}) }}>
+              <Performer drawing={DRAWINGS.king} mouth={MOUTHS.king} face={heard ? KING.face : null} playing={hindi.playing} />
+              <span className={how}><SpokenLine line={KING.line} lang="hi-IN" beats={beatsIn(KING.id)} playing={hindi.playing} /></span>
+              <span className="hear"><Icon name="play" /> Hear it</span>
+            </button>
+          }>
+            Sarvam's latest TTS model performs the face she picked. Then every word is checked against hers.
+          </Box>
+          <Box n={3} lid="ta" title="He hears the feeling" scene={
+            <button type="button" className="scene" onClick={() => { setHeard(true); void tamil.play(clip('h1-ta')).catch(() => {}) }}>
+              <Listener />
+              <span className={how}><SpokenLine line={KING.tamil} lang="ta-IN" beats={beatsIn('h1-ta')} playing={tamil.playing} /></span>
+              <span className="hear"><Icon name="play" /> Hear it in Tamil</span>
+            </button>
+          }>
+            In another language, on a private link. He guesses the face before anybody tells him.
+          </Box>
+        </ol>
+      </div>
+    </section>
+  )
+}

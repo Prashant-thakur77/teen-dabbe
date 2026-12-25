@@ -6,6 +6,7 @@ import { FITTING, HOME, HOME_FOUR, NEUTRAL } from '../shared/lines.ts'
 import { mumble, readMumble } from '../shared/mumble.ts'
 import { SAID, saidName, type SaidList } from '../shared/page-voice.ts'
 import { FACES, VOICES, type Beat } from '../shared/types.ts'
+import { BOARD, MANGO_AS, NEW_IN_MANGO } from '../shared/voices.ts'
 import { beatsOf } from '../shared/words.ts'
 import { pageText } from './texts.ts'
 
@@ -20,7 +21,7 @@ if (!now.standin) {
 if (process.argv.includes('--if-missing')) {
   const { files } = JSON.parse(readFileSync(at('shared/home-clips.json'), 'utf8')) as { files: Record<string, string> }
   const all = Object.values(files)
-  if (files['h1-en'] && existsSync(at('public/say/list.json')) && all.every((f) => existsSync(at(`public${f}`)))) process.exit(0)
+  if (files['m-te'] && existsSync(at('public/say/list.json')) && all.every((f) => existsSync(at(`public${f}`)))) process.exit(0)
 }
 
 for (const dir of ['public/sample/home/', 'public/sample/c/']) {
@@ -44,6 +45,8 @@ for (const b of HOME) {
 home('h4-ta', HOME_FOUR.tamil, HOME_FOUR.face)
 for (const face of FACES) home(`n1-${face}`, NEUTRAL[0]!.line, face)
 home('n1-plain', NEUTRAL[0]!.line, 'flat')
+for (const b of BOARD.slice(1)) for (const face of FACES) home(`${b.id}-${face}`, b.line, face)
+for (const m of NEW_IN_MANGO) home(m.id, m.line, MANGO_AS.face)
 for (const v of VOICES) home(`v-${v}`, 'एक दो तीन', 'flat')
 writeFileSync(at('shared/home-clips.json'), JSON.stringify({ standin: true, files, beats }) + '\n')
 
