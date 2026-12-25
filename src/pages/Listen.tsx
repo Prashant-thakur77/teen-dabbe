@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Face } from '../../shared/types.ts'
 import { api, ApiFail } from '../api.ts'
 import { loadFile } from '../sound.ts'
+import { Alert } from '../ui/Alert.tsx'
 import { FacePicker } from '../ui/faces.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { usePlayer } from '../usePlayer.ts'
@@ -90,7 +91,7 @@ function Questions({ busy, say, onStart }: { busy: boolean; say: string; onStart
         {choice('first', first, setFirst)}
       </fieldset>
       <button type="submit" className="button" disabled={busy || hindi === null || first === null}>Start <Icon name="next" /></button>
-      {say && <p role="alert" className="alert">{say}</p>}
+      {say && <Alert>{say}</Alert>}
     </form>
   )
 }
@@ -144,7 +145,7 @@ function OneLine({ panel, seat, onDone }: { panel: string; seat: Seat; onDone():
       </button>
       <FacePicker label="Which feeling do you hear?" locked={!open} onPick={(f) => void pick(f)} />
       <p className="hint">{plays === 0 ? 'The faces open when the line has started.' : 'Not sure? Pick the nearest one.'}</p>
-      {say && <p role="alert" className="alert">{say}</p>}
+      {say && <Alert>{say}</Alert>}
     </>
   )
 }

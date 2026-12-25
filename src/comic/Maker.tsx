@@ -9,6 +9,7 @@ import { clearDraftOf, startNext } from '../make/draft.ts'
 import { GuessBox } from '../pages/GuessBox.tsx'
 import { loadClip } from '../sound.ts'
 import { dayIn, fill, sayFail, useLang, useText } from '../text/index.tsx'
+import { Alert } from '../ui/Alert.tsx'
 import { Ask } from '../ui/Ask.tsx'
 import { Brand } from '../ui/Foot.tsx'
 import { Icon } from '../ui/icons.tsx'
@@ -94,7 +95,7 @@ export function Maker({ id, ownerKey, view, names, reload, switcher }: Props) {
             <button type="button" className="quiet" onClick={() => setSure(true)}><Icon name="bin" /> {t.deleteNow}</button>
           )}
         </div>
-        {say && <p role="alert" className="alert">{say}</p>}
+        {say && <Alert>{say}</Alert>}
         <p className="hint">{fill(t.endsOn, { date: dayIn(page, view.expires) })}</p>
       </main>
       <footer className="foot"><p>{t.aiVoice} {page !== 'en-IN' && !LANGUAGES[page].checkedOn && t.notChecked}</p></footer>

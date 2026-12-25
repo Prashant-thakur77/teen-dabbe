@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Names } from '../../shared/names.ts'
 import { fill, useText } from '../text/index.tsx'
+import { Alert } from '../ui/Alert.tsx'
 import { Icon } from '../ui/icons.tsx'
 import type { Scene } from './film.ts'
 
@@ -63,7 +64,7 @@ export function KeepFilm({ scenes, names }: Props) {
           <Icon name="film" /> <span className="count" aria-live="polite">{part === null ? t.keepFilm : fill(t.filmMaking, { n: Math.round(part * 100) })}</span>
         </button>
       )}
-      {failed && <p role="alert" className="alert">{t.filmFail}</p>}
+      {failed && <Alert>{t.filmFail}</Alert>}
       <p className="hint">{t.filmHere}</p>
     </div>
   )

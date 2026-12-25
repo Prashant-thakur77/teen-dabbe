@@ -3,11 +3,12 @@ import { DRAWINGS, MOUTHS } from '../../shared/drawings.ts'
 import { ASK, FIT, GUARD, LISTENING, SILENT, WORDS } from '../../shared/evidence.ts'
 import { LANGUAGES } from '../../shared/languages.ts'
 import { READERS, type Reader } from '../../shared/lines.ts'
-import { HOW_MANY, PRODUCTS } from '../../shared/products.ts'
+import { PRODUCTS } from '../../shared/products.ts'
 import { LANGS } from '../../shared/types.ts'
 import { api, ApiFail } from '../api.ts'
 import { keepComic, type Mine } from '../keep.ts'
 import { Performer } from '../stage/Performer.tsx'
+import { Alert } from '../ui/Alert.tsx'
 import { Brand, Foot } from '../ui/Foot.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { Qr } from '../ui/Qr.tsx'
@@ -23,11 +24,11 @@ export function Try() {
           <ol className="steps">
             <Step n={1} title="Guess a feeling" art={<Figure of="king" />}>
               <p>Tap the king, listen, and pick the face you hear. Three boxes, then one from her grandfather.</p>
-              <a className="button" href="/">Meet the king</a>
+              <a className="button" href="/?try">Meet the king</a>
             </Step>
             <Both />
             <Step n={3} title="Make your own" art={<svg viewBox="0 0 1000 1000" aria-hidden="true" className="scrawl"><path d="M180 640q90-330 210-90t200-30 110 60 130-120" /></svg>}>
-              <p>Draw anything and touch who is talking. Say a line, or type <b>mera aam kahan hai</b>. Then pick a face.</p>
+              <p>Draw anything and touch who is talking. Say a line, or type <b>mera aam kahan hai</b> and see it turn into Hindi letters. Then pick a face.</p>
               <p>From here, each finished box also has a "Behind the curtain" list with every call to Sarvam it took. Families find it in the grown-up's part.</p>
               <a className="button" href="/make?curtain">Draw box one</a>
             </Step>
@@ -35,7 +36,7 @@ export function Try() {
         </section>
 
         <section>
-          <h2>{HOW_MANY} Sarvam products, each with its own work</h2>
+          <h2>What each Sarvam model does here</h2>
           <p>The names in bold are the ones you meet behind the curtain. A test fails when a line number here is out of date.</p>
           <dl className="crew">
             {PRODUCTS.map((p) => (
@@ -50,8 +51,8 @@ export function Try() {
         <section>
           <h2>What the models do not decide</h2>
           <dl className="crew">
-            <div><dt>If a clip plays</dt><dd>Code compares the performance with her line, word by word. A lost or added word means one more take. If it is still off, the box says which one.</dd></div>
-            <div><dt>If a heard line is used</dt><dd>Two hearings have to agree. If they do not, the page says it is not sure, and a grown-up says yes to what it heard, types the line, or lets her own recording play.</dd></div>
+            <div><dt>If a clip plays</dt><dd>Code compares the performance with her line, word by word. A lost, added or changed word means one more take. If it is still off, the box says which word.</dd></div>
+            <div><dt>If a heard line is used</dt><dd>Two hearings have to agree on every word. If they do not, the page marks the words, and a grown-up says yes to what it heard, types the line, or lets her own recording play.</dd></div>
             <div><dt>If a translation is used</dt><dd>Both of the guard's answers have to pass a fixed mark. Otherwise he hears her own language, with a label.</dd></div>
             <div><dt>Who sees a face</dt><dd>In a family's comic and in the counted ear game, the server keeps it until the guess is in, so looking at the page's source does not help. The sample story on the first page is not counted and holds its own answers.</dd></div>
             <div><dt>When a comic is deleted</dt><dd>After 1, 7 or 30 days, by an alarm set when the link is made. Or at once, by the person who made it.</dd></div>
@@ -79,7 +80,7 @@ const Figure = ({ of }: { of: 'king' | 'cat' | 'elephant' }) => <Performer drawi
 
 function Step({ n, title, art, children }: { n: number; title: string; art: ReactNode; children: ReactNode }) {
   return (
-    <li>
+    <li id={`step-${n}`}>
       <div className="paper">{art}</div>
       <h2><span className="unseen">Step {n}. </span>{title}</h2>
       {children}
@@ -128,7 +129,7 @@ function Both() {
             </select>
           </label>
           <button type="button" className="button" disabled={busy} onClick={() => void make()}>{busy ? 'Working…' : 'Make the copy'} {!busy && <Icon name="next" />}</button>
-          {say && <p role="alert" className="alert">{say}</p>}
+          {say && <Alert>{say}</Alert>}
         </>
       )}
     </Step>
@@ -138,7 +139,7 @@ function Both() {
 function Count() {
   const runs = [
     ['Can adults hear the feeling?', LISTENING.ran],
-    ['Words lost or added in the sample clips', WORDS.ran],
+    ['Words lost, added or changed in the sample clips', WORDS.ran],
     ['Recordings with no speech', SILENT.ran],
     ['Spoiled translations', GUARD.ran],
     ['Lines that do not suit a child', FIT.ran],

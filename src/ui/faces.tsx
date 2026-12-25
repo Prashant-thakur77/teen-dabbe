@@ -54,7 +54,7 @@ export function FacePicker({ onPick, locked = false, chosen = null, meant = null
   }, [locked, keys, onPick, only])
 
   return (
-    <div className="faces" role="group" aria-label={label}>
+    <div className="faces-room"><div className="faces" role="group" aria-label={label}>
       {only.map((face) => (
         <button
           key={face}
@@ -69,6 +69,6 @@ export function FacePicker({ onPick, locked = false, chosen = null, meant = null
           {t === en && <span lang="hi" className="second">{HINDI[face]}</span>}
         </button>
       ))}
-    </div>
+    </div></div>
   )
 }

@@ -8,7 +8,8 @@
   --line: 3px;
   --cut: 26px 20px 30px 18px / 20px 28px 18px 26px;
   font-family: var(--letters, 'Baloo 2 Variable'), 'Baloo 2 Variable', system-ui, sans-serif;
-  font-size: 18px;
+  /* In percent, so that a reader who has set bigger letters gets them. 100% is 16px. */
+  font-size: 112.5%;
   line-height: 1.45;
   color: var(--ink);
   background: var(--mango);
@@ -24,6 +25,7 @@ p { max-width: 34em; text-wrap: pretty; }
 h1, h2, p, .button, .quiet { overflow-wrap: anywhere; }
 a { color: inherit; }
 :focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; border-radius: 12px; }
+h1[tabindex='-1']:focus-visible { outline: none; }
 
 .page { min-height: 100dvh; display: flex; flex-direction: column; }
 .top, main, .foot { width: min(1160px, 100% - 40px); margin-inline: auto; }
@@ -94,7 +96,8 @@ button:disabled { opacity: .45; cursor: default; }
 .strip figcaption p { font-size: 1.22rem; font-weight: 600; line-height: 1.35; }
 
 /* Faces */
-.faces { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 520px; }
+.faces-room { container-type: inline-size; width: 100%; max-width: 520px; }
+.faces { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .face { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 0; padding: 4px 2px 8px; font: inherit; font-weight: 700; line-height: 1.25; color: var(--ink); background: none; border: 0; border-radius: 20px; cursor: pointer; transition: transform .15s; }
 .face .second { font-weight: 500; font-size: .95rem; }
 .face:hover:not(:disabled) .face-icon, .face.chosen .face-icon { transform: rotate(-4deg) scale(1.07); }
@@ -105,6 +108,22 @@ button:disabled { opacity: .45; cursor: default; }
 .face-icon .tear { fill: #2467d6; stroke-width: 3; }
 :is(.face-icon, .face-art) .mouth-dots { stroke-width: 6; }
 .face.chosen .skin { stroke-width: 9; }
+/* Where four words side by side would touch, there are two rows, each word beside its face. */
+@container (max-width: 23em) {
+  .faces { grid-template-columns: auto auto; gap: 8px 10px; }
+  .face { grid-template-columns: 64px auto; column-gap: 9px; justify-content: start; justify-items: start; align-items: center; padding: 4px 2px; text-align: left; }
+  .faces .face-icon { width: 64px; }
+  .face:has(.second) .face-icon { grid-row: 1 / span 2; }
+  .face:has(.second) span:not(.second) { align-self: end; }
+  .face .second { align-self: start; }
+}
+@container (max-width: 15.5em) {
+  .face { grid-template-columns: 48px auto; column-gap: 7px; }
+  .faces .face-icon { width: 48px; }
+}
+@container (max-width: 12em) {
+  .faces { grid-template-columns: minmax(0, 1fr); }
+}
 
 /* First screen */
 .show { display: grid; grid-template-columns: minmax(300px, 1.02fr) minmax(0, 1fr); grid-template-rows: auto 1fr auto; column-gap: clamp(36px, 6vw, 84px); padding: 14px 0 56px; align-items: start; }
@@ -173,7 +192,7 @@ label.button:focus-within { outline: 4px solid var(--ink); outline-offset: 4px; 
 .listen .days { justify-content: center; }
 .listen .days legend { margin-inline: auto; }
 .listen .days legend .second { display: block; }
-.listen .faces { max-width: 560px; }
+.listen .faces-room { max-width: 560px; }
 .stack-wide { display: grid; gap: 26px; justify-items: center; }
 .plain-table .second { font-weight: 500; }
 .listen-play { min-height: 84px; min-width: 260px; font-size: 1.3rem; }
@@ -231,7 +250,7 @@ pre { margin: 0; padding: 16px 22px; max-width: 100%; overflow-x: auto; color: v
 .plain-list { display: grid; gap: 12px; margin: 0; padding-left: 1.2em; max-width: 42em; }
 
 /* Grandfather's page */
-html:has(.elder) { font-size: 21px; }
+html:has(.elder) { font-size: 131.25%; }
 .elder .face .second, .elder .hint { font-size: 1rem; }
 .elder h1 { line-height: 1.32; }
 .elder .tiles { justify-content: center; }
@@ -336,6 +355,7 @@ input[type='checkbox'], input[type='radio'] { flex: none; width: 26px; height: 2
 .bow figure:nth-child(3) .paper { animation-delay: .32s; }
 .bow figure:nth-child(4) .paper { animation-delay: .48s; }
 @keyframes bow { 30% { transform: translateY(-16px) rotate(-1.6deg); } 58% { transform: translateY(0) scaleY(.965); } 80% { transform: translateY(-5px); } }
+.aside { width: 100%; }
 .look { width: 100%; padding: 12px 20px; font-weight: 600; background: var(--paper); border-radius: var(--cut); }
 
 .curtain { width: min(100%, 460px); }
@@ -363,6 +383,9 @@ input[type='checkbox'], input[type='radio'] { flex: none; width: 26px; height: 2
   .found { gap: 44px; max-width: 460px; margin-inline: auto; }
   .bench { grid-template-columns: minmax(0, 1fr); gap: 22px; padding-bottom: 44px; }
   .bench-paper { width: min(100%, 56dvh); margin-inline: auto; }
+  /* A column, because the way on can then stay on the screen while the rest is read. */
+  .bench-panel { display: flex; flex-direction: column; align-items: flex-start; }
+  .bench-panel > .go { position: sticky; bottom: 14px; z-index: 4; box-shadow: 0 0 0 7px var(--mango); }
   .tiles.small { padding-bottom: 14px; }
   .steps { grid-template-columns: 1fr; gap: 56px; max-width: 460px; }
   .strip { grid-template-columns: 1fr; max-width: 420px; margin-inline: auto; gap: 26px; }
@@ -382,8 +405,8 @@ input[type='checkbox'], input[type='radio'] { flex: none; width: 26px; height: 2
   .instead td { min-width: 64px; }
 }
 @media (max-width: 480px) {
-  html:has(.elder) { font-size: 20px; }
-  :root { font-size: 17px; }
+  html:has(.elder) { font-size: 125%; }
+  :root { font-size: 106.25%; }
   .top, main, .foot { width: calc(100% - 32px); }
   .crayon { width: 40px; height: 40px; }
   .crayon[aria-pressed='true'] { transform: translateY(-4px); }
@@ -392,6 +415,10 @@ input[type='checkbox'], input[type='radio'] { flex: none; width: 26px; height: 2
   .crayons .undo { position: absolute; top: -73px; right: 0; flex-wrap: nowrap; gap: 8px; }
   .bench { gap: 18px; }
   .bench-paper { width: min(100%, max(230px, 100svh - 360px)); }
+  /* Once the drawing is done it steps back a little, so the four voices and the four faces are all on the screen. */
+  .talks .bench-paper { width: min(100%, max(210px, 100svh - 476px)); transition: width .25s; }
+  .guess .bench-paper { width: min(100%, max(220px, 100svh - 446px)); }
+  .finished .guess .bench-paper { width: min(100%, max(210px, 100svh - 520px)); }
   .bench-panel { gap: 16px; }
   .voices { grid-template-columns: 1fr 1fr; gap: 8px; }
   .voice { grid-template-columns: 50px minmax(0, 1fr); column-gap: 8px; align-content: center; align-items: center; justify-items: start; padding: 6px 8px; text-align: left; }

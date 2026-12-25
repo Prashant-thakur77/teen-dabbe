@@ -72,7 +72,7 @@ export function Bench({ box, lang, adult = false, title, under, speaks, next, bo
   const change = (p: Partial<Box>) => (p.step === 'done' && p.plays === 'silent' ? silent() : onChange(p))
 
   return (
-    <section className="bench" aria-labelledby="step">
+    <section className={`bench${step === 'draw' || (step === 'touch' && !box.mouth) ? '' : ' talks'}`} aria-labelledby="step">
       <div className="bench-paper">
         <div className="paper">
           {step === 'draw' ? (

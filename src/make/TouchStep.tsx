@@ -49,7 +49,7 @@ export function TouchStep({ box, onVoice, play, onBack, onSilent, onDone }: Prop
           </button>
         ))}
       </div>
-      <button type="button" className="button" onClick={onDone}>{t.thisOne} <Icon name="next" /></button>
+      <button type="button" className="button go" onClick={onDone}>{t.thisOne} <Icon name="next" /></button>
       <p className="hint">{t.wrongOne}</p>
     </>
   )

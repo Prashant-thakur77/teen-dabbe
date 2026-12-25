@@ -22,6 +22,10 @@ const HAS_HIS = hasClip(HOME_FOUR.id)
 const still = document.getElementById('first')
 const WAS_THERE = !!still && Number(getComputedStyle(still).opacity) > 0
 
+/** Whoever came from the page with the three steps gets a way back to the second one. */
+const FROM_TRY = new URLSearchParams(location.search).has('try')
+const BackToSteps = () => FROM_TRY && <a className="quiet" href="/try#step-2">Go on with step 2</a>
+
 export function Home() {
   return (
     <div className="page">
@@ -151,6 +155,7 @@ function GuessFirst() {
             <div className="row">
               {HAS_HIS && <button type="button" className="button" onClick={() => openBox(HERS)}>Open his box <Icon name="next" /></button>}
               <a className={HAS_HIS ? 'quiet' : 'button'} href="/make">Make yours</a>
+              <BackToSteps />
             </div>
           </>
         )}
@@ -161,6 +166,7 @@ function GuessFirst() {
             <div className="row">
               <a className="button" href="/make">Make yours <Icon name="next" /></a>
               <button type="button" className="quiet" onClick={() => { setGuesses([]); openBox(0) }}><Icon name="again" /> Start again</button>
+              <BackToSteps />
             </div>
           </>
         )}

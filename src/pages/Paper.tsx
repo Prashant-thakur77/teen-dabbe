@@ -9,6 +9,7 @@ import { asCutOut, asPng, openPhoto, readSheet } from '../paper/photo.ts'
 import type { NoSheet } from '../paper/scan.ts'
 import { Sheet } from '../paper/Sheet.tsx'
 import { Performer } from '../stage/Performer.tsx'
+import { Alert } from '../ui/Alert.tsx'
 import { Curtain } from '../ui/Curtain.tsx'
 import { FacePicker } from '../ui/faces.tsx'
 import { Brand, Foot } from '../ui/Foot.tsx'
@@ -82,7 +83,7 @@ function Start({ busy, say, onPhoto, onSample }: { busy: boolean; say: string; o
           </label>
           <button type="button" className="quiet" onClick={() => print()}>Print the sheet</button>
         </div>
-        {say && <p role="alert" className="alert">{say}</p>}
+        {say && <Alert>{say}</Alert>}
         <p>Hold the phone flat above the sheet. All four black corners in view.</p>
         <p className="hint">The photo stays in this browser. No printer? <a href="/make">Draw on the screen</a>, or <button type="button" className="link" disabled={busy} onClick={onSample}>try our sample sheet</button>.</p>
       </div>
@@ -139,7 +140,7 @@ function Found({ made, rows, lang, onChange, onAgain }: FoundProps) {
               <button type="button" className="button" disabled={state === 'reading'} onClick={() => void read()}>{state === 'reading' ? 'Munshi is reading…' : state === 'failed' ? 'Try again' : 'Read the handwriting'}</button>
               <span className="hint">Or type the lines below.</span>
             </div>
-            {say && <p role="alert" className="alert">{say}</p>}
+            {say && <Alert>{say}</Alert>}
           </div>
           <ul className="strips">{written.map(({ name, seen }) => <li key={name}><img src={seen} alt={`The handwriting beside box ${name.replace(/\D/g, '')}`} /></li>)}</ul>
         </section>

@@ -6,6 +6,7 @@ import { Performer } from '../stage/Performer.tsx'
 import { ApiFail } from '../api.ts'
 import { TwoFaces } from '../comic/Strip.tsx'
 import { fill, sayFail, useText } from '../text/index.tsx'
+import { Alert } from '../ui/Alert.tsx'
 import { Ask } from '../ui/Ask.tsx'
 import { FacePicker } from '../ui/faces.tsx'
 import { Icon } from '../ui/icons.tsx'
@@ -64,10 +65,11 @@ export function GuessBox({ box, onGuess, onNext, next, elsewhere = false }: Prop
     }
   }, [onGuess, play, sound, t])
 
+  const plainer = box.plainer ? t.plainToday : ''
   const note = box.label === 'translated' ? t.translated : box.label === 'her-words' ? t.ownWords : box.label === 'own-voice' ? t.ownVoice : ''
 
   return (
-    <section className="bench" aria-labelledby="step">
+    <section className="bench guess" aria-labelledby="step">
       <div className="bench-paper">
         <button type="button" className={`paper tap${started || !sound ? '' : ' waiting'}`} disabled={!sound} onClick={listen}>
           <span className="unseen">{fill(t.box, { n: box.n })}. </span>
@@ -96,7 +98,8 @@ export function GuessBox({ box, onGuess, onNext, next, elsewhere = false }: Prop
                 ? fill(t.yes, { face: t.faces[meant] })
                 : fill(t.no, { face: t.faces[meant], heard: t.faces[guess.face] })}
             </h1>}
-            {box.truth && <blockquote className="line"><SpokenLine line={box.truth.line} beats={box.truth.beats} playing={other ? null : playing} />{note && <p className="second">{note}</p>}</blockquote>}
+            {box.truth && <blockquote className="line"><SpokenLine line={box.truth.line} beats={box.truth.beats} playing={other ? null : playing} />{(note || plainer) && <p className="second">{note} {plainer}</p>}</blockquote>}
+            <button type="button" className="button go" onClick={onNext}>{next} <Icon name="next" /></button>
             <div className="row">
               <button type="button" className="quiet" onClick={listen}><Icon name="again" /> {t.again}</button>
               {box.original && <button type="button" className="quiet" onClick={() => { setOther(true); void play(loadClip(box.original!)) }}><Icon name="play" /> {t.hearFirst}</button>}
@@ -107,11 +110,11 @@ export function GuessBox({ box, onGuess, onNext, next, elsewhere = false }: Prop
             <Ask of="which" first={heard ? 'which' : started ? null : 'tap'} />
             <FacePicker label={t.which} locked={!open || sending} onPick={(f) => void pick(f)} />
             {started && <button type="button" className="quiet" onClick={listen}><Icon name="again" /> {t.again}</button>}
-            {say && <p role="alert" className="alert">{say}</p>}
-            {note && <p className="hint">{note} {t.aiVoice}</p>}
+            {say && <Alert>{say}</Alert>}
+            {(note || plainer) && <p className="hint">{note} {plainer} {t.aiVoice}</p>}
           </>
         )}
-        {(guess || !canGuess) && <button type="button" className="button" onClick={onNext}>{next} <Icon name="next" /></button>}
+        {!canGuess && <button type="button" className="button go" onClick={onNext}>{next} <Icon name="next" /></button>}
       </div>
     </section>
   )

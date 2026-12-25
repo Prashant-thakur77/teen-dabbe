@@ -5,6 +5,7 @@ import { markHeard, myEar } from '../ear.ts'
 import { loadFile, type Loaded } from '../sound.ts'
 import { Performer } from '../stage/Performer.tsx'
 import { DRAWINGS, MOUTHS, type Figure } from '../../shared/drawings.ts'
+import { Alert } from '../ui/Alert.tsx'
 import { FacePicker, faceWord } from '../ui/faces.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { usePlayer } from '../usePlayer.ts'
@@ -134,7 +135,7 @@ export function EarGame() {
             </div>
           </>
         )}
-        {say && <p role="alert" className="alert">{say}</p>}
+        {say && <Alert>{say}</Alert>}
       </div>
     </section>
   )

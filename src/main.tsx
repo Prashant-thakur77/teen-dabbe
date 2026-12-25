@@ -6,6 +6,7 @@ import { takePass } from './keep.ts'
 import { Home } from './pages/Home.tsx'
 import './style.css'
 import { Unbroken } from './ui/Broken.tsx'
+import { keepFocus } from './ui/focus.ts'
 
 /** The first page comes with the script. Every other one is fetched when it is opened. */
 async function page(path: string): Promise<ReactNode> {
@@ -33,6 +34,7 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 }
 
 takePass()
+keepFocus()
 document.title = titleOf(location.pathname)
 const root = createRoot(document.getElementById('app')!)
 void page(location.pathname.replace(/\/+$/, '') || '/')
