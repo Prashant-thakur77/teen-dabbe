@@ -2,7 +2,7 @@ import { DurableObject } from 'cloudflare:workers'
 import type { Face, HiddenBox, Lang, StoredBox, View } from '../shared/types.ts'
 import type { Env } from './env.ts'
 
-export type Comic = { childLang: Lang; elderLang: Lang; shareCounts: boolean; expires: number; made: number }
+export type Comic = { childLang: Lang; elderLang: Lang; shareCounts: boolean; back?: boolean; expires: number; made: number }
 type Guess = { face: Face; right: boolean }
 
 /** One private comic. Deletes itself when its time is over and then remembers only that it ended. */
@@ -34,6 +34,7 @@ export class ComicRoom extends DurableObject<Env> {
       mine,
       childLang: comic.childLang,
       elderLang: comic.elderLang,
+      back: comic.back === true,
       expires: comic.expires,
       boxes,
       four: boxes.some((b) => b.n === 4),

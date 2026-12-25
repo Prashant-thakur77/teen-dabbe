@@ -46,12 +46,12 @@ test('a photo of paper becomes a comic that talks', async ({ page }) => {
   }
   await expect(page.getByRole('heading', { name: 'Three boxes. Your comic.' })).toBeVisible()
   await page.getByRole('button', { name: /For the grown-up/ }).click({ delay: 1500 })
-  await expect(page.getByText('On the paper')).toHaveCount(3)
-  await page.getByLabel('I am her parent or guardian').check()
+  await expect(page.getByText('Your words')).toHaveCount(3)
+  await page.getByLabel('I am the parent or guardian').check()
   await page.getByRole('button', { name: 'Make the link' }).click()
   await expect(page.getByRole('heading', { name: 'The link is ready.' })).toBeVisible()
   // The cut-outs travel inside the comic, and his page draws them.
-  await open(page, `${new URL(await page.getByLabel('Private link').inputValue()).pathname}?as=him`)
+  await open(page, `${new URL(await page.getByLabel('Private link').inputValue()).pathname}?as=guest`)
   await expect(page.locator('.hello')).toBeVisible()
 })
 

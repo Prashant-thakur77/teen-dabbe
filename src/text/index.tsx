@@ -30,6 +30,10 @@ const Tongue = createContext<Lang>('en-IN')
 /** The language the page speaks. */
 export const useLang = (): Lang => useContext(Tongue)
 
+/** "2 January", the way this language writes it. */
+export const dayIn = (lang: Lang, when: number): string =>
+  new Date(when).toLocaleDateString(`${webLang(lang)}-u-nu-latn`, { day: 'numeric', month: 'long' })
+
 /** Puts numbers and names into a line. */
 export const fill = (line: string, parts: Record<string, string | number>): string =>
   line.replace(/\{(\w+)\}/g, (all, key: string) => String(parts[key] ?? all))

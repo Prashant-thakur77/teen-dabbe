@@ -45,6 +45,10 @@ describe.each(Object.entries(SCRIPT))('the page in %s', (_, [text, script]) => {
     }
   })
 
+  it('names the button that the sharing sentence speaks of', () => {
+    expect(text.shareWhat).toContain(`"${text.notLike}"`)
+  })
+
   it('uses four different words for the four faces', () => {
     expect(new Set(Object.values(text.faces)).size).toBe(4)
   })

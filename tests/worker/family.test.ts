@@ -53,6 +53,14 @@ describe('the link', () => {
     expect(after).toMatchObject({ truth: { meant: 'laugh', line: 'என் மாம்பழம் எங்கே போனது?', beats: lit }, guess: { face: 'sad', right: false } })
   })
 
+  it('says when a grandparent made it, so a child who opens it is asked whose voice it is', async () => {
+    fakeSarvam()
+    const seen = async (more: object) => ((await (await call('GET', `/api/comic/${(await comic([await performed()], more)).id}`)).json()) as View).back
+    expect(await seen({})).toBe(false)
+    expect(await seen({ back: 'yes' })).toBe(false)
+    expect(await seen({ back: true })).toBe(true)
+  })
+
   it('keeps the first guess', async () => {
     fakeSarvam()
     const { id } = await comic([await performed('angry')])

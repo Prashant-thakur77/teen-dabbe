@@ -1,4 +1,6 @@
 import { langOf } from '../../shared/languages.ts'
+import { namesIn, type Names } from '../../shared/names.ts'
+import { showHers } from '../keep.ts'
 import { isFace, isLang, isVoice, type Drawing, type Face, type Lang, type Plays, type Point, type Sound, type Stroke, type Take, type Trace, type VoiceId } from '../../shared/types.ts'
 
 export type Step = 'draw' | 'touch' | 'say' | 'face' | 'hear' | 'done'
@@ -22,7 +24,16 @@ export type Box = {
   /** How often "Not like that" asked for another take. */
   tries: number
 }
-export type Draft = { lang: Lang; boxes: Box[]; at: number }
+/** Whom the comic is for. Stays in this browser. */
+export type About = {
+  to?: Lang
+  names?: Names
+  /** A grandparent is making one back: a grown-up speaks here, and a child opens the link. */
+  back?: boolean
+  /** Its link is made, so the next comic may take its place. */
+  sent?: boolean
+}
+export type Draft = { lang: Lang; boxes: Box[]; at: number; about: About }
 
 const KEY = 'td.draft.v1'
 
@@ -33,14 +44,16 @@ export const emptyBox = (): Box => ({
   step: 'draw', strokes: [], image: undefined, mouth: undefined, voice: 'raja', line: '', lang: undefined, spoken: false, own: null, face: null, take: null, trace: [], plays: 'silent', tries: 0,
 })
 
+const threeBare = (): Box[] => [emptyBox(), emptyBox(), emptyBox()]
+
 export function loadDraft(): Draft {
-  const fresh: Draft = { lang: 'hi-IN', boxes: [emptyBox(), emptyBox(), emptyBox()], at: 0 }
+  const fresh: Draft = { lang: 'hi-IN', boxes: threeBare(), at: 0, about: {} }
   try {
     const d = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Draft | null
     if (!d || !isLang(d.lang) || d.boxes.length !== 3) return fresh
     const boxes = d.boxes.map((b) => revive(b, d.lang))
     const open = boxes.findIndex((b) => b.step !== 'done')
-    return { lang: d.lang, boxes, at: open < 0 ? 3 : Math.min(d.at, open) }
+    return { lang: d.lang, boxes, at: open < 0 ? 3 : Math.min(d.at, open), about: d.about ?? {} }
   } catch {
     return fresh
   }
@@ -69,6 +82,20 @@ export function saveDraft(d: Draft): void {
       // No room at all. The comic still works until the page is closed.
     }
   }
+}
+
+/** The last page of a grandparent's link leads here. A comic somebody is still drawing stays. */
+export function takeTurn(): void {
+  const q = new URLSearchParams(location.search)
+  const [lang, to] = [q.get('lang'), q.get('to')]
+  if (!isLang(lang) || !isLang(to)) return
+  const kept = loadDraft()
+  if (kept.about.sent || !kept.boxes.some(hasInk)) {
+    const names = namesIn(location.hash)
+    saveDraft({ lang, boxes: threeBare(), at: 0, about: { to, ...(names ? { names } : {}), back: q.get('by') === 'elder' } })
+    showHers(true)
+  }
+  history.replaceState(null, '', location.pathname)
 }
 
 export const clearDraft = (): void => localStorage.removeItem(KEY)

@@ -62,7 +62,7 @@ export const api = {
     return ask('POST', '/api/paper', form)
   },
 
-  makeComic: (b: { boxes: StoredBox[]; childLang: Lang; elderLang: Lang; days: 1 | 7 | 30; guardian: boolean; ownVoice: boolean; shareCounts: boolean }) =>
+  makeComic: (b: { boxes: StoredBox[]; childLang: Lang; elderLang: Lang; days: 1 | 7 | 30; guardian: boolean; ownVoice: boolean; shareCounts: boolean; back: boolean }) =>
     ask<{ id: string; ownerKey: string; expires: number }>('POST', '/api/comic', b),
   sampleComic: (to: Lang) => ask<{ id: string; ownerKey: string; expires: number }>('POST', '/api/comic/sample', { to }),
   comic: (id: string, key?: string) => ask<View>('GET', `/api/comic/${id}`, undefined, key ? { 'x-owner-key': key } : {}),

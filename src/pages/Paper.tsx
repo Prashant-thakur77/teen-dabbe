@@ -55,7 +55,7 @@ export function Paper() {
       <header className="top">
         <Brand />
         <label className="speaks">
-          <span>She speaks</span>
+          <span>The child speaks</span>
           <select value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
             {LANGS.map((l) => <option key={l} value={l} lang={webLang(l)}>{LANGUAGES[l].own}</option>)}
           </select>
@@ -74,7 +74,7 @@ function Start({ busy, say, onPhoto, onSample }: { busy: boolean; say: string; o
     <div className="paper-start">
       <div className="paper-words">
         <h1>Draw it on real paper.</h1>
-        <p className="big">Print the sheet. She draws three boxes and circles a face for each. You write what they say. A photo of it becomes a comic that talks.</p>
+        <p className="big">Print the sheet. The child draws three boxes and circles a face for each. You write what they say. A photo of it becomes a comic that talks.</p>
         <div className="row">
           <label className={`button${busy ? ' busy' : ''}`}>
             <input type="file" accept="image/*" className="unseen" disabled={busy} onChange={(e) => { const [f] = e.target.files ?? []; e.target.value = ''; if (f) onPhoto(f) }} />
@@ -122,7 +122,7 @@ function Found({ made, rows, lang, onChange, onAgain }: FoundProps) {
       const words = cleanLine(line, lang).line
       return { ...emptyBox(), ...(image ? { image, step: 'touch' as const } : {}), line: words, lang: words ? langOf(words, lang) : undefined, face: words ? face : null }
     })
-    saveDraft({ lang, boxes, at: 0 })
+    saveDraft({ lang, boxes, at: 0, about: { ...loadDraft().about, sent: false, back: false } })
     location.assign('/make')
   }
 
@@ -165,7 +165,7 @@ function FoundBox({ n, row, lang, onChange }: { n: number; row: Row; lang: Lang;
   const drawing = useMemo(() => ({ strokes: [], ...(row.image ? { image: row.image } : {}) }), [row.image])
   return (
     <>
-      <div className="paper">{row.image ? <Performer drawing={drawing} face={null} playing={null} /> : <p className="empty">Nothing is drawn here. She can draw it on the screen.</p>}</div>
+      <div className="paper">{row.image ? <Performer drawing={drawing} face={null} playing={null} /> : <p className="empty">Nothing is drawn here. It can be drawn on the screen.</p>}</div>
       <label className="field">
         <span>Box {n}: the words</span>
         <textarea rows={2} lang={webLang(lang)} maxLength={LIMITS.line} value={row.line} placeholder={row.written ? '' : 'Nobody talks here'} onChange={(e) => onChange({ line: e.target.value })} />

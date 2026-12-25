@@ -51,7 +51,7 @@ test("a child's own microphone needs a family code", async ({ page }) => {
   await page.getByRole('button', { name: 'Use the code' }).click()
   await page.waitForTimeout(900)
   await page.getByRole('button', { name: 'Stop' }).click()
-  await expect(page.getByText('Say her line for her, just as she said it.')).toBeVisible()
+  await expect(page.getByText("Say the child's line yourself, just as the child said it.")).toBeVisible()
 })
 
 test('a touch on bare paper asks again, and a box can be silent', async ({ page }) => {

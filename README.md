@@ -39,7 +39,7 @@ This needs no key. To use your own words with the real voices, copy `.env.exampl
 
 A five-year-old cannot read yet, and many grandparents never learned. In the 2011 census, 28% of women and 59% of men aged 60 and over could read and write ([Ministry of Statistics](https://mospi.gov.in/sites/default/files/publication_reports/Elderly%20in%20India%202021.pdf), table 5.1).
 
-So each question on the page is read out loud, in the language of that page. A button turns this off. And when a box speaks, its words light up one by one, at the moment the voice says them. In a 2022 study in rural India, 70% of 136 weak readers read along with film subtitles in the language they heard, without being asked to ([eye-tracking study](https://doi.org/10.16910/jemr.15.5.4)). We have not tested if Teen Dabbe helps anybody read, so we do not say that it does.
+So the child's page and the grandparent's page both come in eleven languages, and each question on them is read out loud. A button turns this off. And when a box speaks, its words light up one by one, at the moment the voice says them. In a 2022 study in rural India, 70% of 136 weak readers read along with film subtitles in the language they heard, without being asked to ([eye-tracking study](https://doi.org/10.16910/jemr.15.5.4)). We have not tested if Teen Dabbe helps anybody read, so we do not say that it does.
 
 ## What happens to one line
 
@@ -47,7 +47,7 @@ So each question on the page is read out loud, in the language of that page. A b
 2. She says the line. It is heard twice, and the two hearings have to agree. If they do not, a grown-up types it, or her own recording plays.
 3. She picks a face. The line goes to the voice as text, with the feeling. Recordings of people never do.
 4. The finished performance is listened to and compared with her line, word by word. A word off means one more take. If it is still off, the box says so.
-5. A grown-up checks the words, picks a language and makes the link. Each line is carried across, and a guard asks if the translation adds or loses anything. In doubt he hears her own language, with a label.
+5. A grown-up checks the words, picks a language and makes the link. Each line is carried across, and a guard asks if the translation adds or loses anything. In doubt he hears her own language, with a label. The names they call each other can go on the page too. They travel in the part of the link after `#`, which a browser never sends to a website, so we never get them.
 6. He guesses before he sees any face. The server holds the answer until then.
 7. The comic deletes itself after 1, 7 or 30 days.
 

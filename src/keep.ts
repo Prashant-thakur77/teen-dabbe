@@ -1,8 +1,9 @@
 import { webLang } from '../shared/languages.ts'
-import type { Lang } from '../shared/types.ts'
+import type { Names } from '../shared/names.ts'
+import { isLang, type Lang } from '../shared/types.ts'
 
 /** The comics made in this browser. The key lets their maker see the guesses and delete them. */
-export type Mine = { id: string; ownerKey: string; expires: number }
+export type Mine = { id: string; ownerKey: string; expires: number; names?: Names }
 const KEY = 'td.comics.v1'
 
 export function myComics(): Mine[] {
@@ -23,7 +24,7 @@ const save = (list: Mine[]) => {
 }
 export const keepComic = (c: Mine): void => save([c, ...myComics()])
 export const forgetComic = (id: string): void => save(myComics().filter((c) => c.id !== id))
-export const keyOf = (id: string): string | undefined => myComics().find((c) => c.id === id)?.ownerKey
+export const mineOf = (id: string): Mine | undefined => myComics().find((c) => c.id === id)
 
 const SHARE = 'td.share'
 /** True only after a grown-up ticked the box for it on the link form. Off until then. */
@@ -71,5 +72,24 @@ export function showHers(yes: boolean): void {
     localStorage.setItem(PAGE, yes ? 'hers' : 'english')
   } catch {
     // Holds until the page is closed.
+  }
+}
+
+const READS = 'td.reads'
+/** The language of the last comic opened here, so "it has ended" can be said in it too. */
+export function readsIn(): Lang {
+  try {
+    const kept = localStorage.getItem(READS)
+    if (isLang(kept)) return kept
+  } catch {
+    // Falls through to English.
+  }
+  return 'en-IN'
+}
+export function keepReads(lang: Lang): void {
+  try {
+    localStorage.setItem(READS, lang)
+  } catch {
+    // English then.
   }
 }

@@ -15,15 +15,13 @@ const LISTEN_FIRST = 700
 
 type Props = {
   box: HiddenBox
-  /** Whose face is hidden here. */
-  whose: 'her' | 'his'
   onGuess(face: Face): Promise<void>
   onNext(): void
   next: string
 }
 
 /** One hidden box: touch it, hear it, guess the face, then see it perform. */
-export function GuessBox({ box, whose, onGuess, onNext, next }: Props) {
+export function GuessBox({ box, onGuess, onNext, next }: Props) {
   const t = useText()
   const { playing, play } = usePlayer()
   const [open, setOpen] = useState(false)
@@ -31,7 +29,7 @@ export function GuessBox({ box, whose, onGuess, onNext, next }: Props) {
   const [heard, setHeard] = useState(false)
   const [sending, setSending] = useState(false)
   const [say, setSay] = useState('')
-  /** The clip that says the line on the page. Her own language can play too, and that is another line. */
+  /** The clip that says the line on the page. The first language can play too, and that is another line. */
   const [other, setOther] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const sound = useMemo(() => (box.clip ? loadClip(box.clip) : null), [box.clip])
@@ -63,8 +61,7 @@ export function GuessBox({ box, whose, onGuess, onNext, next }: Props) {
     }
   }, [onGuess, play, sound, t])
 
-  const note = box.label === 'translated' ? t.translated : box.label === 'her-words' ? t.herWords : box.label === 'own-voice' ? t.ownVoice : ''
-  const ask = whose === 'her' ? 'which' : 'whichHis'
+  const note = box.label === 'translated' ? t.translated : box.label === 'her-words' ? t.ownWords : box.label === 'own-voice' ? t.ownVoice : ''
 
   return (
     <section className="bench" aria-labelledby="step">
@@ -93,19 +90,19 @@ export function GuessBox({ box, whose, onGuess, onNext, next }: Props) {
           <>
             <h1 id="step">
               {guess.right
-                ? fill(whose === 'her' ? t.yes : t.yesHis, { face: t.faces[meant] })
-                : fill(whose === 'her' ? t.no : t.noHis, { face: t.faces[meant], heard: t.faces[guess.face] })}
+                ? fill(t.yes, { face: t.faces[meant] })
+                : fill(t.no, { face: t.faces[meant], heard: t.faces[guess.face] })}
             </h1>
             {box.truth && <blockquote className="line"><SpokenLine line={box.truth.line} beats={box.truth.beats} playing={other ? null : playing} />{note && <p className="second">{note}</p>}</blockquote>}
             <div className="row">
               <button type="button" className="quiet" onClick={listen}><Icon name="again" /> {t.again}</button>
-              {box.original && <button type="button" className="quiet" onClick={() => { setOther(true); void play(loadClip(box.original!)) }}><Icon name="play" /> {t.hearHers}</button>}
+              {box.original && <button type="button" className="quiet" onClick={() => { setOther(true); void play(loadClip(box.original!)) }}><Icon name="play" /> {t.hearFirst}</button>}
             </div>
           </>
         ) : (
           <>
-            <Ask of={ask} first={heard ? ask : started ? null : 'tap'} />
-            <FacePicker label={t[ask]} locked={!open || sending} onPick={(f) => void pick(f)} />
+            <Ask of="which" first={heard ? 'which' : started ? null : 'tap'} />
+            <FacePicker label={t.which} locked={!open || sending} onPick={(f) => void pick(f)} />
             {started && <button type="button" className="quiet" onClick={listen}><Icon name="again" /> {t.again}</button>}
             {say && <p role="alert" className="alert">{say}</p>}
             {note && <p className="hint">{note} {t.aiVoice}</p>}

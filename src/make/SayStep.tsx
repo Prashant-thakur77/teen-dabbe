@@ -103,8 +103,8 @@ export function SayStep({ box, lang, adult = false, play, stop, onChange }: Prop
   if (mode === 'code') {
     return (
       <form onSubmit={(e) => { e.preventDefault(); speaker = { whose: 'child', code: code.trim() }; void start() }}>
-        <h1 id="step">{t.sayForHer}</h1>
-        <p className="big">{t.justAsShe}</p>
+        <h1 id="step">{t.sayForChild}</h1>
+        <p className="big">{t.justAsChild}</p>
         <div className="row">
           <button type="button" className="button" onClick={() => { speaker = { whose: 'grown-up', code: '' }; void start() }}><Icon name="mic" /> {t.iSay}</button>
         </div>

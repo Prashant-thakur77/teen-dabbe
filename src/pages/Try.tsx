@@ -113,7 +113,7 @@ function Both() {
         <div className="stack" role="status">
           <p>Scan the code with a phone, or open his page here. Guess her three faces and draw box four. Then look at her page: your box has arrived, and she has to guess.</p>
           <div className="row">
-            <a className="button" target="_blank" rel="noreferrer" href={`${url}?as=him`}>His page</a>
+            <a className="button" target="_blank" rel="noreferrer" href={`${url}?as=guest`}>His page</a>
             <a className="quiet" target="_blank" rel="noreferrer" href={url}>Her page</a>
           </div>
           <p className="hint">This comic is yours alone and deletes itself tomorrow.</p>

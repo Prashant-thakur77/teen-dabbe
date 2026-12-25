@@ -1,32 +1,40 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { LANGUAGES, webLang } from '../../shared/languages.ts'
-import type { Carried, Face, StoredBox, View } from '../../shared/types.ts'
+import { bothNames, namesIn, nameTag, type Names } from '../../shared/names.ts'
+import type { Carried, Face, HiddenBox, StoredBox, View } from '../../shared/types.ts'
 import { api, ApiFail } from '../api.ts'
-import { forgetComic, keyOf } from '../keep.ts'
+import { forgetComic, hersIsShown, keepReads, mineOf, readsIn, showHers } from '../keep.ts'
 import { Bench } from '../make/Bench.tsx'
 import { clearFour, drawingOf, emptyBox, loadFour, saveFour, type Box } from '../make/draft.ts'
 import { loadClip } from '../sound.ts'
 import { Performer } from '../stage/Performer.tsx'
-import { fill, InLanguage, sayFail, useText } from '../text/index.tsx'
-import { faceWord } from '../ui/faces.tsx'
+import { dayIn, fill, InLanguage, sayFail, useLang, useText } from '../text/index.tsx'
+import { FaceIcon } from '../ui/faces.tsx'
 import { Aloud, Ask } from '../ui/Ask.tsx'
 import { Brand } from '../ui/Foot.tsx'
 import { Icon } from '../ui/icons.tsx'
+import { PageLang } from '../ui/PageLang.tsx'
 import { SpokenLine } from '../ui/SpokenLine.tsx'
 import { usePlayer } from '../usePlayer.ts'
 import { GuessBox } from './GuessBox.tsx'
 
 const LOOK_AGAIN = 5000
 
-/** A private comic. Its maker sees the guesses. Anyone else sees what Grandfather sees. */
+/** A private comic. Its maker sees the guesses. Anyone else is the one who guesses. */
 export function Comic({ id }: { id: string }) {
-  const [key] = useState(() => (new URLSearchParams(location.search).get('as') === 'him' ? undefined : keyOf(id)))
+  const [own] = useState(() => (new URLSearchParams(location.search).get('as') === 'guest' ? undefined : mineOf(id)))
+  const [names] = useState(() => namesIn(location.hash) ?? own?.names)
   const [view, setView] = useState<View | null>(null)
   const [fail, setFail] = useState<ApiFail | null>(null)
+  const [hers, setHers] = useState(false)
+  const key = own?.ownerKey
 
   const load = useCallback(async () => {
     try {
-      setView(await api.comic(id, key))
+      const v = await api.comic(id, key)
+      if (v.mine) setHers(hersIsShown(v.childLang))
+      else keepReads(v.elderLang)
+      setView(v)
       setFail(null)
     } catch (e) {
       setFail(e instanceof ApiFail ? e : new ApiFail('server', 'Something broke on our side.', true))
@@ -38,29 +46,41 @@ export function Comic({ id }: { id: string }) {
     return (
       <div className="page">
         <header className="top"><Brand /></header>
-        <main className="plain">
-          {fail && (
-            <>
-              <h1>{fail.message}</h1>
-              {fail.retry ? <button type="button" className="button" onClick={() => void load()}>Try again</button> : <a className="button" href="/">Meet the king instead</a>}
-            </>
-          )}
-        </main>
+        <main className="plain">{fail && <InLanguage lang={readsIn()}><NoComic fail={fail} onAgain={() => void load()} /></InLanguage>}</main>
       </div>
     )
   }
-  if (view.mine) return <InLanguage lang="en-IN"><Hers id={id} ownerKey={key!} view={view} reload={load} /></InLanguage>
-  return <InLanguage lang={view.elderLang}><His id={id} view={view} reload={load} /></InLanguage>
+  if (view.mine) {
+    return (
+      <InLanguage lang={hers ? view.childLang : 'en-IN'}>
+        <Maker id={id} ownerKey={key!} view={view} names={names} reload={load} switcher={<PageLang lang={view.childLang} hers={hers} onHers={(yes) => { setHers(yes); showHers(yes) }} />} />
+      </InLanguage>
+    )
+  }
+  return <InLanguage lang={view.elderLang}><Guest id={id} view={view} names={names} reload={load} /></InLanguage>
 }
 
-// ---------- his page ----------
-
-function His({ id, view, reload }: { id: string; view: View; reload(): Promise<void> }) {
+/** The language is that of the last comic opened here. This one is no longer there to ask. */
+function NoComic({ fail, onAgain }: { fail: ApiFail; onAgain(): void }) {
   const t = useText()
-  const hers = view.boxes.filter((b) => b.by === 'child')
-  const firstOpen = hers.findIndex((b) => b.plays === 'performed' && !b.guess)
+  return (
+    <>
+      <h1>{sayFail(fail, t)}</h1>
+      {fail.retry ? <button type="button" className="button" onClick={onAgain}>{t.tryAgain}</button> : <a className="button" href="/make">{t.startNew}</a>}
+    </>
+  )
+}
+
+const Who = ({ names }: { names: Names | undefined }) => (names ? <p className="names">{bothNames(names)}</p> : null)
+
+// ---------- the one who guesses ----------
+
+function Guest({ id, view, names, reload }: { id: string; view: View; names: Names | undefined; reload(): Promise<void> }) {
+  const t = useText()
+  const three = view.boxes.filter((b) => b.by === 'child')
+  const firstOpen = three.findIndex((b) => b.plays === 'performed' && !b.guess)
   const [at, setAt] = useState<number | 'hello' | 'score' | 'draw' | 'sent'>(() => (view.four ? 'sent' : firstOpen < 0 ? 'score' : 'hello'))
-  const asked = hers.filter((b) => b.plays === 'performed')
+  const asked = three.filter((b) => b.plays === 'performed')
   const right = asked.filter((b) => b.guess?.right).length
   const unchecked = !LANGUAGES[view.elderLang].checkedOn && view.elderLang !== 'en-IN'
 
@@ -75,9 +95,10 @@ function His({ id, view, reload }: { id: string; view: View; reload(): Promise<v
       <main>
         {at === 'hello' && (
           <section className="plain hello">
+            <Who names={names} />
             <Ask of="hello" />
             <ol className="tiles" aria-hidden="true">
-              {hers.map((b) => <li key={b.n} className="done"><span className="tile"><Performer tiny drawing={b.drawing} face={null} playing={null} /></span></li>)}
+              {three.map((b) => <li key={b.n} className="done"><span className="tile"><Performer tiny drawing={b.drawing} face={null} playing={null} /></span></li>)}
               <li className="his"><span className="tile"><b>4</b></span></li>
             </ol>
             <button type="button" className="button" onClick={() => setAt(0)}>{t.open} <Icon name="next" /></button>
@@ -86,11 +107,10 @@ function His({ id, view, reload }: { id: string; view: View; reload(): Promise<v
         {typeof at === 'number' && (
           <GuessBox
             key={at}
-            box={hers[at]!}
-            whose="her"
-            onGuess={(f) => guess(hers[at]!.n, f)}
+            box={three[at]!}
+            onGuess={(f) => guess(three[at]!.n, f)}
             next={t.next}
-            onNext={() => setAt(at + 1 < hers.length ? at + 1 : 'score')}
+            onNext={() => setAt(at + 1 < three.length ? at + 1 : 'score')}
           />
         )}
         {at === 'score' && (
@@ -105,6 +125,7 @@ function His({ id, view, reload }: { id: string; view: View; reload(): Promise<v
           <section className="plain">
             <Ask of="sent" />
             {asked.length > 0 && <p className="big">{fill(t.score, { n: right, of: asked.length })}</p>}
+            <a className="button" href={`/make?lang=${view.elderLang}&to=${view.childLang}${view.back ? '' : '&by=elder'}${names ? nameTag({ from: names.to, to: names.from }) : ''}`}>{t.makeBack}</a>
           </section>
         )}
       </main>
@@ -152,7 +173,8 @@ function BoxFour({ id, view, onSent }: { id: string; view: View; onSent(): void 
     <Bench
       box={box}
       lang={view.elderLang}
-      adult
+      // A comic a grandparent made back is opened by a child, whose voice needs a parent's yes.
+      adult={!view.back}
       title="draw"
       under={t.anyScribble}
       next={t.next}
@@ -175,23 +197,28 @@ function BoxFour({ id, view, onSent }: { id: string; view: View; onSent(): void 
   )
 }
 
-// ---------- her page ----------
+// ---------- the one who made it ----------
 
-function Hers({ id, ownerKey, view, reload }: { id: string; ownerKey: string; view: View; reload(): Promise<void> }) {
+type MakerProps = { id: string; ownerKey: string; view: View; names: Names | undefined; reload(): Promise<void>; switcher: ReactNode }
+
+function Maker({ id, ownerKey, view, names, reload, switcher }: MakerProps) {
+  const t = useText()
+  const page = useLang()
   const { playing, play } = usePlayer()
   const [now, setNow] = useState<number | null>(null)
   const [sure, setSure] = useState(false)
   const [gone, setGone] = useState(false)
-  const hers = view.boxes.filter((b) => b.by === 'child')
+  const three = view.boxes.filter((b) => b.by === 'child')
   const four = view.boxes.find((b) => b.n === 4)
-  /** His box has the page to itself until she has seen its answer and pressed on. */
+  /** Box four has the page to itself until its answer was seen and somebody pressed on. */
   const [seen, setSeen] = useState(!!four?.guess)
   const [say, setSay] = useState('')
-  const asked = hers.filter((b) => b.plays === 'performed')
+  const asked = three.filter((b) => b.plays === 'performed')
   const guessed = asked.filter((b) => b.guess)
+  const all = guessed.length === asked.length
   const finished = !!four && (!!four.guess || four.plays !== 'performed')
 
-  // Looks again on its own, so nobody has to reload while waiting for him.
+  // Looks again on its own, so nobody has to reload while waiting.
   useEffect(() => {
     if (finished || gone) return
     const timer = setInterval(() => {
@@ -203,64 +230,78 @@ function Hers({ id, ownerKey, view, reload }: { id: string; ownerKey: string; vi
     return () => clearInterval(timer)
   }, [id, reload, finished, gone, view.version])
 
+  const show = async (b: HiddenBox) => {
+    if (!b.clip) return
+    setNow(b.n)
+    await play(loadClip(b.clip))
+    setNow(null)
+  }
+
   if (gone) {
     return (
       <div className="page">
         <header className="top"><Brand /></header>
-        <main className="plain"><h1>Deleted.</h1><p className="big">The drawings, the voices and the guesses are gone.</p><a className="button" href="/make">Make another</a></main>
+        <main className="plain"><h1>{t.deleted}</h1><p className="big">{t.deletedAll}</p><a className="button" href="/make">{t.makeAnother}</a></main>
       </div>
     )
   }
 
   return (
     <div className="page">
-      <header className="top"><Brand /></header>
+      <header className="top"><Brand /><div className="speaks">{switcher}</div></header>
       <main className="whole">
-        <h1>{four ? 'Box four is here.' : guessed.length === 0 ? 'Waiting for his first guess.' : guessed.length < asked.length ? 'He is guessing now.' : 'He guessed them all.'}</h1>
+        <Who names={names} />
+        <h1>{four ? t.fourHere : guessed.length === 0 ? t.waiting : all ? t.allGuessed : t.guessing}</h1>
         {four && !seen ? (
-          <GuessBox key="four" box={four} whose="his" next="See all four" onNext={() => setSeen(true)} onGuess={async (f) => { await api.guessComic(id, 4, f, ownerKey); await reload() }} />
+          <GuessBox key="four" box={four} next={t.seeAll} onNext={() => setSeen(true)} onGuess={async (f) => { await api.guessComic(id, 4, f, ownerKey); await reload() }} />
         ) : (
-          !four && <p className="big">{guessed.length === asked.length && asked.length > 0 ? 'Now he can draw the last box.' : 'Leave this page open. It looks again by itself.'}</p>
+          !four && <p className="big">{all && asked.length > 0 ? t.nowFour : t.leaveOpen}</p>
         )}
-        {asked.length > 0 && guessed.length === asked.length && <p className="big">He knew her face {guessed.filter((b) => b.guess!.right).length} out of {asked.length} times.</p>}
+        {asked.length > 0 && all && <p className="big">{fill(t.heardRight, { n: guessed.filter((b) => b.guess!.right).length, of: asked.length })}</p>}
         <div className="strip four">
           {view.boxes.filter((b) => b.by === 'child' || seen).map((b) => (
             <figure key={b.n}>
-              <button
-                type="button"
-                className={`paper${now === b.n ? ' speaking' : ''}`}
-                aria-label={`Play box ${b.n}`}
-                onClick={async () => { if (!b.clip) return; setNow(b.n); await play(loadClip(b.clip)); setNow(null) }}
-              >
+              <button type="button" className={`paper${now === b.n ? ' speaking' : ''}`} aria-label={`${t.again}: ${fill(t.box, { n: b.n })}`} onClick={() => void show(b)}>
                 <Performer drawing={b.drawing} {...(b.mouth ? { mouth: b.mouth } : {})} face={b.truth?.meant ?? null} playing={now === b.n ? playing : null} />
               </button>
               <figcaption>
                 {b.truth && <SpokenLine line={b.truth.line} beats={b.truth.beats} playing={now === b.n ? playing : null} />}
-                {b.plays !== 'performed' ? (b.plays === 'own' ? 'Plays a real recording.' : 'Silent.') : (
-                  <>
-                    <b>{b.by === 'child' ? 'She' : 'He'} picked {faceWord(b.truth!.meant)}.</b>{' '}
-                    {b.guess ? (b.guess.right ? `${b.by === 'child' ? 'He' : 'She'} heard it.` : `${b.by === 'child' ? 'He' : 'She'} heard ${faceWord(b.guess.face)}.`) : 'Not guessed yet.'}
-                  </>
-                )}
+                {b.plays === 'performed' ? <TwoFaces box={b} names={names && (b.by === 'child' ? names : { from: names.to, to: names.from })} /> : b.plays === 'own' ? t.ownVoice : t.silent}
               </figcaption>
             </figure>
           ))}
         </div>
         <div className="row">
-          <a className="quiet" target="_blank" rel="noreferrer" href={`/c/${id}?as=him`}>Open his page yourself</a>
+          <a className="quiet" target="_blank" rel="noreferrer" href={`/c/${id}?as=guest${nameTag(names)}`}>{t.openTheirs}</a>
           {sure ? (
             <>
-              <button type="button" className="button danger" onClick={() => void api.endComic(id, ownerKey).then(() => { forgetComic(id); setGone(true) }, (e: ApiFail) => setSay(e.message))}>Yes, delete it for good</button>
-              <button type="button" className="quiet" onClick={() => { setSure(false); setSay('') }}>Keep it</button>
+              <button type="button" className="button danger" onClick={() => void api.endComic(id, ownerKey).then(() => { forgetComic(id); setGone(true) }, (e: ApiFail) => setSay(sayFail(e, t)))}>{t.deleteYes}</button>
+              <button type="button" className="quiet" onClick={() => { setSure(false); setSay('') }}>{t.keepIt}</button>
             </>
           ) : (
-            <button type="button" className="quiet" onClick={() => setSure(true)}><Icon name="bin" /> Delete this comic now</button>
+            <button type="button" className="quiet" onClick={() => setSure(true)}><Icon name="bin" /> {t.deleteNow}</button>
           )}
         </div>
         {say && <p role="alert" className="alert">{say}</p>}
-        <p className="hint">It deletes itself on {new Date(view.expires).toLocaleDateString('en-IN', { day: 'numeric', month: 'long' })}.</p>
+        <p className="hint">{fill(t.endsOn, { date: dayIn(page, view.expires) })}</p>
       </main>
-      <footer className="foot"><p>The voices are AI voices.</p></footer>
+      <footer className="foot"><p>{t.aiVoice} {page !== 'en-IN' && !LANGUAGES[page].checkedOn && t.notChecked}</p></footer>
     </div>
+  )
+}
+
+/** The face that was picked, and the face that was heard. */
+function TwoFaces({ box, names }: { box: HiddenBox; names: Names | undefined }) {
+  const t = useText()
+  const rows = [[t.picked, names?.from, box.truth!.meant], [t.heardAs, names?.to, box.guess?.face]] as const
+  return (
+    <dl className="two-faces">
+      {rows.map(([did, name, face]) => (
+        <div key={did}>
+          <dt>{name ? <>{name}<span className="unseen">: {did}</span></> : did}</dt>
+          <dd>{face ? <><FaceIcon face={face} /> {t.faces[face]}</> : t.notYet}</dd>
+        </div>
+      ))}
+    </dl>
   )
 }

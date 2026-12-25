@@ -131,7 +131,7 @@ app.post('/api/hear', async (c) => {
   if (form.whose !== 'grown-up') {
     await allow(c, 'family')
     if (!c.env.FAMILY_CODE || form.familyCode !== c.env.FAMILY_CODE) {
-      throw new Say('consent_needed', "Say her line for her, just as she said it. A child's own voice needs a family code.")
+      throw new Say('consent_needed', "Say the child's line yourself, just as the child said it. A child's own voice needs a family code.")
     }
   }
   await allow(c, 'hear')
@@ -163,7 +163,7 @@ async function mayGoOn(t: Transport, line: string): Promise<Trace> {
 app.post('/api/carry', async (c) => {
   const b = await body<{ line: string; lang: Lang; face: Face; voice: VoiceId; to: Lang }>(c)
   const p = lineFrom(b)
-  if (!isLang(b.to) || b.to === p.lang) throw new Say('bad_input', 'Pick another language for him.')
+  if (!isLang(b.to) || b.to === p.lang) throw new Say('bad_input', 'Pick another language to carry it into.')
   await allow(c, 'perform')
   const stage = stageOf(c.env)
   const [checked, across] = await Promise.all([mayGoOn(stage.transport, p.line), dubhashiCarries(stage.transport, p.line, p.lang, b.to, p.voice)])
@@ -205,7 +205,7 @@ app.post('/api/paper', async (c) => {
 // ---------- family comics ----------
 
 app.post('/api/comic', async (c) => {
-  const b = await body<{ boxes: unknown[]; childLang: Lang; elderLang: Lang; days: number; guardian: boolean; ownVoice: boolean; shareCounts: boolean }>(c)
+  const b = await body<{ boxes: unknown[]; childLang: Lang; elderLang: Lang; days: number; guardian: boolean; ownVoice: boolean; shareCounts: boolean; back?: boolean }>(c)
   if (b.guardian !== true) throw new Say('consent_needed', 'A grown-up has to say yes first.')
   if (!isLang(b.childLang) || !isLang(b.elderLang) || ![1, 7, 30].includes(Number(b.days))) throw new Say('bad_input', 'Pick a language and how long the link lives.')
   if (!Array.isArray(b.boxes) || b.boxes.length < 1 || b.boxes.length > 3) throw new Say('bad_input', 'A comic has one to three boxes.')
@@ -214,7 +214,7 @@ app.post('/api/comic', async (c) => {
   )
   await allow(c, 'link')
   const readable = await captioned(c, boxes, b.elderLang)
-  return c.json(await openComic(c.env, { childLang: b.childLang, elderLang: b.elderLang, shareCounts: b.shareCounts === true }, Number(b.days), readable), 201)
+  return c.json(await openComic(c.env, { childLang: b.childLang, elderLang: b.elderLang, shareCounts: b.shareCounts === true, back: b.back === true }, Number(b.days), readable), 201)
 })
 
 /** The sample story as a real private comic, so anyone can be the grandfather and then the child. */
@@ -227,7 +227,7 @@ app.post('/api/comic/sample', async (c) => {
   return c.json(await openComic(c.env, { childLang: 'hi-IN', elderLang: to as Reader, shareCounts: false }, 1, boxes), 201)
 })
 
-async function openComic(env: Env, about: Pick<Comic, 'childLang' | 'elderLang' | 'shareCounts'>, days: number, boxes: StoredBox[]) {
+async function openComic(env: Env, about: Pick<Comic, 'childLang' | 'elderLang' | 'shareCounts' | 'back'>, days: number, boxes: StoredBox[]) {
   const id = randomId()
   const ownerKey = randomId()
   const expires = Date.now() + days * DAY

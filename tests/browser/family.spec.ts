@@ -1,6 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
+import { nameTag } from '../../shared/names.ts'
 import { drawMan, makeBox, pageIsFine, open, touchMouth } from './help.ts'
 import { ta } from '../../src/text/ta.ts'
+import { hi } from '../../src/text/hi.ts'
 
 const STORY = [['राजा आ गया', 'Angry'], ['आम यहाँ है', 'Whispering'], ['सब लोग बाहर हैं', 'Laughing']] as const
 
@@ -17,7 +19,9 @@ async function makeLink(page: Page): Promise<string> {
   await gate.click({ delay: 1500 })
   await expect(page.getByText('Every word is there. None added.')).toHaveCount(3)
   await expect(page.getByRole('button', { name: 'Make the link' })).toBeDisabled()
-  await page.getByLabel('I am her parent or guardian').check()
+  await page.getByLabel("The child's name").fill('Mithi')
+  await page.getByLabel('Who is it for?').fill('நானா')
+  await page.getByLabel('I am the parent or guardian').check()
   await pageIsFine(page)
   await page.getByRole('button', { name: 'Make the link' }).click()
   await expect(page.getByRole('heading', { name: 'The link is ready.' })).toBeVisible()
@@ -27,20 +31,25 @@ async function makeLink(page: Page): Promise<string> {
 
 test('she sends it, he guesses in Tamil and draws box four, she guesses his face', async ({ page: hers, browser }) => {
   test.setTimeout(90_000)
+  const sentOut: string[] = []
+  hers.on('request', (r) => void sentOut.push(r.url(), r.postData() ?? ''))
   const url = await makeLink(hers)
   // The message is in his language.
   await expect(hers.getByRole('link', { name: 'Send on WhatsApp' })).toHaveAttribute('href', new RegExp(encodeURIComponent(ta.hello)))
-  await hers.getByRole('link', { name: 'Wait for his guesses' }).click()
-  await expect(hers.getByRole('heading', { name: 'Waiting for his first guess.' })).toBeVisible()
+  await hers.getByRole('link', { name: 'Wait for the guesses' }).click()
+  await expect(hers.getByRole('heading', { name: 'Waiting for the first guess.' })).toBeVisible()
+  await expect(hers.getByText('Mithi → நானா')).toBeVisible()
 
   const his = await (await browser.newContext({ viewport: hers.viewportSize() })).newPage()
   const first = his.waitForResponse((r) => r.url().includes('/api/comic/'))
-  await open(his, new URL(url).pathname)
+  his.on('request', (r) => void sentOut.push(r.url(), r.postData() ?? ''))
+  await open(his, new URL(url).pathname + new URL(url).hash)
   // What his browser receives before a guess names no face, no line and no owner.
   const sent = JSON.stringify((await (await first).json()).boxes.map(({ clip, original, ...rest }: Record<string, unknown>) => ({ ...rest, clip: !!clip, original: !!original })))
   expect(sent).not.toMatch(/angry|whisper|laugh|sad|meant|राजा|ownerKey/)
 
   await expect(his.getByRole('heading', { name: ta.hello })).toBeVisible()
+  await expect(his.getByText('Mithi → நானா')).toBeVisible()
   await pageIsFine(his)
   await his.getByRole('button', { name: ta.open }).click()
   for (const face of [ta.faces.angry, ta.faces.sad, ta.faces.laugh]) {
@@ -56,8 +65,8 @@ test('she sends it, he guesses in Tamil and draws box four, she guesses his face
     await his.getByRole('button', { name: ta.next }).click()
   }
   await expect(his.getByRole('heading', { name: ta.score.replace('{n}', '2').replace('{of}', '3') })).toBeVisible()
-  await expect(hers.getByRole('heading', { name: 'He guessed them all.' })).toBeVisible({ timeout: 15_000 })
-  await expect(hers.getByText('He heard sad.')).toBeVisible()
+  await expect(hers.getByRole('heading', { name: 'All the guesses are in.' })).toBeVisible({ timeout: 15_000 })
+  await expect(hers.getByRole('definition').filter({ hasText: 'Sad' })).toHaveCount(1)
 
   await his.getByRole('button', { name: ta.draw.replace('.', '') }).click()
   await drawMan(his)
@@ -78,14 +87,14 @@ test('she sends it, he guesses in Tamil and draws box four, she guesses his face
 
   await expect(hers.getByRole('heading', { name: 'Box four is here.' })).toBeVisible({ timeout: 15_000 })
   await hers.locator('.paper.tap').click()
-  await hers.getByRole('group', { name: 'Which face did Grandfather pick?' }).getByRole('button', { name: /Sad/ }).click()
+  await hers.getByRole('group', { name: 'Which face do you hear?' }).getByRole('button', { name: /Sad/ }).click()
   // The answer stays until she presses on: the face, his words, and the sound again.
-  await expect(hers.getByRole('heading', { name: 'Yes! His face was: Sad.' })).toBeVisible()
-  await expect(hers.getByRole('button', { name: 'Hear it again' })).toBeVisible()
+  await expect(hers.getByRole('heading', { name: 'Yes! It was: Sad.' })).toBeVisible()
+  await expect(hers.getByRole('button', { name: 'Hear it again', exact: true })).toBeVisible()
   await hers.waitForTimeout(400)
   await pageIsFine(hers)
   await hers.getByRole('button', { name: 'See all four' }).click()
-  await expect(hers.getByText('He picked sad.')).toBeVisible()
+  await expect(hers.getByRole('definition').filter({ hasText: 'Sad' })).toHaveCount(3)
   await pageIsFine(hers)
 
   await hers.getByRole('button', { name: 'Delete this comic now' }).click()
@@ -96,5 +105,52 @@ test('she sends it, he guesses in Tamil and draws box four, she guesses his face
   await hers.getByRole('button', { name: 'Yes, delete it for good' }).click()
   await expect(hers.getByRole('heading', { name: 'Deleted.' })).toBeVisible()
   await his.reload()
-  await expect(his.getByRole('heading', { name: 'This comic has ended and was deleted.' })).toBeVisible()
+  await expect(his.getByRole('heading', { name: ta.ended })).toBeVisible()
+  // The names lived in the link and in the two browsers. No request carried them.
+  expect(sentOut.length).toBeGreaterThan(20)
+  for (const sent of sentOut) expect(sent).not.toMatch(/Mithi|நானா|#n=|WyJNaXRoa/)
+})
+
+test('a grandparent makes one back, and the child who opens it is asked whose voice it is', async ({ page: elder, browser }) => {
+  test.setTimeout(90_000)
+  await open(elder, `/make?lang=hi-IN&to=ta-IN&by=elder${nameTag({ from: 'Nana', to: 'Mithi' })}`)
+  await expect(elder).toHaveURL(/\/make$/)
+  // The page keeps his language, and speaks to a grown-up.
+  await expect(elder.getByRole('heading', { name: hi.first })).toBeVisible()
+  await expect(elder.getByText(hi.anyScribble)).toBeVisible()
+  for (const [i, [line, face]] of STORY.entries()) {
+    await elder.locator('.ready-made .tile').nth(i).click()
+    await elder.getByRole('button', { name: hi.thisOne }).click()
+    await elder.getByRole('button', { name: hi.typeIt }).click()
+    await elder.getByLabel(hi.words, { exact: true }).fill(line)
+    await elder.getByRole('button', { name: hi.useWords }).click()
+    await elder.getByRole('button', { name: hi.faces[({ Angry: 'angry', Whispering: 'whisper', Laughing: 'laugh' } as const)[face]] }).click()
+    await elder.getByRole('button', { name: i === 2 ? hi.seeComic : hi.nextBox }).click()
+  }
+  await elder.getByRole('button', { name: hi.hold }).click({ delay: 1500 })
+  await expect(elder.getByLabel(hi.theirName)).toHaveValue('Mithi')
+  await expect(elder.getByLabel(hi.theirLang)).toHaveValue('ta-IN')
+  // Consent that only a machine has translated can be read in English too.
+  await elder.getByText('Read it in English').click()
+  await expect(elder.getByText('I am the parent or guardian of this child, or this is my own comic.')).toBeVisible()
+  await elder.getByRole('checkbox').first().check()
+  await pageIsFine(elder)
+  await elder.getByRole('button', { name: hi.makeLink }).click()
+  const url = await elder.getByRole('textbox', { name: hi.privateLink }).inputValue()
+  await pageIsFine(elder)
+
+  const child = await (await browser.newContext({ viewport: elder.viewportSize() })).newPage()
+  await open(child, new URL(url).pathname + new URL(url).hash)
+  await expect(child.getByText('Nana → Mithi')).toBeVisible()
+  await child.getByRole('button', { name: ta.open }).click()
+  for (const [, face] of STORY) {
+    await child.locator('.paper').click()
+    await child.getByRole('button', { name: ta.faces[({ Angry: 'angry', Whispering: 'whisper', Laughing: 'laugh' } as const)[face]] }).click()
+    await child.getByRole('button', { name: ta.next }).click()
+  }
+  await child.getByRole('button', { name: ta.draw.replace('.', '') }).click()
+  await child.locator('.ready-made .tile').first().click()
+  await child.getByRole('button', { name: ta.thisOne }).click()
+  await child.getByRole('button', { name: ta.sayIt }).click()
+  await expect(child.getByRole('heading', { name: ta.whose })).toBeVisible()
 })

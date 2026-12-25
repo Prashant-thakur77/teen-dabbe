@@ -20,8 +20,8 @@ test('one visitor is the grandfather and then the child, from the sample comic',
   await expect(his.getByRole('heading', { name: en.score.replace('{n}', '2').replace('{of}', '3') })).toBeVisible()
 
   const [hers] = await Promise.all([context.waitForEvent('page'), page.getByRole('link', { name: 'Her page' }).click()])
-  await expect(hers.getByRole('heading', { name: 'He guessed them all.' })).toBeVisible()
-  await expect(hers.getByText('He knew her face 2 out of 3 times.')).toBeVisible()
+  await expect(hers.getByRole('heading', { name: 'All the guesses are in.' })).toBeVisible()
+  await expect(hers.getByText('2 of 3 faces were heard right.')).toBeVisible()
 })
 
 test('every step leads where it says', async ({ page }) => {

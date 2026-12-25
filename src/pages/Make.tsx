@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { LANGUAGES, webLang } from '../../shared/languages.ts'
 import { LANGS, type Drawing, type Lang } from '../../shared/types.ts'
 import { Bench } from '../make/Bench.tsx'
-import { clearDraft, drawingOf, emptyBox, hasInk, loadDraft, saveDraft, type Box } from '../make/draft.ts'
+import { clearDraft, drawingOf, emptyBox, hasInk, loadDraft, saveDraft, takeTurn, type About, type Box } from '../make/draft.ts'
 import { GrownUp } from '../make/GrownUp.tsx'
 import { hersIsShown, showHers } from '../keep.ts'
 import { useOnlyTab } from '../onlyTab.ts'
@@ -12,12 +12,16 @@ import { fill, InLanguage, useText } from '../text/index.tsx'
 import { Aloud, Ask } from '../ui/Ask.tsx'
 import { Brand, Foot } from '../ui/Foot.tsx'
 import { Icon } from '../ui/icons.tsx'
+import { PageLang } from '../ui/PageLang.tsx'
 import { SpokenLine } from '../ui/SpokenLine.tsx'
 import { usePlayer } from '../usePlayer.ts'
 
 /** The page speaks English or her language. A grown-up picks with one button, and a phone set to her language starts in it. */
 export function Make() {
-  const [lang, setLang] = useState<Lang>(() => loadDraft().lang)
+  const [lang, setLang] = useState<Lang>(() => {
+    takeTurn()
+    return loadDraft().lang
+  })
   const [hers, setHers] = useState(() => hersIsShown(lang))
   const { mine, takeOver } = useOnlyTab()
   if (mine === null) return null
@@ -42,13 +46,9 @@ function Speaks({ lang, hers, onLang, onHers }: SpeaksProps) {
   return (
     <div className="speaks">
       <Aloud />
-      {lang !== 'en-IN' && (
-        <button type="button" className="quiet" lang={hers ? 'en' : webLang(lang)} onClick={() => onHers(!hers)}>
-          <span className="unseen" lang="en">Show this page in </span>{hers ? 'English' : LANGUAGES[lang].own}
-        </button>
-      )}
+      <PageLang lang={lang} hers={hers} onHers={onHers} />
       <label>
-        <span>{t.sheSpeaks}</span>
+        <span>{t.childSpeaks}</span>
         <select value={lang} onChange={(e) => onLang(e.target.value as Lang)}>
           {LANGS.map((l) => <option key={l} value={l} lang={webLang(l)}>{LANGUAGES[l].own}</option>)}
         </select>
@@ -72,13 +72,16 @@ function Maker({ lang }: { lang: Lang }) {
   const [draft] = useState(loadDraft)
   const [boxes, setBoxes] = useState<Box[]>(draft.boxes)
   const [at, setAt] = useState(draft.at)
+  const [about, setAbout] = useState<About>(draft.about)
   const box = boxes[at] ?? null
 
-  useEffect(() => saveDraft({ lang, boxes, at }), [lang, boxes, at])
+  useEffect(() => saveDraft({ lang, boxes, at, about }), [lang, boxes, at, about])
+  const know = useCallback((part: About) => setAbout((a) => ({ ...a, ...part })), [])
 
   const change = useCallback((part: Partial<Box>, n = at) => {
     setBoxes((all) => all.map((b, i) => (i === n ? { ...b, ...part } : b)))
-  }, [at])
+    know({ sent: false })
+  }, [at, know])
 
   const goTo = (n: number) => {
     hush()
@@ -107,8 +110,9 @@ function Maker({ lang }: { lang: Lang }) {
           key={at}
           box={box}
           lang={lang}
+          adult={!!about.back}
           title={TITLES[at]!}
-          under={t.sheHolds}
+          under={about.back ? t.anyScribble : t.childHolds}
           next={at === 2 ? t.seeComic : t.nextBox}
           boardLabel={`${fill(t.box, { n: at + 1 })}. ${t.crayons}: ${box.strokes.length}`}
           onChange={change}
@@ -127,11 +131,15 @@ function Maker({ lang }: { lang: Lang }) {
         <Whole
           boxes={boxes}
           lang={lang}
+          about={about}
+          onAbout={know}
           onChange={change}
           onOpen={goTo}
           onAgain={() => {
             clearDraft()
             setBoxes([emptyBox(), emptyBox(), emptyBox()])
+            // The names stay for the next one. Who speaks is asked again.
+            know({ sent: false, back: false })
             goTo(0)
           }}
         />
@@ -146,10 +154,10 @@ function Still({ strokes, image }: Drawing) {
   return <Performer tiny drawing={drawing} face={null} playing={null} />
 }
 
-type WholeProps = { boxes: Box[]; lang: Lang; onChange(p: Partial<Box>, n: number): void; onOpen(n: number): void; onAgain(): void }
+type WholeProps = { boxes: Box[]; lang: Lang; about: About; onAbout(a: About): void; onChange(p: Partial<Box>, n: number): void; onOpen(n: number): void; onAgain(): void }
 
 /** The finished comic. Each box waits for the one before it. */
-function Whole({ boxes, lang, onChange, onOpen, onAgain }: WholeProps) {
+function Whole({ boxes, lang, about, onAbout, onChange, onOpen, onAgain }: WholeProps) {
   const t = useText()
   const { playing, play, stop } = usePlayer()
   const [now, setNow] = useState<number | null>(null)
@@ -192,7 +200,7 @@ function Whole({ boxes, lang, onChange, onOpen, onAgain }: WholeProps) {
         <button type="button" className="quiet" onClick={() => onOpen(0)}>{t.changeBox}</button>
         <button type="button" className="quiet" onClick={onAgain}><Icon name="bin" /> {t.startNew}</button>
       </div>
-      <GrownUp boxes={boxes} lang={lang} play={play} onChange={onChange} onFix={(n) => { onChange({ step: 'say' }, n); onOpen(n) }} />
+      <GrownUp boxes={boxes} lang={lang} about={about} onAbout={onAbout} play={play} onChange={onChange} onFix={(n) => { onChange({ step: 'say' }, n); onOpen(n) }} />
     </section>
   )
 }
