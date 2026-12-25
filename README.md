@@ -1,8 +1,12 @@
 # Teen Dabbe (तीन डब्बे, three boxes)
 
+![A crayon king on a yellow label. A tap makes him speak, four faces appear, and after the guess the label turns red: she picked angry.](docs/images/guess.gif)
+
 **Mithi is five and cannot write yet. She draws three boxes, says what happens in each, and picks a face. Her drawing then says it out loud: angry, sad, laughing or whispering.**
 
 Her grandfather lives in another city and speaks another language. He opens a private link, hears each box, and has to guess which face she picked. Then he draws box four, and she guesses his.
+
+![Four phone screens. She picks a face for the king's line in Hindi. Her grandfather opens the comic in Tamil, chooses between four faces, and sees that it was angry.](docs/images/family.png)
 
 The voices come from Sarvam's latest TTS model. Take the feeling out of the voice and he has only the words to go on. How much the voice adds is what [our listening test](docs/EVAL.md) counts.
 
@@ -15,6 +19,8 @@ No login, nothing to install. The page `/try` walks through the same three.
 3. **Make your own.** On `/make`, draw anything, touch who is talking, say or type a line, pick a face. Open `/make?curtain` to see "Behind the curtain" under each box: every call to Sarvam that it took, with its result. The grown-up's part has the same list, folded under the words.
 
 On paper instead: print the sheet at `/paper`, draw with real crayons, write a line under each box, take one photo.
+
+At bedtime: the family's screens have a night lamp. The room goes dark and only the paper stays lit. A phone that is set to dark turns it on by itself.
 
 ## Run it
 
