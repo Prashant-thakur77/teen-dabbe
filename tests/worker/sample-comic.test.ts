@@ -1,12 +1,13 @@
 import { createExecutionContext, env } from 'cloudflare:test'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import home from '../../shared/home-clips.json' with { type: 'json' }
 import { HOME } from '../../shared/lines.ts'
 import type { View } from '../../shared/types.ts'
 import app from '../../worker/index.ts'
 import type { Env } from '../../worker/env.ts'
 
-const files = home.files as Record<string, string>
+/** The test brings its own list of clips, so it does not depend on which ones are on this computer. */
+const files = vi.hoisted(() => Object.fromEntries(['h1', 'h2', 'h3'].flatMap((id) => ['', '-en', '-ta'].map((tail) => [`${id}${tail}`, `/sample/home/${id}${tail}.mp3`]))))
+vi.mock('../../shared/home-clips.json', () => ({ default: { standin: false, files } }))
 /** Each stored clip holds its own path, so a test can tell which one is played. */
 const ASSETS = {
   fetch: async (url: Request | string) => {
