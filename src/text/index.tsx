@@ -3,6 +3,7 @@ import type { Lang } from '../../shared/types.ts'
 import type { ApiFail } from '../api.ts'
 import { LANGUAGES, webLang } from '../../shared/languages.ts'
 import { en, type Text } from './en.ts'
+import { OWN_NAMES } from './own-names.ts'
 
 type Pack = { text: Text; font?: string; lang?: Lang }
 
@@ -30,18 +31,24 @@ const Tongue = createContext<Lang>('en-IN')
 /** The language the page speaks. */
 export const useLang = (): Lang => useContext(Tongue)
 
-/** "2 January", the way this language says it. The built-in Punjabi and Odia put the month first; people say the day first. */
+/** "2 January", the way this language says it. */
 export function dayIn(lang: Lang, when: number): string {
-  const parts = new Intl.DateTimeFormat(`${webLang(lang)}-u-nu-latn`, { day: 'numeric', month: 'long' }).formatToParts(when)
-  const of = (type: string) => parts.find((p) => p.type === type)!.value
-  return lang === 'pa-IN' || lang === 'od-IN' ? `${of('day')} ${of('month')}` : parts.map((p) => p.value).join('')
+  const own = OWN_NAMES[lang], on = new Date(when)
+  if (own) return `${on.getDate()} ${own.months[on.getMonth()]}`
+  return new Intl.DateTimeFormat(`${webLang(lang)}-u-nu-latn`, { day: 'numeric', month: 'long' }).format(on)
 }
+
+/** The name of a day of the week. 0 is Sunday. */
+export const weekdayIn = (lang: Lang, day: number, size: 'short' | 'long'): string =>
+  OWN_NAMES[lang]?.[size === 'short' ? 'short' : 'days'][day]
+    ?? new Intl.DateTimeFormat(webLang(lang), { weekday: size }).format(new Date(2027, 0, 3 + day))
 
 /** A language's name in the letters of the page it stands on: Tamil is "तमिल" on a Hindi page. */
 export function langName(l: Lang, page: Lang): string {
   if (page === 'en-IN') return LANGUAGES[l].english
-  const name = new Intl.DisplayNames([webLang(page)], { type: 'language', fallback: 'none' }).of(webLang(l).slice(0, 2))
-  return name ?? LANGUAGES[l].own
+  return OWN_NAMES[page]?.langs[l]
+    ?? new Intl.DisplayNames([webLang(page)], { type: 'language', fallback: 'none' }).of(webLang(l).slice(0, 2))
+    ?? LANGUAGES[l].own
 }
 
 /** Puts numbers and names into a line. */

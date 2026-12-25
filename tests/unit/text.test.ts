@@ -13,7 +13,7 @@ import { od } from '../../src/text/od.ts'
 import { pa } from '../../src/text/pa.ts'
 import { ta } from '../../src/text/ta.ts'
 import { te } from '../../src/text/te.ts'
-import { dayIn, langName } from '../../src/text/index.tsx'
+import { dayIn, langName, weekdayIn } from '../../src/text/index.tsx'
 import { HINDI } from '../../src/ui/faces.tsx'
 
 const SCRIPT: Record<Exclude<Lang, 'en-IN'>, [Text, RegExp]> = {
@@ -67,6 +67,17 @@ describe('names of languages and days', () => {
     expect(dayIn('pa-IN', when)).toBe('2 ਜਨਵਰੀ')
     expect(dayIn('od-IN', when)).toBe('2 ଜାନୁଆରୀ')
     expect(dayIn('bn-IN', when)).toMatch(/^2 /)
+  })
+
+  it('names every day of the week and every month in its own letters, also where the browser cannot', () => {
+    for (const [lang, [, script]] of Object.entries(SCRIPT)) {
+      const days = [0, 1, 2, 3, 4, 5, 6].flatMap((d) => [weekdayIn(lang as Lang, d, 'long'), weekdayIn(lang as Lang, d, 'short')])
+      const months = Array.from({ length: 12 }, (_, m) => dayIn(lang as Lang, new Date(2027, m, 3).getTime()))
+      expect(new Set(months).size).toBe(12)
+      for (const name of [...days, ...months]) expect(name, lang).toMatch(script)
+    }
+    expect(weekdayIn('en-IN', 0, 'long')).toBe('Sunday')
+    expect(weekdayIn('od-IN', 6, 'short')).toBe('ଶନି')
   })
 
   it('has the same Hindi word for a face on the English and the Hindi page', () => {
