@@ -1,11 +1,12 @@
 import { useState, type ReactNode } from 'react'
 import { DRAWINGS, MOUTHS } from '../../shared/drawings.ts'
 import { HOME } from '../../shared/lines.ts'
+import { MITHI, MITHI_MOUTH } from '../../shared/mithi.ts'
+import { NANA, NANA_MOUTH } from '../../shared/nana.ts'
 import { beatsIn, clip } from '../clips.ts'
 import { rays } from '../print/ink.ts'
 import { LOGO } from '../print/logo.ts'
 import { Performer } from '../stage/Performer.tsx'
-import { Listener } from '../ui/Hunkara.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { SpokenLine } from '../ui/SpokenLine.tsx'
 import { usePlayer } from '../usePlayer.ts'
@@ -49,9 +50,12 @@ export function Journey() {
         <h2 id="journey">One line, from her mouth to his ear</h2>
         <ol>
           <Box n={1} lid="en" title="She says it" scene={
-            <div className="heard print" lang="hi">
-              <span>{KING.line}</span><Icon name="yes" />
-              <span>{KING.line}</span><Icon name="yes" />
+            <div className="scene says">
+              <Performer drawing={MITHI} mouth={MITHI_MOUTH} face={null} playing={null} />
+              <div className="heard print" lang="hi">
+                <span>{KING.line} <Icon name="yes" /></span>
+                <span>{KING.line} <Icon name="yes" /></span>
+              </div>
             </div>
           }>
             In her own words. It is written down twice, and if the two do not agree, the page asks. It never guesses for her.
@@ -67,7 +71,7 @@ export function Journey() {
           </Box>
           <Box n={3} lid="ta" title="He hears the feeling" scene={
             <button type="button" className="scene" onClick={() => { setHeard(true); void tamil.play(clip('h1-ta')).catch(() => {}) }}>
-              <Listener />
+              <Performer drawing={NANA} mouth={NANA_MOUTH} face={null} playing={null} />
               <span className={how}><SpokenLine line={KING.tamil} lang="ta-IN" beats={beatsIn('h1-ta')} playing={tamil.playing} /></span>
               <span className="hear"><Icon name="play" /> Hear it in Tamil</span>
             </button>

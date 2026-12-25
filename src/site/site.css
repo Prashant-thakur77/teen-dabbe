@@ -151,14 +151,17 @@ button.figure { cursor: pointer; }
 .lid-num { fill: var(--navy); }
 .b2 .lid rect { fill: #b80f0d; } .b2 .lid-sun { fill: var(--red); } .b2 .lid-num { fill: var(--cream); }
 .b3 .lid rect { fill: #4cbdb4; } .b3 .lid-sun { fill: var(--teal-pale); }
-.heard { display: grid; grid-template-columns: auto auto; align-content: center; justify-content: center; align-items: center; gap: 14px 18px; padding: 18px; font-size: clamp(1.4rem, 2.4vw, 2.2rem); font-weight: 600; line-height: 1.2; }
-.heard .icon { width: 40px; height: 40px; padding: 7px; color: var(--cream); background: var(--leaf); border-radius: 50%; stroke-width: 3.4; }
+.heard { position: relative; display: grid; gap: 6px; font-size: clamp(1.05rem, 1.5vw, 1.4rem); font-weight: 600; line-height: 1.2; }
+.heard span { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 5px 6px 5px 14px; background: var(--paper); border: var(--line) solid var(--navy); border-radius: var(--cut); }
+.heard span:nth-child(1) { rotate: -1.6deg; }
+.heard span:nth-child(2) { rotate: 1.2deg; }
+.heard .icon { width: 28px; height: 28px; padding: 5px; color: var(--cream); background: var(--leaf); border-radius: 50%; stroke-width: 3.4; }
 .scene { position: relative; display: grid; justify-items: center; align-content: end; gap: 10px; width: 100%; height: 100%; padding: 16px; font: inherit; color: var(--navy); background: none; border: 0; cursor: pointer; }
 .scene .performer { inset: auto; left: 50%; top: -9%; width: 92%; height: auto; translate: -50% 0; }
 .scene .acts { position: relative; padding: 4px 14px; background: var(--paper); border: var(--line) solid var(--navy); border-radius: var(--cut); }
 .scene .acts > p:not(.second) { font-size: clamp(1.1rem, 1.7vw, 1.6rem); }
-.scene .listener { position: absolute; top: 7%; width: 44%; }
 .hear { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 16px; font-weight: 750; color: var(--cream); background: var(--navy); border-radius: var(--cut); }
+.says { cursor: default; }
 .scene:hover .hear { background: var(--red); }
 
 /* The four labels */
@@ -227,6 +230,16 @@ button.figure { cursor: pointer; }
 .scribble { display: grid; gap: 16px; justify-items: start; width: min(100%, 460px); justify-self: end; --edge: var(--cream); }
 .scribble .paper { border-color: var(--cream); outline: 6px dashed #8d93c4; outline-offset: 8px; }
 .scribble-hint { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.6rem; font-weight: 750; color: #6a6f9c; pointer-events: none; }
+.scribble .paper { transition: background-color .3s, outline-color .3s; }
+/* It talks: the crayon drawing takes the place of the wet lines, and the box takes the ink of the feeling. */
+.scribble .talks { background: color-mix(in oklab, var(--told) 26%, #fffdf6); outline-color: var(--told); }
+.scribble .talks .board { opacity: 0; }
+.scribble-says { position: absolute; left: 50%; bottom: -26px; padding: 2px 16px 4px; color: var(--navy); background: #fffdf6; border: var(--line) solid var(--navy); border-radius: var(--cut); translate: -50% 0; pointer-events: none; }
+.scribble-says > p:not(.second) { font-size: 1.6rem; white-space: nowrap; }
+.scribble-ask { font-weight: 700; }
+.scribble .faces-room { container-type: normal; max-width: none; }
+.scribble .faces .face-icon { width: 58px; }
+.scribble .face { --edge: var(--navy); }
 .scribble-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding-top: 22px; }
 .scribble-crayons { display: flex; gap: 10px; }
 .scribble .crayon { width: 44px; height: 44px; }
