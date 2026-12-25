@@ -14,6 +14,7 @@ import { Aside, fill, useText } from '../text/index.tsx'
 import { Aloud, Ask } from '../ui/Ask.tsx'
 import { Brand } from '../ui/Brand.tsx'
 import { Icon } from '../ui/icons.tsx'
+import { Lamp } from '../ui/Lamp.tsx'
 import { PlayAll } from '../ui/PlayAll.tsx'
 import { useShow } from '../useShow.ts'
 import { useTop } from '../useTop.ts'
@@ -119,7 +120,7 @@ export function Guest({ id, view, names, look, reload }: Props) {
       </main>
       <footer className="foot">
         <p>{t.aiVoice} {unchecked && t.notChecked}</p>
-        <Aloud words />
+        <div className="row"><Aloud words /><Lamp /></div>
       </footer>
     </div>
   )

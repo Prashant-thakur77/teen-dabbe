@@ -20,6 +20,7 @@ export const en = {
   sent: 'Sent. Now your face will be guessed.',
   aiVoice: 'The voices are AI voices.',
   notChecked: 'No native speaker has checked this page yet.',
+  lamp: 'Night lamp',
   ended: 'This comic has ended and was deleted.',
   missing: 'There is no comic here.',
   // The bench

@@ -1,0 +1,29 @@
+/* Stories are told at bedtime. The family's screens have a night lamp: a dark room, and light on the paper only. */
+@media screen {
+  [data-night] {
+    color-scheme: dark;
+    --ground: #0b1243;
+    --ink: #ffefc4;
+    --soft: #c9c4ea;
+    --paper: #1f296b;
+    --glow: #87540b;
+    --edge: var(--ink);
+    --shade: #03071f;
+  }
+  /* What is drawn or printed on stays paper, in the light of a lamp. Black crayon has to show on it. */
+  [data-night] :is(.paper, .tile, .sheet, .qr, .strips) { --paper: #f7e6bb; --ink: var(--navy); --soft: #4d3c14; --glow: var(--mango); color: var(--navy); }
+  [data-night] .paper { box-shadow: 0 0 110px 12px #ffb94726; }
+  /* A box that is still to come is not lit yet. */
+  [data-night] .tiles li:not(.on, .done, .was, .his) .tile { --paper: #1f296b; --ink: #ffefc4; color: var(--ink); }
+  [data-night] .tiles .his .tile:not(:has(.performer)) { --ink: #ffefc4; color: var(--ink); }
+  [data-night] :is(.face-icon, .face-art, .listener, .voice-art) { --ink: var(--navy); }
+  [data-night] .crayon { border-color: #ffefc4; }
+  [data-night] .crayon[aria-pressed='true'] { box-shadow: 0 0 0 4px var(--ground), 0 0 0 7px var(--ink); }
+  [data-night] .mic { color: #ffefc4; }
+  [data-night] .film video { background: var(--navy); }
+  /* The feeling still fills the page, but nobody is woken by it. */
+  [data-night] .mood { background: color-mix(in oklab, var(--skin) 34%, #0b1243); }
+}
+.lamp { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 4px 14px 4px 10px; font: inherit; font-weight: 600; color: var(--ink); background: none; border: var(--line) solid var(--ink); border-radius: var(--cut); cursor: pointer; }
+.lamp[aria-pressed='true'] { color: var(--navy); background: #ffcf5c; }
+.lamp:hover { translate: 0 -1px; }

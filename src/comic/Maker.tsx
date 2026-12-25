@@ -13,6 +13,7 @@ import { Alert } from '../ui/Alert.tsx'
 import { Ask } from '../ui/Ask.tsx'
 import { Brand } from '../ui/Brand.tsx'
 import { Icon } from '../ui/icons.tsx'
+import { Lamp } from '../ui/Lamp.tsx'
 import { PlayAll } from '../ui/PlayAll.tsx'
 import { useShow } from '../useShow.ts'
 import { carryOn, isGuessed, scenesOf } from './boxes.ts'
@@ -98,7 +99,7 @@ export function Maker({ id, ownerKey, view, names, reload, switcher }: Props) {
         {say && <Alert>{say}</Alert>}
         <p className="hint">{fill(t.endsOn, { date: dayIn(page, view.expires) })}</p>
       </main>
-      <footer className="foot"><p>{t.aiVoice} {page !== 'en-IN' && !LANGUAGES[page].checkedOn && t.notChecked}</p></footer>
+      <footer className="foot"><p>{t.aiVoice} {page !== 'en-IN' && !LANGUAGES[page].checkedOn && t.notChecked}</p><Lamp /></footer>
     </div>
   )
 }

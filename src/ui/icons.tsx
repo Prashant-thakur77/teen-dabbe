@@ -13,6 +13,7 @@ const PATHS = {
   print: 'M7 9V4h10v5M7 16H4V9h16v7h-3M7 13h10v7H7z',
   yes: 'M5 12.5l4.500 4.500L19 7.500',
   next: 'M5 12h13M12.500 6l6 6-6 6',
+  lamp: 'M8 4h8l3.500 9h-15zM12 13v6M8 20h8M16 13v3',
 } as const
 
 export function Icon({ name }: { name: keyof typeof PATHS }) {
