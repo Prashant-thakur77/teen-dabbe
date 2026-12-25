@@ -18,6 +18,7 @@ import { Lamp } from '../ui/Lamp.tsx'
 import { PlayAll } from '../ui/PlayAll.tsx'
 import { useShow } from '../useShow.ts'
 import { useTop } from '../useTop.ts'
+import { Weekly } from '../weekly/Weekly.tsx'
 import { BoxFour } from './BoxFour.tsx'
 import { carryOn, isGuessed, linesOf, scenesOf } from './boxes.ts'
 import { Strip } from './Strip.tsx'
@@ -115,6 +116,7 @@ export function Guest({ id, view, names, look, reload }: Props) {
               <button type="button" className={whole ? 'quiet' : 'button'} onClick={next}>{t.makeBack} <Icon name="next" /></button>
             </div>
             {four && (four.truth || four.plays !== 'performed') && <KeepFilm key={view.version} scenes={scenesOf(boxes)} names={names} />}
+            {whole && !look && <Weekly names={names} />}
           </section>
         )}
       </main>

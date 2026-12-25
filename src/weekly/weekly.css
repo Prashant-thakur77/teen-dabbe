@@ -1,0 +1,36 @@
+/* One story every week */
+.weekly { display: grid; gap: 16px; justify-items: inherit; }
+.pick-week { display: grid; gap: 18px; }
+.weekly .pick-week { padding: 18px; background: var(--paper); border: var(--line) solid var(--ink); border-radius: var(--cut); }
+.week-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); max-width: 34rem; margin: 0; padding: 0 3px 3px 0; border: 0; }
+.week-days legend, .week-hour span { padding: 0; margin-bottom: 7px; font-weight: 700; }
+.week-days label { position: relative; display: grid; cursor: pointer; }
+.week-days input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.week-days span { display: grid; place-items: center; min-height: 48px; margin: 0 -3px -3px 0; padding: 4px 0; font-size: 1rem; font-weight: 700; white-space: nowrap; color: var(--day-on, var(--ink)); background: var(--day, var(--paper)); border: 3px solid var(--day-on, var(--ink)); }
+.week-days :checked + span { color: var(--day, var(--paper)); background: var(--day-on, var(--ink)); }
+.week-days :focus-visible + span { position: relative; z-index: 1; outline: 4px solid var(--day-on, var(--ink)); outline-offset: 4px; }
+@media (max-width: 560px) { .week-days { grid-template-columns: repeat(4, minmax(0, 1fr)); } .week-days span { font-size: .88rem; } }
+.week-hour { display: grid; justify-items: start; }
+.week-hour input { min-height: 48px; padding: 4px 14px; font: inherit; font-weight: 700; color: var(--day-on, var(--ink)); background: var(--day, var(--paper)); border: 3px solid var(--day-on, var(--ink)); border-radius: var(--cut); }
+
+/* The same as a year of small boxes, on the page for families */
+.year { display: grid; grid-template-columns: minmax(0, .78fr) minmax(0, 1fr); align-items: center; gap: 44px clamp(30px, 6vw, 110px); padding: clamp(80px, 13vh, 150px) clamp(24px, 6vw, 110px); color: var(--navy); background: #4cbdb4; --soft: var(--navy); --day: var(--paper); --day-on: var(--navy); }
+.year-words { display: grid; gap: 24px; }
+.year .hint { color: var(--navy); }
+.year-boxes { display: grid; gap: 22px; }
+.year-boxes ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(38px, 4.4vw, 62px), 1fr)); gap: 24px 8px; }
+.year-boxes li { position: relative; display: grid; place-items: center; aspect-ratio: 1.12; background: var(--navy); border: 3px solid var(--navy); border-radius: 3px; cursor: pointer; }
+/* The lid. A box that is open shows its tray. */
+.year-boxes li::before { content: ''; position: absolute; inset: -3px; background: var(--paper); border: 3px solid var(--navy); border-radius: 3px; transition: transform .3s var(--tray); }
+.year-boxes .his::before { background: var(--sun); }
+.year-boxes .open { z-index: 1; }
+.year-boxes .open::before { transform: translateX(-54%); }
+.year-boxes li b { position: relative; font-size: clamp(1rem, 1.5vw, 1.3rem); font-weight: 750; font-stretch: 84%; transition: color .3s; }
+.year-boxes .open b { color: var(--cream); translate: 62% 0; }
+.year-boxes li small { position: absolute; bottom: calc(100% + 3px); left: 0; font-size: .8rem; font-weight: 700; line-height: 1.2; }
+.year-says { min-height: 3.2em; max-width: 26em; font-size: 1.15rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .year-boxes li { animation: week-in .3s var(--press) calc(var(--i) * 9ms) backwards; }
+  @keyframes week-in { from { transform: scale(.4); opacity: 0; } }
+}
+@media (max-width: 900px) { .year { grid-template-columns: minmax(0, 1fr); } }

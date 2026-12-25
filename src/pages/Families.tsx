@@ -6,6 +6,7 @@ import { FirstEvening } from '../families/FirstEvening.tsx'
 import { Letter } from '../families/Letter.tsx'
 import { SiteFoot } from '../site/Foot.tsx'
 import { Header } from '../site/Header.tsx'
+import { Year } from '../weekly/Year.tsx'
 import '../families/families.css'
 
 /** What there is in a comic, who gets it, and what happens to it. Every line is checked against the server's code. */
@@ -57,6 +58,8 @@ export function Families() {
           </div>
           <FirstEvening />
         </section>
+
+        <Year />
 
         <section className="asked" aria-labelledby="asked">
           <h2 id="asked">What a parent asks</h2>

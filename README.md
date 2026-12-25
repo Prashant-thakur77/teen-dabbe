@@ -64,7 +64,7 @@ A review of five studies with over 300 preschool children found that open questi
 5. A grown-up checks the words, picks a language and makes the link. Each line is carried across, and a guard asks if the translation adds or loses anything. In doubt he hears her own language, with a label. The names they call each other can go on the page too. They travel in the part of the link after `#`, which a browser never sends to a website, so we never get them.
 6. He guesses before he sees any face. The server holds the answer until then.
 7. When the guesses are in, the comic can be kept: as a film that their phone makes by itself, or on paper. The film is never uploaded.
-8. The story can go on. The last box of this comic stands before box one of the next, drawn by the other one of the two.
+8. The story can go on. The last box of this comic stands before box one of the next, drawn by the other one of the two. To make a habit of it, the family picks a day and an hour, and a reminder for 52 weeks goes into their own calendar. Their phone makes the file, so we never learn the day or the names.
 9. The comic deletes itself after 1, 7 or 30 days. Whoever made it can do it sooner, and then the guesses that the family let us count go too.
 
 ## Where Sarvam does the work

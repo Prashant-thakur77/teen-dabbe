@@ -108,6 +108,34 @@ test('for families: the letter ends on the day that was picked, and at once when
   await pageIsFine(page)
 })
 
+test('for families: a story every week goes into their own calendar, and nowhere else', async ({ page }) => {
+  await open(page, '/families')
+  const asked: string[] = []
+  const week = page.locator('.year')
+  await week.scrollIntoViewIfNeeded()
+  await expect(week.locator('.year-boxes li')).toHaveCount(52)
+  await expect(week.locator('.year-says')).toContainText(/^Sunday, .* The first one\./)
+  await week.getByRole('radio', { name: 'Wednesday' }).check()
+  await expect(week.locator('.year-says')).toContainText(/^Wednesday, /)
+  await week.locator('.year-boxes li').nth(1).click()
+  await expect(week.locator('.year-says')).toContainText('He begins, and she draws box four.')
+  await week.getByLabel('What time?').fill('07:30')
+
+  page.on('request', (r) => void asked.push(r.url()))
+  const [file] = await Promise.all([page.waitForEvent('download'), week.getByRole('link', { name: 'Put it in my calendar' }).click()])
+  expect(file.suggestedFilename()).toBe('teen-dabbe.ics')
+  const text = readFileSync((await file.path())!, 'utf8')
+  expect(text).toMatch(/DTSTART:\d{8}T073000\r\n/)
+  expect(text).toContain('RRULE:FREQ=WEEKLY;BYDAY=WE;COUNT=52')
+  expect(asked.filter((u) => !u.startsWith('blob:'))).toEqual([])
+  await expect(week.getByRole('link', { name: 'Google Calendar' })).toHaveAttribute('href', /BYDAY%3DWE/)
+
+  await week.getByLabel('What time?').fill('')
+  await expect(week.getByRole('link')).toHaveCount(0)
+  await expect(week.locator('.year-boxes li')).toHaveCount(0)
+  await pageIsFine(page)
+})
+
 test('for builders: a moment opens the boxes of the models it needs, in their order', async ({ page }) => {
   await open(page, '/builders')
   await pageIsFine(page)

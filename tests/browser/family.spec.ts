@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 import { drawMan, makeBox, pageIsFine, open, touchMouth } from './help.ts'
 import { ta } from '../../src/text/ta.ts'
@@ -131,6 +132,13 @@ test('she sends it, he guesses in Tamil and draws box four, she guesses his face
   await pageIsFine(his)
   await expect(hers.getByRole('definition').filter({ hasText: 'Sad' })).toHaveCount(3)
   await pageIsFine(hers)
+
+  // The same evening every week. The names are in the title of the file, which is made here, and not in the address for a calendar on the web.
+  await his.getByRole('button', { name: ta.weekly }).click()
+  const [week] = await Promise.all([his.waitForEvent('download'), his.getByRole('link', { name: ta.toCalendar }).click()])
+  expect(readFileSync((await week.path())!, 'utf8').replace(/\r\n /g, '')).toContain(`SUMMARY:Mithi → நானா: ${ta.storyTime}`)
+  expect(await his.getByRole('link', { name: 'Google Calendar' }).getAttribute('href')).not.toMatch(/Mithi|%E0%AE%A8%E0%AE%BE%E0%AE%A9%E0%AE%BE/)
+  await pageIsFine(his)
 
   await hers.getByRole('button', { name: 'Delete this comic now' }).click()
   await hers.context().setOffline(true)

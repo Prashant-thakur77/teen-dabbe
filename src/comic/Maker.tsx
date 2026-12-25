@@ -16,6 +16,7 @@ import { Icon } from '../ui/icons.tsx'
 import { Lamp } from '../ui/Lamp.tsx'
 import { PlayAll } from '../ui/PlayAll.tsx'
 import { useShow } from '../useShow.ts'
+import { Weekly } from '../weekly/Weekly.tsx'
 import { carryOn, isGuessed, scenesOf } from './boxes.ts'
 import { Strip } from './Strip.tsx'
 import { useNews } from './useNews.ts'
@@ -83,6 +84,7 @@ export function Maker({ id, ownerKey, view, names, reload, switcher }: Props) {
           <>
             <KeepFilm key={view.version} scenes={scenesOf(view.boxes)} names={names} />
             <button type="button" className="quiet" onClick={() => print()}><Icon name="print" /> {t.printIt}</button>
+            {whole && <Weekly names={names} />}
           </>
         )}
         <div className="row">
