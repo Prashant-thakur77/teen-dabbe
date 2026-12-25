@@ -1,7 +1,7 @@
 // Counts every published figure again from the saved rows. Makes no calls.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { goOrNoGo, share, wilson, type Tally } from '../shared/count.ts'
-import { ASK, FIT, GUARD, LISTENING, readControls, readPanel, SILENT, WORDS } from '../shared/evidence.ts'
+import { ASK, ELEVEN, FIT, GUARD, LISTENING, readControls, readEleven, readPanel, SILENT, WORDS } from '../shared/evidence.ts'
 import { at, saveWhere } from './where.ts'
 
 saveWhere()
@@ -28,6 +28,12 @@ if (p.listeners > 0) {
 const c = readControls()
 head('Words lost, added or perhaps changed in the sample clips', WORDS.ran)
 if (c.words) console.log(`  First take ${c.words.firstTake} of ${c.words.clips} clips, after listening back ${c.words.kept} of ${c.words.clips}`)
+head('Three lines in eleven languages, first takes', ELEVEN.ran)
+const e = readEleven()
+if (e) {
+  console.log(`  Every word came back, performed  ${show(e.latest)}\n  The same lines read plainly      ${show(e.flat)}`)
+  console.log(`  ${e.byLang.map((l) => `${l.lang} ${l.latest.right}/${l.latest.total}`).join(', ')}`)
+}
 head('Recordings with no speech', SILENT.ran)
 if (c.silent) console.log(`  Stayed silent: ${c.silent.silent} of ${c.silent.clips}`)
 head('Translation guard, held-out half', GUARD.ran)

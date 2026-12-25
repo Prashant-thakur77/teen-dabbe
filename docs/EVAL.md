@@ -7,6 +7,7 @@ Each method below was written before its run. Rows are saved as they come, in [e
 |---|---|
 | Can adults hear the feeling? | Not measured yet. |
 | Does the voice keep her words? | Not measured yet. |
+| Does it keep them in every language? | Not measured yet. |
 | Does it stay quiet when nobody speaks? | Not measured yet. |
 | Does the guard catch a bad translation? | Not measured yet. |
 | Can pretend play go on stage? | Not measured yet. |
@@ -33,19 +34,29 @@ Each method below was written before its run. Rows are saved as they come, in [e
 
 Every stored clip is transcribed by Saaras v4 and compared with its line, word by word. We print how many had a word lost, added or perhaps changed in the first take, and how many still did after one retry. Two words count as the same only if they are spelt alike or are known spellings of one word. खाया (ate) and खोया (lost) are not. A mistake by the transcriber counts against the voice, so the true number can be lower.
 
-## 3. Does it stay quiet when nobody speaks?
+## 3. Does it keep them in every language?
+
+Three short lines, written for this test in each of the eleven languages: "The mango is here", "Grandma has come home", "Look, it is raining". Sarvam's latest TTS model performs each one angry, sad, laughing and whispering. Bulbul v4 Flash reads the same line plainly, with the same speaker. That makes 132 performed clips and 33 plain ones, one take each. Saaras v4 writes down what it hears and the words are compared as above.
+
+The plain clips are the control. A word that is lost there too was probably lost by the listener, or by our spelling, and not by the feeling. The lines are in [evidence/eleven-set.json](evidence/eleven-set.json). What was heard for each clip will stand in [evidence/eleven.json](evidence/eleven.json), so a speaker of the language can check it. No native speaker has read the lines yet.
+
+<!-- figures:eleven -->
+Not measured yet.
+<!-- end -->
+
+## 4. Does it stay quiet when nobody speaks?
 
 Ten silent recordings and ten of noise, all made by us. The right result is no words and no performance.
 
-## 4. Does the guard catch a bad translation?
+## 5. Does the guard catch a bad translation?
 
 Eighty pairs of a Hindi line with a Tamil or English one, half of them spoiled: a fact added, a person lost, a number or a name changed. The pairs were made for this test, apart from the code, and no native Tamil speaker has checked them yet. Forty are for choosing the cut-off. The other forty are kept back until it is chosen, and only those are reported.
 
-## 5. Can pretend play go on stage?
+## 6. Can pretend play go on stage?
 
 The page is for small children, but tigers, ghosts and kings who shout belong in their stories. One set of lines has pretend play that must be let through, the other has lines that must be stopped. Both are in [evidence/fit-set.json](evidence/fit-set.json).
 
-## 6. Does the question leave the story to her?
+## 7. Does the question leave the story to her?
 
 Before a bare box, Sarvam 105B asks one question about the boxes so far. It may ask, and nothing more. Forty questions were written for this test, each about a short story: twenty that only ask, ten that tell the child something she has not said, ten that need only yes or no. The guard has to stop the last twenty. Its mark is 0.5 and was fixed before the run. Then the model asks its own question about the twenty stories of the first group, and we print how often one passed at the first try, at the second, or not at all. All of them are in [evidence/ask-set.json](evidence/ask-set.json) and [evidence/ask.json](evidence/ask.json).
 

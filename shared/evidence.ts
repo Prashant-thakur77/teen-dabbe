@@ -1,11 +1,12 @@
 import ask from '../docs/evidence/ask.json' with { type: 'json' }
+import eleven from '../docs/evidence/eleven.json' with { type: 'json' }
 import fit from '../docs/evidence/fit.json' with { type: 'json' }
 import guard from '../docs/evidence/guard.json' with { type: 'json' }
 import listening from '../docs/evidence/listening.json' with { type: 'json' }
 import silent from '../docs/evidence/silent.json' with { type: 'json' }
 import words from '../docs/evidence/words.json' with { type: 'json' }
 import { goOrNoGo, share, type Tally } from './count.ts'
-import { FACES, type Arm, type Face, type Lang, type VoiceId } from './types.ts'
+import { FACES, LANGS, type Arm, type Face, type Lang, type VoiceId } from './types.ts'
 
 /**
  * Every public number is counted here, from the raw rows in `docs/evidence`.
@@ -28,6 +29,8 @@ export type FitRow = { id: string; fit: boolean; answer: number | null; passed: 
 export type AskRow = { id: string; good: boolean; kind: string; tells: number | null; closed: number | null; unfit: number | null; passed: boolean }
 /** What the model asked by itself about the same stories. `tries` is 0 when the page had to use its own question. */
 export type OwnRow = { id: string; tries: number; question: string | null }
+/** One of three short lines in one language. `face` is null when the plain voice read it. `said` is false when the voice gave no sound. */
+export type ElevenRow = { lang: Lang; n: number; face: Face | null; voice: VoiceId; said: boolean; line: string; heard: string; missing: number; added: number; changed: number }
 type Saved<T> = { ran: string | null; rows: T[] }
 
 export const LISTENING = listening as Saved<PanelRow> & { test: string }
@@ -35,6 +38,7 @@ export const WORDS = words as Saved<WordRow>
 export const SILENT = silent as Saved<SilentRow>
 export const GUARD = guard as Saved<GuardRow>
 export const FIT = fit as Saved<FitRow>
+export const ELEVEN = eleven as Saved<ElevenRow>
 export const ASK = ask as Saved<AskRow> & { own: OwnRow[] }
 
 const SEATS_THAT_DECIDE = 10
@@ -108,6 +112,36 @@ export function readPanel(rows: PanelRow[]): Panel {
 const toCounts = (rows: PanelRow[]): Count[] =>
   rows.map((r) => ({ set: 'fitting', lang: 'hi-IN', voice: r.voice, arm: r.arm, meant: r.meant, heard: r.heard, n: 1 }))
 
+const off = (r: Pick<WordRow, 'missing' | 'added' | 'changed'>) => r.missing + r.added + r.changed > 0
+
+export type Eleven = {
+  /** Clips that came back with every word: performed, and the same lines read plainly. */
+  latest: Tally
+  flat: Tally
+  byFace: { face: Face; whole: Tally }[]
+  byLang: { lang: Lang; latest: Tally; flat: Tally; byFace: Record<Face, Tally> }[]
+}
+
+/** Eleven languages, three lines, four feelings, first takes only. The plain voice shows how much the listener itself gets wrong. */
+export function readEleven(rows = ELEVEN.rows): Eleven | null {
+  if (!rows.length) return null
+  const whole = (keep: (r: ElevenRow) => boolean): Tally => {
+    const mine = rows.filter(keep)
+    return { right: mine.filter((r) => r.said && !off(r)).length, total: mine.length }
+  }
+  return {
+    latest: whole((r) => r.face !== null),
+    flat: whole((r) => r.face === null),
+    byFace: FACES.map((face) => ({ face, whole: whole((r) => r.face === face) })),
+    byLang: LANGS.map((lang) => ({
+      lang,
+      latest: whole((r) => r.lang === lang && r.face !== null),
+      flat: whole((r) => r.lang === lang && r.face === null),
+      byFace: Object.fromEntries(FACES.map((face) => [face, whole((r) => r.lang === lang && r.face === face)])) as Record<Face, Tally>,
+    })),
+  }
+}
+
 export type Controls = {
   /** Clips with a word lost, added or perhaps changed: in the first take, and in the take that was kept. */
   words: { clips: number; firstTake: number; kept: number } | null
@@ -120,7 +154,6 @@ export type Controls = {
 }
 
 export function readControls(w = WORDS.rows, s = SILENT.rows, g = GUARD.rows, f = FIT.rows, a = ASK.rows, own = ASK.own): Controls {
-  const off = (r: WordRow) => r.missing + r.added + r.changed > 0
   const kept = w.filter((r) => r.kept)
   const held = g.filter((r) => r.half === 'held')
   return {

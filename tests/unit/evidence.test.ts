@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { readControls, readPanel, whatPeopleHeard, type Count, type PanelRow } from '../../shared/evidence.ts'
+import set from '../../docs/evidence/eleven-set.json' with { type: 'json' }
+import { readControls, readEleven, readPanel, whatPeopleHeard, type Count, type ElevenRow, type PanelRow } from '../../shared/evidence.ts'
+import { langOf } from '../../shared/languages.ts'
 import { armFor, FITTING } from '../../shared/lines.ts'
-import type { Face } from '../../shared/types.ts'
+import { LANGS, type Face, type Lang } from '../../shared/types.ts'
 import { asCsv, reportRows } from '../../worker/report.ts'
 
 const other = (f: Face): Face => (f === 'sad' ? 'angry' : 'sad')
@@ -72,6 +74,26 @@ describe('counting', () => {
     )
     expect(out).toEqual({ words: { clips: 1, firstTake: 1, kept: 0 }, silent: { clips: 1, silent: 1 }, guard: { good: { right: 1, total: 1 }, spoiled: { right: 1, total: 1 } }, fit: { play: { right: 1, total: 1 }, stop: { right: 0, total: 1 } }, ask: { good: { right: 1, total: 1 }, spoiled: { right: 1, total: 1 }, own: { stories: 3, first: 1, second: 1 } } })
     expect(readControls([], [], [], [], [], [])).toEqual({ words: null, silent: null, guard: null, fit: null, ask: null })
+  })
+})
+
+describe('three lines in eleven languages', () => {
+  const r = (more: Partial<ElevenRow>): ElevenRow => ({ lang: 'ta-IN', n: 1, face: 'sad', voice: 'raja', said: true, line: 'x', heard: 'x', missing: 0, added: 0, changed: 0, ...more })
+  it('counts a clip only when every word came back, and a refused one as a miss', () => {
+    const e = readEleven([r({}), r({ face: 'angry', missing: 1 }), r({ face: 'laugh', changed: 1 }), r({ face: 'whisper', said: false }), r({ face: null }), r({ face: null, lang: 'hi-IN', added: 1 })])!
+    expect(e.latest).toEqual({ right: 1, total: 4 })
+    expect(e.flat).toEqual({ right: 1, total: 2 })
+    expect(e.byFace.find((f) => f.face === 'sad')!.whole).toEqual({ right: 1, total: 1 })
+    expect(e.byLang.find((l) => l.lang === 'hi-IN')).toMatchObject({ latest: { right: 0, total: 0 }, flat: { right: 0, total: 1 } })
+    expect(e.byLang.find((l) => l.lang === 'ta-IN')!.byFace.whisper).toEqual({ right: 0, total: 1 })
+    expect(readEleven([])).toBeNull()
+  })
+  it('has three lines for each language, in its own letters', () => {
+    expect(set.map((s) => s.lang).sort()).toEqual([...LANGS].sort())
+    for (const { lang, lines } of set) {
+      expect(lines, lang).toHaveLength(3)
+      for (const line of lines) expect(langOf(line, lang as Lang), line).toBe(lang)
+    }
   })
 })
 

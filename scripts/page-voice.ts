@@ -3,7 +3,7 @@
 // Only lines whose words have changed are asked for again. `--new` asks for all of them.
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { CAST } from '../shared/cast.ts'
+import { PAGE_READER } from '../shared/cast.ts'
 import { SAID, saidName, type SaidList } from '../shared/page-voice.ts'
 import { bestOfTwo } from '../worker/natak.ts'
 import { speakPlain } from '../worker/sarvam.ts'
@@ -25,7 +25,7 @@ for (const [lang, text] of pageText) {
     const mark = createHash('sha256').update(line).digest('hex')
     const file = `/say/${lang}/${saidName(key, mark, 'mp3')}`
     try {
-      const { spoken, check } = await bestOfTwo(t, { line, lang, face: 'sad' }, () => speakPlain(t, line, lang, CAST.daadi.speaker))
+      const { spoken, check } = await bestOfTwo(t, { line, lang, face: 'sad' }, () => speakPlain(t, line, lang, PAGE_READER[lang]))
       writeFileSync(at(`public${file}`), Buffer.from(spoken.b64, 'base64'))
       files[key] = file
       if (!check.clean) console.log(`${lang} ${key}: listen to this one. Said "${line}", heard "${check.heard}"`)

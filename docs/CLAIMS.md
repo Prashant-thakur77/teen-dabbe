@@ -7,6 +7,7 @@ Every figure we state, the rows it comes from, and the command that counts it. T
 |---|---|---|---|
 | Can adults hear the feeling? | Not measured yet. | `docs/evidence/listening.json` | `npm run evidence` |
 | Does the voice keep her words? | Not measured yet. | `docs/evidence/words.json` | `npm run evidence` |
+| Does it keep them in every language? | Not measured yet. | `docs/evidence/eleven.json` | `npm run evidence` |
 | Does it stay quiet when nobody speaks? | Not measured yet. | `docs/evidence/silent.json` | `npm run evidence` |
 | Does the guard catch a bad translation? | Not measured yet. | `docs/evidence/guard.json` | `npm run evidence` |
 | Can pretend play go on stage? | Not measured yet. | `docs/evidence/fit.json` | `npm run evidence` |

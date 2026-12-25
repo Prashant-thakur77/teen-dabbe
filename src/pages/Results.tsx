@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { share, wilson, type Tally } from '../../shared/count.ts'
-import { LISTENING, readControls, readPanel, tally, whatPeopleHeard, type Count, type Heard } from '../../shared/evidence.ts'
+import { LISTENING, readControls, readEleven, readPanel, tally, whatPeopleHeard, type Count, type Heard } from '../../shared/evidence.ts'
 import { LANGUAGES } from '../../shared/languages.ts'
 import { FACES, LANGS } from '../../shared/types.ts'
 import { api } from '../api.ts'
@@ -10,6 +10,7 @@ import { EarGame } from './EarGame.tsx'
 
 const PANEL = readPanel(LISTENING.rows)
 const CONTROLS = readControls()
+const ELEVEN = readEleven()
 /** Under this many guesses a share would mislead, so only the counts are shown. */
 const ENOUGH = 20
 
@@ -47,6 +48,7 @@ export function Results() {
         {tested && <Instead heard={PANEL.heard} title="What they heard instead" />}
         <EarGame />
         <Visitors live={live} />
+        <Languages />
         <Checks />
         <section>
           <h2>Everything that did not land, in one file</h2>
@@ -172,6 +174,31 @@ function Families({ counts }: { counts: Count[] }) {
           })}
         </tbody>
       </table>
+    </section>
+  )
+}
+
+/** Rows are languages, columns feelings. A cell says for how many of three lines every word came back. */
+function Languages() {
+  if (!ELEVEN) return null
+  return (
+    <section>
+      <h2>Does every word survive the acting?</h2>
+      <p className="big">Every word came back in {ELEVEN.latest.right} of {ELEVEN.latest.total} performed clips, and in {ELEVEN.flat.right} of {ELEVEN.flat.total} plain ones.</p>
+      <p>Three short lines in eleven languages, first take, no second try. Another model writes down what it hears. A word that is lost in the plain clip too was probably lost by the listener, or by our spelling.</p>
+      <div className="wide-table">
+        <table className="instead">
+          <thead><tr><th scope="col">Lines whole, of three</th>{FACES.map((f) => <th scope="col" key={f}><FaceIcon face={f} /><br />{faceWord(f)}</th>)}<th scope="col">plain voice</th></tr></thead>
+          <tbody>
+            {ELEVEN.byLang.map((l) => (
+              <tr key={l.lang}>
+                <th scope="row">{LANGUAGES[l.lang].english}</th>
+                {[...FACES.map((f) => l.byFace[f]), l.flat].map((of, i) => <td key={i} className={of.right === of.total ? 'hit' : ''}><b>{of.right}</b></td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   )
 }

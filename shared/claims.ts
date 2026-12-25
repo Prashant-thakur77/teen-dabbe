@@ -1,6 +1,7 @@
 import outside from '../docs/evidence/outside.json' with { type: 'json' }
 import { share, wilson, type Tally } from './count.ts'
-import { ASK, FIT, GUARD, LISTENING, readControls, readPanel, SILENT, WORDS } from './evidence.ts'
+import { ASK, ELEVEN, FIT, GUARD, LISTENING, readControls, readEleven, readPanel, SILENT, WORDS } from './evidence.ts'
+import { LANGUAGES } from './languages.ts'
 import { HOW_MANY, PRODUCTS } from './products.ts'
 import { LANGS } from './types.ts'
 
@@ -18,12 +19,15 @@ const with_ = (t: Tally) => `${of(t)} (${Math.round(share(t) * 100)}%, range ${r
 export function claims(): Claim[] {
   const p = readPanel(LISTENING.rows)
   const c = readControls()
+  const e = readEleven()
   const row = (id: string, name: string, file: string, ran: string | null, say: string | null): Claim => ({ id, name, file: `docs/evidence/${file}`, ran, say: (ran && say) || NOT_YET })
   return [
     row('heard', 'Can adults hear the feeling?', 'listening.json', LISTENING.ran,
       p.listeners > 0 ? `${p.deciding.listeners} adults who understand Hindi, not told which voice they heard. Performed voice: right in ${with_(p.deciding.latest)}. Plain voice, same lines: ${with_(p.deciding.flat)}. Without the laughing face, which is also a sound: ${of(p.deciding.noLaugh.latest)} and ${of(p.deciding.noLaugh.flat)}. Pure guessing gets 25%. The rule was fixed first: at least 6 in 10, and more than the plain voice. Result: ${p.deciding.verdict}.` : null),
     row('words', 'Does the voice keep her words?', 'words.json', WORDS.ran,
       c.words && `In the stored clips a word was lost, added or perhaps changed in ${c.words.firstTake} of ${c.words.clips} first takes, and in ${c.words.kept} of ${c.words.clips} after it listened to itself and tried again.`),
+    row('eleven', 'Does it keep them in every language?', 'eleven.json', ELEVEN.ran,
+      e && `Three short lines in ${LANGS.length} languages, first take, no retry. Performed in four feelings, every word came back in ${of(e.latest)}. Read plainly, in ${of(e.flat)}.`),
     row('silent', 'Does it stay quiet when nobody speaks?', 'silent.json', SILENT.ran, c.silent && `${c.silent.silent} of ${c.silent.clips} recordings with no speech gave no words.`),
     row('guard', 'Does the guard catch a bad translation?', 'guard.json', GUARD.ran,
       c.guard && `On pairs kept back for this test: ${with_(c.guard.spoiled)} spoiled translations stopped, ${with_(c.guard.good)} good ones let through.`),
@@ -38,12 +42,23 @@ export function claims(): Claim[] {
 /** What others measured, each with its source. */
 export const OUTSIDE = outside.rows
 
+const elevenTable = (): string => {
+  const e = readEleven()
+  if (!e) return NOT_YET
+  return [
+    '| Every word came back | Performed | Plain |', '|---|---|---|',
+    ...e.byLang.map((l) => `| ${LANGUAGES[l.lang].english} | ${of(l.latest)} | ${of(l.flat)} |`),
+    ...e.byFace.map((f) => `| ${f.face === 'laugh' ? 'laughing' : f.face === 'whisper' ? 'whispering' : f.face}, all languages | ${of(f.whole)} | |`),
+  ].join('\n')
+}
+
 /** Text that `npm run evidence` writes into a document between two marks. */
 export function blocks(): Record<string, string> {
   const all = claims()
   const measured = all.filter((c) => c.file.startsWith('docs/'))
   return {
     measured: ['| Question | Answer |', '|---|---|', ...measured.map((c) => `| ${c.name} | ${c.say} |`)].join('\n'),
+    eleven: elevenTable(),
     claims: ['| Claim | Figure | Raw rows | Counted by |', '|---|---|---|---|', ...all.map((c) => `| ${c.name} | ${c.say} | \`${c.file}\` | \`npm run evidence\` |`)].join('\n'),
     outside: ['| Fact | Source | Read on |', '|---|---|---|', ...OUTSIDE.map((o) => `| ${o.say} | [${o.source}](${o.link}) | ${o.opened} |`)].join('\n'),
     products: ['| Sarvam product | In the story | What it does here | Where |', '|---|---|---|---|', ...PRODUCTS.map((x) => `| ${x.product} | ${x.who} | ${x.job} | [${x.file}:${x.line}](${x.file}#L${x.line}) |`)].join('\n'),
