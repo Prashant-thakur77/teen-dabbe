@@ -2,10 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import { Brand } from '../ui/Brand.tsx'
 import { LINKS } from './links.ts'
 
+/** True on the first page of a visit. There the logo is pressed shut, box by box. */
+const justCame = () => typeof navigation !== 'undefined' && !!navigation.activation && !navigation.activation.from
+
 /** The bar of the public pages. It steps aside while one reads down and comes back on the way up. */
 export function Header({ here }: { here?: string }) {
   const menu = useRef<HTMLDialogElement>(null)
   const [open, setOpen] = useState(false)
+  const [fresh] = useState(justCame)
   const [bar, setBar] = useState<'at-top' | 'away' | 'back'>('at-top')
 
   useEffect(() => {
@@ -26,7 +30,7 @@ export function Header({ here }: { here?: string }) {
     setOpen(true)
   }
   return (
-    <header className={`topbar ${bar}`}>
+    <header className={`topbar ${bar}${fresh ? ' fresh' : ''}`}>
       <Brand />
       <nav className="links" aria-label="Pages">
         {LINKS.map((l) => <a key={l.href} href={l.href} aria-current={here === l.href ? 'page' : undefined}>{l.name}</a>)}

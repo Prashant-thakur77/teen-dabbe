@@ -218,7 +218,7 @@ button.figure { cursor: pointer; }
 .kept dd { margin: 0; max-width: 34em; font-size: 1.15rem; font-weight: 480; }
 
 /* The foot: an empty box, and the question every story ends with */
-.site-foot { display: grid; gap: clamp(36px, 6vh, 70px); padding: clamp(70px, 11vh, 130px) clamp(24px, 6vw, 110px) 0; color: var(--cream); background: var(--navy); --soft: #c9c7e4; --ink: var(--cream); overflow: clip; }
+.site-foot { display: grid; gap: clamp(36px, 6vh, 70px); padding: clamp(70px, 11vh, 130px) clamp(24px, 6vw, 110px) clamp(18px, 2.4vw, 36px); color: var(--cream); background: var(--navy); --soft: #c9c7e4; --ink: var(--cream); overflow: clip; }
 .and-then { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(280px, 1fr); gap: clamp(30px, 6vw, 110px); align-items: center; }
 .and-then > div:first-child { display: grid; gap: 24px; }
 .site-foot h2 { display: grid; font-size: clamp(2.8rem, 9vw, 8.6rem); line-height: 1.04; }
@@ -227,7 +227,7 @@ button.figure { cursor: pointer; }
 .scribble { display: grid; gap: 16px; justify-items: start; width: min(100%, 460px); justify-self: end; --edge: var(--cream); }
 .scribble .paper { border-color: var(--cream); outline: 6px dashed #8d93c4; outline-offset: 8px; }
 .scribble-hint { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.6rem; font-weight: 750; color: #6a6f9c; pointer-events: none; }
-.scribble-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding-top: 12px; }
+.scribble-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding-top: 22px; }
 .scribble-crayons { display: flex; gap: 10px; }
 .scribble .crayon { width: 44px; height: 44px; }
 .scribble .crayon[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--navy), 0 0 0 6px var(--cream); }
@@ -237,8 +237,13 @@ button.figure { cursor: pointer; }
 .site-foot nav a { padding: 10px 0; font-weight: 700; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .site-foot nav a:hover { color: var(--sun); }
 .fine { color: #c9c7e4; }
-.foot-mark { display: block; margin-bottom: -3.5%; --edge: var(--navy); }
+.foot-end { display: grid; gap: 14px; }
+.foot-say { max-width: none; font-size: clamp(1.05rem, 1.8vw, 1.5rem); }
+.foot-mark { display: grid; margin-inline: -1%; grid-template-columns: repeat(3, 126fr) 315fr; --edge: var(--navy); }
 .foot-mark .mark { width: 100%; }
+.foot-mark button { padding: 0; font: inherit; background: none; border: 0; cursor: pointer; transition: transform .3s var(--press); }
+.foot-mark button:hover { transform: translateY(-4%); }
+.foot-mark button:active { transform: scale(.95); transition-duration: .1s; }
 
 /* Moves that follow the scroll. Without this, everything already stands where it ends. */
 @media (prefers-reduced-motion: no-preference) {

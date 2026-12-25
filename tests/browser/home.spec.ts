@@ -120,7 +120,23 @@ test('a drawing begun at the foot of the page is box one of her comic', async ({
   await page.mouse.move(again.x + 90, again.y + 130, { steps: 4 })
   await page.mouse.up()
   await foot.getByRole('button', { name: 'This is box one' }).click()
-  await expect(foot.getByRole('status')).toContainText('already have a comic')
+  await expect(foot.locator('.scribble').getByRole('status')).toContainText('already have a comic')
+})
+
+test('the boxes at the foot of the page say three in one language after another', async ({ page }) => {
+  const { sounds } = await open(page, '/')
+  const foot = page.locator('.foot-end')
+  await expect(foot).toContainText('Teen is three in Hindi')
+  await foot.getByRole('button', { name: 'Three in English' }).click()
+  await expect(foot.getByRole('status')).toHaveText('Tin. Three in Bengali.')
+  await expect.poll(sounds).toBe(1)
+  await foot.getByRole('button', { name: 'Three in Hindi' }).click()
+  await expect(foot.getByRole('status')).toHaveText('Moodu. Three in Telugu.')
+  // The first box goes on from where it was, past everything the others show.
+  await foot.getByRole('button', { name: 'Three in Bengali' }).click()
+  await expect(foot.getByRole('status')).toHaveText('Tinn. Three in Punjabi.')
+  await expect.poll(sounds).toBe(3)
+  await pageIsFine(page)
 })
 
 test('the four labels play in his language and in hers', async ({ page }) => {

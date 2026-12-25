@@ -12,6 +12,22 @@ main { flex: 1; }
 .mark .num { fill: var(--navy); }
 .mark .m2 .num { fill: var(--cream); }
 .mark .name { fill: currentColor; }
+.mark .reel { overflow: hidden; }
+/* The logo says three in more languages: a pointer rolls it on, a tap in the footer lets the next one drop in. */
+@media (prefers-reduced-motion: no-preference) {
+  .brand .num { transition: transform .42s var(--tray); }
+  .brand .m2 .num { transition-delay: .06s; }
+  .brand .m3 .num { transition-delay: .12s; }
+  .foot-mark .num:has(g) { animation: drop .42s var(--tray); }
+  @keyframes drop { from { transform: translateY(-126px); } }
+  /* Once in a visit the three boxes are pressed shut, one after another. */
+  .fresh .m { transform-box: fill-box; transform-origin: center; animation: pressed .34s var(--out) .25s; }
+  .fresh .m2 { animation-delay: .36s; }
+  .fresh .m3 { animation-delay: .47s; }
+  @keyframes pressed { 40% { transform: scale(.86); } 75% { transform: scale(1.05); } }
+}
+@media (hover: hover) { .brand:hover .num { transform: translateY(-126px); } }
+.brand:focus-visible .num { transform: translateY(-126px); }
 
 /* Paper */
 .paper { position: relative; display: block; width: 100%; aspect-ratio: 1; padding: 0; background: var(--paper); border: var(--line) solid var(--ink); border-radius: var(--cut); color: inherit; font: inherit; }

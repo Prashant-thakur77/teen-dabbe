@@ -1,5 +1,5 @@
 import { areStandins } from '../clips.ts'
-import { Mark } from '../ui/Brand.tsx'
+import { FootMark } from './FootMark.tsx'
 import { LINKS } from './links.ts'
 import { Scribble } from './Scribble.tsx'
 
@@ -28,7 +28,7 @@ export function SiteFoot({ bare = false }: { /** The page above has an empty box
         The voices are made by AI, by Sarvam. Mithi and her grandfather are a made-up family.
         {areStandins && ' These are stand-in sounds. The real voices are not in yet.'}
       </p>
-      <a href="/" className="foot-mark" aria-label="Teen Dabbe, back to the first page"><Mark /></a>
+      <FootMark />
     </footer>
   )
 }
