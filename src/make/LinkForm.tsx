@@ -5,12 +5,11 @@ import { LANGS, type Carried, type Lang, type StoredBox } from '../../shared/typ
 import { api, ApiFail } from '../api.ts'
 import { keepComic, myComics, setSharesCounts, sharesCounts, type Mine } from '../keep.ts'
 import { en, type Text } from '../text/en.ts'
-import { dayIn, fill, sayFail, textIn, useLang, useText } from '../text/index.tsx'
+import { dayIn, fill, langName, sayFail, textIn, useLang, useText } from '../text/index.tsx'
 import { Qr } from '../ui/Qr.tsx'
 import { drawingOf, type About, type Box } from './draft.ts'
 
 /** Another language's name inside a sentence: its own, or the English one on the English page. */
-const nameOf = (l: Lang, page: Lang): string => (page === 'en-IN' ? LANGUAGES[l].english : LANGUAGES[l].own)
 
 type Row = { n: number; state: 'working' | 'done' | 'stays' | 'same'; line?: string }
 type Props = { boxes: Box[]; lang: Lang; about: About; onAbout(a: About): void }
@@ -89,7 +88,7 @@ export function LinkForm({ boxes, lang, about, onAbout }: Props) {
         <label className="field">
           <span>{t.theirLang}</span>
           <select value={theirs} onChange={(e) => onAbout({ to: e.target.value as Lang })}>
-            {LANGS.map((l) => <option key={l} value={l}>{LANGUAGES[l].own}{l !== 'en-IN' && ` (${LANGUAGES[l].english})`}</option>)}
+            {LANGS.map((l) => <option key={l} value={l}>{LANGUAGES[l].own}{l !== page && ` (${langName(l, page)})`}</option>)}
           </select>
         </label>
         <fieldset className="days">
@@ -111,7 +110,7 @@ export function LinkForm({ boxes, lang, about, onAbout }: Props) {
           {rows.map((r) => (
             <li key={r.n}>
               <b>{fill(t.box, { n: r.n })}</b>{' '}
-              {r.state === 'working' ? fill(t.crossing, { lang: nameOf(theirs, page) })
+              {r.state === 'working' ? fill(t.crossing, { lang: langName(theirs, page) })
                 : r.state === 'same' ? t.sameLang
                 : r.state === 'stays' ? t.staysOwn
                 : <span lang={webLang(theirs)}>{r.line}</span>}

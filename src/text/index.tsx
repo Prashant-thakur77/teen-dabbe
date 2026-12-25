@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { Lang } from '../../shared/types.ts'
 import type { ApiFail } from '../api.ts'
-import { webLang } from '../../shared/languages.ts'
+import { LANGUAGES, webLang } from '../../shared/languages.ts'
 import { en, type Text } from './en.ts'
 
 type Pack = { text: Text; font?: string; lang?: Lang }
@@ -30,9 +30,19 @@ const Tongue = createContext<Lang>('en-IN')
 /** The language the page speaks. */
 export const useLang = (): Lang => useContext(Tongue)
 
-/** "2 January", the way this language writes it. */
-export const dayIn = (lang: Lang, when: number): string =>
-  new Date(when).toLocaleDateString(`${webLang(lang)}-u-nu-latn`, { day: 'numeric', month: 'long' })
+/** "2 January", the way this language says it. The built-in Punjabi and Odia put the month first; people say the day first. */
+export function dayIn(lang: Lang, when: number): string {
+  const parts = new Intl.DateTimeFormat(`${webLang(lang)}-u-nu-latn`, { day: 'numeric', month: 'long' }).formatToParts(when)
+  const of = (type: string) => parts.find((p) => p.type === type)!.value
+  return lang === 'pa-IN' || lang === 'od-IN' ? `${of('day')} ${of('month')}` : parts.map((p) => p.value).join('')
+}
+
+/** A language's name in the letters of the page it stands on: Tamil is "तमिल" on a Hindi page. */
+export function langName(l: Lang, page: Lang): string {
+  if (page === 'en-IN') return LANGUAGES[l].english
+  const name = new Intl.DisplayNames([webLang(page)], { type: 'language', fallback: 'none' }).of(webLang(l).slice(0, 2))
+  return name ?? LANGUAGES[l].own
+}
 
 /** Puts numbers and names into a line. */
 export const fill = (line: string, parts: Record<string, string | number>): string =>

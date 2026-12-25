@@ -5,7 +5,7 @@ import { useText } from '../text/index.tsx'
 import { FEATURES, HEAD, SKIN } from './faceArt.ts'
 
 /** On the English pages each face also carries its Hindi word. */
-export const HINDI: Record<Face, string> = { angry: 'गुस्सा', sad: 'उदास', laugh: 'हँसी', whisper: 'चुपके से' }
+export const HINDI: Record<Face, string> = { angry: 'गुस्सा', sad: 'उदास', laugh: 'हँसी', whisper: 'फुसफुसाहट' }
 export const faceWord = (face: Face): string => en.faces[face].toLowerCase()
 
 type Place = { x: number; y: number; width: number; height: number }

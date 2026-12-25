@@ -92,6 +92,7 @@ export const en = {
   first: 'Draw the first bit.',
   then: 'Then what happens?',
   last: 'And how does it end?',
+  onlyAsks: 'This is only a question. The story is yours.',
   childHolds: 'Any scribble will do. The child holds the crayon.',
   childSpeaks: 'The child speaks',
   nextBox: 'Next box',

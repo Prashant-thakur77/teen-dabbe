@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { langOf } from '../../shared/languages.ts'
 import { SAID } from '../../shared/page-voice.ts'
-import type { Lang } from '../../shared/types.ts'
+import { LANGS, type Lang } from '../../shared/types.ts'
 import { bn } from '../../src/text/bn.ts'
 import { en, type Text } from '../../src/text/en.ts'
 import { gu } from '../../src/text/gu.ts'
@@ -13,6 +13,8 @@ import { od } from '../../src/text/od.ts'
 import { pa } from '../../src/text/pa.ts'
 import { ta } from '../../src/text/ta.ts'
 import { te } from '../../src/text/te.ts'
+import { dayIn, langName } from '../../src/text/index.tsx'
+import { HINDI } from '../../src/ui/faces.tsx'
 
 const SCRIPT: Record<Exclude<Lang, 'en-IN'>, [Text, RegExp]> = {
   'hi-IN': [hi, /\p{Script=Devanagari}/u], 'mr-IN': [mr, /\p{Script=Devanagari}/u], 'bn-IN': [bn, /\p{Script=Bengali}/u],
@@ -51,6 +53,24 @@ describe.each(Object.entries(SCRIPT))('the page in %s', (_, [text, script]) => {
 
   it('uses four different words for the four faces', () => {
     expect(new Set(Object.values(text.faces)).size).toBe(4)
+  })
+})
+
+describe('names of languages and days', () => {
+  it.each(Object.entries(SCRIPT))('%s names every language in letters its reader knows', (page, [, script]) => {
+    for (const l of LANGS) expect(langName(l, page as Lang), l).toMatch(script)
+  })
+
+  it('says the day before the month where people do', () => {
+    const when = Date.UTC(2027, 0, 2, 6)
+    expect(dayIn('en-IN', when)).toBe('2 January')
+    expect(dayIn('pa-IN', when)).toBe('2 ਜਨਵਰੀ')
+    expect(dayIn('od-IN', when)).toBe('2 ଜାନୁଆରୀ')
+    expect(dayIn('bn-IN', when)).toMatch(/^2 /)
+  })
+
+  it('has the same Hindi word for a face on the English and the Hindi page', () => {
+    expect(HINDI).toEqual(hi.faces)
   })
 })
 
