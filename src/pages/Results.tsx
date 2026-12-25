@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { share, wilson, type Tally } from '../../shared/count.ts'
-import { LISTENING, readControls, readEleven, readPanel, tally, whatPeopleHeard, type Count, type Heard } from '../../shared/evidence.ts'
+import { LISTENING, mostMixedUp, readControls, readEleven, readPanel, tally, whatPeopleHeard, type Count, type Heard } from '../../shared/evidence.ts'
 import { LANGUAGES } from '../../shared/languages.ts'
-import { FACES, LANGS } from '../../shared/types.ts'
+import { FACES, LANGS, type Face } from '../../shared/types.ts'
 import { api } from '../api.ts'
 import { FaceIcon, faceWord } from '../ui/faces.tsx'
 import { DRAWINGS, MOUTHS } from '../../shared/drawings.ts'
@@ -130,23 +130,32 @@ function ByFace({ title, heard }: { title: string; heard: Heard }) {
   )
 }
 
+const FaceHead = ({ face }: { face: Face }) => <th scope="col"><FaceIcon face={face} /><br /><span>{faceWord(face)}</span></th>
+
+/** One small box for each case, filled when it went right. */
+const Cells = ({ n, of }: { n: number; of: number }) => <span className="cells" aria-hidden="true">{Array.from({ length: of }, (_, i) => <i key={i} className={i < n ? 'on' : ''} />)}</span>
+
 /** Rows are the feeling she meant, columns what people heard. */
 function Instead({ heard, title }: { heard: Heard; title: string }) {
   const totals = Object.fromEntries(FACES.map((m) => [m, FACES.reduce((s, h) => s + heard.instead[m][h], 0)]))
+  const mixed = mostMixedUp(heard.instead)
   return (
-    <section className="sheet-part in-pink">
-      <h2>{title}</h2>
-      <p>Performed voice only. Read across: when the face was angry, how many heard angry, sad, laughing or whispering?</p>
+    <section className="sheet-part in-pink beside">
+      <div>
+        <h2>{title}</h2>
+        <p>Performed voice only. Read across: when the face was angry, how many heard angry, sad, laughing or whispering?</p>
+        {mixed && <p className="big">Most often mixed up: <b>{faceWord(mixed.meant)}</b> heard as <b>{faceWord(mixed.heard)}</b>, {mixed.n} times out of {mixed.of}.</p>}
+      </div>
       <div className="wide-table">
         <table className="instead">
           <thead>
             <tr><td /><th scope="colgroup" colSpan={4}>Heard</th></tr>
-            <tr><th scope="col">Meant</th>{FACES.map((f) => <th scope="col" key={f}>{faceWord(f)}</th>)}</tr>
+            <tr><th scope="col">Meant</th>{FACES.map((f) => <FaceHead face={f} key={f} />)}</tr>
           </thead>
           <tbody>
             {FACES.map((m) => (
               <tr key={m}>
-                <th scope="row"><FaceIcon face={m} /> {faceWord(m)}</th>
+                <th scope="row"><FaceIcon face={m} /> <span>{faceWord(m)}</span></th>
                 {FACES.map((h) => {
                   const n = heard.instead[m][h]
                   const part = totals[m] ? n / totals[m]! : 0
@@ -209,18 +218,21 @@ function Families({ counts }: { counts: Count[] }) {
 function Languages() {
   if (!ELEVEN) return null
   return (
-    <section className="sheet-part in-pink">
+    <section className="sheet-part in-pink beside">
+      <div>
       <h2>Does every word survive the acting?</h2>
       <p className="big">Every word came back in {ELEVEN.latest.right} of {ELEVEN.latest.total} performed clips, and in {ELEVEN.flat.right} of {ELEVEN.flat.total} plain ones.</p>
       <p>Three short lines in eleven languages, first take, no second try. Another model writes down what it hears. A word that is lost in the plain clip too was probably lost by the listener, or by our spelling.</p>
+      </div>
       <div className="wide-table">
-        <table className="instead">
-          <thead><tr><th scope="col">Lines whole, of three</th>{FACES.map((f) => <th scope="col" key={f}><FaceIcon face={f} /><br />{faceWord(f)}</th>)}<th scope="col">plain voice</th></tr></thead>
+        <table className="instead by-lang">
+          <caption>Three lines, three boxes. A full box: every word came back.</caption>
+          <thead><tr><th scope="col">Language</th>{FACES.map((f) => <FaceHead face={f} key={f} />)}<th scope="col">plain voice</th></tr></thead>
           <tbody>
             {ELEVEN.byLang.map((l) => (
               <tr key={l.lang}>
                 <th scope="row">{LANGUAGES[l.lang].english}</th>
-                {[...FACES.map((f) => l.byFace[f]), l.flat].map((of, i) => <td key={i} className={of.right === of.total ? 'hit' : ''}><b>{of.right}</b></td>)}
+                {[...FACES.map((f) => l.byFace[f]), l.flat].map((of, i) => <td key={i}><Cells n={of.right} of={of.total} /><span className="unseen">{of.right} of {of.total}</span></td>)}
               </tr>
             ))}
           </tbody>
@@ -233,14 +245,20 @@ function Languages() {
 function Checks() {
   const { words, silent, guard, fit } = CONTROLS
   if (!words && !silent && !guard && !fit) return null
+  const rows: [string, number, number][] = [
+    ...(words ? [['Sample clips with every word right at the first take', words.clips - words.firstTake, words.clips], ['With every word right after it listened to itself and tried again', words.clips - words.kept, words.clips]] as [string, number, number][] : []),
+    ...(silent ? [['Recordings with no speech that stayed silent', silent.silent, silent.clips]] as [string, number, number][] : []),
+    ...(guard ? [['Spoiled translations it stopped', guard.spoiled.right, guard.spoiled.total], ['Good translations it let through', guard.good.right, guard.good.total]] as [string, number, number][] : []),
+    ...(fit ? [['Lines unfit for a child that it stopped', fit.stop.right, fit.stop.total], ['Tigers, ghosts and other pretend play it let through', fit.play.right, fit.play.total]] as [string, number, number][] : []),
+  ]
   return (
     <section className="sheet-part">
       <h2>Does it know when to do nothing?</h2>
-      <dl className="big checks-list">
-        {words && <><dt>Sample clips with a word lost, added or perhaps changed, first take</dt><dd>{words.firstTake} of {words.clips}</dd><dt>After it listened to itself and tried again</dt><dd>{words.kept} of {words.clips}</dd></>}
-        {silent && <><dt>Recordings with no speech that stayed silent</dt><dd>{silent.silent} of {silent.clips}</dd></>}
-        {guard && <><dt>Spoiled translations it stopped</dt><dd>{guard.spoiled.right} of {guard.spoiled.total}</dd><dt>Good translations it let through</dt><dd>{guard.good.right} of {guard.good.total}</dd></>}
-        {fit && <><dt>Lines unfit for a child that it stopped</dt><dd>{fit.stop.right} of {fit.stop.total}</dd><dt>Tigers, ghosts and other pretend play it let through</dt><dd>{fit.play.right} of {fit.play.total}</dd></>}
+      <p>One box for each case. Full: it did the right thing.</p>
+      <dl className="checks-list">
+        {rows.map(([what, n, of]) => (
+          <div key={what}><dt>{what}</dt><dd><Cells n={n} of={of} /><b>{n} of {of}</b></dd></div>
+        ))}
       </dl>
     </section>
   )

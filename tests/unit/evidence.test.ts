@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import set from '../../docs/evidence/eleven-set.json' with { type: 'json' }
-import { readControls, readEleven, readPanel, whatPeopleHeard, type Count, type ElevenRow, type PanelRow } from '../../shared/evidence.ts'
+import { mostMixedUp, readControls, readEleven, readPanel, whatPeopleHeard, type Count, type ElevenRow, type PanelRow } from '../../shared/evidence.ts'
 import { langOf } from '../../shared/languages.ts'
 import { armFor, FITTING } from '../../shared/lines.ts'
 import { LANGS, type Face, type Lang } from '../../shared/types.ts'
@@ -57,6 +57,12 @@ describe('counting', () => {
     const laughs = whatPeopleHeard([c({ n: 4 }), c({ meant: 'laugh', heard: 'laugh', n: 5 }), c({ meant: 'laugh', heard: 'sad', arm: 'flat', n: 2 })])
     expect(laughs.latest).toEqual({ right: 9, total: 9 })
     expect(laughs.noLaugh).toEqual({ latest: { right: 4, total: 4 }, flat: { right: 0, total: 0 } })
+  })
+  it('names the pair that was mixed up most, by share and not by count', () => {
+    const mixed = (counts: Count[]) => mostMixedUp(whatPeopleHeard(counts).instead)
+    expect(mixed([c({ n: 40 }), c({ heard: 'sad', n: 4 }), c({ meant: 'whisper', heard: 'whisper', n: 6 }), c({ meant: 'whisper', heard: 'laugh', n: 3 })])).toEqual({ meant: 'whisper', heard: 'laugh', n: 3, of: 9 })
+    expect(mixed([c({ n: 9 }), c({ heard: 'sad', n: 1 })])).toBeNull()
+    expect(mixed([])).toBeNull()
   })
   it('reads the controls from their rows', () => {
     const w = { line: 'a1', lang: 'hi-IN', face: 'angry', voice: 'raja', arm: 'latest', added: 0, changed: 0 } as const

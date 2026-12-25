@@ -79,6 +79,15 @@ export function whatPeopleHeard(counts: Count[]): Heard {
   }
 }
 
+/** The feeling that most often passed for another one, by its share of the guesses. Nothing if no pair was mixed up twice. */
+export function mostMixedUp(instead: Heard['instead']): { meant: Face; heard: Face; n: number; of: number } | null {
+  const pairs = FACES.flatMap((meant) => {
+    const of = FACES.reduce((all, heard) => all + instead[meant][heard], 0)
+    return FACES.filter((heard) => heard !== meant && instead[meant][heard] > 1).map((heard) => ({ meant, heard, n: instead[meant][heard], of }))
+  })
+  return pairs.sort((a, b) => b.n / b.of - a.n / a.of || b.n - a.n)[0] ?? null
+}
+
 export type Panel = {
   listeners: number
   /** Everyone who finished, understands Hindi and is new to the lines. */
