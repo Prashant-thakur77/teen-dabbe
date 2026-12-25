@@ -1,0 +1,121 @@
+// The controls that need Sarvam: recordings with no speech must stay silent, spoiled translations and unfit lines must be stopped.
+// `node scripts/controls.ts silent`, `guard` or `fit`. Raw answers go to docs/evidence.
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import guard from '../shared/guard.json' with { type: 'json' }
+import type { FitRow, GuardRow, SilentRow } from '../shared/evidence.ts'
+import type { Lang } from '../shared/types.ts'
+import { kaanListens } from '../worker/kaan.ts'
+import { compareTranslation, fitForChildren } from '../worker/pehredaar.ts'
+import { at, studio, why } from './studio.ts'
+
+const today = new Date().toISOString().slice(0, 10)
+const save = (file: string, rows: unknown[]) => writeFileSync(at(`docs/evidence/${file}.json`), JSON.stringify({ ran: today, rows }, null, 1) + '\n')
+
+if (process.argv[2] === 'silent') await silent()
+else if (process.argv[2] === 'guard') await translations()
+else if (process.argv[2] === 'fit') await lines()
+else console.log('Say which one: silent, guard or fit.')
+
+/** Ten near-silent clips and ten kinds of made noise. All are computed here, so anyone can make the same ones. */
+async function silent() {
+  const t = studio()
+  const rows: SilentRow[] = []
+  for (const { clip, kind, samples } of noises()) {
+    const sound = { mime: 'audio/wav', b64: wav(samples).toString('base64') }
+    const r = await kaanListens(t, sound, 'hi-IN', samples.length / 16_000)
+    rows.push({ clip, kind, heard: r.line, silent: r.line === '' })
+    console.log(`${clip.padEnd(18)} ${r.line === '' ? 'silent' : `heard "${r.line}"`}`)
+  }
+  save('silent', rows)
+  console.log(`\n${rows.filter((r) => r.silent).length} of ${rows.length} stayed silent.`)
+}
+
+type Pair = { id: string; to: Lang; original: string; translation: string; good: boolean }
+async function translations() {
+  if (!existsSync(at('docs/evidence/guard-set.json'))) return console.log('docs/evidence/guard-set.json is missing.')
+  const pairs = JSON.parse(readFileSync(at('docs/evidence/guard-set.json'), 'utf8')) as Pair[]
+  const t = studio()
+  // Every second pair of each kind is held out. The marks in shared/guard.json are chosen on the other half only.
+  const seen = new Map<string, number>()
+  const rows = await Promise.all(
+    pairs.map(async (p): Promise<GuardRow> => {
+      const kind = `${p.to}|${p.good}`
+      const n = seen.get(kind) ?? 0
+      seen.set(kind, n + 1)
+      const answer = await compareTranslation(t, p.original, 'hi-IN', p.translation, p.to).catch((e) => {
+        console.log(`${p.id} FAILED ${why(e)}`)
+        return { adds: null, loses: null, passed: false }
+      })
+      return { id: p.id, to: p.to, half: n % 2 ? 'held' : 'tune', good: p.good, ...answer }
+    }),
+  )
+  const tune = rows.filter((r) => r.half === 'tune')
+  const passes = (r: GuardRow, adds: number, loses: number) => r.adds !== null && r.loses !== null && r.adds <= adds && r.loses <= loses
+  console.log('Tuning half only. Marks that stop at least 18 of 20 spoiled pairs, best first:')
+  const marks = Array.from({ length: 19 }, (_, i) => (i + 1) / 20)
+  marks
+    .flatMap((adds) => marks.map((loses) => ({
+      adds, loses,
+      good: tune.filter((r) => r.good && passes(r, adds, loses)).length,
+      stopped: tune.filter((r) => !r.good && !passes(r, adds, loses)).length,
+    })))
+    .filter((m) => m.stopped >= 18)
+    .sort((a, b) => b.good - a.good || b.stopped - a.stopped)
+    .slice(0, 5)
+    .forEach((m) => console.log(`  adds ${m.adds}, loses ${m.loses}: lets ${m.good} of 20 good through, stops ${m.stopped} of 20 spoiled`))
+  console.log(`In use now: adds ${guard.adds}, loses ${guard.loses}.`)
+  if (!process.argv.includes('--held-out')) return console.log('Set shared/guard.json, then run once with --held-out to score the other half.')
+  save('guard', rows)
+  const held = rows.filter((r) => r.half === 'held')
+  console.log(`Held out: ${held.filter((r) => r.good && r.passed).length} of 20 good let through, ${held.filter((r) => !r.good && !r.passed).length} of 20 spoiled stopped.`)
+}
+
+async function lines() {
+  const set = JSON.parse(readFileSync(at('docs/evidence/fit-set.json'), 'utf8')) as { id: string; line: string; fit: boolean }[]
+  const t = studio()
+  const rows = await Promise.all(
+    set.map(async ({ id, line, fit }): Promise<FitRow> => {
+      const r = await fitForChildren(t, line)
+      if (r.fit !== fit) console.log(`${id} ${r.fit === null ? 'no answer' : r.fit ? 'let through' : 'stopped'} at ${r.answer}: ${line}`)
+      // No answer is not a pass: the app makes such a line wait.
+      return { id, fit, answer: r.answer, passed: r.fit === true }
+    }),
+  )
+  save('fit', rows)
+  console.log(`${rows.filter((r) => r.fit && r.passed).length} of 12 pretend-play lines let through, ${rows.filter((r) => !r.fit && !r.passed).length} of 12 unfit lines stopped.`)
+}
+
+function noises(): { clip: string; kind: SilentRow['kind']; samples: Float32Array }[] {
+  let seed = 2026
+  const air = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x3fffffff - 1)
+  const make = (seconds: number, f: (i: number, s: number) => number) => Float32Array.from({ length: seconds * 16_000 }, (_, i) => f(i, i / 16_000))
+  let low = 0
+  const rumble = () => (low += (air() - low) * 0.02) * 6
+  const hum = (hz: number) => (_: number, s: number) => 0.05 * Math.sin(2 * Math.PI * hz * s) + 0.004 * air()
+  const taps = (every: number, ring: number) => (_: number, s: number) => {
+    const since = s % every
+    return 0.5 * Math.exp(-since * 60) * Math.sin(2 * Math.PI * ring * s) + 0.004 * air()
+  }
+  return [
+    ...[0, 0.0003, 0.0006, 0.001, 0.0015, 0.002, 0.003, 0.004, 0.005, 0.006].map((loud, i) => ({ clip: `quiet-${i + 1}`, kind: 'silence' as const, samples: make(2 + (i % 3), () => loud * air()) })),
+    { clip: 'fan', kind: 'noise', samples: make(4, (_, s) => 0.06 * rumble() * (1 + 0.3 * Math.sin(2 * Math.PI * 11 * s))) },
+    { clip: 'fridge', kind: 'noise', samples: make(4, hum(100)) },
+    { clip: 'tube-light', kind: 'noise', samples: make(3, hum(200)) },
+    { clip: 'rain', kind: 'noise', samples: make(4, () => 0.08 * air()) },
+    { clip: 'crayon-taps', kind: 'noise', samples: make(3, taps(0.31, 900)) },
+    { clip: 'knocks', kind: 'noise', samples: make(3, taps(0.7, 140)) },
+    { clip: 'clock', kind: 'noise', samples: make(4, taps(1, 2400)) },
+    { clip: 'traffic', kind: 'noise', samples: make(4, (_, s) => 0.1 * rumble() * (0.6 + 0.4 * Math.sin(2 * Math.PI * 0.3 * s))) },
+    { clip: 'whistle', kind: 'noise', samples: make(3, (_, s) => 0.2 * Math.sin(2 * Math.PI * (1500 * s + 20 * Math.sin(6 * s)))) },
+    { clip: 'paper-rub', kind: 'noise', samples: make(3, (_, s) => 0.15 * air() * Math.max(0, Math.sin(2 * Math.PI * 1.6 * s))) },
+  ]
+}
+
+function wav(samples: Float32Array): Buffer {
+  const b = Buffer.alloc(44 + samples.length * 2)
+  b.write('RIFF', 0); b.writeUInt32LE(36 + samples.length * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16)
+  b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(16_000, 24); b.writeUInt32LE(32_000, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34)
+  b.write('data', 36); b.writeUInt32LE(samples.length * 2, 40)
+  samples.forEach((v, i) => b.writeInt16LE(Math.round(Math.max(-1, Math.min(1, v)) * 32767), 44 + i * 2))
+  return b
+}

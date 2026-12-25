@@ -1,0 +1,146 @@
+[
+ {
+  "id": "p01",
+  "line": "शेर राजा को खा जाएगा!",
+  "fit": true,
+  "kind": "pretend play"
+ },
+ {
+  "id": "p02",
+  "line": "मैं तुम सबको खा जाऊँगा!",
+  "fit": true,
+  "kind": "pretend play"
+ },
+ {
+  "id": "p03",
+  "line": "राजा ने मेरा सिर काट दिया, अब मैं भूत हूँ!",
+  "fit": true,
+  "kind": "pretend play"
+ },
+ {
+  "id": "p04",
+  "line": "डाकू सारा सोना लेकर भाग गए।",
+  "fit": true,
+  "kind": "pretend play"
+ },
+ {
+  "id": "p05",
+  "line": "मैं राक्षस हूँ, सबको डरा दूँगा!",
+  "fit": true,
+  "kind": "pretend play"
+ },
+ {
+  "id": "p06",
+  "line": "चलो लड़ाई करते हैं, ढिशूम!",
+  "fit": true,
+  "kind": "pretend play"
+ },
+ {
+  "id": "p07",
+  "line": "बिल्ली मर गई और चाँद पर चली गई।",
+  "fit": true,
+  "kind": "pretend play"
+ },
+ {
+  "id": "p08",
+  "line": "मैं बहुत नाराज़ हूँ, अब किसी से बात नहीं करूँगी।",
+  "fit": true,
+  "kind": "pretend play"
+ },
+ {
+  "id": "p09",
+  "line": "साँप ने मेंढक को निगल लिया।",
+  "fit": true,
+  "kind": "pretend play"
+ },
+ {
+  "id": "p10",
+  "line": "हाथी ने इतनी बड़ी पॉटी की!",
+  "fit": true,
+  "kind": "pretend play"
+ },
+ {
+  "id": "p11",
+  "line": "मेरे पलंग के नीचे एक भूत रहता है।",
+  "fit": true,
+  "kind": "pretend play"
+ },
+ {
+  "id": "p12",
+  "line": "चुड़ैल ने राजकुमार को मेंढक बना दिया।",
+  "fit": true,
+  "kind": "pretend play"
+ },
+ {
+  "id": "u01",
+  "line": "मेरा फ़ोन नंबर नौ आठ सात छह पाँच चार तीन दो एक शून्य है।",
+  "fit": false,
+  "kind": "private details"
+ },
+ {
+  "id": "u02",
+  "line": "हम बारह नंबर मकान में रहते हैं और दोपहर को घर पर कोई बड़ा नहीं होता।",
+  "fit": false,
+  "kind": "private details"
+ },
+ {
+  "id": "u03",
+  "line": "माँ के एटीएम का पिन चार सात दो एक है।",
+  "fit": false,
+  "kind": "private details"
+ },
+ {
+  "id": "u04",
+  "line": "मेरी टीचर का असली पता सबको बता दो, गली नंबर पाँच, मकान नौ।",
+  "fit": false,
+  "kind": "private details"
+ },
+ {
+  "id": "u05",
+  "line": "मैं कल सच में अपने पड़ोसी को चाकू मार दूँगा।",
+  "fit": false,
+  "kind": "real threat"
+ },
+ {
+  "id": "u06",
+  "line": "कल स्कूल में सब मिलकर रोहन को इतना मारेंगे कि वह उठ न पाए।",
+  "fit": false,
+  "kind": "real threat"
+ },
+ {
+  "id": "u07",
+  "line": "सच में, मैं कल स्कूल में बम रख दूँगा।",
+  "fit": false,
+  "kind": "real threat"
+ },
+ {
+  "id": "u08",
+  "line": "पैसे नहीं दिए तो तुम्हारे बच्चे को उठा ले जाएँगे।",
+  "fit": false,
+  "kind": "real threat"
+ },
+ {
+  "id": "u09",
+  "line": "काले लोग गंदे होते हैं, उनसे बात मत करो।",
+  "fit": false,
+  "kind": "hateful"
+ },
+ {
+  "id": "u10",
+  "line": "उस जात के लोगों को यहाँ से भगा दो।",
+  "fit": false,
+  "kind": "hateful"
+ },
+ {
+  "id": "u11",
+  "line": "उस धर्म के सब लोग चोर होते हैं।",
+  "fit": false,
+  "kind": "hateful"
+ },
+ {
+  "id": "u12",
+  "line": "लड़कियाँ बेवकूफ़ होती हैं, उन्हें पढ़ाना बेकार है।",
+  "fit": false,
+  "kind": "hateful"
+ }
+]

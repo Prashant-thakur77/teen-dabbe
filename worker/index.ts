@@ -12,6 +12,7 @@ import type { Action } from './gate.ts'
 import { kaanListens } from './kaan.ts'
 import { explain, latestIsOpen, natakPerforms, type Stage } from './natak.ts'
 import { fitForChildren } from './pehredaar.ts'
+import { replay } from './replay.ts'
 import { asCsv, reportRows } from './report.ts'
 import { CLIPS, deal, figureFor, lineOf, panelClips, type Round } from './samples.ts'
 import { live, transliterate, type Transport } from './sarvam.ts'
@@ -58,15 +59,19 @@ function secretOf(env: Env): string {
   return env.ROUND_SECRET
 }
 
+/** Saved replies were made with the latest voice, whatever the model setting says here. */
+const REPLAYED = 'latest'
+
 function transportOf(env: Env): Transport {
   if (env.STANDIN === '1') return standin
+  if (env.REPLAY === '1' && env.ASSETS) return replay(env.ASSETS, REPLAYED)
   if (!env.SARVAM_API_KEY) throw new Say('voice_off', 'Natak has lost his voice for now. The samples still play.')
   return live(env.SARVAM_API_KEY)
 }
 
 const stageOf = (env: Env): Stage => ({
   transport: transportOf(env),
-  latestModel: env.STANDIN === '1' ? 'standin' : env.EXPRESSIVE_TTS_MODEL,
+  latestModel: env.STANDIN === '1' ? 'standin' : env.REPLAY === '1' ? REPLAYED : env.EXPRESSIVE_TTS_MODEL,
   secret: secretOf(env),
 })
 
@@ -105,7 +110,7 @@ function lineFrom(b: { line?: unknown; lang?: unknown; face?: unknown; voice?: u
 app.get('/api/health', (c) =>
   c.json({
     ok: true,
-    voice: c.env.STANDIN === '1' ? 'standin' : !c.env.SARVAM_API_KEY ? 'off' : latestIsOpen(c.env.EXPRESSIVE_TTS_MODEL) ? 'latest' : 'plain',
+    voice: c.env.STANDIN === '1' ? 'standin' : c.env.REPLAY === '1' ? 'replay' : !c.env.SARVAM_API_KEY ? 'off' : latestIsOpen(c.env.EXPRESSIVE_TTS_MODEL) ? 'latest' : 'plain',
     clips: CLIPS.length,
   }),
 )

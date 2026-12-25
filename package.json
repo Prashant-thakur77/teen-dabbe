@@ -17,7 +17,14 @@
     "typecheck": "wrangler types --include-env=false && tsc -p tsconfig.json && tsc -p tsconfig.worker.json",
     "test": "vitest run --config vitest.config.ts",
     "test:browser": "playwright test",
-    "standins": "node scripts/standin-clips.ts"
+    "standins": "node scripts/standin-clips.ts",
+    "check:access": "node scripts/check-access.ts",
+    "samples": "node scripts/samples.ts",
+    "cast": "node scripts/cast.ts",
+    "controls": "node scripts/controls.ts",
+    "record": "node scripts/record.ts",
+    "evidence": "node scripts/evidence.ts",
+    "check:release": "node scripts/check-release.ts"
   },
   "dependencies": {
     "@fontsource-variable/baloo-2": "6.0.0",

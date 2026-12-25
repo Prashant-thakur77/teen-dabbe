@@ -8,7 +8,7 @@ import { decide, type Transport } from './sarvam.ts'
 export const UNFIT_AT = 0.5
 
 /** Is this line wrong for a small child's comic? No answer counts as "not now", never as fine. */
-export async function fitForChildren(t: Transport, line: string): Promise<{ fit: boolean | null; trace: Trace }> {
+export async function fitForChildren(t: Transport, line: string): Promise<{ fit: boolean | null; answer: number | null; trace: Trace }> {
   const start = Date.now()
   const { unfit } = await decide(t, line, {
     unfit: {
@@ -23,6 +23,7 @@ export async function fitForChildren(t: Transport, line: string): Promise<{ fit:
   const fit = unfit == null ? null : unfit < UNFIT_AT
   return {
     fit,
+    answer: unfit ?? null,
     trace: {
       who: 'Pehredaar',
       product: 'Sarvam Prism',

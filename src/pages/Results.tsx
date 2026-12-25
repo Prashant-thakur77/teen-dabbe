@@ -175,8 +175,8 @@ function Families({ counts }: { counts: Count[] }) {
 }
 
 function Checks() {
-  const { words, silent, guard } = CONTROLS
-  if (!words && !silent && !guard) return null
+  const { words, silent, guard, fit } = CONTROLS
+  if (!words && !silent && !guard && !fit) return null
   return (
     <section>
       <h2>Does it know when to do nothing?</h2>
@@ -184,6 +184,7 @@ function Checks() {
         {words && <><dt>Sample clips with a word lost or added, first take</dt><dd>{words.firstTake} of {words.clips}</dd><dt>After it listened to itself and tried again</dt><dd>{words.kept} of {words.clips}</dd></>}
         {silent && <><dt>Recordings with no speech that stayed silent</dt><dd>{silent.silent} of {silent.clips}</dd></>}
         {guard && <><dt>Spoiled translations it stopped</dt><dd>{guard.spoiled.right} of {guard.spoiled.total}</dd><dt>Good translations it let through</dt><dd>{guard.good.right} of {guard.good.total}</dd></>}
+        {fit && <><dt>Lines unfit for a child that it stopped</dt><dd>{fit.stop.right} of {fit.stop.total}</dd><dt>Tigers, ghosts and other pretend play it let through</dt><dd>{fit.play.right} of {fit.play.total}</dd></>}
       </dl>
     </section>
   )

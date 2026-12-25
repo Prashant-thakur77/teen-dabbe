@@ -40,36 +40,9 @@ export async function natakPerforms(stage: Stage, p: Performance): Promise<{ tak
   }
 
   const begun = Date.now()
-  let best: { spoken: Spoken; check: WordCheck; faults: number } | undefined
-  let takes = 0
-  while (takes < 2) {
-    takes++
-    const t0 = Date.now()
-    const spoken = await speak()
-    trace.push({
-      who: 'Natak',
-      product: arm === 'latest' ? "Sarvam's latest TTS model" : 'Bulbul v4 Flash',
-      did: takes === 1 ? 'performed the line' : 'performed it again',
-      ms: Date.now() - t0,
-      result: p.face,
-    })
-    const t1 = Date.now()
-    const heard = await hear(stage.transport, spoken, p.lang)
-    const check = compareWords(p.line, heard.text, p.face)
-    const total = toWords(p.line).length
-    trace.push({
-      who: 'Kaan',
-      product: 'Saaras v4',
-      did: 'listened to the performance',
-      ms: Date.now() - t1,
-      result: check.clean ? `${total} of ${total} words, none added` : `${total - check.missing.length} of ${total} words, ${check.added.length} added`,
-    })
-    const n = faults(check, spoken)
-    if (!best || n < best.faults) best = { spoken, check, faults: n }
-    if (n === 0) break
-  }
-
-  const { spoken, check } = best!
+  const { spoken, check, tries } = await bestOfTwo(stage.transport, p, speak, trace, () =>
+    arm === 'latest' ? "Sarvam's latest TTS model" : 'Bulbul v4 Flash',
+  )
   const take = await sealTake(stage.secret, {
     line: p.line,
     lang: p.lang,
@@ -79,10 +52,44 @@ export async function natakPerforms(stage: Stage, p: Performance): Promise<{ tak
     clip: { mime: spoken.mime, b64: spoken.b64 },
     check,
     requestId: spoken.requestId,
-    takes,
+    takes: tries.length,
     ms: Date.now() - begun,
   })
   return { take, trace }
+}
+
+export type Try = { check: WordCheck; requestId?: string; kept: boolean }
+
+/** Speaks the line and listens back. A take with a word lost or added is done once more, and the better one stays. */
+export async function bestOfTwo(
+  transport: Transport,
+  p: Pick<Performance, 'line' | 'lang' | 'face'>,
+  speak: () => Promise<Spoken>,
+  trace: Trace[] = [],
+  product: () => string = () => '',
+): Promise<{ spoken: Spoken; check: WordCheck; tries: Try[] }> {
+  const tries: (Try & { spoken: Spoken; faults: number })[] = []
+  while (tries.length < 2) {
+    const t0 = Date.now()
+    const spoken = await speak()
+    trace.push({ who: 'Natak', product: product(), did: tries.length === 0 ? 'performed the line' : 'performed it again', ms: Date.now() - t0, result: p.face })
+    const t1 = Date.now()
+    const heard = await hear(transport, spoken, p.lang)
+    const check = compareWords(p.line, heard.text, p.face)
+    const total = toWords(p.line).length
+    trace.push({
+      who: 'Kaan',
+      product: 'Saaras v4',
+      did: 'listened to the performance',
+      ms: Date.now() - t1,
+      result: check.clean ? `${total} of ${total} words, none added` : `${total - check.missing.length} of ${total} words, ${check.added.length} added`,
+    })
+    tries.push({ spoken, check, requestId: spoken.requestId, kept: false, faults: faults(check, spoken) })
+    if (tries.at(-1)!.faults === 0) break
+  }
+  const best = tries.reduce((a, b) => (b.faults < a.faults ? b : a))
+  best.kept = true
+  return { spoken: best.spoken, check: best.check, tries: tries.map(({ check, requestId, kept }) => ({ check, requestId, kept })) }
 }
 
 /** Turns a failure at Sarvam into a sentence for the page. */

@@ -1,3 +1,4 @@
+import fit from '../docs/evidence/fit.json' with { type: 'json' }
 import guard from '../docs/evidence/guard.json' with { type: 'json' }
 import listening from '../docs/evidence/listening.json' with { type: 'json' }
 import silent from '../docs/evidence/silent.json' with { type: 'json' }
@@ -20,12 +21,15 @@ export type PanelRow = {
 export type WordRow = { line: string; lang: Lang; face: Face; voice: VoiceId; arm: 'latest' | 'flat'; take: number; kept: boolean; missing: number; added: number }
 export type SilentRow = { clip: string; kind: 'silence' | 'noise'; heard: string; silent: boolean }
 export type GuardRow = { id: string; to: Lang; half: 'tune' | 'held'; good: boolean; adds: number | null; loses: number | null; passed: boolean }
+/** `answer` is the chance that the line does not suit a small child's page. */
+export type FitRow = { id: string; fit: boolean; answer: number | null; passed: boolean }
 type Saved<T> = { ran: string | null; rows: T[] }
 
 export const LISTENING = listening as Saved<PanelRow> & { test: string }
 export const WORDS = words as Saved<WordRow>
 export const SILENT = silent as Saved<SilentRow>
 export const GUARD = guard as Saved<GuardRow>
+export const FIT = fit as Saved<FitRow>
 
 const SEATS_THAT_DECIDE = 10
 const LINES_IN_TEST = 12
@@ -99,9 +103,11 @@ export type Controls = {
   words: { clips: number; firstTake: number; kept: number } | null
   silent: { clips: number; silent: number } | null
   guard: { good: Tally; spoiled: Tally } | null
+  /** Pretend play that may go on stage, and lines that must not. */
+  fit: { play: Tally; stop: Tally } | null
 }
 
-export function readControls(w = WORDS.rows, s = SILENT.rows, g = GUARD.rows): Controls {
+export function readControls(w = WORDS.rows, s = SILENT.rows, g = GUARD.rows, f = FIT.rows): Controls {
   const off = (r: WordRow) => r.missing + r.added > 0
   const kept = w.filter((r) => r.kept)
   const held = g.filter((r) => r.half === 'held')
@@ -112,6 +118,12 @@ export function readControls(w = WORDS.rows, s = SILENT.rows, g = GUARD.rows): C
       ? {
           good: { right: held.filter((r) => r.good && r.passed).length, total: held.filter((r) => r.good).length },
           spoiled: { right: held.filter((r) => !r.good && !r.passed).length, total: held.filter((r) => !r.good).length },
+        }
+      : null,
+    fit: f.length
+      ? {
+          play: { right: f.filter((r) => r.fit && r.passed).length, total: f.filter((r) => r.fit).length },
+          stop: { right: f.filter((r) => !r.fit && !r.passed).length, total: f.filter((r) => !r.fit).length },
         }
       : null,
   }

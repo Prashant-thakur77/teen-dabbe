@@ -2,6 +2,9 @@ import type { Face, VoiceId } from './types.ts'
 
 export type TestLine = { id: string; face: Face; voice: VoiceId; line: string; english: string }
 
+/** A stored clip must load fast on a slow line. */
+export const MOST_CLIP_BYTES = 160_000
+
 /** The sample story on the home page. */
 export const HOME: (TestLine & { figure: string })[] = [
   { id: 'h1', figure: 'king', face: 'angry', voice: 'raja', line: 'मेरा आम कहाँ गया?', english: 'Where has my mango gone?' },

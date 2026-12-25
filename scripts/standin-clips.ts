@@ -9,6 +9,11 @@ import { FACES, VOICES } from '../shared/types.ts'
 const root = new URL('..', import.meta.url)
 const at = (path: string) => new URL(path, root)
 
+const now = JSON.parse(readFileSync(at('shared/home-clips.json'), 'utf8')) as { standin: boolean }
+if (!now.standin) {
+  console.log('The real clips are in place. Nothing to do.')
+  process.exit(0)
+}
 if (process.argv.includes('--if-missing')) {
   const { files } = JSON.parse(readFileSync(at('shared/home-clips.json'), 'utf8')) as { files: Record<string, string> }
   const all = Object.values(files)

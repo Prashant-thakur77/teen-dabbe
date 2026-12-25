@@ -1,0 +1,28 @@
+// Counts every published figure again from the saved rows. Makes no calls.
+import { goOrNoGo, share, wilson, type Tally } from '../shared/count.ts'
+import { FIT, GUARD, LISTENING, readControls, readPanel, SILENT, WORDS } from '../shared/evidence.ts'
+
+const show = (t: Tally) => {
+  const { low, high } = wilson(t.right, t.total)
+  return `${t.right} of ${t.total} (${(share(t) * 100).toFixed(0)}%, probably ${(low * 100).toFixed(0)}% to ${(high * 100).toFixed(0)}%)`
+}
+const head = (title: string, ran: string | null) => console.log(`\n${title}  ${ran ? `run on ${ran}` : 'NOT RUN YET'}`)
+
+const p = readPanel(LISTENING.rows)
+head('Listening test: the first ten finished listeners decide', LISTENING.ran)
+if (p.listeners > 0) {
+  console.log(`  Listeners who finished        ${p.listeners}`)
+  console.log(`  Performed voice, first ten    ${show(p.deciding.latest)}`)
+  console.log(`  Plain voice, first ten        ${show(p.deciding.flat)}`)
+  console.log(`  Verdict                       ${goOrNoGo(p.deciding.latest, p.deciding.flat)}${p.deciding.dropped.length ? `, drop ${p.deciding.dropped.join(' and ')}` : ''}`)
+  for (const f of p.heard.byFace) console.log(`  ${f.face.padEnd(9)} performed ${show(f.latest)}, plain ${show(f.flat)}`)
+}
+const c = readControls()
+head('Words lost or added in the sample clips', WORDS.ran)
+if (c.words) console.log(`  First take ${c.words.firstTake} of ${c.words.clips} clips, after listening back ${c.words.kept} of ${c.words.clips}`)
+head('Recordings with no speech', SILENT.ran)
+if (c.silent) console.log(`  Stayed silent: ${c.silent.silent} of ${c.silent.clips}`)
+head('Translation guard, held-out half', GUARD.ran)
+if (c.guard) console.log(`  Good let through ${show(c.guard.good)}\n  Spoiled stopped  ${show(c.guard.spoiled)}`)
+head('Lines for a small child', FIT.ran)
+if (c.fit) console.log(`  Pretend play let through ${show(c.fit.play)}\n  Unfit lines stopped      ${show(c.fit.stop)}`)
