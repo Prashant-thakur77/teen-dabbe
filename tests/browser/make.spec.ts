@@ -34,8 +34,11 @@ test('Hunkara asks one question about her story, and says who wrote it', async (
   // It is hers to answer or not. The question stays after a reload, and no box is filled in for her.
   await page.reload()
   await expect(page.getByRole('heading', { name: 'फिर राजा ने क्या किया?' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Done drawing' })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Done drawing' })).toHaveCount(0)
   await makeBox(page, 'आम यहाँ है', 'Sad')
+  // Her page keeps to the story. Whoever asks for it sees the work behind the box as well.
+  await expect(page.locator('.curtain')).toHaveCount(0)
+  await page.goto('/make?curtain')
   await page.getByText('Behind the curtain').click()
   await expect(page.locator('.curtain')).toContainText('Hunkara')
 })
@@ -100,7 +103,9 @@ test('undo and clear', async ({ page }) => {
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect(page.getByLabel('Box 1. Crayons: 4')).toBeVisible()
   await page.getByRole('button', { name: 'Clear this box' }).click()
-  await expect(page.getByRole('button', { name: 'Done drawing' })).toBeDisabled()
+  // Bare paper asks for a drawing, not for the next step.
+  await expect(page.getByRole('button', { name: 'Done drawing' })).toHaveCount(0)
+  await expect(page.getByText('The child holds the crayon.')).toBeVisible()
 })
 
 test('the whole page can be in her language', async ({ page }) => {
@@ -139,7 +144,9 @@ test('a line keeps its language when another one is picked later', async ({ page
   await page.getByRole('button', { name: 'Type it' }).click()
   await page.getByLabel('The words').fill('राजा आ गया')
   await page.getByRole('button', { name: 'These words' }).click()
+  await page.getByRole('button', { name: 'Change the words' }).click()
   await page.getByRole('combobox').selectOption('ta-IN')
+  await page.getByRole('button', { name: 'These words' }).click()
   await page.getByRole('button', { name: /Angry/ }).click()
   await expect(page.getByRole('heading', { name: 'Raja said it.' })).toBeVisible()
   expect(asked.map((a) => a.lang)).toEqual(['hi-IN'])
@@ -205,6 +212,7 @@ test('the page reads its questions aloud, never over another sound, and can be t
   expect(said).not.toContain('en-IN what')
   // Asked for by hand, it still speaks, now in her language.
   await page.getByRole('button', { name: /Show this page in/ }).click()
+  await expect(page.getByRole('heading', { name: hi.what })).toBeVisible()
   await page.locator('.say').click()
   await expect.poll(() => said).toContain('hi-IN what')
 })

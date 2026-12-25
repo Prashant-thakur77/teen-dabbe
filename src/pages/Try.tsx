@@ -28,8 +28,8 @@ export function Try() {
             <Both />
             <Step n={3} title="Make your own" art={<svg viewBox="0 0 1000 1000" aria-hidden="true" className="scrawl"><path d="M180 640q90-330 210-90t200-30 110 60 130-120" /></svg>}>
               <p>Draw anything and touch who is talking. Say a line, or type <b>mera aam kahan hai</b>. Then pick a face.</p>
-              <p>Open "Behind the curtain" under your finished box to see each call to Sarvam it took.</p>
-              <a className="button" href="/make">Draw box one</a>
+              <p>From here, each finished box also has a "Behind the curtain" list with every call to Sarvam it took. Families find it in the grown-up's part.</p>
+              <a className="button" href="/make?curtain">Draw box one</a>
             </Step>
           </ol>
         </section>
@@ -50,8 +50,8 @@ export function Try() {
         <section>
           <h2>What the models do not decide</h2>
           <dl className="crew">
-            <div><dt>If a clip plays</dt><dd>Code compares the performance with her line, word by word. A word off means one more take. If it is still off, the box says so.</dd></div>
-            <div><dt>If a heard line is used</dt><dd>Two hearings have to agree. If they do not, her own recording plays, or a grown-up types the line.</dd></div>
+            <div><dt>If a clip plays</dt><dd>Code compares the performance with her line, word by word. A lost or added word means one more take. If it is still off, the box says which one.</dd></div>
+            <div><dt>If a heard line is used</dt><dd>Two hearings have to agree. If they do not, the page says it is not sure, and a grown-up says yes to what it heard, types the line, or lets her own recording play.</dd></div>
             <div><dt>If a translation is used</dt><dd>Both of the guard's answers have to pass a fixed mark. Otherwise he hears her own language, with a label.</dd></div>
             <div><dt>Who sees a face</dt><dd>In a family's comic and in the counted ear game, the server keeps it until the guess is in, so looking at the page's source does not help. The sample story on the first page is not counted and holds its own answers.</dd></div>
             <div><dt>When a comic is deleted</dt><dd>After 1, 7 or 30 days, by an alarm set when the link is made. Or at once, by the person who made it.</dd></div>

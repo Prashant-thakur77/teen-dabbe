@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { LANGUAGES, webLang } from '../../shared/languages.ts'
 import { LANGS, type Drawing, type Lang } from '../../shared/types.ts'
 import { Bench } from '../make/Bench.tsx'
-import { clearDraft, drawingOf, emptyBox, hasInk, loadDraft, saveDraft, takeTurn, type About, type Box } from '../make/draft.ts'
+import { clearDraft, drawingOf, emptyBox, hasInk, loadDraft, saveDraft, type About, type Box } from '../make/draft.ts'
 import { GrownUp } from '../make/GrownUp.tsx'
 import { useAsked } from '../make/useAsked.ts'
 import { hersIsShown, showHers } from '../keep.ts'
@@ -15,14 +15,13 @@ import { Brand, Foot } from '../ui/Foot.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { PageLang } from '../ui/PageLang.tsx'
 import { SpokenLine } from '../ui/SpokenLine.tsx'
-import { usePlayer } from '../usePlayer.ts'
+import { PlayAll } from '../ui/PlayAll.tsx'
+import { useShow } from '../useShow.ts'
+import { useTop } from '../useTop.ts'
 
 /** The page speaks English or her language. A grown-up picks with one button, and a phone set to her language starts in it. */
 export function Make() {
-  const [lang, setLang] = useState<Lang>(() => {
-    takeTurn()
-    return loadDraft().lang
-  })
+  const [lang, setLang] = useState<Lang>(() => loadDraft().lang)
   const [hers, setHers] = useState(() => hersIsShown(lang))
   const { mine, takeOver } = useOnlyTab()
   if (mine === null) return null
@@ -31,30 +30,28 @@ export function Make() {
       <div className="page make">
         <header className="top">
           <Brand />
-          <Speaks lang={lang} hers={hers} onLang={setLang} onHers={(yes) => { setHers(yes); showHers(yes) }} />
+          <div className="speaks">
+            <Aloud />
+            <PageLang lang={lang} hers={hers} onHers={(yes) => { setHers(yes); showHers(yes) }} />
+          </div>
         </header>
-        {mine ? <Maker lang={lang} /> : <Elsewhere onHere={takeOver} />}
+        {mine ? <Maker lang={lang} onLang={setLang} /> : <Elsewhere onHere={takeOver} />}
         <Foot />
       </div>
     </InLanguage>
   )
 }
 
-type SpeaksProps = { lang: Lang; hers: boolean; onLang(l: Lang): void; onHers(yes: boolean): void }
-
-function Speaks({ lang, hers, onLang, onHers }: SpeaksProps) {
+/** Asked where the first words are about to be said, so it is never taken for the language of the page. */
+function Speaks({ lang, onLang }: { lang: Lang; onLang(l: Lang): void }) {
   const t = useText()
   return (
-    <div className="speaks">
-      <Aloud />
-      <PageLang lang={lang} hers={hers} onHers={onHers} />
-      <label>
-        <span>{t.childSpeaks}</span>
-        <select value={lang} onChange={(e) => onLang(e.target.value as Lang)}>
-          {LANGS.map((l) => <option key={l} value={l} lang={webLang(l)}>{LANGUAGES[l].own}</option>)}
-        </select>
-      </label>
-    </div>
+    <label className="speaks">
+      <span>{t.childSpeaks}</span>
+      <select value={lang} onChange={(e) => onLang(e.target.value as Lang)}>
+        {LANGS.map((l) => <option key={l} value={l} lang={webLang(l)}>{LANGUAGES[l].own}</option>)}
+      </select>
+    </label>
   )
 }
 
@@ -68,13 +65,14 @@ function Elsewhere({ onHere }: { onHere(): void }) {
   )
 }
 
-function Maker({ lang }: { lang: Lang }) {
+function Maker({ lang, onLang }: { lang: Lang; onLang(l: Lang): void }) {
   const t = useText()
   const [draft] = useState(loadDraft)
   const [boxes, setBoxes] = useState<Box[]>(draft.boxes)
   const [at, setAt] = useState(draft.at)
   const [about, setAbout] = useState<About>(draft.about)
   const box = boxes[at] ?? null
+  useTop(at)
 
   useEffect(() => saveDraft({ lang, boxes, at, about }), [lang, boxes, at, about])
   const know = useCallback((part: About) => setAbout((a) => ({ ...a, ...part })), [])
@@ -85,7 +83,7 @@ function Maker({ lang }: { lang: Lang }) {
   }, [at, know])
 
   // Once she has begun to draw, no question comes in between.
-  useAsked(boxes, lang, (n, asked) => setBoxes((all) => all.map((b, i) => (i === n && !hasInk(b) ? { ...b, asked } : b))))
+  useAsked(boxes, about.before?.lines ?? [], lang, (n, asked) => setBoxes((all) => all.map((b, i) => (i === n && !hasInk(b) ? { ...b, asked } : b))))
 
   const goTo = (n: number) => {
     hush()
@@ -100,6 +98,7 @@ function Maker({ lang }: { lang: Lang }) {
   return (
     <main>
       <ol className="tiles small" aria-label={t.threeBoxes}>
+        {about.before && <li className="was" aria-hidden="true"><span className="tile"><Still {...about.before.last} /></span></li>}
         {boxes.map((b, i) => (
           <li key={i} className={i === at ? 'on' : b.step === 'done' ? 'done' : ''}>
             <button type="button" className="tile" aria-label={fill(t.box, { n: i + 1 })} aria-current={i === at} disabled={i > at && !hasInk(b) && boxes[i - 1]?.step !== 'done'} onClick={() => goTo(i)}>
@@ -115,8 +114,9 @@ function Maker({ lang }: { lang: Lang }) {
           box={box}
           lang={lang}
           adult={!!about.back}
-          title={TITLES[at]!}
+          title={at === 0 && about.before ? 'then' : TITLES[at]!}
           under={about.back ? t.anyScribble : t.childHolds}
+          speaks={<Speaks lang={lang} onLang={onLang} />}
           next={at === 2 ? t.seeComic : t.nextBox}
           boardLabel={`${fill(t.box, { n: at + 1 })}. ${t.crayons}: ${box.strokes.length}`}
           onChange={change}
@@ -143,7 +143,7 @@ function Maker({ lang }: { lang: Lang }) {
             clearDraft()
             setBoxes([emptyBox(), emptyBox(), emptyBox()])
             // The names stay for the next one. Who speaks is asked again.
-            know({ sent: false, back: false })
+            setAbout(({ to, names }) => ({ ...(to ? { to } : {}), ...(names ? { names } : {}) }))
             goTo(0)
           }}
         />
@@ -163,29 +163,14 @@ type WholeProps = { boxes: Box[]; lang: Lang; about: About; onAbout(a: About): v
 /** The finished comic. Each box waits for the one before it. */
 function Whole({ boxes, lang, about, onAbout, onChange, onOpen, onAgain }: WholeProps) {
   const t = useText()
-  const { playing, play, stop } = usePlayer()
-  const [now, setNow] = useState<number | null>(null)
-  const running = useRef(0)
+  const all = useShow(() => boxes.map(soundOf))
+  const { now, playing, play, show, ends } = all
   const drawings = useMemo(() => boxes.map(drawingOf), [boxes])
-
-  const show = async (from = 0, only = false) => {
-    const mine = ++running.current
-    for (let i = from; i < boxes.length; i++) {
-      const sound = soundOf(boxes[i]!)
-      setNow(i)
-      const whole = sound ? await play(sound).catch(() => false) : (await wait(1400), true)
-      if (mine !== running.current) return
-      if (!whole || only) break
-      await wait(450)
-      if (mine !== running.current) return
-    }
-    setNow(null)
-  }
 
   return (
     <section className="whole" aria-labelledby="whole">
       <Ask of="threeBoxes" id="whole" />
-      <div className="strip">
+      <div key={ends} className={`strip${ends ? ' bow' : ''}`}>
         {boxes.map((b, i) => (
           <figure key={i}>
             <button type="button" className={`paper${now === i ? ' speaking' : ''}`} aria-label={`${t.again}: ${fill(t.box, { n: i + 1 })}`} onClick={() => void show(i, true)}>
@@ -196,11 +181,7 @@ function Whole({ boxes, lang, about, onAbout, onChange, onOpen, onAgain }: Whole
         ))}
       </div>
       <div className="row">
-        {now === null ? (
-          <button type="button" className="button" onClick={() => void show()}><Icon name="play" /> {t.playAll}</button>
-        ) : (
-          <button type="button" className="button" onClick={() => { running.current++; stop(); setNow(null) }}><Icon name="stop" /> {t.stop}</button>
-        )}
+        <PlayAll show={all} />
         <button type="button" className="quiet" onClick={() => onOpen(0)}>{t.changeBox}</button>
         <button type="button" className="quiet" onClick={onAgain}><Icon name="bin" /> {t.startNew}</button>
       </div>
@@ -210,7 +191,6 @@ function Whole({ boxes, lang, about, onAbout, onChange, onOpen, onAgain }: Whole
 }
 
 const TITLES = ['first', 'then', 'last'] as const
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 function soundOf(b: Box): Promise<Loaded> | null {
   if (b.plays === 'own' && b.own) return loadClip(b.own)

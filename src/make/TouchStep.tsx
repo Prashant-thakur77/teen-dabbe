@@ -5,6 +5,7 @@ import { en, type Text } from '../text/en.ts'
 import { useText } from '../text/index.tsx'
 import { Ask } from '../ui/Ask.tsx'
 import { Icon } from '../ui/icons.tsx'
+import { VoiceArt } from '../ui/VoiceArt.tsx'
 import type { Box } from './draft.ts'
 
 const CAST_NAMES: Record<VoiceId, string> = { raja: 'Raja', billi: 'Billi', dost: 'Dost', daadi: 'Daadi' }
@@ -42,6 +43,7 @@ export function TouchStep({ box, onVoice, play, onBack, onSilent, onDone }: Prop
               if (hasClip(`v-${v}`)) play(clip(`v-${v}`)).catch(() => {})
             }}
           >
+            <VoiceArt voice={v} />
             <b>{nameOf(v, t)}</b>
             {t === en && <span>{t.voices[v]}</span>}
           </button>

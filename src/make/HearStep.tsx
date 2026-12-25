@@ -15,6 +15,9 @@ import { nameOf } from './TouchStep.tsx'
 
 const MOST_TRIES = 3
 
+/** For whoever wants to see the work behind a box while making it. A child's page leaves it to the grown-up's part. */
+const CURTAIN = new URLSearchParams(location.search).has('curtain')
+
 type Props = {
   box: Box
   /** What the last button says. */
@@ -55,7 +58,7 @@ export function HearStep({ box, next, lang, player, onWaiting, onChange, onNext 
       if (mine.signal.aborted) return
       onWaiting(false)
       setEarlier(kept !== take)
-      onChange({ take: kept, trace, tries, plays: 'performed' })
+      onChange({ take: kept, trace: [...box.trace, ...trace], tries, plays: 'performed' })
       setBusy(false)
       void play(sound)
     } catch (e) {
@@ -66,14 +69,18 @@ export function HearStep({ box, next, lang, player, onWaiting, onChange, onNext 
     } finally {
       clocks.forEach(clearTimeout)
     }
-  }, [box.face, box.line, box.take, box.voice, lang, onChange, onWaiting, play, t])
+  }, [box.face, box.line, box.take, box.trace, box.voice, lang, onChange, onWaiting, play, t])
 
   // The first performance starts by itself. Leaving this box cancels it.
   const first = useRef(perform)
   const needsOne = useRef(!box.take && box.plays !== 'own')
   useEffect(() => {
-    if (needsOne.current) void first.current(0)
-    return () => call.current?.abort()
+    // One tick later, so a step that is taken away at once has asked for nothing.
+    const begin = needsOne.current ? setTimeout(() => void first.current(0)) : undefined
+    return () => {
+      clearTimeout(begin)
+      call.current?.abort()
+    }
   }, [])
 
   const again = () => {
@@ -104,6 +111,7 @@ export function HearStep({ box, next, lang, player, onWaiting, onChange, onNext 
         <h1 id="step">{sayFail(fail, t)}</h1>
         <div className="row">
           {fail.retry && <button type="button" className="button" onClick={() => void perform(box.tries)}><Icon name="again" /> {t.tryAgain}</button>}
+          {fail.retry && fail.code !== 'offline' && <button type="button" className="quiet" onClick={() => void perform(box.tries, 'plain')}>{t.plainer}</button>}
           {box.own && <button type="button" className="quiet" onClick={() => { setFail(null); onChange({ plays: 'own' }) }}>{t.useTape}</button>}
           <button type="button" className="quiet" onClick={() => onChange({ step: 'say' })}>{t.fix}</button>
         </div>
@@ -150,7 +158,7 @@ export function HearStep({ box, next, lang, player, onWaiting, onChange, onNext 
           <button type="button" className="quiet" onClick={() => onChange({ step: 'face' })}>{t.otherFace}</button>
         </div>
       )}
-      <Curtain trace={[...(box.asked?.trace ?? []), ...box.trace]} />
+      {CURTAIN && <Curtain trace={[...(box.asked?.trace ?? []), ...box.trace]} />}
     </>
   )
 }

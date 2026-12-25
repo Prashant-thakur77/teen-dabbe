@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { langOf, webLang } from '../../shared/languages.ts'
-import { LIMITS, type Lang } from '../../shared/types.ts'
+import { LIMITS, type Lang, type Trace } from '../../shared/types.ts'
 import { api, ApiFail, type Heard } from '../api.ts'
 import { loadClip, record, wake, type Loaded, type Recorder, type Recording } from '../sound.ts'
 import { sayFail, useText } from '../text/index.tsx'
@@ -13,6 +13,8 @@ type Props = {
   lang: Lang
   /** Grandfather's page: the speaker is a grown-up, so nobody asks whose voice it is. */
   adult?: boolean
+  /** Which language the words are in. A wrong one is why most words are not heard. */
+  speaks?: ReactNode
   play(s: Promise<Loaded>): Promise<boolean>
   stop(): void
   onChange(p: Partial<Box>): void
@@ -22,7 +24,7 @@ type Mode = 'choose' | 'whose' | 'code' | 'recording' | 'hearing' | 'heard' | 't
 /** Asked once for each visit: a grown-up's voice needs nothing, a child's voice needs a family code. */
 let speaker: { whose: 'grown-up' | 'child'; code: string } | null = null
 
-export function SayStep({ box, lang, adult = false, play, stop, onChange }: Props) {
+export function SayStep({ box, lang, adult = false, speaks, play, stop, onChange }: Props) {
   const t = useText()
   const [mode, setMode] = useState<Mode>(box.line ? 'type' : 'choose')
   const [text, setText] = useState(box.line)
@@ -33,6 +35,8 @@ export function SayStep({ box, lang, adult = false, play, stop, onChange }: Prop
   const [code, setCode] = useState('')
   const recorder = useRef<Recorder | null>(null)
   const alive = useRef(true)
+  /** Everything asked of Sarvam on the way to these words. */
+  const steps = useRef<Trace[]>([])
 
   useEffect(() => {
     alive.current = true
@@ -73,6 +77,7 @@ export function SayStep({ box, lang, adult = false, play, stop, onChange }: Prop
     setMode('hearing')
     try {
       const h = await api.hear(got, lang, speaker.whose, speaker.code)
+      steps.current.push(...h.trace)
       if (!alive.current) return
       setHeard(h)
       setText(h.line)
@@ -86,7 +91,7 @@ export function SayStep({ box, lang, adult = false, play, stop, onChange }: Prop
     }
   }
 
-  const use = (line: string, spoken: boolean) => onChange({ line, lang: langOf(line, lang), spoken, own: spoken ? (tape?.clip ?? box.own) : null, take: null, step: 'face', plays: 'performed' })
+  const use = (line: string, spoken: boolean) => onChange({ line, lang: langOf(line, lang), spoken, own: spoken ? (tape?.clip ?? box.own) : null, take: null, trace: steps.current, step: 'face', plays: 'performed' })
 
   if (mode === 'whose') {
     return (
@@ -148,7 +153,7 @@ export function SayStep({ box, lang, adult = false, play, stop, onChange }: Prop
           <button type="button" className="quiet" onClick={() => setMode('type')}>{t.fix}</button>
           {tape && <button type="button" className="quiet" onClick={() => void play(loadClip(tape.clip))}><Icon name="play" /> {t.hearTape}</button>}
           {tape && !heard.sure && (
-            <button type="button" className="quiet" onClick={() => onChange({ line: heard.line, lang: langOf(heard.line, lang), spoken: true, own: tape.clip, take: null, plays: 'own', step: 'hear', face: null })}>{t.useTape}</button>
+            <button type="button" className="quiet" onClick={() => onChange({ line: heard.line, lang: langOf(heard.line, lang), spoken: true, own: tape.clip, take: null, trace: steps.current, plays: 'own', step: 'hear', face: null })}>{t.useTape}</button>
           )}
         </div>
       </>
@@ -166,12 +171,13 @@ export function SayStep({ box, lang, adult = false, play, stop, onChange }: Prop
         </label>
         {left < 30 && <p className="hint">{text.length} / {LIMITS.line}</p>}
         {lang !== 'en-IN' && /[a-z]{2}/i.test(text) && (
-          <button type="button" className="quiet" onClick={() => void api.letters(text, lang).then((r) => alive.current && setText(r.line)).catch((e: ApiFail) => setSay(sayFail(e, t)))}>{t.letters}</button>
+          <button type="button" className="quiet" onClick={() => void api.letters(text, lang).then((r) => { steps.current.push(...r.trace); if (alive.current) setText(r.line) }).catch((e: ApiFail) => setSay(sayFail(e, t)))}>{t.letters}</button>
         )}
         <div className="row">
           <button type="submit" className="button" disabled={!text.trim()}>{t.useWords} <Icon name="next" /></button>
           <button type="button" className="quiet" onClick={() => void start()}><Icon name="mic" /> {t.sayInstead}</button>
         </div>
+        {speaks}
       </form>
     )
   }
@@ -187,6 +193,7 @@ export function SayStep({ box, lang, adult = false, play, stop, onChange }: Prop
         </div>
       </div>
       <p className="hint">{t.onlyStory} {adult && t.notKept}</p>
+      {speaks}
     </>
   )
 }
