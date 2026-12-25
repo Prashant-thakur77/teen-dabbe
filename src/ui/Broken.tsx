@@ -2,7 +2,7 @@ import { Component, type ReactNode } from 'react'
 import { readsInLink } from '../../shared/names.ts'
 import { readsIn } from '../keep.ts'
 import { InLanguage, useText } from '../text/index.tsx'
-import { Brand } from './Foot.tsx'
+import { Brand } from './Brand.tsx'
 
 /** If a page breaks while it is open, it says so and offers a fresh start. Without this it would just go blank. */
 export class Unbroken extends Component<{ children: ReactNode }, { broken: boolean }> {

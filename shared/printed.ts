@@ -1,0 +1,13 @@
+import { LABELS, WORDS_HI, WORDS_TA } from './label.ts'
+import { FITTING, HOME, HOME_FOUR, NEUTRAL } from './lines.ts'
+import { BOARD, MANGO } from './voices.ts'
+
+const story = [...HOME, HOME_FOUR]
+const only = (texts: string[]) => [...new Set(texts)]
+
+/** Everything the label typeface has to be able to print. Its files hold these texts and nothing else, so a new word means new files. */
+export const PRINTED = {
+  hi: only([...story.map((s) => s.line), ...NEUTRAL.map((n) => n.line), ...FITTING.map((n) => n.line), ...Object.values(LABELS).map((l) => l.hi), ...WORDS_HI, ...BOARD.map((b) => b.line), ...MANGO.filter((m) => m.lang === 'mr-IN').map((m) => m.line)]),
+  ta: only([...story.map((s) => s.tamil), ...Object.values(LABELS).map((l) => l.ta), ...WORDS_TA]),
+  ask: MANGO.filter((m) => !['hi-IN', 'en-IN', 'ta-IN', 'mr-IN'].includes(m.lang)).map((m) => m.line),
+}

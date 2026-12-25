@@ -6,7 +6,7 @@ import { Guest } from '../comic/Guest.tsx'
 import { Maker } from '../comic/Maker.tsx'
 import { fourKeyOf, hersIsShown, keepReads, mineOf, readsIn, showHers } from '../keep.ts'
 import { InLanguage, sayFail, useText } from '../text/index.tsx'
-import { Brand } from '../ui/Foot.tsx'
+import { Brand } from '../ui/Brand.tsx'
 import { PageLang } from '../ui/PageLang.tsx'
 
 /**

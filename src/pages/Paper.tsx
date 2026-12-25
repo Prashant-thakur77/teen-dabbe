@@ -12,7 +12,8 @@ import { Performer } from '../stage/Performer.tsx'
 import { Alert } from '../ui/Alert.tsx'
 import { Curtain } from '../ui/Curtain.tsx'
 import { FacePicker } from '../ui/faces.tsx'
-import { Brand, Foot } from '../ui/Foot.tsx'
+import { Brand } from '../ui/Brand.tsx'
+import { Foot } from '../ui/Foot.tsx'
 import { Icon } from '../ui/icons.tsx'
 
 const TROUBLE: Record<NoSheet, string> = {

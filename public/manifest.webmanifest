@@ -4,11 +4,11 @@
   "description": "She draws three boxes. The drawing tells the story out loud. Grandfather guesses the feeling.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffc22e",
-  "theme_color": "#ffc22e",
+  "background_color": "#f7dc1b",
+  "theme_color": "#f7dc1b",
   "icons": [
     { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" },
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }

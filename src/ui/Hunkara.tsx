@@ -11,7 +11,7 @@ const LOOK = 350
 const PATIENCE = 9000
 
 /** All ears. No feeling, so nobody takes it for one of the four faces. */
-const Listener = () => (
+export const Listener = () => (
   <svg viewBox="-14 0 128 104" className="listener" aria-hidden="true">
     <path className="ear" d="M16 38C-8 16-18 62 16 66M84 38c24-22 34 24 0 28" />
     <path className="skin" d="M50 12c24-2 39 14 39 37 1 24-15 41-39 41C26 91 10 74 11 50 12 27 27 13 50 12z" />

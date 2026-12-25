@@ -1,0 +1,69 @@
+@font-face { font-family: 'Anek'; src: url('./fonts/anek-latin.woff2') format('woff2'); font-weight: 100 800; font-stretch: 75% 125%; font-display: swap; unicode-range: U+0020-007E, U+00A0, U+00B7, U+00D7, U+2013-2014, U+2018-2019, U+201C-201D, U+2026, U+20B9; }
+/* These two hold the words of the sample story and the labels, and nothing else. Only .print may use them. */
+@font-face { font-family: 'Anek Story'; src: url('./fonts/anek-story-hi.woff2') format('woff2'); font-weight: 100 800; font-stretch: 75% 125%; font-display: swap; unicode-range: U+0900-097F, U+200C-200D; }
+@font-face { font-family: 'Anek Story'; src: url('./fonts/anek-story-ta.woff2') format('woff2'); font-weight: 100 800; font-stretch: 75% 125%; font-display: swap; unicode-range: U+0B80-0BFF; }
+/* Stands in until Anek is there, and takes as much room. */
+@font-face { font-family: 'Anek Wait'; src: local('Arial'), local('Liberation Sans'), local('Roboto'); size-adjust: 88%; ascent-override: 102%; descent-override: 23%; line-gap-override: 0%; }
+
+:root {
+  --sun: #f7dc1b;
+  --lion: #fff27a;
+  --red: #da1a17;
+  --navy: #0b1457;
+  --paper-ground: #f4efdc;
+  --cream: #fff6d8;
+  --teal: #0e7b78;
+  --teal-pale: #8fd9cd;
+  --leaf: #1f7a4d;
+  --orange: #f58a07;
+  --pink: #c23f78;
+  --pink-pale: #fbd3dc;
+  --mango: #ffc22e;
+  --mango-deep: #f5ab0c;
+  /* The drawing paper */
+  --paper: #fffdf6;
+  --ink: var(--navy);
+  --soft: #4d3c14;
+  --ground: var(--mango);
+  --btn: var(--red);
+  --btn-on: var(--cream);
+  --shade: var(--navy);
+  --line: 3px;
+  /* Corners cut by hand */
+  --cut: 5px 8px 4px 7px / 7px 5px 8px 4px;
+  --out: cubic-bezier(.2, .8, .3, 1);
+  --tray: cubic-bezier(.6, 0, .2, 1.06);
+  --press: cubic-bezier(.3, 1.5, .5, 1);
+  font-family: 'Anek', var(--letters, 'Baloo 2 Variable'), 'Baloo 2 Variable', 'Anek Wait', system-ui, sans-serif;
+  /* In percent, so that a reader who has set bigger letters gets them. 100% is 16px. */
+  font-size: 112.5%;
+  font-weight: 440;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--ground);
+  -webkit-text-size-adjust: 100%;
+}
+.print { font-family: 'Anek', 'Anek Story', 'Baloo 2 Variable', 'Anek Wait', system-ui, sans-serif; }
+* { box-sizing: border-box; }
+html { overflow-x: clip; }
+body { margin: 0; overflow-x: clip; }
+h1, h2, h3, p, ol, ul, blockquote, dl, dd, figure { margin: 0; padding: 0; }
+ol { list-style: none; }
+h1, h2, h3 { font-weight: 800; font-stretch: 85%; line-height: 1.02; letter-spacing: -.012em; text-wrap: balance; }
+p { max-width: 34em; text-wrap: pretty; }
+h1, h2, h3, p, .button, .quiet { overflow-wrap: anywhere; }
+a { color: inherit; }
+b, strong, th { font-weight: 750; }
+:focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
+h1[tabindex='-1']:focus-visible { outline: none; }
+::selection { color: var(--navy); background: var(--lion); }
+
+/* Pages follow each other like trays in a box. The three boxes of the name stay where they are. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+::view-transition-group(*) { animation-duration: .45s; animation-timing-function: var(--tray, cubic-bezier(.6, 0, .2, 1.06)); }
+::view-transition-old(tray) { animation: tray-out .45s cubic-bezier(.6, 0, .2, 1.06) both; }
+::view-transition-new(tray) { animation: tray-in .45s cubic-bezier(.6, 0, .2, 1.06) both; }
+@keyframes tray-out { to { transform: translateX(-101%); } }
+@keyframes tray-in { from { transform: translateX(101%); } }

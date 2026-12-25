@@ -11,6 +11,7 @@ const PATHS = {
   mute: 'M4 9.500h3.500L12 6v12l-4.500-3.500H4zM16 9.500l5 5M21 9.500l-5 5',
   film: 'M4 6h16v12H4zM8 6v12M16 6v12M4 10h4M4 14h4M16 10h4M16 14h4',
   print: 'M7 9V4h10v5M7 16H4V9h16v7h-3M7 13h10v7H7z',
+  yes: 'M5 12.5l4.500 4.500L19 7.500',
   next: 'M5 12h13M12.500 6l6 6-6 6',
 } as const
 

@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
+import { PRINTED } from '../../shared/printed.ts'
 
 /** Counts the sounds that really start, and fails the test on any error in the page. */
 export async function open(page: Page, path: string): Promise<{ sounds(): Promise<number>; playing(): Promise<number> }> {
@@ -53,13 +54,23 @@ export async function touchMouth(page: Page): Promise<void> {
 
 /** No accessibility error, and nothing that runs off the side of the screen. */
 export async function pageIsFine(page: Page): Promise<void> {
+  // What is still sliding in is measured where it comes to rest.
+  await page.evaluate(() => Promise.allSettled(document.getAnimations()
+    .filter((a) => a.timeline instanceof DocumentTimeline && Number.isFinite(a.effect?.getComputedTiming().endTime))
+    .map((a) => a.finished)))
   const cut = await page.evaluate(() =>
     [...document.querySelectorAll('main *, header *, footer *')]
-      .filter((e) => !e.closest('.performer, .unseen, .wide-table, pre, svg') && e.getClientRects().length > 0)
+      .filter((e) => !e.closest('.performer, .unseen, .wide-table, pre, svg, [aria-hidden=true]') && e.getClientRects().length > 0)
+      // A row made to be swiped sideways may be wider than the screen.
+      .filter((e) => { for (let p = e.parentElement; p; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowX) && p !== document.body && p !== document.documentElement) return false; return true })
       .filter((e) => { const r = e.getBoundingClientRect(); return r.right > innerWidth + 1 || r.left < -1 })
       .map((e) => `${e.tagName}.${e.className} ${Math.round(e.getBoundingClientRect().right)}`),
   )
   expect(cut).toEqual([])
+  // The label typeface holds only the words it was cut for. Any other word would fall apart into two faces.
+  const known = new Set([...PRINTED.hi, ...PRINTED.ta].flatMap((t) => t.split(/[\s?!।,]+/)))
+  const printed = await page.evaluate(() => [...document.querySelectorAll('.print')].flatMap((e) => (e.textContent ?? '').match(/[\u0900-\u097f\u0b80-\u0bff\u200c\u200d]+/g) ?? []))
+  expect(printed.map((w) => w.replaceAll('।', '')).filter((w) => w && !known.has(w))).toEqual([])
   const { violations } = await new AxeBuilder({ page }).analyze()
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
 }

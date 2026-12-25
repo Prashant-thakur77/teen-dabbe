@@ -4,8 +4,8 @@ import type { Plugin } from 'vite'
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 
-/** Scripts, styles and the two alphabets of the home page. Other alphabets are kept once somebody has used them. */
-const NEEDED = /\.(?:js|css)$|baloo-2-(?:latin|devanagari)-wght/
+/** Scripts, styles and the letters of the home page. Other alphabets are kept once somebody has used them. */
+const NEEDED = /\.(?:js|css)$|anek-(?:latin|story-hi|story-ta)/
 
 /** Writes `sw.js` with the names of this build's files, so the home page and the drawing board open without the internet. */
 export function offline(): Plugin {
@@ -16,7 +16,7 @@ export function offline(): Plugin {
     applyToEnvironment: (e) => e.name === 'client',
     generateBundle(_, bundle) {
       const clips = Object.values((JSON.parse(read('../shared/home-clips.json')) as { files: Record<string, string> }).files)
-      const files = ['/', '/icon.svg', ...Object.keys(bundle).filter((f) => NEEDED.test(f)).map((f) => `/${f}`), ...clips]
+      const files = ['/', '/icon.svg', '/slide.js', ...Object.keys(bundle).filter((f) => NEEDED.test(f)).map((f) => `/${f}`), ...clips]
       const page = bundle['index.html']
       const version = createHash('sha256')
         .update(files.join())

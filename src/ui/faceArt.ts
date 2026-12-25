@@ -1,7 +1,7 @@
 import type { Face } from '../../shared/types.ts'
 
 /** The four faces as lines on a 100 by 100 square, for the page and for the film. */
-export const SKIN: Record<Face, string> = { angry: '#ff9c8a', sad: '#a9cdfb', laugh: '#ffd95e', whisper: '#eab4dc' }
+export const SKIN: Record<Face, string> = { angry: '#ff7a60', sad: '#7db0f2', laugh: '#ffd023', whisper: '#dc9fd8' }
 export const HEAD = 'M50 7c25-2 43 17 43 42 1 26-17 44-43 44C24 94 6 75 7 49 8 24 25 8 50 7z'
 
 type Line = { d: string; kind?: 'dot' | 'mouth' | 'tear' | 'mouth-dots' }
