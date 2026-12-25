@@ -33,3 +33,4 @@ worker-configuration.d.ts
 
 # Stand-in sounds. Real clips are mp3.
 public/sample/**/*.wav
+kit/*.test/

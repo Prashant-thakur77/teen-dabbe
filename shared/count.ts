@@ -16,7 +16,7 @@ export type Tally = { right: number; total: number }
 export const share = (t: Tally): number => (t.total === 0 ? 0 : t.right / t.total)
 
 /** The rule fixed before the listening test: 6 in 10 with the performed voice, and more than the plain one. */
-export function goOrNoGo(performed: Tally, plain: Tally): 'GO' | 'NO-GO' | 'NOT ENOUGH' {
+export function goOrNoGo(performed: Tally, plain: Tally, mark = 0.6): 'GO' | 'NO-GO' | 'NOT ENOUGH' {
   if (performed.total < 60 || plain.total < 60) return 'NOT ENOUGH'
-  return share(performed) >= 0.6 && share(performed) > share(plain) ? 'GO' : 'NO-GO'
+  return share(performed) >= mark && share(performed) > share(plain) ? 'GO' : 'NO-GO'
 }

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Listening test</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main id="ask">
+      <h1>What feeling do you hear?</h1>
+      <p>You hear short lines, one at a time. After each one, tap the feeling you heard. There are no trick questions, and nobody asks for your name.</p>
+      <h2>Do you understand the language of the lines?</h2>
+      <div class="row"><button data-understands="1">Yes, start</button><button data-understands="0" class="quiet">Not really</button></div>
+      <p id="trouble" role="alert"></p>
+    </main>
+    <main id="test" hidden>
+      <p id="count" aria-live="polite"></p>
+      <button id="play">Play the line</button>
+      <h1>What feeling do you hear?</h1>
+      <div class="row" id="feelings"></div>
+      <p id="note" role="status"></p>
+    </main>
+    <main id="end" hidden>
+      <h1>Thank you.</h1>
+      <p>That was all. Please do not tell the next person what you heard.</p>
+      <button id="again" class="quiet">Hand it to the next listener</button>
+    </main>
+    <script type="module" src="/page.js"></script>
+  </body>
+</html>

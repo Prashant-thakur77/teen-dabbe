@@ -1,0 +1,9 @@
+id,text,lang,feeling,voice
+a1,मेरा आम किसने खाया?,hi-IN,angry,ashok_hi_character
+a2,दरवाज़ा अभी बंद करो!,hi-IN,angry,kunal_hi_kids
+s1,मेरा आम खो गया।,hi-IN,sad,ashok_hi_character
+s2,आज कोई मेरे घर नहीं आया।,hi-IN,sad,kunal_hi_kids
+l1,मेरी टोपी में बिल्ली बैठी है!,hi-IN,laugh,ashok_hi_character
+l2,हाथी छोटी साइकिल चला रहा है!,hi-IN,laugh,kunal_hi_kids
+w1,"चुप रहो, सब सो रहे हैं।",hi-IN,whisper,ashok_hi_character
+w2,"धीरे चलो, कोई सुन लेगा।",hi-IN,whisper,kunal_hi_kids

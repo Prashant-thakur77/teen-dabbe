@@ -1,0 +1,83 @@
+const $ = (id) => document.getElementById(id)
+const PERSON = 'listener'
+const LISTEN_FIRST = 700
+const post = async (path, body) => {
+  const res = await fetch(path, { method: 'POST', body: JSON.stringify(body) })
+  if (!res.ok) throw new Error(String(res.status))
+  return res.status === 204 ? null : res.json()
+}
+const show = (id) => ['ask', 'test', 'end'].forEach((name) => ($(name).hidden = name !== id))
+// randomUUID needs a secure page, and a phone in the same room opens this one over plain http.
+const newPerson = () => [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, '0')).join('')
+
+let rounds = []
+let total = 0
+const player = new Audio()
+let heardMs = 0
+let began = 0
+
+async function start(understands) {
+  const person = localStorage.getItem(PERSON) ?? newPerson()
+  const seat = await post('/start', { person, understands })
+  if (!seat) return
+  localStorage.setItem(PERSON, person)
+  rounds = seat.rounds
+  total = seat.total
+  $('feelings').replaceChildren(
+    ...seat.feelings.map((f) => {
+      const b = document.createElement('button')
+      b.textContent = f
+      b.onclick = () => guess(f)
+      return b
+    }),
+  )
+  next()
+}
+
+function next() {
+  if (rounds.length === 0) return show('end')
+  show('test')
+  $('count').textContent = `Line ${total - rounds.length + 1} of ${total}`
+  $('play').textContent = 'Play the line'
+  heardMs = 0
+  lock(true)
+}
+
+const lock = (on) => $('feelings').querySelectorAll('button').forEach((b) => (b.disabled = on))
+
+$('play').onclick = async () => {
+  player.src = `/clip/${rounds[0]}`
+  try {
+    await player.play()
+    began = Date.now()
+    $('note').textContent = ''
+    $('play').textContent = 'Play it again'
+    setTimeout(() => lock(false), LISTEN_FIRST)
+  } catch {
+    $('note').textContent = 'The sound did not start. Turn the volume up and tap again.'
+  }
+}
+
+async function guess(heard) {
+  lock(true)
+  heardMs = Date.now() - began
+  player.pause()
+  try {
+    await post('/guess', { round: rounds[0], heard, heardMs })
+    rounds.shift()
+    next()
+  } catch {
+    $('note').textContent = 'That answer did not arrive. Tap it again.'
+    lock(false)
+  }
+}
+
+document.querySelectorAll('[data-understands]').forEach((b) => {
+  b.onclick = () => start(b.dataset.understands === '1').catch(() => ($('trouble').textContent = 'The test could not start. Is this phone in the same Wi-Fi?'))
+})
+$('again').onclick = () => {
+  localStorage.removeItem(PERSON)
+  show('ask')
+}
+// Goes on where this listener stopped, if this test knows them.
+if (localStorage.getItem(PERSON)) start().catch(() => {})
