@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { webLang } from '../../shared/languages.ts'
-import type { Face, HiddenBox, Lang } from '../../shared/types.ts'
+import type { Face, HiddenBox } from '../../shared/types.ts'
 import { loadClip } from '../sound.ts'
 import { Performer } from '../stage/Performer.tsx'
 import { fill, useText } from '../text/index.tsx'
@@ -14,14 +14,13 @@ type Props = {
   box: HiddenBox
   /** Whose face is hidden here. */
   whose: 'her' | 'his'
-  lang: Lang
   onGuess(face: Face): Promise<void>
   onNext(): void
   next: string
 }
 
 /** One hidden box: touch it, hear it, guess the face, then see it perform. */
-export function GuessBox({ box, whose, lang, onGuess, onNext, next }: Props) {
+export function GuessBox({ box, whose, onGuess, onNext, next }: Props) {
   const t = useText()
   const { playing, play } = usePlayer()
   const [open, setOpen] = useState(false)
@@ -71,7 +70,12 @@ export function GuessBox({ box, whose, lang, onGuess, onNext, next }: Props) {
           <>
             <h1 id="step">{fill(t.box, { n: box.n })}</h1>
             <p>{note}</p>
-            {box.truth?.line && <blockquote className="line"><p lang={webLang(lang)}>{box.truth.line}</p></blockquote>}
+            {box.caption && (
+              <blockquote className="line">
+                <p lang={webLang(box.caption.lang)}>{box.caption.line}</p>
+                {box.caption.translated && <p className="second">{t.translated}</p>}
+              </blockquote>
+            )}
           </>
         ) : guess && meant ? (
           <>

@@ -103,6 +103,22 @@ describe('what may go in', () => {
     expect((await make([own], { ownVoice: true })).status).toBe(201)
     expect((await make([own], { ownVoice: true, guardian: false })).status).toBe(403)
   })
+  it('puts words in his language under a real recording, and none when the guard doubts them', async () => {
+    const own = { n: 1, by: 'child', drawing, plays: 'own', lang: 'hi-IN', line: 'मेरा आम कहाँ गया', take: null, carried: null, own: { mime: 'audio/webm;codecs=opus', b64: 'QUJD' } }
+    const seen = async () => {
+      const { id, ownerKey } = await comic([own], { ownVoice: true })
+      const [his, hers] = await Promise.all([call('GET', `/api/comic/${id}`), call('GET', `/api/comic/${id}`, undefined, ownerKey)])
+      return [((await his!.json()) as View).boxes[0]!.caption, ((await hers!.json()) as View).boxes[0]!.caption]
+    }
+    fakeSarvam()
+    expect(await seen()).toEqual([{ line: 'என் மாம்பழம் எங்கே போனது?', lang: 'ta-IN', translated: true }, undefined])
+    fakeSarvam(({ path, json }) =>
+      path === '/v2/systemone' ? { body: { answers: Object.fromEntries(Object.keys(json!.questions as object).map((id) => [id, { type: 'noul', noul: 0.9 }])) } } : undefined,
+    )
+    expect(await seen()).toEqual([undefined, undefined])
+    fakeSarvam(() => ({ status: 500, body: {} }))
+    expect(await seen()).toEqual([undefined, undefined])
+  })
   it('keeps a silent box silent', async () => {
     fakeSarvam()
     const { id } = await comic([{ n: 1, by: 'child', drawing, plays: 'silent', lang: 'hi-IN' }])

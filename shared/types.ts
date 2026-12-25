@@ -56,6 +56,8 @@ export type Guard = {
 /** Her line in another language. Without a take, her own language plays. */
 export type Carried = { lang: Lang; line: string; guard: Guard; take: Take | null; sig: string }
 
+export type Caption = { line: string; lang: Lang; translated: boolean }
+
 export type Plays = 'performed' | 'own' | 'silent'
 
 export type StoredBox = {
@@ -65,8 +67,10 @@ export type StoredBox = {
   mouth?: Point
   plays: Plays
   lang: Lang
-  /** Caption for a box that plays her own recording. */
+  /** What is said in a box that plays her own recording. */
   line?: string
+  /** The same in the other reader's language. Written by the server, and only when the guard passed it. */
+  caption?: Caption
   take: Take | null
   carried: Carried | null
   own: Sound | null
@@ -82,6 +86,8 @@ export type HiddenBox = {
   label: 'none' | 'translated' | 'her-words' | 'own-voice' | 'plainer'
   clip: Sound | null
   original?: Sound
+  /** Under a real recording, which has no face to guess. */
+  caption?: Caption
   /** Only once the looker may know: her own boxes, or after the guess. */
   truth?: { meant: Face; line: string }
   guess?: { face: Face; right: boolean }

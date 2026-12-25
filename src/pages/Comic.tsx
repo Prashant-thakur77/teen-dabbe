@@ -86,7 +86,6 @@ function His({ id, view, reload }: { id: string; view: View; reload(): Promise<v
             key={at}
             box={hers[at]!}
             whose="her"
-            lang={view.childLang}
             onGuess={(f) => guess(hers[at]!.n, f)}
             next={t.next}
             onNext={() => setAt(at + 1 < hers.length ? at + 1 : 'score')}
@@ -212,7 +211,7 @@ function Hers({ id, ownerKey, view, reload }: { id: string; ownerKey: string; vi
       <main className="whole">
         <h1>{four ? 'Box four is here.' : guessed.length === 0 ? 'Waiting for his first guess.' : guessed.length < asked.length ? 'He is guessing now.' : 'He guessed them all.'}</h1>
         {four && !skipped && !finished ? (
-          <GuessBox key="four" box={four} whose="his" lang={view.elderLang} next="See all four" onNext={() => setSkipped(true)} onGuess={async (f) => { await api.guessComic(id, 4, f, ownerKey); await reload() }} />
+          <GuessBox key="four" box={four} whose="his" next="See all four" onNext={() => setSkipped(true)} onGuess={async (f) => { await api.guessComic(id, 4, f, ownerKey); await reload() }} />
         ) : (
           !four && <p className="big">{guessed.length === asked.length && asked.length > 0 ? 'Now he can draw the last box.' : 'Leave this page open. It looks again by itself.'}</p>
         )}

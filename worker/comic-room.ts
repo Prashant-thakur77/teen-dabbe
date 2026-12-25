@@ -50,6 +50,10 @@ export class ComicRoom extends DurableObject<Env> {
     }
   }
 
+  async childLang(): Promise<Lang> {
+    return (await this.ctx.storage.get<Comic>('comic'))!.childLang
+  }
+
   /** Boxes 1 to 3 are for him to guess, box 4 for her. The first guess stands. */
   async guess(n: number, face: Face, key: string | null) {
     const owner = await this.isOwner(key)
@@ -126,6 +130,7 @@ function show(box: StoredBox, ownerLooks: boolean, guess?: Guess): HiddenBox {
     plays: box.plays,
     label,
     clip,
+    ...(box.caption && !mineToKnow ? { caption: box.caption } : {}),
     ...(translated && box.take ? { original: box.take.clip } : {}),
     ...(open && box.take ? { truth: { meant: box.take.face, line: (translated ?? box.take).line } } : {}),
     ...(guess ? { guess } : {}),

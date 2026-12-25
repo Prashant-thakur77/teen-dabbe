@@ -3,7 +3,7 @@ import { LISTENING, readControls, readPanel, whatPeopleHeard, type MissRow } fro
 import { PAGE_HEADERS } from '../shared/headers.ts'
 import { cleanLine } from '../shared/line.ts'
 import { WRITTEN_BYTES, writtenName } from '../shared/sheet.ts'
-import { isFace, isLang, isVoice, LIMITS, type Carried, type Face, type Lang, type VoiceId } from '../shared/types.ts'
+import { isFace, isLang, isVoice, LIMITS, type Carried, type Face, type Lang, type StoredBox, type VoiceId } from '../shared/types.ts'
 import { checkBox, checkSound } from './box.ts'
 import { randomId, toBase64 } from './bytes.ts'
 import { dubhashiCarries } from './dubhashi.ts'
@@ -30,6 +30,7 @@ const app = new Hono<{ Bindings: Env }>()
 
 const DAY = 86_400_000
 const ROUND_LIVES = 30 * 60_000
+const CAPTION_WAITS = 12_000
 const PNG = [0x89, 0x50, 0x4e, 0x47]
 
 // ---------- shared by all routes ----------
@@ -84,7 +85,9 @@ const room = (env: Env, id: string) => env.COMICS.get(env.COMICS.idFromName(id))
 async function gate(c: C, action: Action): Promise<'ok' | 'you' | 'everyone'> {
   const today = new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10)
   const judge = !!c.env.JUDGE_CODE && c.req.header('x-judge-code') === c.env.JUDGE_CODE
-  return c.env.GATE.get(c.env.GATE.idFromName(today)).use(c.req.header('cf-connecting-ip') ?? 'local', action, judge ? 5 : 1)
+  // Stand-in answers cost nothing, and every browser test comes from one address.
+  const more = c.env.STANDIN === '1' ? 100 : judge ? 5 : 1
+  return c.env.GATE.get(c.env.GATE.idFromName(today)).use(c.req.header('cf-connecting-ip') ?? 'local', action, more)
 }
 
 async function allow(c: C, action: Action): Promise<void> {
@@ -203,16 +206,35 @@ app.post('/api/comic', async (c) => {
     b.boxes.map((raw, i) => checkBox(secretOf(c.env), raw, (i + 1) as 1 | 2 | 3, 'child', b.ownVoice === true)),
   )
   await allow(c, 'link')
+  const readable = await captioned(c, boxes, b.elderLang)
   const id = randomId()
   const ownerKey = randomId()
   const expires = Date.now() + Number(b.days) * DAY
   await room(c.env, id).create(
     { childLang: b.childLang, elderLang: b.elderLang, shareCounts: b.shareCounts === true, expires, made: Date.now() },
     ownerKey,
-    boxes,
+    readable,
   )
   return c.json({ id, ownerKey, expires }, 201)
 })
+
+/** Words under a real recording, in the other reader's language. In doubt, or after 12 seconds, there are none. */
+async function captioned(c: C, boxes: StoredBox[], to: Lang): Promise<StoredBox[]> {
+  return Promise.all(
+    boxes.map(async (box) => {
+      if (box.plays !== 'own' || !box.line) return box
+      if (box.lang === to) return { ...box, caption: { line: box.line, lang: to, translated: false } }
+      try {
+        if ((await gate(c, 'perform')) !== 'ok') return box
+        const late = new Promise<never>((_, no) => setTimeout(no, CAPTION_WAITS))
+        const { line, guard } = await Promise.race([dubhashiCarries(transportOf(c.env), box.line, box.lang, to, 'dost'), late])
+        return guard.passed ? { ...box, caption: { line, lang: to, translated: true } } : box
+      } catch {
+        return box
+      }
+    }),
+  )
+}
 
 async function openRoom(c: C) {
   const id = c.req.param('id') ?? ''
@@ -248,7 +270,8 @@ app.post('/api/comic/:id/four', async (c) => {
   const b = await body<{ box: unknown; ownVoice: boolean }>(c)
   const box = await checkBox(secretOf(c.env), b.box, 4, 'elder', b.ownVoice === true)
   await allow(c, 'link')
-  if (!(await r.four(box))) throw new Say('bad_input', 'She has already guessed your box.')
+  const [readable] = await captioned(c, [box], await r.childLang())
+  if (!(await r.four(readable!))) throw new Say('bad_input', 'She has already guessed your box.')
   return c.body(null, 204)
 })
 
