@@ -1,12 +1,11 @@
 import { useEffect } from 'react'
 import { FACES, type Face } from '../../shared/types.ts'
+import { en } from '../text/en.ts'
+import { useText } from '../text/index.tsx'
 
-export const FACE_WORDS: Record<Face, { en: string; hi: string; picked: string; heard: string }> = {
-  angry: { en: 'Angry', hi: 'गुस्सा', picked: 'angry', heard: 'angry' },
-  sad: { en: 'Sad', hi: 'उदास', picked: 'sad', heard: 'sad' },
-  laugh: { en: 'Laughing', hi: 'हँसी', picked: 'laughing', heard: 'laughing' },
-  whisper: { en: 'Whispering', hi: 'चुपके से', picked: 'whispering', heard: 'whispering' },
-}
+/** On the English pages each face also carries its Hindi word. */
+const HINDI: Record<Face, string> = { angry: 'गुस्सा', sad: 'उदास', laugh: 'हँसी', whisper: 'चुपके से' }
+export const faceWord = (face: Face): string => en.faces[face].toLowerCase()
 
 const SKIN: Record<Face, string> = { angry: '#ff9c8a', sad: '#a9cdfb', laugh: '#ffd95e', whisper: '#eab4dc' }
 
@@ -71,6 +70,7 @@ type Props = {
 
 /** The four faces. Keys 1 to 4 pick them too. */
 export function FacePicker({ onPick, locked = false, chosen = null, meant = null, only = FACES, keys = true, label }: Props) {
+  const t = useText()
   useEffect(() => {
     if (locked || !keys) return
     const press = (e: KeyboardEvent) => {
@@ -94,8 +94,8 @@ export function FacePicker({ onPick, locked = false, chosen = null, meant = null
           onClick={() => onPick(face)}
         >
           <FaceIcon face={face} />
-          <span>{FACE_WORDS[face].en}</span>
-          <span lang="hi" className="second">{FACE_WORDS[face].hi}</span>
+          <span>{t.faces[face]}</span>
+          {t === en && <span lang="hi" className="second">{HINDI[face]}</span>}
         </button>
       ))}
     </div>

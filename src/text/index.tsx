@@ -1,0 +1,66 @@
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import type { Lang } from '../../shared/types.ts'
+import type { ApiFail } from '../api.ts'
+import { webLang } from '../../shared/languages.ts'
+import { en, type Text } from './en.ts'
+
+type Pack = { text: Text; font?: string }
+
+/** Words and letters for one language, fetched only when a page needs them. */
+const PACKS: Record<Lang, () => Promise<Pack>> = {
+  'en-IN': async () => ({ text: en }),
+  'hi-IN': async () => ({ text: (await import('./hi.ts')).hi }),
+  'mr-IN': async () => ({ text: (await import('./mr.ts')).mr }),
+  'ta-IN': async () => (await import('@fontsource-variable/baloo-thambi-2'), { text: (await import('./ta.ts')).ta, font: 'Baloo Thambi 2 Variable' }),
+  'bn-IN': async () => (await import('@fontsource-variable/baloo-da-2'), { text: (await import('./bn.ts')).bn, font: 'Baloo Da 2 Variable' }),
+  'te-IN': async () => (await import('@fontsource-variable/baloo-tammudu-2'), { text: (await import('./te.ts')).te, font: 'Baloo Tammudu 2 Variable' }),
+  'kn-IN': async () => (await import('@fontsource-variable/baloo-tamma-2'), { text: (await import('./kn.ts')).kn, font: 'Baloo Tamma 2 Variable' }),
+  'ml-IN': async () => (await import('@fontsource-variable/baloo-chettan-2'), { text: (await import('./ml.ts')).ml, font: 'Baloo Chettan 2 Variable' }),
+  'gu-IN': async () => (await import('@fontsource-variable/baloo-bhai-2'), { text: (await import('./gu.ts')).gu, font: 'Baloo Bhai 2 Variable' }),
+  'pa-IN': async () => (await import('@fontsource-variable/baloo-paaji-2'), { text: (await import('./pa.ts')).pa, font: 'Baloo Paaji 2 Variable' }),
+  'od-IN': async () => (await import('@fontsource-variable/baloo-bhaina-2'), { text: (await import('./od.ts')).od, font: 'Baloo Bhaina 2 Variable' }),
+}
+
+const Words = createContext<Text>(en)
+export const useText = (): Text => useContext(Words)
+
+/** Puts numbers and names into a line. */
+export const fill = (line: string, parts: Record<string, string | number>): string =>
+  line.replace(/\{(\w+)\}/g, (all, key: string) => String(parts[key] ?? all))
+
+/** English pages show the server's own sentence. Others get the nearest line in their language. */
+export function sayFail(e: Pick<ApiFail, 'code' | 'message'>, t: Text): string {
+  if (t === en) return e.message
+  switch (e.code) {
+    case 'offline': return t.offline
+    case 'limit_you':
+    case 'limit_all': return t.limit
+    case 'voice_busy':
+    case 'voice_off': return t.busy
+    case 'not_for_children': return t.unfit
+    case 'gone': return t.ended
+    case 'not_found': return t.missing
+    default: return t.broke
+  }
+}
+
+/** Everything inside speaks this language. Until it has loaded, nothing is shown in a wrong one. */
+export function InLanguage({ lang, children }: { lang: Lang; children: ReactNode }) {
+  const [pack, setPack] = useState<Pack | null>(lang === 'en-IN' ? { text: en } : null)
+  useEffect(() => {
+    let gone = false
+    PACKS[lang]()
+      .catch((): Pack => ({ text: en }))
+      .then((p) => {
+        if (gone) return
+        setPack(p)
+        document.documentElement.lang = p.text === en ? 'en' : webLang(lang)
+        document.documentElement.style.setProperty('--letters', p.font ? `'${p.font}'` : "'Baloo 2 Variable'")
+      })
+    return () => {
+      gone = true
+    }
+  }, [lang])
+  if (!pack) return null
+  return <Words.Provider value={pack.text}>{children}</Words.Provider>
+}

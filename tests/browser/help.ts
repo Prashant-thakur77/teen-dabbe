@@ -52,3 +52,16 @@ export async function noAxeErrors(page: Page): Promise<void> {
   const { violations } = await new AxeBuilder({ page }).analyze()
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
 }
+
+/** One finished box on her side, from bare paper to the end of its performance. */
+export async function makeBox(page: Page, line: string, face: string): Promise<void> {
+  await drawMan(page)
+  await page.getByRole('button', { name: 'Done drawing' }).click()
+  await touchMouth(page)
+  await page.getByRole('button', { name: 'This one' }).click()
+  await page.getByRole('button', { name: 'Type it' }).click()
+  await page.getByLabel('The words').fill(line)
+  await page.getByRole('button', { name: 'These words' }).click()
+  await page.getByRole('button', { name: new RegExp(face) }).click()
+  await expect(page.getByRole('heading', { name: 'Raja said it.' })).toBeVisible()
+}

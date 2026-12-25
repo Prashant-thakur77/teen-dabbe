@@ -1,7 +1,7 @@
-import { CAST } from '../../shared/cast.ts'
 import { VOICES, type VoiceId } from '../../shared/types.ts'
 import { clip, hasClip } from '../clips.ts'
 import type { Loaded } from '../sound.ts'
+import { useText } from '../text/index.tsx'
 import { Icon } from '../ui/icons.tsx'
 import type { Box } from './draft.ts'
 
@@ -10,22 +10,23 @@ export const CAST_NAMES: Record<VoiceId, string> = { raja: 'Raja', billi: 'Billi
 type Props = { box: Box; onVoice(v: VoiceId): void; play(s: Promise<Loaded>): Promise<boolean>; onBack(): void; onSilent(): void; onDone(): void }
 
 export function TouchStep({ box, onVoice, play, onBack, onSilent, onDone }: Props) {
+  const t = useText()
   if (!box.mouth) {
     return (
       <>
-        <h1 id="step">Who is talking? Touch them.</h1>
-        <p className="big">The one you touch will come alive.</p>
+        <h1 id="step">{t.who}</h1>
+        <p className="big">{t.comeAlive}</p>
         <div className="row">
-          <button type="button" className="quiet" onClick={onSilent}>Nobody talks here</button>
-          <button type="button" className="quiet" onClick={onBack}>Draw more</button>
+          <button type="button" className="quiet" onClick={onSilent}>{t.nobody}</button>
+          <button type="button" className="quiet" onClick={onBack}>{t.drawMore}</button>
         </div>
       </>
     )
   }
   return (
     <>
-      <h1 id="step">What voice?</h1>
-      <div className="voices" role="group" aria-label="Voice">
+      <h1 id="step">{t.voice}</h1>
+      <div className="voices" role="group" aria-label={t.voice}>
         {VOICES.map((v) => (
           <button
             key={v}
@@ -38,12 +39,12 @@ export function TouchStep({ box, onVoice, play, onBack, onSilent, onDone }: Prop
             }}
           >
             <b>{CAST_NAMES[v]}</b>
-            <span>{CAST[v].label}</span>
+            <span>{t.voices[v]}</span>
           </button>
         ))}
       </div>
-      <button type="button" className="button" onClick={onDone}>This one <Icon name="next" /></button>
-      <p className="hint">Touched the wrong one? Touch the drawing again.</p>
+      <button type="button" className="button" onClick={onDone}>{t.thisOne} <Icon name="next" /></button>
+      <p className="hint">{t.wrongOne}</p>
     </>
   )
 }

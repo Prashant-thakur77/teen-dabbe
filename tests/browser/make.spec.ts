@@ -1,21 +1,13 @@
 import { expect, test } from '@playwright/test'
-import { drawMan, noAxeErrors, open, touchMouth } from './help.ts'
+import { drawMan, makeBox, noAxeErrors, open, touchMouth } from './help.ts'
 
 test('draw, touch, type, pick a face, hear it, and make a comic', async ({ page }) => {
   const { sounds } = await open(page, '/make')
   await noAxeErrors(page)
   const story = [['राजा आ गया', 'Angry'], ['आम यहाँ है', 'Whispering'], ['सब लोग बाहर हैं', 'Laughing']] as const
   for (const [line, face] of story) {
-    await drawMan(page)
-    await page.getByRole('button', { name: 'Done drawing' }).click()
-    await touchMouth(page)
-    await page.getByRole('button', { name: 'This one' }).click()
-    await page.getByRole('button', { name: 'Type it' }).click()
-    await page.getByLabel('Her words').fill(line)
-    await page.getByRole('button', { name: 'These words' }).click()
     const before = await sounds()
-    await page.getByRole('button', { name: new RegExp(face) }).click()
-    await expect(page.getByRole('heading', { name: 'Raja said it.' })).toBeVisible()
+    await makeBox(page, line, face)
     await expect.poll(sounds).toBeGreaterThan(before)
     await noAxeErrors(page)
     await page.getByRole('button', { name: /Next box|See the comic/ }).click()

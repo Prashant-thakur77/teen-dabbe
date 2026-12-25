@@ -4,7 +4,7 @@ import { FACES, type Face } from '../../shared/types.ts'
 import { clip, hasClip } from '../clips.ts'
 import { Performer } from '../stage/Performer.tsx'
 import { MOUTHS, STROKES, type Figure } from '../stage/samples.ts'
-import { FACE_WORDS, FacePicker } from '../ui/faces.tsx'
+import { FacePicker, faceWord } from '../ui/faces.tsx'
 import { Brand, Foot } from '../ui/Foot.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { usePlayer } from '../usePlayer.ts'
@@ -79,7 +79,7 @@ function GuessFirst() {
   return (
     <section className="show" aria-labelledby="hero">
       <div className="show-head">
-        <h1 id="hero">She cannot write yet. Today her drawing read her story aloud.</h1>
+        <h1 id="hero">Mithi is five and cannot write yet. Her drawing tells her story out loud.</h1>
       </div>
 
       <div className="show-paper">
@@ -88,7 +88,7 @@ function GuessFirst() {
           <Performer key={box.id} drawing={drawingOf(box.figure)} mouth={MOUTHS[box.figure]} face={step === 'guess' || step === 'ready' ? null : box.face} playing={playing} drawIn />
           {step === 'ready' && (
             <span className="tap-him">
-              Tap {box.figure === 'cat' ? 'her' : 'him'} <span lang="hi">छुओ</span>
+              Tap {NAME[box.figure]} <span lang="hi">छुओ</span>
             </span>
           )}
         </button>
@@ -99,10 +99,11 @@ function GuessFirst() {
           <>
             <p className="big">
               {at === 0
-                ? 'Mithi is five. She draws three boxes, says what happens in each, and picks a face. Then the drawing says it, with that feeling.'
-                : box.figure === 'cat' ? 'Box two. The cat knows something.' : 'Box three. The king again.'}
+                ? 'She drew three boxes, said what happens in each, and picked a feeling. Tap the king and listen. Is he angry, sad, laughing or whispering?'
+                : box.figure === 'cat' ? 'Box two. The cat knows something. How does she say it?' : 'Box three. The king again. How does he say it this time?'}
             </p>
-            <p>{at === 0 ? 'Listen to the king. Can you tell which face she picked?' : 'Which face did she pick this time?'}</p>
+            <FacePicker label="The four feelings" locked onPick={pick} />
+            {at === 0 && <a className="quiet" href="/make">Make one with your child</a>}
           </>
         )}
         {step === 'guess' && (
@@ -110,12 +111,13 @@ function GuessFirst() {
             <h2>Which face did she pick?</h2>
             <FacePicker label="Which face did she pick?" locked={!open} onPick={pick} />
             <button type="button" className="quiet" onClick={() => void listen()}><Icon name="again" /> Hear it again</button>
+            {at === 0 && !quiet && <p className="hint">Mithi picked the feeling. An AI voice from Sarvam says the line.</p>}
             {quiet ? <p className="hint">This clip did not load. Take a guess, or go on.</p> : heardOnce && at === 0 && <p className="hint">Heard nothing? Turn the sound up.</p>}
           </>
         )}
         {step === 'answer' && (
           <>
-            <h2>{guess === box.face ? `Yes. She picked ${FACE_WORDS[box.face].picked}.` : `She picked ${FACE_WORDS[box.face].picked}. You heard ${FACE_WORDS[guess!].heard}.`}</h2>
+            <h2>{guess === box.face ? `Yes. She picked ${faceWord(box.face)}.` : `She picked ${faceWord(box.face)}. You heard ${faceWord(guess!)}.`}</h2>
             <blockquote className="line">
               <p lang="hi">{box.line}</p>
               <p className="second">{box.english}</p>
@@ -129,7 +131,7 @@ function GuessFirst() {
         {step === 'end' && (
           <>
             <h2>You heard {right} of 3.</h2>
-            <p className="big">She never told anyone the feeling. You heard it in the voice.</p>
+            <p className="big">Nobody told you the feeling. You heard it in the voice. Now her grandfather draws box four, and she has to guess his.</p>
             <div className="row">
               <a className="button" href="/make">Make yours <Icon name="next" /></a>
               <button type="button" className="quiet" onClick={() => { setAt(0); setGuesses([]); setStep('ready'); setOpen(false) }}><Icon name="again" /> Guess again</button>
@@ -138,7 +140,7 @@ function GuessFirst() {
         )}
       </div>
 
-      <ol className="tiles" aria-label="Her three boxes, and one for Grandfather">
+      <ol className="tiles" aria-label="Her three boxes, and one for her grandfather">
         {BOXES.map((b, i) => (
           <li key={b.id} className={i === at && step !== 'end' ? 'on' : i < at || step === 'end' ? 'done' : ''}>
             <span className="tile">
@@ -146,7 +148,7 @@ function GuessFirst() {
             </span>
           </li>
         ))}
-        <li className="his"><span className="tile"><b>4</b></span><span>Grandfather draws this one</span></li>
+        <li className="his"><span className="tile"><b>4</b></span><span>Her grandfather draws the ending</span></li>
       </ol>
     </section>
   )

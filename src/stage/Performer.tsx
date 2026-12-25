@@ -25,6 +25,7 @@ type Props = {
 export function Performer({ drawing: whole, mouth, face, playing, waiting = false, tiny = false, drawIn = false }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const [scene, setScene] = useState<Scene | null>(null)
+  const drawnOnce = useRef(false)
   const size = useMemo(() => tiny ? 160 : Math.min(1100, Math.round(560 * Math.min(2, devicePixelRatio || 1))), [tiny])
   const drawing = useMemo(() => (tiny ? { ...whole, strokes: whole.strokes.map((s) => ({ ...s, w: s.w * 1.5 + 14 })) } : whole), [whole, tiny])
   const members = useMemo(
@@ -41,8 +42,10 @@ export function Performer({ drawing: whole, mouth, face, playing, waiting = fals
       if (gone) return
       setScene(next)
       if (count < drawing.strokes.length) timer = setTimeout(() => void show(count + 1), 900 / drawing.strokes.length)
+      else drawnOnce.current = true
     }
-    void show(drawIn && !lessMotion() ? 1 : drawing.strokes.length)
+    // Only on first sight. Fresh data for the same box must not draw it all over again.
+    void show(drawIn && !drawnOnce.current && !lessMotion() ? 1 : drawing.strokes.length)
     return () => {
       gone = true
       clearTimeout(timer)

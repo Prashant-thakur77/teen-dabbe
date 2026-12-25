@@ -7,7 +7,7 @@
   --red: #d9301f;
   --line: 3px;
   --cut: 26px 20px 30px 18px / 20px 28px 18px 26px;
-  font-family: 'Baloo 2 Variable', system-ui, sans-serif;
+  font-family: var(--letters, 'Baloo 2 Variable'), 'Baloo 2 Variable', system-ui, sans-serif;
   font-size: 18px;
   line-height: 1.45;
   color: var(--ink);
@@ -30,6 +30,8 @@ main { flex: 1; }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 0 8px; }
 .brand { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; font-weight: 800; font-size: 1.3rem; text-decoration: none; }
 .brand svg { width: 74px; }
+.brand small { display: block; font-size: .82rem; font-weight: 600; line-height: 1; color: var(--soft); }
+.brand > span { line-height: 1.05; }
 .brand path { fill: var(--paper); stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .brand .b1 { fill: #f58a07; stroke-width: 2; }
 .brand .b2, .brand .b3 { fill: none; stroke-width: 3.4; }
@@ -54,6 +56,7 @@ button.paper { cursor: pointer; }
 .quiet:hover:not(:disabled), .quiet[aria-pressed='true'] { background: var(--paper); }
 .button:active, .quiet:active, .face:active { transform: translateY(2px); }
 button:disabled { opacity: .45; cursor: default; }
+.face:disabled { opacity: 1; }
 .icon { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .icon-play, .icon-stop { fill: currentColor; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
@@ -107,6 +110,46 @@ button.tile { cursor: pointer; }
 .same { display: grid; grid-template-columns: 1fr minmax(280px, 420px); gap: clamp(36px, 7vw, 96px); align-items: center; padding: 72px 0 96px; border-top: var(--line) solid var(--ink); }
 .same-words { display: grid; gap: 20px; justify-items: start; }
 
+/* Grandfather's page */
+html:has(.elder) { font-size: 21px; }
+.elder .face .second, .elder .hint { font-size: 1rem; }
+.elder h1 { line-height: 1.32; }
+.elder .tiles { justify-content: center; }
+.bench-paper:has(.tap-him) { padding-bottom: 22px; }
+.plain.hello { justify-items: center; text-align: center; gap: 36px; padding: 10vh 0; }
+.hello .button { font-size: 1.4rem; min-height: 72px; padding-inline: 40px; }
+
+/* For the grown-up */
+.gate, .grown > section, .grown form, .ready > div { display: grid; gap: 18px; justify-items: start; }
+.gate { width: 100%; padding-top: 32px; border-top: var(--line) solid var(--ink); }
+.gate h2, .grown h2 { font-size: 1.7rem; }
+.hold { position: relative; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.hold::before { content: ''; position: absolute; inset: 0; background: var(--red); transform: scaleX(0); transform-origin: left; z-index: 0; mix-blend-mode: lighten; }
+.hold.holding::before { transform: scaleX(1); transition: transform 1.2s linear; }
+.grown { display: grid; gap: 44px; width: 100%; padding-top: 32px; border-top: var(--line) solid var(--ink); }
+.checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 22px; width: 100%; }
+.checks li { display: grid; gap: 12px; align-content: start; padding: 18px 20px; background: var(--paper); border-radius: var(--cut); }
+.checks .quiet { min-height: 46px; padding: 4px 14px; font-size: 1rem; }
+.checks .quiet:hover { background: var(--mango); }
+dl { display: grid; gap: 0; margin: 0; }
+dt { font-size: .95rem; color: var(--soft); }
+dd { margin: 0 0 8px; font-weight: 600; overflow-wrap: anywhere; }
+mark { color: inherit; background: none; text-decoration: underline wavy var(--red) 3px; text-underline-offset: 5px; }
+select { min-height: 54px; padding: 6px 14px; font: inherit; font-weight: 600; color: var(--ink); background: var(--paper); border: var(--line) solid var(--ink); border-radius: 16px; }
+.field .hint { font-weight: 400; }
+.days { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; margin: 0; padding: 0; border: 0; font-weight: 600; }
+.days legend { padding: 0; margin-bottom: 4px; }
+.days label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.tick { display: flex; align-items: flex-start; gap: 12px; max-width: 36em; cursor: pointer; }
+input[type='checkbox'], input[type='radio'] { flex: none; width: 26px; height: 26px; margin: 0; accent-color: var(--ink); }
+.across { display: grid; gap: 6px; }
+.alert { padding: 10px 16px; font-weight: 600; background: var(--paper); border-left: 8px solid var(--red); border-radius: 8px; }
+.grown > .ready { display: grid; grid-template-columns: 1fr minmax(180px, 260px); gap: 40px; align-items: center; }
+.qr { width: 100%; background: var(--paper); border: var(--line) solid var(--ink); border-radius: 18px; shape-rendering: crispEdges; }
+.strip figure { margin: 0; display: grid; gap: 12px; align-content: start; }
+.strip.four { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.danger { background: var(--red); }
+
 /* Making a comic */
 .speaks { display: flex; align-items: center; gap: 10px; font-weight: 600; }
 .speaks select { min-height: 48px; padding: 4px 12px; font: inherit; font-weight: 700; color: var(--ink); background: var(--paper); border: var(--line) solid var(--ink); border-radius: 14px; }
@@ -128,6 +171,7 @@ button.tile { cursor: pointer; }
 .mic { display: grid; place-items: center; width: 112px; height: 112px; margin: 6px 14px 6px 6px; color: var(--paper); background: var(--red); border: var(--line) solid var(--ink); border-radius: 50%; cursor: pointer; }
 .mic .icon { width: 52px; height: 52px; }
 .mic.on { margin: 34px; }
+.bench .tap-him { font-size: 1.15rem; }
 .field { display: grid; gap: 4px; width: min(100%, 460px); font-weight: 600; }
 .field input, .field textarea { width: 100%; min-height: 54px; padding: 10px 16px; font: inherit; font-size: 1.3rem; color: var(--ink); background: var(--paper); border: var(--line) solid var(--ink); border-radius: 16px; resize: vertical; }
 .whole { padding: 6px 0 72px; gap: 28px; }
@@ -157,7 +201,13 @@ button.tile { cursor: pointer; }
   .tiles.small { padding-bottom: 14px; }
   .strip { grid-template-columns: 1fr; max-width: 420px; margin-inline: auto; gap: 26px; }
 }
+@media (max-width: 700px) {
+  .grown > .ready { grid-template-columns: 1fr; }
+  .qr { max-width: 240px; }
+  .strip.four { grid-template-columns: repeat(2, 1fr); gap: 16px; max-width: none; }
+}
 @media (max-width: 480px) {
+  html:has(.elder) { font-size: 20px; }
   :root { font-size: 17px; }
   .top, main, .foot { width: calc(100% - 32px); }
   .crayon { width: 40px; height: 40px; }

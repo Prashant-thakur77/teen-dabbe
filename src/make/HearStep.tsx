@@ -3,8 +3,9 @@ import { webLang } from '../../shared/languages.ts'
 import type { Lang, Take, VoiceId } from '../../shared/types.ts'
 import { api, ApiFail } from '../api.ts'
 import { loadClip } from '../sound.ts'
+import type { Text } from '../text/en.ts'
+import { fill, sayFail, useText } from '../text/index.tsx'
 import { Curtain } from '../ui/Curtain.tsx'
-import { FACE_WORDS } from '../ui/faces.tsx'
 import { Icon } from '../ui/icons.tsx'
 import type { usePlayer } from '../usePlayer.ts'
 import type { Box } from './draft.ts'
@@ -14,7 +15,8 @@ const MOST_TRIES = 3
 
 type Props = {
   box: Box
-  n: number
+  /** What the last button says. */
+  next: string
   lang: Lang
   player: ReturnType<typeof usePlayer>
   onWaiting(w: boolean): void
@@ -22,7 +24,8 @@ type Props = {
   onNext(): void
 }
 
-export function HearStep({ box, n, lang, player, onWaiting, onChange, onNext }: Props) {
+export function HearStep({ box, next, lang, player, onWaiting, onChange, onNext }: Props) {
+  const t = useText()
   const [busy, setBusy] = useState(false)
   const [slow, setSlow] = useState<0 | 1 | 2>(0)
   const [fail, setFail] = useState<ApiFail | null>(null)
@@ -53,11 +56,11 @@ export function HearStep({ box, n, lang, player, onWaiting, onChange, onNext }: 
       if (mine.signal.aborted) return
       onWaiting(false)
       setBusy(false)
-      setFail(e instanceof ApiFail ? e : new ApiFail('server', 'That sound could not be played. Try again?', true))
+      setFail(e instanceof ApiFail ? e : new ApiFail('server', t.broke, true))
     } finally {
       clocks.forEach(clearTimeout)
     }
-  }, [box.face, box.line, box.take, box.voice, lang, onChange, onWaiting, play])
+  }, [box.face, box.line, box.take, box.voice, lang, onChange, onWaiting, play, t])
 
   // The first performance starts by itself. Leaving this box cancels it.
   const first = useRef(perform)
@@ -76,20 +79,20 @@ export function HearStep({ box, n, lang, player, onWaiting, onChange, onNext }: 
   if (busy) {
     return (
       <div role="status">
-        <h1 id="step">{name} is getting ready.</h1>
-        {slow > 0 && <p className="big">Still getting ready. Feelings take a while.</p>}
-        {slow === 2 && <button type="button" className="quiet" onClick={() => void perform(box.tries, 'plain')}>Use the plainer voice now</button>}
+        <h1 id="step">{fill(t.ready, { name })}</h1>
+        {slow > 0 && <p className="big">{t.slow}</p>}
+        {slow === 2 && <button type="button" className="quiet" onClick={() => void perform(box.tries, 'plain')}>{t.plainer}</button>}
       </div>
     )
   }
   if (fail) {
     return (
       <>
-        <h1 id="step">{fail.message}</h1>
+        <h1 id="step">{sayFail(fail, t)}</h1>
         <div className="row">
-          {fail.retry && <button type="button" className="button" onClick={() => void perform(box.tries)}><Icon name="again" /> Try again</button>}
-          {box.own && <button type="button" className="quiet" onClick={() => { setFail(null); onChange({ plays: 'own' }) }}>Use the recording</button>}
-          <button type="button" className="quiet" onClick={() => onChange({ step: 'say' })}>Change the words</button>
+          {fail.retry && <button type="button" className="button" onClick={() => void perform(box.tries)}><Icon name="again" /> {t.tryAgain}</button>}
+          {box.own && <button type="button" className="quiet" onClick={() => { setFail(null); onChange({ plays: 'own' }) }}>{t.useTape}</button>}
+          <button type="button" className="quiet" onClick={() => onChange({ step: 'say' })}>{t.fix}</button>
         </div>
       </>
     )
@@ -97,11 +100,11 @@ export function HearStep({ box, n, lang, player, onWaiting, onChange, onNext }: 
   if (box.plays === 'own') {
     return (
       <>
-        <h1 id="step">This box plays the recording.</h1>
+        <h1 id="step">{t.tapeBox}</h1>
         <div className="row">
-          <button type="button" className="button" onClick={onNext}>{n === 2 ? 'See the comic' : 'Next box'} <Icon name="next" /></button>
-          <button type="button" className="quiet" onClick={again}><Icon name="play" /> Hear it</button>
-          <button type="button" className="quiet" onClick={() => onChange({ step: 'say' })}>Change the words</button>
+          <button type="button" className="button" onClick={onNext}>{next} <Icon name="next" /></button>
+          <button type="button" className="quiet" onClick={again}><Icon name="play" /> {t.again}</button>
+          <button type="button" className="quiet" onClick={() => onChange({ step: 'say' })}>{t.fix}</button>
         </div>
       </>
     )
@@ -110,27 +113,27 @@ export function HearStep({ box, n, lang, player, onWaiting, onChange, onNext }: 
   const { check } = box.take
   return (
     <>
-      <h1 id="step">{name} said it.</h1>
+      <h1 id="step">{fill(t.saidIt, { name })}</h1>
       <blockquote className="line">
         <p lang={webLang(lang)}>{box.line}</p>
-        <p className="second">{FACE_WORDS[box.face!].en}{box.take.arm === 'plain-mood' ? '. Plainer voice today.' : ''}</p>
+        <p className="second">{t.faces[box.face!]}{box.take.arm === 'plain-mood' ? `. ${t.plainToday}` : ''}</p>
       </blockquote>
-      {!check.clean && <p className="hint">{differs(box.take)}</p>}
+      {!check.clean && <p className="hint">{differs(box.take, t)}</p>}
       <div className="row">
-        <button type="button" className="button" onClick={onNext}>{n === 2 ? 'See the comic' : 'Next box'} <Icon name="next" /></button>
-        <button type="button" className="quiet" onClick={again}><Icon name="again" /> Again</button>
-        {!wrong && <button type="button" className="quiet" onClick={() => { player.stop(); setWrong(true) }}>Not like that</button>}
+        <button type="button" className="button" onClick={onNext}>{next} <Icon name="next" /></button>
+        <button type="button" className="quiet" onClick={again}><Icon name="again" /> {t.again}</button>
+        {!wrong && <button type="button" className="quiet" onClick={() => { player.stop(); setWrong(true) }}>{t.notLike}</button>}
       </div>
       {wrong && (
-        <div className="row" role="group" aria-label="What was wrong?">
+        <div className="row" role="group" aria-label={t.notLike}>
           {box.tries < MOST_TRIES - 1 ? (
-            <button type="button" className="quiet" onClick={() => void perform(box.tries + 1)}>Wrong feeling</button>
+            <button type="button" className="quiet" onClick={() => void perform(box.tries + 1)}>{t.wrongFeeling}</button>
           ) : (
-            <p className="hint">{name} tried three times. Pick another face, or keep this one.</p>
+            <p className="hint">{t.enough}</p>
           )}
-          <button type="button" className="quiet" onClick={() => onChange({ step: 'say' })}>Wrong word</button>
-          <button type="button" className="quiet" onClick={() => onChange({ step: 'touch' })}>Wrong voice</button>
-          <button type="button" className="quiet" onClick={() => onChange({ step: 'face' })}>Another face</button>
+          <button type="button" className="quiet" onClick={() => onChange({ step: 'say' })}>{t.wrongWord}</button>
+          <button type="button" className="quiet" onClick={() => onChange({ step: 'touch' })}>{t.wrongVoice}</button>
+          <button type="button" className="quiet" onClick={() => onChange({ step: 'face' })}>{t.otherFace}</button>
         </div>
       )}
       <Curtain trace={box.trace} />
@@ -143,7 +146,5 @@ function better(old: Take | null, now: Take): Take {
   return old && old.check.clean && !now.check.clean ? old : now
 }
 
-export function differs(t: Take): string {
-  const said = (n: number, what: string) => (n ? `${n} ${n === 1 ? 'word' : 'words'} ${what}` : '')
-  return [said(t.check.missing.length, 'missing'), said(t.check.added.length, 'added')].filter(Boolean).join(', ')
-}
+export const differs = ({ check }: Take, t: Text): string =>
+  [check.missing.length && fill(t.wordsMissing, { n: check.missing.length }), check.added.length && fill(t.wordsAdded, { n: check.added.length })].filter(Boolean).join('. ')

@@ -1,0 +1,120 @@
+import { useMemo, useState, type ReactNode } from 'react'
+import { figureAt } from '../../shared/figures.ts'
+import { LIMITS, type Lang, type Stroke } from '../../shared/types.ts'
+import { Board } from '../stage/Board.tsx'
+import { CRAYONS } from '../stage/crayon.ts'
+import { Performer } from '../stage/Performer.tsx'
+import { useText } from '../text/index.tsx'
+import { Icon } from '../ui/icons.tsx'
+import { usePlayer } from '../usePlayer.ts'
+import { emptyBox, type Box } from './draft.ts'
+import { FaceStep } from './FaceStep.tsx'
+import { HearStep } from './HearStep.tsx'
+import { SayStep } from './SayStep.tsx'
+import { TouchStep } from './TouchStep.tsx'
+
+type Props = {
+  box: Box
+  lang: Lang
+  adult?: boolean
+  title: string
+  under: string
+  /** What the last button says. */
+  next: string
+  boardLabel: string
+  onChange(p: Partial<Box>): void
+  onNext(): void
+  /** Shown in place of the steps once this box is done. */
+  finished: ReactNode
+}
+
+/** One box, from bare paper to a figure that speaks: draw, touch, say, pick a face, hear. */
+export function Bench({ box, lang, adult = false, title, under, next, boardLabel, onChange, onNext, finished }: Props) {
+  const t = useText()
+  const [colour, setColour] = useState(0)
+  const [thick, setThick] = useState(false)
+  const [waiting, setWaiting] = useState(false)
+  const [note, setNote] = useState('')
+  const player = usePlayer()
+  const drawing = useMemo(() => ({ strokes: box.strokes }), [box.strokes])
+  const { step } = box
+
+  const touch = (x: number, y: number) => {
+    if (figureAt(box.strokes, { x, y }).length === 0) return setNote(t.touchOne)
+    setNote('')
+    onChange({ mouth: { x: Math.round(x), y: Math.round(y) } })
+  }
+  const addStroke = (s: Stroke) => {
+    const points = box.strokes.reduce((sum, b) => sum + b.p.length, s.p.length) / 2
+    if (points > LIMITS.points || box.strokes.length >= LIMITS.strokes - 1) setNote(t.full)
+    if (points <= LIMITS.points) onChange({ strokes: [...box.strokes, s] })
+  }
+  const silent = () => {
+    onChange({ step: 'done', plays: 'silent', take: null, line: '' })
+    onNext()
+  }
+  /** Any step may end the box as a silent one. */
+  const change = (p: Partial<Box>) => (p.step === 'done' && p.plays === 'silent' ? silent() : onChange(p))
+
+  return (
+    <section className="bench" aria-labelledby="step">
+      <div className="bench-paper">
+        <div className="paper">
+          {step === 'draw' ? (
+            <Board strokes={box.strokes} colour={colour} width={thick ? 26 : 13} onStroke={addStroke} label={boardLabel} />
+          ) : (
+            <Performer drawing={drawing} {...(box.mouth ? { mouth: box.mouth } : {})} face={box.face} playing={player.playing} waiting={waiting} />
+          )}
+          {step === 'touch' && box.mouth && (
+            <span key={`${box.mouth.x},${box.mouth.y}`} className="mouth-mark" style={{ left: `${box.mouth.x / 10}%`, top: `${box.mouth.y / 10}%` }} />
+          )}
+          {step === 'touch' && (
+            <button
+              type="button"
+              className="touch-layer"
+              aria-label={t.touchOne}
+              onClick={(e) => {
+                const r = e.currentTarget.getBoundingClientRect()
+                // A key press has no place, so it means the middle of the drawing.
+                if (e.detail === 0) return touch(500, 500)
+                touch(((e.clientX - r.left) / r.width) * 1000, ((e.clientY - r.top) / r.height) * 1000)
+              }}
+            />
+          )}
+        </div>
+        {step === 'draw' && (
+          <div className="crayons">
+            <div className="row" role="group" aria-label={t.crayons}>
+              {CRAYONS.map((c, i) => (
+                <button key={c} type="button" className="crayon" style={{ background: c }} aria-label={t.colours[`c${i}` as 'c0']} aria-pressed={i === colour} onClick={() => setColour(i)} />
+              ))}
+            </div>
+            <div className="row">
+              <button type="button" className="tool" aria-pressed={thick} aria-label={t.thick} onClick={() => setThick(!thick)}><span className={thick ? 'nib thick' : 'nib'} /></button>
+              <button type="button" className="tool" aria-label={t.undo} disabled={!box.strokes.length} onClick={() => { onChange({ strokes: box.strokes.slice(0, -1) }); setNote('') }}><Icon name="undo" /></button>
+              <button type="button" className="tool" aria-label={t.clear} disabled={!box.strokes.length} onClick={() => { onChange({ ...emptyBox() }); setNote('') }}><Icon name="bin" /></button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="bench-panel">
+        {step === 'draw' && (
+          <>
+            <h1 id="step">{title}</h1>
+            <p className="big">{under}</p>
+            <button type="button" className="button" disabled={!box.strokes.length} onClick={() => { setNote(''); onChange({ step: 'touch', take: null, face: null, trace: [], tries: 0 }) }}>{t.doneDrawing} <Icon name="next" /></button>
+          </>
+        )}
+        {step === 'touch' && (
+          <TouchStep box={box} onVoice={(voice) => onChange({ voice })} play={player.play} onBack={() => onChange({ step: 'draw', mouth: undefined })} onSilent={silent} onDone={() => { setNote(''); onChange({ step: 'say' }) }} />
+        )}
+        {step === 'say' && <SayStep box={box} lang={lang} adult={adult} play={player.play} stop={player.stop} onChange={change} />}
+        {step === 'face' && <FaceStep box={box} onBack={() => onChange({ step: 'say' })} onPick={(face) => onChange({ face, step: 'hear', take: null, tries: 0 })} />}
+        {step === 'hear' && <HearStep box={box} next={next} lang={lang} player={player} onWaiting={setWaiting} onChange={onChange} onNext={() => { player.stop(); onChange({ step: 'done' }); onNext() }} />}
+        {step === 'done' && finished}
+        {note && <p className="hint" role="status">{note}</p>}
+      </div>
+    </section>
+  )
+}
