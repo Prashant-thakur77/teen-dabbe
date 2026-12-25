@@ -16,6 +16,10 @@ type Job = { id: string; line: string; lang: Lang; face: Face; voice: VoiceId; a
 const hi = 'hi-IN' as const
 const jobs: Job[] = [
   ...[...HOME, HOME_FOUR].map((b): Job => ({ id: b.id, line: b.line, lang: hi, face: b.face, voice: b.voice, arm: 'latest' })),
+  ...HOME.flatMap((b): Job[] => [
+    { id: `${b.id}-en`, line: b.english, lang: 'en-IN', face: b.face, voice: b.voice, arm: 'latest' },
+    { id: `${b.id}-ta`, line: b.tamil, lang: 'ta-IN', face: b.face, voice: b.voice, arm: 'latest' },
+  ]),
   { id: 'h4-ta', line: HOME_FOUR.tamil, lang: 'ta-IN', face: HOME_FOUR.face, voice: HOME_FOUR.voice, arm: 'latest' },
   { id: 'n1-plain', line: NEUTRAL[0]!.line, lang: hi, face: 'sad', voice: NEUTRAL[0]!.voice, arm: 'flat' },
   ...VOICES.map((v): Job => ({ id: `v-${v}`, line: 'एक, दो, तीन।', lang: hi, face: 'laugh', voice: v, arm: 'flat' })),

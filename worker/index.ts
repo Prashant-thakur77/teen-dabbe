@@ -2,10 +2,12 @@ import { Hono, type Context } from 'hono'
 import { LISTENING, readControls, readPanel, whatPeopleHeard, type MissRow } from '../shared/evidence.ts'
 import { PAGE_HEADERS } from '../shared/headers.ts'
 import { cleanLine } from '../shared/line.ts'
+import { READERS, type Reader } from '../shared/lines.ts'
 import { WRITTEN_BYTES, writtenName } from '../shared/sheet.ts'
 import { isFace, isLang, isVoice, LIMITS, type Carried, type Face, type Lang, type StoredBox, type VoiceId } from '../shared/types.ts'
 import { checkBox, checkSound } from './box.ts'
 import { randomId, toBase64 } from './bytes.ts'
+import type { Comic } from './comic-room.ts'
 import { dubhashiCarries } from './dubhashi.ts'
 import type { Env } from './env.ts'
 import { Say } from './errors.ts'
@@ -16,6 +18,7 @@ import { munshiReads } from './munshi.ts'
 import { fitForChildren } from './pehredaar.ts'
 import { replay } from './replay.ts'
 import { asCsv, reportRows } from './report.ts'
+import { sampleBoxes } from './sample-comic.ts'
 import { CLIPS, deal, figureFor, lineOf, panelClips, type Round } from './samples.ts'
 import { live, transliterate, type Transport } from './sarvam.ts'
 import { hide, reveal, sealCarried } from './seal.ts'
@@ -207,16 +210,26 @@ app.post('/api/comic', async (c) => {
   )
   await allow(c, 'link')
   const readable = await captioned(c, boxes, b.elderLang)
+  return c.json(await openComic(c.env, { childLang: b.childLang, elderLang: b.elderLang, shareCounts: b.shareCounts === true }, Number(b.days), readable), 201)
+})
+
+/** The sample story as a real private comic, so anyone can be the grandfather and then the child. */
+app.post('/api/comic/sample', async (c) => {
+  const { to } = await body<{ to: Reader }>(c)
+  if (!READERS.includes(to as Reader)) throw new Say('bad_input', 'Pick one of the three languages.')
+  if (!c.env.ASSETS) throw new Say('voice_off', 'The sample comic has no voices yet.')
+  await allow(c, 'link')
+  const boxes = await sampleBoxes(c.env.ASSETS, secretOf(c.env), to as Reader)
+  return c.json(await openComic(c.env, { childLang: 'hi-IN', elderLang: to as Reader, shareCounts: false }, 1, boxes), 201)
+})
+
+async function openComic(env: Env, about: Pick<Comic, 'childLang' | 'elderLang' | 'shareCounts'>, days: number, boxes: StoredBox[]) {
   const id = randomId()
   const ownerKey = randomId()
-  const expires = Date.now() + Number(b.days) * DAY
-  await room(c.env, id).create(
-    { childLang: b.childLang, elderLang: b.elderLang, shareCounts: b.shareCounts === true, expires, made: Date.now() },
-    ownerKey,
-    readable,
-  )
-  return c.json({ id, ownerKey, expires }, 201)
-})
+  const expires = Date.now() + days * DAY
+  await room(env, id).create({ ...about, expires, made: Date.now() }, ownerKey, boxes)
+  return { id, ownerKey, expires }
+}
 
 /** Words under a real recording, in the other reader's language. In doubt, or after 12 seconds, there are none. */
 async function captioned(c: C, boxes: StoredBox[], to: Lang): Promise<StoredBox[]> {
@@ -394,8 +407,11 @@ app.all('/api/*', () => {
 
 app.get('/c/:id', async (c) => {
   const page = await c.env.ASSETS!.fetch(new URL('/', c.req.url).toString())
-  const res = new Response(page.body, page)
+  const html = await page.text()
+  const res = new Response(html, page)
   for (const [name, value] of Object.entries(PAGE_HEADERS)) res.headers.set(name, value)
+  // The development server adds scripts of its own to the page, which the policy would block.
+  if (html.includes('/@vite/client')) res.headers.delete('Content-Security-Policy')
   res.headers.set('X-Robots-Tag', 'noindex')
   res.headers.set('Cache-Control', 'no-store')
   return res

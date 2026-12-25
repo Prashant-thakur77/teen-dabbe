@@ -2,6 +2,8 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { PAGE_HEADERS } from '../../shared/headers.ts'
+import { PRODUCTS } from '../../shared/products.ts'
+import { where } from '../../scripts/where.ts'
 
 const root = new URL('../../', import.meta.url)
 const read = (path: string) => readFileSync(new URL(path, root), 'utf8')
@@ -31,6 +33,17 @@ describe('what is in the repository', () => {
   it('calls Sarvam from one file only', () => {
     const callers = texts.filter((t) => /^(worker|src|shared|scripts|kit)\//.test(t.f) && t.text.includes('api.sarvam.ai')).map((t) => t.f)
     expect(callers).toEqual(['worker/sarvam.ts'])
+  })
+})
+
+describe('the products named on the pages', () => {
+  it('are at the lines given for them. If not, run: npm run evidence', () => {
+    expect(Object.fromEntries(PRODUCTS.map((p) => [p.id, p.line]))).toEqual(where())
+  })
+  it('are all the products the code calls', () => {
+    const calls = new Set(read('worker/sarvam.ts').match(/'(saaras|bulbul|mayura|sarvam-translate|sarvam-prism)(:[^']+)?'|\/transliterate'|\/doc-ai\/v1\/job\/parse'/g)!.map((m) => m.replace(/[':]|v\d.*/g, '')))
+    // The latest voice is the one more, because its name is not in the code.
+    expect(PRODUCTS).toHaveLength(calls.size + 1)
   })
 })
 

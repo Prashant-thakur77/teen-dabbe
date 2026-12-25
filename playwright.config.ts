@@ -1,6 +1,6 @@
 import { defineConfig } from '@playwright/test'
 
-const PORT = 5321
+const PORT = Number(process.env.PORT ?? 5321)
 
 /** Runs the real pages and the real server, with stand-in answers in place of Sarvam. */
 export default defineConfig({

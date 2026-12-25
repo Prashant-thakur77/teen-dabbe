@@ -17,7 +17,7 @@ if (!now.standin) {
 if (process.argv.includes('--if-missing')) {
   const { files } = JSON.parse(readFileSync(at('shared/home-clips.json'), 'utf8')) as { files: Record<string, string> }
   const all = Object.values(files)
-  if (files['h4-ta'] && all.every((f) => existsSync(at(`public${f}`)))) process.exit(0)
+  if (files['h1-en'] && all.every((f) => existsSync(at(`public${f}`)))) process.exit(0)
 }
 
 for (const dir of ['public/sample/home/', 'public/sample/c/']) {
@@ -31,6 +31,10 @@ const home = (id: string, words: string, face: Parameters<typeof mumble>[1]) => 
   files[id] = `/sample/home/${id}.wav`
 }
 for (const b of [...HOME, HOME_FOUR]) home(b.id, b.line, b.face)
+for (const b of HOME) {
+  home(`${b.id}-en`, b.english, b.face)
+  home(`${b.id}-ta`, b.tamil, b.face)
+}
 home('h4-ta', HOME_FOUR.tamil, HOME_FOUR.face)
 for (const face of FACES) home(`n1-${face}`, NEUTRAL[0]!.line, face)
 home('n1-plain', NEUTRAL[0]!.line, 'flat')

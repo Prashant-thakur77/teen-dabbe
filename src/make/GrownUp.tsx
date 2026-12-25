@@ -1,5 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
-import qrcode from 'qrcode-generator'
+import { useRef, useState } from 'react'
 import { LANGUAGES, webLang } from '../../shared/languages.ts'
 import { LANGS, type Carried, type Lang, type StoredBox } from '../../shared/types.ts'
 import { toWords } from '../../shared/words.ts'
@@ -8,6 +7,7 @@ import { keepComic, myComics, setSharesCounts, sharesCounts, type Mine } from '.
 import { loadClip, type Loaded } from '../sound.ts'
 import { en } from '../text/en.ts'
 import { Icon } from '../ui/icons.tsx'
+import { Qr } from '../ui/Qr.tsx'
 import { drawingOf, type Box } from './draft.ts'
 import { differs } from './HearStep.tsx'
 
@@ -206,17 +206,6 @@ function LinkForm({ boxes, lang }: { boxes: Box[]; lang: Lang }) {
 function Link({ comic, his }: { comic: Mine; his: Lang }) {
   const url = `${location.origin}/c/${comic.id}`
   const [copied, setCopied] = useState(false)
-  const code = useMemo(() => {
-    const q = qrcode(0, 'M')
-    q.addData(url)
-    q.make()
-    return q
-  }, [url])
-  const cells = code.getModuleCount()
-  const path = Array.from({ length: cells * cells }, (_, i) => [i % cells, Math.floor(i / cells)] as const)
-    .filter(([x, y]) => code.isDark(y, x))
-    .map(([x, y]) => `M${x + 2} ${y + 2}h1v1h-1z`)
-    .join('')
   return (
     <section aria-labelledby="ready" className="ready">
       <div>
@@ -233,7 +222,7 @@ function Link({ comic, his }: { comic: Mine; his: Lang }) {
         </div>
         <p className="hint">Only this browser can see his guesses or delete the comic early. He will read it in {LANGUAGES[his].english}.</p>
       </div>
-      <svg className="qr" viewBox={`0 0 ${cells + 4} ${cells + 4}`} role="img" aria-label="The same link as a code for his phone's camera"><path d={path} /></svg>
+      <Qr url={url} label="The same link as a code for his phone's camera" />
     </section>
   )
 }

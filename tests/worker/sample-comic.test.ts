@@ -1,0 +1,52 @@
+import { createExecutionContext, env } from 'cloudflare:test'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import home from '../../shared/home-clips.json' with { type: 'json' }
+import { HOME } from '../../shared/lines.ts'
+import type { View } from '../../shared/types.ts'
+import app from '../../worker/index.ts'
+import type { Env } from '../../worker/env.ts'
+
+const files = home.files as Record<string, string>
+/** Each stored clip holds its own path, so a test can tell which one is played. */
+const ASSETS = {
+  fetch: async (url: Request | string) => {
+    const path = new URL(String(url)).pathname
+    return Object.values(files).includes(path) ? new Response(path, { headers: { 'content-type': 'audio/mpeg' } }) : new Response('<html>', { headers: { 'content-type': 'text/html' } })
+  },
+}
+const call = (method: string, path: string, json?: unknown, key?: string, more: Partial<Env> = { ASSETS }) =>
+  app.fetch(
+    new Request(`https://td.test${path}`, { method, headers: { 'cf-connecting-ip': '10.9.0.1', ...(key ? { 'x-owner-key': key } : {}) }, ...(json ? { body: JSON.stringify(json) } : {}) }),
+    { ...(env as unknown as Env), ...more },
+    createExecutionContext(),
+  )
+const heard = (v: View) => v.boxes.map((b) => atob(b.clip!.b64))
+
+afterEach(() => vi.unstubAllGlobals())
+
+describe('the sample comic', () => {
+  it('can be read in three languages and never calls Sarvam', async () => {
+    const network = vi.fn()
+    vi.stubGlobal('fetch', network)
+    for (const [to, tail] of [['en-IN', '-en'], ['ta-IN', '-ta'], ['hi-IN', '']] as const) {
+      const res = await call('POST', '/api/comic/sample', { to })
+      expect(res.status).toBe(201)
+      const { id, ownerKey, expires } = (await res.json()) as { id: string; ownerKey: string; expires: number }
+      expect(expires - Date.now()).toBeLessThanOrEqual(86_400_000)
+
+      const his = (await (await call('GET', `/api/comic/${id}`)).json()) as View
+      expect(heard(his)).toEqual(HOME.map((b) => files[`${b.id}${tail}`]))
+      expect(his.boxes.every((b) => !b.truth)).toBe(true)
+      const hers = (await (await call('GET', `/api/comic/${id}`, undefined, ownerKey)).json()) as View
+      expect(heard(hers)).toEqual(HOME.map((b) => files[b.id]))
+      expect(hers.boxes.map((b) => b.truth?.meant)).toEqual(HOME.map((b) => b.face))
+    }
+    expect(network).not.toHaveBeenCalled()
+  })
+  it('takes no other language, and says so when the clips are not there', async () => {
+    expect((await call('POST', '/api/comic/sample', { to: 'bn-IN' })).status).toBe(400)
+    const none = { ASSETS: { fetch: async () => new Response('<html>', { headers: { 'content-type': 'text/html' } }) } }
+    const res = await call('POST', '/api/comic/sample', { to: 'en-IN' }, undefined, none)
+    expect(await res.json()).toMatchObject({ error: { code: 'voice_off' } })
+  })
+})

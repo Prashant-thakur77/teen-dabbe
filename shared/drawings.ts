@@ -1,4 +1,4 @@
-import type { Drawing, Point, Stroke } from '../../shared/types.ts'
+import type { Drawing, Point, Stroke } from './types.ts'
 
 export type Figure = 'king' | 'cat' | 'elephant'
 

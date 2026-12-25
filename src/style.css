@@ -184,6 +184,25 @@ th { text-align: left; font-weight: 700; }
 .checks-list dt { font-size: 1.1rem; color: var(--ink); }
 .checks-list dd { margin: 0; }
 
+/* How it works */
+.try { padding: 20px 0 72px; }
+.try > section { display: grid; gap: 22px; justify-items: start; }
+.try > section + section { margin-top: 72px; padding-top: 40px; border-top: var(--line) solid var(--ink); }
+.try h1 { font-size: clamp(2rem, 4.6vw, 3.8rem); max-width: 14em; }
+.try h2 { font-size: clamp(1.5rem, 2.4vw, 2.1rem); }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px); width: 100%; margin-top: 28px; }
+.steps li { display: grid; gap: 16px; align-content: start; justify-items: start; }
+.steps .paper { display: grid; place-items: center; margin-bottom: 8px; }
+.steps .qr { width: 78%; border: 0; border-radius: 0; }
+.scrawl { width: 100%; fill: none; stroke: #2467d6; stroke-width: 26; stroke-linecap: round; stroke-linejoin: round; }
+.crew { width: 100%; }
+.crew > div { display: grid; grid-template-columns: minmax(170px, 15em) minmax(0, 1fr); gap: 4px 32px; padding: 14px 0; border-bottom: 2px solid var(--mango-deep); }
+.crew dt { font-size: 1.1rem; font-weight: 700; color: var(--ink); }
+.crew dd { margin: 0; font-weight: 500; max-width: 40em; }
+code { font-size: .9em; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+pre { margin: 0; padding: 16px 22px; max-width: 100%; overflow-x: auto; color: var(--paper); background: var(--ink); border-radius: 16px; }
+.plain-list { display: grid; gap: 12px; margin: 0; padding-left: 1.2em; max-width: 42em; }
+
 /* Grandfather's page */
 html:has(.elder) { font-size: 21px; }
 .elder .face .second, .elder .hint { font-size: 1rem; }
@@ -277,6 +296,7 @@ input[type='checkbox'], input[type='radio'] { flex: none; width: 26px; height: 2
   .bench { grid-template-columns: 1fr; gap: 22px; padding-bottom: 44px; }
   .bench-paper { width: min(100%, 56dvh); margin-inline: auto; }
   .tiles.small { padding-bottom: 14px; }
+  .steps { grid-template-columns: 1fr; gap: 56px; max-width: 460px; }
   .strip { grid-template-columns: 1fr; max-width: 420px; margin-inline: auto; gap: 26px; }
 }
 @media (max-width: 700px) {
@@ -287,6 +307,7 @@ input[type='checkbox'], input[type='radio'] { flex: none; width: 26px; height: 2
   .by-face thead { display: none; }
   .by-face tbody th { padding-bottom: 0; border: 0; }
   .bar-row { grid-template-columns: 1fr; gap: 2px; }
+  .crew > div { grid-template-columns: 1fr; }
   .checks-list { grid-template-columns: 1fr; gap: 0; }
   .checks-list dd { margin-bottom: 12px; }
   .instead th, .instead td { padding: 8px; }

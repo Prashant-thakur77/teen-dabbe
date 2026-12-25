@@ -2,7 +2,7 @@ import type { Browser, Page } from '@playwright/test'
 import { ROWS } from '../../shared/sheet.ts'
 import { FACES, type Face, type Stroke } from '../../shared/types.ts'
 import { CRAYONS } from '../../src/stage/colours.ts'
-import { STROKES, type Figure } from '../../src/stage/samples.ts'
+import { STROKES, type Figure } from '../../shared/drawings.ts'
 
 /** A made photo: the real sheet, filled in with the sample drawings, laid on a table and seen by a camera. Not a photo of paper. */
 export type Shot = {

@@ -8,6 +8,7 @@ import { Make } from './pages/Make.tsx'
 import { Missing } from './pages/Missing.tsx'
 import { Paper } from './pages/Paper.tsx'
 import { Results } from './pages/Results.tsx'
+import { Try } from './pages/Try.tsx'
 import './style.css'
 
 function page(path: string) {
@@ -15,6 +16,7 @@ function page(path: string) {
   if (path === '/make') return <Make />
   if (path === '/paper') return <Paper />
   if (path === '/results') return <Results />
+  if (path === '/try' || path === '/judges') return <Try />
   const panel = /^\/listen\/([a-z0-9-]{1,24})$/.exec(path)?.[1]
   if (panel) return <Listen panel={panel} />
   const comic = /^\/c\/([\w-]{22})$/.exec(path)?.[1]

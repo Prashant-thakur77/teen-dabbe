@@ -3,14 +3,14 @@ import { HOME, HOME_FOUR, NEUTRAL } from '../../shared/lines.ts'
 import { FACES, type Face } from '../../shared/types.ts'
 import { clip, hasClip } from '../clips.ts'
 import { Performer } from '../stage/Performer.tsx'
-import { DRAWINGS, MOUTHS, type Figure } from '../stage/samples.ts'
+import { DRAWINGS, MOUTHS, type Figure } from '../../shared/drawings.ts'
 import { FacePicker, faceWord } from '../ui/faces.tsx'
 import { Brand, Foot } from '../ui/Foot.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { usePlayer } from '../usePlayer.ts'
 import { EarGame } from './EarGame.tsx'
 
-const BOXES = [...HOME, HOME_FOUR].map((b) => ({ ...b, figure: b.figure as Figure }))
+const BOXES = [...HOME, HOME_FOUR]
 const NAME: Record<Figure, string> = { king: 'the king', cat: 'the cat', elephant: 'the elephant' }
 /** Faces open a moment after the voice starts, so a guess is always about something heard. */
 const LISTEN_FIRST = 700

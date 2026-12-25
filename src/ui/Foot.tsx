@@ -9,6 +9,7 @@ export function Foot() {
         <a href="/paper">Draw on paper</a>
         <a href="/">Guess first</a>
         <a href="/results">What people heard</a>
+        <a href="/try">How it works</a>
       </nav>
     </footer>
   )
