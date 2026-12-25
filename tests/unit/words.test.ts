@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { agreement, compareWords, isLaughter, sameWord, toWords } from '../../shared/words.ts'
+import { agreement, beatsOf, compareWords, isLaughter, sameWord, toWords } from '../../shared/words.ts'
 
 describe('same word, different spelling', () => {
   it.each([
@@ -76,5 +76,30 @@ describe('agreement', () => {
     expect(agreement('', '')).toBe(0)
     expect(agreement('मेरा आम कहाँ गया', 'मेरा आम कहाँ')).toBe(0.75)
     expect(agreement('राजा', 'बिल्ली ऊपर')).toBe(0)
+  })
+})
+
+describe('when each word is spoken', () => {
+  const at = (...words: [string, number | null, number | null][]) => words.map(([text, start, end]) => ({ text, start, end }))
+
+  it('gives every written word its own time', () => {
+    expect(beatsOf('मेरा आम कहाँ गया?', at(['मेरा', 0.1, 0.4], ['आम', 0.4, 0.8], ['कहाँ', 0.9, 1.2], ['गया?', 1.2, 1.7]))).toEqual([[0.1, 0.4], [0.4, 0.8], [0.9, 1.2], [1.2, 1.7]])
+  })
+  it('leaves a word unlit when it was not heard or could not be timed', () => {
+    expect(beatsOf('मेरा आम कहाँ गया?', at(['मेरा', 0.1, 0.4], ['कहाँ', null, null], ['गया', 1.2, 1.7]))).toEqual([[0.1, 0.4], null, null, [1.2, 1.7]])
+  })
+  it('steps over laughter and other added words', () => {
+    expect(beatsOf('अरे, आम!', at(['हा', 0, 0.2], ['हा', 0.2, 0.4], ['अरे', 0.5, 0.8], ['आम', 0.9, 1.3]))).toEqual([[0.5, 0.8], [0.9, 1.3]])
+  })
+  it('follows one word heard as two, and two heard as one', () => {
+    expect(beatsOf('कोई मुझसे बोला', at(['कोई', 0, 0.3], ['मुझ', 0.3, 0.5], ['से', 0.5, 0.7], ['बोला', 0.8, 1]))).toEqual([[0, 0.3], [0.3, 0.7], [0.8, 1]])
+    expect(beatsOf('कोई मुझ से बोला', at(['कोई', 0, 0.3], ['मुझसे', 0.3, 0.7], ['बोला', 0.8, 1]))).toEqual([[0, 0.3], [0.3, 0.7], [0.3, 0.7], [0.8, 1]])
+  })
+  it('keeps marks that stand alone, and never lets the light jump back', () => {
+    expect(beatsOf('राजा - आ गया', at(['राजा', 0, 0.4], ['आ', 0.9, 1], ['गया', 0.2, 0.5]))).toEqual([[0, 0.4], null, [0.9, 1], null])
+  })
+  it('says nothing when there are no times', () => {
+    expect(beatsOf('राजा आ गया', [])).toBeUndefined()
+    expect(beatsOf('राजा आ गया', at(['बिल्ली', 0, 1]))).toBeUndefined()
   })
 })

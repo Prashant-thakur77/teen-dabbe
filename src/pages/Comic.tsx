@@ -11,6 +11,7 @@ import { fill, InLanguage, sayFail, useText } from '../text/index.tsx'
 import { faceWord } from '../ui/faces.tsx'
 import { Brand } from '../ui/Foot.tsx'
 import { Icon } from '../ui/icons.tsx'
+import { SpokenLine } from '../ui/SpokenLine.tsx'
 import { usePlayer } from '../usePlayer.ts'
 import { GuessBox } from './GuessBox.tsx'
 
@@ -232,6 +233,7 @@ function Hers({ id, ownerKey, view, reload }: { id: string; ownerKey: string; vi
                 <Performer drawing={b.drawing} {...(b.mouth ? { mouth: b.mouth } : {})} face={b.truth?.meant ?? null} playing={now === b.n ? playing : null} />
               </button>
               <figcaption>
+                {b.truth && <SpokenLine line={b.truth.line} beats={b.truth.beats} playing={now === b.n ? playing : null} />}
                 {b.plays !== 'performed' ? (b.plays === 'own' ? 'Plays a real recording.' : 'Silent.') : (
                   <>
                     <b>{b.by === 'child' ? 'She' : 'He'} picked {faceWord(b.truth!.meant)}.</b>{' '}

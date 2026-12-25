@@ -31,6 +31,9 @@ describe('performing', () => {
       model: 'test:expressive', text: '<angry>मेरा आम कहाँ गया?', language_code: 'hi-IN', speaker: 'ashok_hi_character',
     })
     expect(take).toMatchObject({ arm: 'latest', takes: 1, check: { clean: true } })
+    // One listen gives both: is every word there, and when is each one said.
+    expect(s.to('/speech-to-text').map((c) => c.form!.get('timestamp_granularity'))).toEqual(['word'])
+    expect(take.beats).toEqual([[0, 0.4], [0.5, 0.9], [1, 1.4], [1.5, 1.9]])
     expect(trace.map((t) => t.who)).toEqual(['Pehredaar', 'Natak', 'Kaan'])
   })
 
@@ -49,6 +52,7 @@ describe('performing', () => {
     const { take } = (await (await post('/api/perform', king)).json()) as { take: Take }
     expect(s.to('/text-to-speech')).toHaveLength(2)
     expect(take.check).toMatchObject({ clean: false, missing: ['कहां'] })
+    expect(take.beats, 'an answer without times').toBeUndefined()
   })
 
   it('takes again when Sarvam says it swapped the feeling', async () => {

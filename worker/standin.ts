@@ -15,8 +15,10 @@ export const standin: Transport = async (call) => {
       const words = text.replace(/<[^>]*>|\[[^\]]*\]/g, '').trim()
       return ok({ request_id: 'standin', audios: [toBase64(mumble(words, face))] })
     }
-    case '/speech-to-text':
-      return ok({ transcript: readMumble(call.sound!.bytes) ?? 'राजा आ गया', language_code: 'hi-IN', language_probability: 0.99 })
+    case '/speech-to-text': {
+      const own = readMumble(call.sound!.bytes)
+      return ok({ transcript: own?.text ?? 'राजा आ गया', language_code: 'hi-IN', language_probability: 0.99, ...(own ? { words: own.words } : {}) })
+    }
     case '/translate':
       return ok({ translated_text: `(${String(call.json!.target_language_code)}) stand-in words`.replace(/[()]/g, '') })
     case '/transliterate':

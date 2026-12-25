@@ -3,8 +3,9 @@
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { FITTING, HOME, HOME_FOUR, NEUTRAL } from '../shared/lines.ts'
-import { mumble } from '../shared/mumble.ts'
-import { FACES, VOICES } from '../shared/types.ts'
+import { mumble, readMumble } from '../shared/mumble.ts'
+import { FACES, VOICES, type Beat } from '../shared/types.ts'
+import { beatsOf } from '../shared/words.ts'
 
 const root = new URL('..', import.meta.url)
 const at = (path: string) => new URL(path, root)
@@ -26,8 +27,11 @@ for (const dir of ['public/sample/home/', 'public/sample/c/']) {
 }
 
 const files: Record<string, string> = {}
+const beats: Record<string, Beat[] | undefined> = {}
 const home = (id: string, words: string, face: Parameters<typeof mumble>[1]) => {
-  writeFileSync(at(`public/sample/home/${id}.wav`), mumble(words, face))
+  const sound = mumble(words, face)
+  writeFileSync(at(`public/sample/home/${id}.wav`), sound)
+  beats[id] = beatsOf(words, readMumble(sound)!.words)
   files[id] = `/sample/home/${id}.wav`
 }
 for (const b of [...HOME, HOME_FOUR]) home(b.id, b.line, b.face)
@@ -39,7 +43,7 @@ home('h4-ta', HOME_FOUR.tamil, HOME_FOUR.face)
 for (const face of FACES) home(`n1-${face}`, NEUTRAL[0]!.line, face)
 home('n1-plain', NEUTRAL[0]!.line, 'flat')
 for (const v of VOICES) home(`v-${v}`, 'एक दो तीन', 'flat')
-writeFileSync(at('shared/home-clips.json'), JSON.stringify({ standin: true, files }, null, 2) + '\n')
+writeFileSync(at('shared/home-clips.json'), JSON.stringify({ standin: true, files, beats }) + '\n')
 
 const counted = [
   ...FITTING.flatMap((l) => (['latest', 'flat'] as const).map((arm) => ({ line: l.id, set: 'fitting', face: l.face, voice: l.voice, arm, words: l.line }))),

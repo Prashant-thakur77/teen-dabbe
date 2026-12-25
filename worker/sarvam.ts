@@ -1,4 +1,5 @@
 import type { Lang, Sound } from '../shared/types.ts'
+import type { Timed } from '../shared/words.ts'
 import { fromBase64, hex, sha256 } from './bytes.ts'
 
 /**
@@ -101,17 +102,17 @@ async function send(transport: Transport, call: Call): Promise<Record<string, un
   }
 }
 
-export type Heard = { text: string; lang: string | null; langProbability: number | null; requestId?: string }
+export type Heard = { text: string; lang: string | null; langProbability: number | null; words: Timed[]; requestId?: string }
 
-/** Saaras v4, word for word. `unknown` lets it name the language itself. */
-export async function hear(t: Transport, sound: Sound, lang: Lang | 'unknown'): Promise<Heard> {
+/** Saaras v4, word for word. `unknown` lets it name the language itself. `timed` also asks when each word was spoken. */
+export async function hear(t: Transport, sound: Sound, lang: Lang | 'unknown', timed = false): Promise<Heard> {
   const body = await send(t, {
     path: '/speech-to-text',
     sound: {
       bytes: fromBase64(sound.b64),
       mime: sound.mime,
       // No key terms: expected words would bend the answer.
-      fields: { model: 'saaras:v4', mode: 'verbatim', language_code: lang },
+      fields: { model: 'saaras:v4', mode: 'verbatim', language_code: lang, ...(timed ? { timestamp_granularity: 'word' } : {}) },
     },
     timeoutMs: 30_000,
   })
@@ -119,6 +120,7 @@ export async function hear(t: Transport, sound: Sound, lang: Lang | 'unknown'): 
     text: String(body.transcript ?? ''),
     lang: (body.language_code as string | null | undefined) ?? null,
     langProbability: (body.language_probability as number | null | undefined) ?? null,
+    words: ((body.words as Timed[] | undefined) ?? []).filter((w) => typeof w?.text === 'string'),
     requestId: body.request_id as string | undefined,
   }
 }

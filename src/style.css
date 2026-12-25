@@ -71,6 +71,9 @@ button:disabled { opacity: .45; cursor: default; }
 .hint { font-size: 1rem; color: var(--soft); }
 .line { padding-left: 16px; border-left: 6px solid var(--ink); border-radius: 4px; }
 .line p:first-child { font-size: 1.6rem; font-weight: 600; line-height: 1.3; }
+.said-now { background: var(--paper); border-radius: .28em .34em .24em .36em; box-shadow: 0 0 0 .14em var(--paper); }
+.strip figcaption { display: grid; gap: 4px; }
+.strip figcaption p { font-size: 1.22rem; font-weight: 600; line-height: 1.35; }
 
 /* Faces */
 .faces { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 520px; }

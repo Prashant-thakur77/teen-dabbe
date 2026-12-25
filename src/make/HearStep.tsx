@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { webLang } from '../../shared/languages.ts'
 import type { Lang, Take } from '../../shared/types.ts'
 import type { MissRow } from '../../shared/evidence.ts'
 import { api, ApiFail } from '../api.ts'
@@ -9,6 +8,7 @@ import type { Text } from '../text/en.ts'
 import { fill, sayFail, useText } from '../text/index.tsx'
 import { Curtain } from '../ui/Curtain.tsx'
 import { Icon } from '../ui/icons.tsx'
+import { SpokenLine } from '../ui/SpokenLine.tsx'
 import type { usePlayer } from '../usePlayer.ts'
 import type { Box } from './draft.ts'
 import { nameOf } from './TouchStep.tsx'
@@ -128,7 +128,7 @@ export function HearStep({ box, next, lang, player, onWaiting, onChange, onNext 
     <>
       <h1 id="step">{fill(t.saidIt, { name })}</h1>
       <blockquote className="line">
-        <p lang={webLang(lang)}>{box.line}</p>
+        <SpokenLine line={box.take.line} lang={lang} beats={box.take.beats} playing={player.playing} />
         <p className="second">{t.faces[box.face!]}{box.take.arm === 'plain-mood' ? `. ${t.plainToday}` : ''}</p>
       </blockquote>
       {earlier && <p className="hint" role="status">{t.keptEarlier}</p>}

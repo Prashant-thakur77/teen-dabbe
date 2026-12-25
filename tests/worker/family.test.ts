@@ -41,14 +41,16 @@ describe('the link', () => {
     fakeSarvam()
     const { id } = await comic([await performed('laugh')])
     const raw = await (await call('GET', `/api/comic/${id}`)).text()
-    for (const word of ['laugh', 'angry', 'face', 'check', 'laughSounds', 'arm', 'meant', 'मेरा']) expect(raw).not.toContain(word)
+    for (const word of ['laugh', 'angry', 'face', 'beats', 'check', 'laughSounds', 'arm', 'meant', 'मेरा']) expect(raw).not.toContain(word)
     const box = (JSON.parse(raw) as View).boxes[0]!
     expect(Object.keys(box).sort()).toEqual(['by', 'clip', 'drawing', 'label', 'n', 'original', 'plays'])
     expect(box.label).toBe('translated')
 
     expect(await (await call('POST', `/api/comic/${id}/guess`, { n: 1, face: 'sad' })).json()).toEqual({ meant: 'laugh', right: false })
     const after = ((await (await call('GET', `/api/comic/${id}`)).json()) as View).boxes[0]!
-    expect(after).toMatchObject({ truth: { meant: 'laugh' }, guess: { face: 'sad', right: false } })
+    // His line is lit in his language, so the times belong to the clip he hears.
+    const lit = [[0, 0.4], [0.5, 0.9], [1, 1.4], [1.5, 1.9]]
+    expect(after).toMatchObject({ truth: { meant: 'laugh', line: 'என் மாம்பழம் எங்கே போனது?', beats: lit }, guess: { face: 'sad', right: false } })
   })
 
   it('keeps the first guess', async () => {
@@ -91,6 +93,9 @@ describe('the link', () => {
 describe('what may go in', () => {
   it('refuses a clip this server did not make', async () => {
     fakeSarvam()
+    const timed = await performed()
+    timed.take!.beats![0] = [5, 9]
+    expect((await make([timed])).status).toBe(400)
     const box = await performed()
     expect((await make([{ ...box, take: { ...box.take!, face: 'sad' } }])).status).toBe(400)
     expect((await make([{ ...box, take: { ...box.take!, clip: { mime: 'audio/mpeg', b64: 'QUJD' } } }])).status).toBe(400)

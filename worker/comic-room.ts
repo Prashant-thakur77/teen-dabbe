@@ -132,7 +132,7 @@ function show(box: StoredBox, ownerLooks: boolean, guess?: Guess): HiddenBox {
     clip,
     ...(box.caption && !mineToKnow ? { caption: box.caption } : {}),
     ...(translated && box.take ? { original: box.take.clip } : {}),
-    ...(open && box.take ? { truth: { meant: box.take.face, line: (translated ?? box.take).line } } : {}),
+    ...(open && box.take && played ? { truth: { meant: box.take.face, line: played.line, ...(played.beats ? { beats: played.beats } : {}) } } : {}),
     ...(guess ? { guess } : {}),
   }
 }

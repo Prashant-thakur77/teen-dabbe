@@ -11,6 +11,7 @@ import { Performer } from '../stage/Performer.tsx'
 import { fill, InLanguage, useText } from '../text/index.tsx'
 import { Brand, Foot } from '../ui/Foot.tsx'
 import { Icon } from '../ui/icons.tsx'
+import { SpokenLine } from '../ui/SpokenLine.tsx'
 import { usePlayer } from '../usePlayer.ts'
 
 /** The page speaks English or her language. A grown-up picks with one button, and a phone set to her language starts in it. */
@@ -173,9 +174,12 @@ function Whole({ boxes, lang, onChange, onOpen, onAgain }: WholeProps) {
       <h1 id="whole">{t.threeBoxes}</h1>
       <div className="strip">
         {boxes.map((b, i) => (
-          <button key={i} type="button" className={`paper${now === i ? ' speaking' : ''}`} aria-label={`${t.again}: ${fill(t.box, { n: i + 1 })}`} onClick={() => void show(i, true)}>
-            <Performer drawing={drawings[i]!} {...(b.mouth ? { mouth: b.mouth } : {})} face={b.face} playing={now === i ? playing : null} />
-          </button>
+          <figure key={i}>
+            <button type="button" className={`paper${now === i ? ' speaking' : ''}`} aria-label={`${t.again}: ${fill(t.box, { n: i + 1 })}`} onClick={() => void show(i, true)}>
+              <Performer drawing={drawings[i]!} {...(b.mouth ? { mouth: b.mouth } : {})} face={b.face} playing={now === i ? playing : null} />
+            </button>
+            {b.plays === 'performed' && b.take && <figcaption><SpokenLine line={b.take.line} lang={b.take.lang} beats={b.take.beats} playing={now === i ? playing : null} /></figcaption>}
+          </figure>
         ))}
       </div>
       <div className="row">

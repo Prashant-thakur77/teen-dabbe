@@ -50,13 +50,13 @@ This needs no key. To use your own words with the real voices, copy `.env.exampl
 <!-- figures:products -->
 | Sarvam product | In the story | What it does here | Where |
 |---|---|---|---|
-| Saaras v4 | Kaan | Writes down her line word for word, twice, to see if both agree. Later it listens to every performance and reports each word that was lost or added. | [worker/kaan.ts:10](worker/kaan.ts#L10) |
+| Saaras v4 | Kaan | Writes down her line word for word, twice, to see if both agree. Later it listens to every performance, reports each word that was lost or added, and says when each word was spoken, so the words light up with the voice. | [worker/kaan.ts:10](worker/kaan.ts#L10) |
 | Sarvam's latest TTS model | Natak | Performs one line with one feeling: angry, sad, laughing or whispering. | [worker/natak.ts:25](worker/natak.ts#L25) |
-| Bulbul v4 Flash | Natak | Reads the same lines with no feeling, as the comparison in the listening test. Steps in when the latest voice is out of reach. | [worker/sarvam.ts:145](worker/sarvam.ts#L145) |
+| Bulbul v4 Flash | Natak | Reads the same lines with no feeling, as the comparison in the listening test. Steps in when the latest voice is out of reach. | [worker/sarvam.ts:147](worker/sarvam.ts#L147) |
 | Mayura | Dubhashi | Carries her line into his language, in everyday speech. | [worker/dubhashi.ts:11](worker/dubhashi.ts#L11) |
-| Sarvam Translate | Dubhashi | Tries again when the guard turns the first translation down. | [worker/sarvam.ts:154](worker/sarvam.ts#L154) |
+| Sarvam Translate | Dubhashi | Tries again when the guard turns the first translation down. | [worker/sarvam.ts:156](worker/sarvam.ts#L156) |
 | Sarvam Prism | Pehredaar | Answers three questions with a probability. Does this translation add something? Does it lose something? Is this line unfit for a small child? | [worker/pehredaar.ts:40](worker/pehredaar.ts#L40) |
-| Transliterate | Munshi | Turns mera aam, typed in English letters, into मेरा आम. | [worker/sarvam.ts:177](worker/sarvam.ts#L177) |
+| Transliterate | Munshi | Turns mera aam, typed in English letters, into मेरा आम. | [worker/sarvam.ts:179](worker/sarvam.ts#L179) |
 | Document AI | Munshi | Reads the line a grown-up wrote under each box of the paper sheet. | [worker/munshi.ts:8](worker/munshi.ts#L8) |
 <!-- end -->
 

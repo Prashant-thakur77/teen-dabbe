@@ -1,4 +1,4 @@
-import type { Face, WordCheck } from './types.ts'
+import type { Beat, Face, WordCheck } from './types.ts'
 
 /** First code point of each Indic block that runs parallel to Devanagari. */
 const BLOCKS = [0x0980, 0x0a00, 0x0a80, 0x0b00, 0x0b80, 0x0c00, 0x0c80, 0x0d00]
@@ -145,4 +145,35 @@ export function agreement(a: string, b: string): number {
     matched.reduce((s, op) => s + op.heard!.length, 0),
   )
   return Math.min(1, covered / longest)
+}
+
+/** A line as it is written on the page, word by word. */
+export const written = (line: string): string[] => line.split(/\s+/).filter(Boolean)
+
+/** One word the ear heard and when. */
+export type Timed = { text: string; start: number | null; end: number | null }
+
+/**
+ * Finds the moment each written word is spoken, for lighting it up. A word the ear did not hear gets no time.
+ * Nothing is guessed: without a single usable time there are no beats at all.
+ */
+export function beatsOf(line: string, timed: Timed[]): Beat[] | undefined {
+  const parts = <T>(list: T[], text: (x: T) => string) => list.flatMap((x, i) => toWords(text(x)).map((word) => ({ word, i })))
+  const said = parts(written(line), (w) => w)
+  const heard = parts(timed, (w) => w.text)
+  const beats: Beat[] = written(line).map(() => null)
+  let s = 0
+  let h = 0
+  let last = 0
+  for (const op of align(said.map((x) => x.word), heard.map((x) => x.word), false)) {
+    const mine = said.slice(s, (s += op.said?.length ?? 0))
+    const theirs = heard.slice(h, (h += op.heard?.length ?? 0)).map((x) => timed[x.i]!)
+    const from = theirs[0]?.start
+    const to = theirs.at(-1)?.end
+    // Times must rise, or the light would jump back.
+    if (typeof from !== 'number' || typeof to !== 'number' || !(from >= last && to >= from)) continue
+    for (const { i } of mine) beats[i] = [beats[i]?.[0] ?? from, to]
+    if (mine.length) last = from
+  }
+  return beats.some(Boolean) ? beats : undefined
 }

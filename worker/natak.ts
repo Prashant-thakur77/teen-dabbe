@@ -1,7 +1,7 @@
 import { CAST, PLAIN_MOOD } from '../shared/cast.ts'
 import { withFeeling } from '../shared/line.ts'
-import type { Face, Lang, Take, Trace, VoiceId, WordCheck } from '../shared/types.ts'
-import { compareWords, toWords } from '../shared/words.ts'
+import type { Beat, Face, Lang, Take, Trace, VoiceId, WordCheck } from '../shared/types.ts'
+import { beatsOf, compareWords, toWords } from '../shared/words.ts'
 import { Say } from './errors.ts'
 import { hear, SarvamError, speakLatest, speakPlain, type Spoken, type Transport } from './sarvam.ts'
 import { sealTake } from './seal.ts'
@@ -43,7 +43,7 @@ export async function natakPerforms(stage: Stage, p: Performance): Promise<{ tak
   }
 
   const begun = Date.now()
-  const { spoken, check, tries } = await bestOfTwo(stage.transport, p, speak, trace, () =>
+  const { spoken, check, beats, tries } = await bestOfTwo(stage.transport, p, speak, trace, () =>
     arm === 'latest' ? "Sarvam's latest TTS model" : 'Bulbul v4 Flash',
   )
   const take = await sealTake(stage.secret, {
@@ -54,6 +54,7 @@ export async function natakPerforms(stage: Stage, p: Performance): Promise<{ tak
     arm,
     clip: { mime: spoken.mime, b64: spoken.b64 },
     check,
+    ...(beats ? { beats } : {}),
     requestId: spoken.requestId,
     takes: tries.length,
     ms: Date.now() - begun,
@@ -79,14 +80,14 @@ export async function bestOfTwo(
   speak: () => Promise<Spoken>,
   trace: Trace[] = [],
   product: () => string = () => '',
-): Promise<{ spoken: Spoken; check: WordCheck; tries: Try[] }> {
-  const tries: (Try & { spoken: Spoken; faults: number })[] = []
+): Promise<{ spoken: Spoken; check: WordCheck; beats?: Beat[]; tries: Try[] }> {
+  const tries: (Try & { spoken: Spoken; faults: number; beats?: Beat[] })[] = []
   while (tries.length < 2) {
     const t0 = Date.now()
     const spoken = await speak()
     trace.push({ who: 'Natak', product: product(), did: tries.length === 0 ? 'performed the line' : 'performed it again', ms: Date.now() - t0, result: p.face })
     const t1 = Date.now()
-    const heard = await hear(transport, spoken, p.lang)
+    const heard = await hear(transport, spoken, p.lang, true)
     const check = compareWords(p.line, heard.text, p.face)
     const total = toWords(p.line).length
     trace.push({
@@ -96,12 +97,13 @@ export async function bestOfTwo(
       ms: Date.now() - t1,
       result: check.clean ? `${total} of ${total} words, none added` : `${total - check.missing.length} of ${total} words, ${check.added.length} added`,
     })
-    tries.push({ spoken, check, requestId: spoken.requestId, kept: false, faults: faults(check, spoken) })
+    const beats = beatsOf(p.line, heard.words)
+    tries.push({ spoken, check, ...(beats ? { beats } : {}), requestId: spoken.requestId, kept: false, faults: faults(check, spoken) })
     if (tries.at(-1)!.faults === 0) break
   }
   const best = tries.reduce((a, b) => (b.faults < a.faults ? b : a))
   best.kept = true
-  return { spoken: best.spoken, check: best.check, tries: tries.map(({ check, requestId, kept }) => ({ check, requestId, kept })) }
+  return { spoken: best.spoken, check: best.check, ...(best.beats ? { beats: best.beats } : {}), tries: tries.map(({ check, requestId, kept }) => ({ check, requestId, kept })) }
 }
 
 /** Turns a failure at Sarvam into a sentence for the page. */

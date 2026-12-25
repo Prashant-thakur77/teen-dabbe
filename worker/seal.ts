@@ -51,7 +51,7 @@ async function genuine(secret: string, parts: unknown[], sig: string): Promise<b
 
 const takeParts = async (t: Omit<Take, 'sig'>) => [
   'take', t.line, t.lang, t.face, t.voice, t.arm, t.clip.mime, hex(await sha256(t.clip.b64)),
-  t.check.missing.length, t.check.added.length,
+  t.check.missing.length, t.check.added.length, t.beats ?? null,
 ]
 const carriedParts = (c: Omit<Carried, 'sig'>, original: string) => ['carried', original, c.lang, c.line, c.guard, c.take?.sig ?? null]
 

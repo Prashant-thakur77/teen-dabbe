@@ -20,6 +20,23 @@ test('one tap plays the king, and the guess is answered', async ({ page }) => {
   await pageIsFine(page)
 })
 
+test('the words light up one after another while he says them', async ({ page }) => {
+  await open(page, '/')
+  await page.getByRole('button', { name: "Play the king's line" }).click()
+  // Watches from inside the page, because a word is lit for less than half a second.
+  await page.evaluate(() => {
+    const seen: string[] = []
+    ;(window as unknown as { lit: string[] }).lit = seen
+    new MutationObserver(() => {
+      const now = [...document.querySelectorAll('.show .said-now')].map((e) => e.textContent).join('+')
+      if (now && seen.at(-1) !== now) seen.push(now)
+    }).observe(document.querySelector('.show')!, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] })
+  })
+  await page.getByRole('group', { name: 'Which face did she pick?' }).getByRole('button', { name: /Angry/ }).click()
+  await expect.poll(() => page.evaluate(() => (window as unknown as { lit: string[] }).lit)).toEqual(['मेरा', 'आम', 'कहाँ', 'गया?'])
+  await expect(page.locator('.said-now')).toHaveCount(0)
+})
+
 test('three boxes, then the count', async ({ page }) => {
   await open(page, '/')
   for (const [figure, face] of [['king', 'Angry'], ['cat', 'Whispering'], ['king', 'Sad']] as const) {

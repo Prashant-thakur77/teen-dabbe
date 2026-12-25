@@ -27,7 +27,9 @@ export function fakeSarvam(rule: Rule = () => undefined) {
     if (path === '/speech-to-text') {
       const bytes = new Uint8Array(await (call.form!.get('file') as File).arrayBuffer())
       const text = clips.get(btoa(String.fromCharCode(...bytes))) ?? 'राजा आ गया'
-      return reply({ body: { transcript: text, language_code: 'hi-IN', language_probability: 0.97 } })
+      // Half a second for each word, as Sarvam answers when times are asked for.
+      const words = call.form!.get('timestamp_granularity') === 'word' ? { words: text.split(/\s+/).map((t, i) => ({ text: t, start: i / 2, end: i / 2 + 0.4 })) } : {}
+      return reply({ body: { transcript: text, language_code: 'hi-IN', language_probability: 0.97, ...words } })
     }
     if (path === '/translate') return reply({ body: { translated_text: 'என் மாம்பழம் எங்கே போனது?' } })
     if (path === '/v2/systemone') {

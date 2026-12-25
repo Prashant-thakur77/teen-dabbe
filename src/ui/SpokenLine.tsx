@@ -1,0 +1,50 @@
+import { useEffect, useMemo, useState } from 'react'
+import { webLang } from '../../shared/languages.ts'
+import type { Beat, Lang } from '../../shared/types.ts'
+import { written } from '../../shared/words.ts'
+import type { Playing } from '../sound.ts'
+
+/** A lit word stays lit this long after it ends, so short gaps do not flicker. */
+const LINGER = 0.25
+
+type Props = {
+  line: string
+  lang?: Lang
+  beats?: Beat[] | undefined
+  /** The clip that says this line, while it plays. */
+  playing: Playing | null
+}
+
+/** A line whose words light up as the voice says them. A word the ear did not find stays unlit. */
+export function SpokenLine({ line, lang, beats, playing }: Props) {
+  const words = useMemo(() => written(line), [line])
+  const [now, setNow] = useState(-1)
+
+  useEffect(() => {
+    if (!playing || !beats) return
+    let frame = 0
+    const look = () => {
+      setNow(wordAt(beats, playing.seconds()))
+      frame = requestAnimationFrame(look)
+    }
+    look()
+    return () => {
+      cancelAnimationFrame(frame)
+      setNow(-1)
+    }
+  }, [playing, beats])
+
+  return (
+    <p {...(lang ? { lang: webLang(lang) } : {})}>
+      {words.map((w, i) => <span key={i}>{i > 0 && ' '}<span className={i === now ? 'said-now' : undefined}>{w}</span></span>)}
+    </p>
+  )
+}
+
+export function wordAt(beats: Beat[], seconds: number): number {
+  let at = -1
+  beats.forEach((b, i) => {
+    if (b && b[0] <= seconds && seconds <= b[1] + LINGER) at = i
+  })
+  return at
+}

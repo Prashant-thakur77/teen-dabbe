@@ -2,7 +2,7 @@
 type Row = { id: string; product: string; who: string; job: string; file: string; find: string }
 
 export const ROWS: Row[] = [
-  { id: 'saaras', product: 'Saaras v4', who: 'Kaan', job: 'Writes down her line word for word, twice, to see if both agree. Later it listens to every performance and reports each word that was lost or added.', file: 'worker/kaan.ts', find: 'export async function kaanListens' },
+  { id: 'saaras', product: 'Saaras v4', who: 'Kaan', job: 'Writes down her line word for word, twice, to see if both agree. Later it listens to every performance, reports each word that was lost or added, and says when each word was spoken, so the words light up with the voice.', file: 'worker/kaan.ts', find: 'export async function kaanListens' },
   { id: 'latest', product: "Sarvam's latest TTS model", who: 'Natak', job: 'Performs one line with one feeling: angry, sad, laughing or whispering.', file: 'worker/natak.ts', find: 'export async function natakPerforms' },
   { id: 'flash', product: 'Bulbul v4 Flash', who: 'Natak', job: 'Reads the same lines with no feeling, as the comparison in the listening test. Steps in when the latest voice is out of reach.', file: 'worker/sarvam.ts', find: 'export const speakPlain' },
   { id: 'mayura', product: 'Mayura', who: 'Dubhashi', job: 'Carries her line into his language, in everyday speech.', file: 'worker/dubhashi.ts', find: 'export async function dubhashiCarries' },

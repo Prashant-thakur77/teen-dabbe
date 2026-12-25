@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { HOME, HOME_FOUR, NEUTRAL } from '../../shared/lines.ts'
 import { FACES, type Face } from '../../shared/types.ts'
-import { clip, hasClip } from '../clips.ts'
+import { beatsIn, clip, hasClip } from '../clips.ts'
 import { Performer } from '../stage/Performer.tsx'
 import { DRAWINGS, MOUTHS, type Figure } from '../../shared/drawings.ts'
 import { FacePicker, faceWord } from '../ui/faces.tsx'
 import { Brand, Foot } from '../ui/Foot.tsx'
 import { Icon } from '../ui/icons.tsx'
+import { SpokenLine } from '../ui/SpokenLine.tsx'
 import { usePlayer } from '../usePlayer.ts'
 
 const BOXES = [...HOME, HOME_FOUR]
@@ -37,6 +38,7 @@ function GuessFirst() {
   const [open, setOpen] = useState(false)
   const [heardOnce, setHeardOnce] = useState(false)
   const [quiet, setQuiet] = useState(false)
+  const [inTamil, setInTamil] = useState(false)
   const { playing, play, stop } = usePlayer()
   const next = useRef<HTMLButtonElement>(null)
   const box = BOXES[at]!
@@ -52,6 +54,7 @@ function GuessFirst() {
 
   const listen = useCallback(async () => {
     setQuiet(false)
+    setInTamil(false)
     if (step === 'ready') setStep('guess')
     const unlock = setTimeout(() => setOpen(true), LISTEN_FIRST)
     try {
@@ -126,14 +129,14 @@ function GuessFirst() {
           <>
             <h2>{guess === box.face ? `Yes. ${Who} picked ${faceWord(box.face)}.` : `${Who} picked ${faceWord(box.face)}. You heard ${faceWord(guess!)}.`}</h2>
             <blockquote className="line">
-              <p lang="hi">{box.line}</p>
-              {his && <p lang="ta">{HOME_FOUR.tamil}</p>}
+              <SpokenLine line={box.line} lang="hi-IN" beats={beatsIn(box.id)} playing={inTamil ? null : playing} />
+              {his && <SpokenLine line={HOME_FOUR.tamil} lang="ta-IN" beats={beatsIn('h4-ta')} playing={inTamil ? playing : null} />}
               <p className="second">{box.english}</p>
             </blockquote>
             <div className="row">
               <button ref={next} type="button" className="button" onClick={go}>{at === HERS - 1 ? 'How did I do?' : his ? 'My turn' : 'Next box'} <Icon name="next" /></button>
-              <button type="button" className="quiet" onClick={() => void play(clip(box.id)).catch(() => {})}><Icon name="again" /> {his ? 'In her Hindi' : 'Hear it again'}</button>
-              {his && <button type="button" className="quiet" onClick={() => void play(clip('h4-ta')).catch(() => {})}><Icon name="play" /> In his Tamil</button>}
+              <button type="button" className="quiet" onClick={() => { setInTamil(false); play(clip(box.id)).catch(() => {}) }}><Icon name="again" /> {his ? 'In her Hindi' : 'Hear it again'}</button>
+              {his && <button type="button" className="quiet" onClick={() => { setInTamil(true); play(clip('h4-ta')).catch(() => {}) }}><Icon name="play" /> In his Tamil</button>}
             </div>
           </>
         )}
@@ -192,7 +195,7 @@ function SameWords() {
       <div className="same-words">
         <h2 id="same">Same three words. Four faces.</h2>
         <blockquote className="line">
-          <p lang="hi">{line.line}</p>
+          <SpokenLine line={line.line} lang="hi-IN" beats={face ? beatsIn(`n1-${face}`) : undefined} playing={playing} />
           <p className="second">{line.english}</p>
         </blockquote>
         <p>Only the voice changes. Tap a face and hear him say it.</p>

@@ -28,6 +28,9 @@ export type WordCheck = {
 
 export type Sound = { mime: string; b64: string }
 
+/** When a word is spoken, in seconds from the start of the clip. `null` when the ear did not find it. */
+export type Beat = [from: number, to: number] | null
+
 /** `latest` and `flat` are the two arms of the test. `plain-mood` is the stand-in voice with settings. */
 export type Arm = 'latest' | 'flat' | 'plain-mood'
 
@@ -40,6 +43,8 @@ export type Take = {
   arm: 'latest' | 'plain-mood'
   clip: Sound
   check: WordCheck
+  /** One for each word of the line, in order. Missing when the ear gave no times. */
+  beats?: Beat[]
   requestId?: string
   takes: number
   ms: number
@@ -89,7 +94,7 @@ export type HiddenBox = {
   /** Under a real recording, which has no face to guess. */
   caption?: Caption
   /** Only once the looker may know: her own boxes, or after the guess. */
-  truth?: { meant: Face; line: string }
+  truth?: { meant: Face; line: string; beats?: Beat[] }
   guess?: { face: Face; right: boolean }
 }
 export type View = { mine: boolean; childLang: Lang; elderLang: Lang; expires: number; boxes: HiddenBox[]; four: boolean; version: number }

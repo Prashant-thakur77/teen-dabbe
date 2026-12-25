@@ -6,7 +6,7 @@ import { CAST } from '../shared/cast.ts'
 import type { WordRow } from '../shared/evidence.ts'
 import { withFeeling } from '../shared/line.ts'
 import { FITTING, HOME, HOME_FOUR, NEUTRAL } from '../shared/lines.ts'
-import { FACES, VOICES, type Face, type Lang, type VoiceId } from '../shared/types.ts'
+import { FACES, VOICES, type Beat, type Face, type Lang, type VoiceId } from '../shared/types.ts'
 import { bestOfTwo } from '../worker/natak.ts'
 import type { SampleClip } from '../worker/samples.ts'
 import { speakLatest, speakPlain } from '../worker/sarvam.ts'
@@ -35,8 +35,9 @@ if (!latestModel) {
 const t = studio(process.argv.includes('--new'))
 for (const dir of ['home', 'c']) mkdirSync(at(`public/sample/${dir}/`), { recursive: true })
 
-const home = JSON.parse(readFileSync(at('shared/home-clips.json'), 'utf8')) as { standin: boolean; files: Record<string, string> }
+const home = JSON.parse(readFileSync(at('shared/home-clips.json'), 'utf8')) as { standin: boolean; files: Record<string, string>; beats?: Record<string, Beat[]> }
 if (home.standin) home.files = {}
+const beatsOfHome: Record<string, Beat[]> = home.standin ? {} : (home.beats ?? {})
 let counted = (JSON.parse(readFileSync(at('worker/clips.json'), 'utf8')) as SampleClip[]).filter((c) => !c.standin)
 const wordsFile = JSON.parse(readFileSync(at('docs/evidence/words.json'), 'utf8')) as { ran: string | null; rows: (WordRow & { request_id?: string })[] }
 
@@ -44,13 +45,15 @@ async function make(job: Job): Promise<string> {
   const speaker = CAST[job.voice].speaker
   const speak = () =>
     job.arm === 'latest' ? speakLatest(t, latestModel, withFeeling(job.line, job.face), job.lang, speaker) : speakPlain(t, job.line, job.lang, speaker)
-  const { spoken, check, tries } = await bestOfTwo(t, job, speak)
+  const { spoken, check, beats, tries } = await bestOfTwo(t, job, speak)
   const sound = Buffer.from(spoken.b64, 'base64')
   const name = createHash('sha256').update(sound).digest('hex').slice(0, 16)
   const ext = spoken.mime === 'audio/wav' ? 'wav' : 'mp3'
   if (!job.counted || job.id.startsWith('n1-')) {
     home.files[job.id] = `/sample/home/${job.id}.${name.slice(0, 8)}.${ext}`
     writeFileSync(at(`public${home.files[job.id]}`), sound)
+    if (beats) beatsOfHome[job.id] = beats
+    else delete beatsOfHome[job.id]
   }
   if (job.counted) {
     writeFileSync(at(`public/sample/c/${name}.${ext}`), sound)
@@ -82,7 +85,7 @@ const order = (r: { line: string; face: Face; arm: string }) => `${r.line}|${FAC
 if (done) {
   counted.sort((a, b) => order(a).localeCompare(order(b)))
   wordsFile.rows.sort((a, b) => `${order(a)}|${a.take}`.localeCompare(`${order(b)}|${b.take}`))
-  writeFileSync(at('shared/home-clips.json'), JSON.stringify({ standin: false, files: home.files }, null, 2) + '\n')
+  writeFileSync(at('shared/home-clips.json'), JSON.stringify({ standin: false, files: home.files, beats: beatsOfHome }) + '\n')
   writeFileSync(at('worker/clips.json'), JSON.stringify(counted, null, 1) + '\n')
   writeFileSync(at('docs/evidence/words.json'), JSON.stringify({ ran: new Date().toISOString().slice(0, 10), rows: wordsFile.rows }, null, 1) + '\n')
   // Files nothing points to any more.

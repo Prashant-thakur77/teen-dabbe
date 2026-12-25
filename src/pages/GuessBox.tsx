@@ -7,6 +7,7 @@ import { ApiFail } from '../api.ts'
 import { fill, sayFail, useText } from '../text/index.tsx'
 import { FacePicker } from '../ui/faces.tsx'
 import { Icon } from '../ui/icons.tsx'
+import { SpokenLine } from '../ui/SpokenLine.tsx'
 import { usePlayer } from '../usePlayer.ts'
 
 const LISTEN_FIRST = 700
@@ -28,6 +29,8 @@ export function GuessBox({ box, whose, onGuess, onNext, next }: Props) {
   const [started, setStarted] = useState(false)
   const [sending, setSending] = useState(false)
   const [say, setSay] = useState('')
+  /** The clip that says the line on the page. Her own language can play too, and that is another line. */
+  const [other, setOther] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const sound = useMemo(() => (box.clip ? loadClip(box.clip) : null), [box.clip])
   const guess = box.guess ?? null
@@ -39,6 +42,7 @@ export function GuessBox({ box, whose, onGuess, onNext, next }: Props) {
   const listen = () => {
     if (!sound) return
     setStarted(true)
+    setOther(false)
     timer.current = setTimeout(() => setOpen(true), LISTEN_FIRST)
     void play(sound).catch(() => setOpen(true))
   }
@@ -48,6 +52,7 @@ export function GuessBox({ box, whose, onGuess, onNext, next }: Props) {
     setSay('')
     try {
       await onGuess(face)
+      setOther(false)
       if (sound) void play(sound).catch(() => {})
     } catch (e) {
       setSay(sayFail(e instanceof ApiFail ? e : { code: 'server', message: t.broke }, t))
@@ -89,10 +94,10 @@ export function GuessBox({ box, whose, onGuess, onNext, next }: Props) {
                 ? fill(whose === 'her' ? t.yes : t.yesHis, { face: t.faces[meant] })
                 : fill(whose === 'her' ? t.no : t.noHis, { face: t.faces[meant], heard: t.faces[guess.face] })}
             </h1>
-            {box.truth && <blockquote className="line"><p>{box.truth.line}</p>{note && <p className="second">{note}</p>}</blockquote>}
+            {box.truth && <blockquote className="line"><SpokenLine line={box.truth.line} beats={box.truth.beats} playing={other ? null : playing} />{note && <p className="second">{note}</p>}</blockquote>}
             <div className="row">
               <button type="button" className="quiet" onClick={listen}><Icon name="again" /> {t.again}</button>
-              {box.original && <button type="button" className="quiet" onClick={() => void play(loadClip(box.original!))}><Icon name="play" /> {t.hearHers}</button>}
+              {box.original && <button type="button" className="quiet" onClick={() => { setOther(true); void play(loadClip(box.original!)) }}><Icon name="play" /> {t.hearHers}</button>}
             </div>
           </>
         ) : (

@@ -1,4 +1,5 @@
 import type { Face } from './types.ts'
+import { written, type Timed } from './words.ts'
 
 /**
  * A stand-in voice for building without a key: a mumble with one hum for each syllable.
@@ -13,15 +14,18 @@ const HOW: Record<Face | 'flat', { pitch: number; swing: number; syllable: numbe
   whisper: { pitch: 0, swing: 0, syllable: 0.16, loud: 0.12, breath: 1 },
 }
 
-function syllables(text: string): number {
-  const vowels = text.match(/[\u0904-\u0914\u093E-\u094C\u0B85-\u0B94\u0BBE-\u0BCC]|[aeiou]+/gi)?.length ?? 0
-  return Math.max(2, Math.min(40, vowels + text.split(/\s+/).length))
+const syllables = (word: string): number => 1 + (word.match(/[\u0904-\u0914\u093E-\u094C\u0B85-\u0B94\u0BBE-\u0BCC]|[aeiou]+/gi)?.length ?? 0)
+
+/** When each word of the mumble is hummed. The five laughs come after the words. */
+function times(text: string, face: Face | 'flat'): Timed[] {
+  let at = 0
+  return written(text).map((word) => ({ text: word, start: at, end: (at += syllables(word) * HOW[face].syllable) }))
 }
 
 /** A WAV file. The words are written into its comment field, so a stand-in ear can read them back. */
 export function mumble(text: string, face: Face | 'flat'): Uint8Array<ArrayBuffer> {
   const how = HOW[face]
-  const count = syllables(text) + (face === 'laugh' ? 5 : 0)
+  const count = Math.max(2, written(text).reduce((sum, w) => sum + syllables(w), 0)) + (face === 'laugh' ? 5 : 0)
   const each = Math.round(how.syllable * RATE)
   const samples = new Float32Array(count * each + RATE / 5)
   let phase = 0
@@ -42,7 +46,7 @@ export function mumble(text: string, face: Face | 'flat'): Uint8Array<ArrayBuffe
       samples[s * each + i] = v * how.loud * shape
     }
   }
-  return wav(samples, text)
+  return wav(samples, JSON.stringify({ text, words: times(text, face) }))
 }
 
 function wav(samples: Float32Array, comment: string): Uint8Array<ArrayBuffer> {
@@ -64,10 +68,10 @@ function wav(samples: Float32Array, comment: string): Uint8Array<ArrayBuffer> {
   return out
 }
 
-/** Reads the words back out of a stand-in clip. Null for any other sound. */
-export function readMumble(bytes: Uint8Array): string | null {
+/** Reads the words and their times back out of a stand-in clip. Null for any other sound. */
+export function readMumble(bytes: Uint8Array): { text: string; words: Timed[] } | null {
   const head = String.fromCharCode(...bytes.subarray(44, 52))
   if (head !== 'INFOICMT') return null
   const size = new DataView(bytes.buffer, bytes.byteOffset).getUint32(52, true)
-  return new TextDecoder().decode(bytes.subarray(56, 56 + size - 1))
+  return JSON.parse(new TextDecoder().decode(bytes.subarray(56, 56 + size - 1))) as { text: string; words: Timed[] }
 }

@@ -1,5 +1,5 @@
 import { MOUTHS } from '../shared/drawings.ts'
-import home from '../shared/home-clips.json' with { type: 'json' }
+import { HOME_CLIPS } from '../shared/home-clips.ts'
 import { HOME, type Reader } from '../shared/lines.ts'
 import type { Lang, Sound, StoredBox, Take } from '../shared/types.ts'
 import { toBase64 } from './bytes.ts'
@@ -8,7 +8,7 @@ import { Say } from './errors.ts'
 import { sealCarried, sealTake } from './seal.ts'
 
 type Assets = NonNullable<Env['ASSETS']>
-const FILES = home.files as Record<string, string>
+const { files: FILES, beats: BEATS = {} } = HOME_CLIPS
 
 async function clip(assets: Assets, id: string): Promise<Sound> {
   const res = FILES[id] ? await assets.fetch(`https://localhost${FILES[id]}`) : null
@@ -26,6 +26,7 @@ export function sampleBoxes(assets: Assets, secret: string, to: Reader): Promise
           line, lang, face: b.face, voice: b.voice, arm: 'latest', clip: await clip(assets, id), takes: 1, ms: 0,
           // Listened to when the clip was made. See scripts/samples.ts.
           check: { said: line, heard: line, missing: [], added: [], clean: true, laughSounds: 0 },
+          ...(BEATS[id] ? { beats: BEATS[id] } : {}),
         })
       const his = to === 'en-IN' ? { id: `${b.id}-en`, line: b.english } : { id: `${b.id}-ta`, line: b.tamil }
       return {
