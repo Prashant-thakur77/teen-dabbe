@@ -2,7 +2,7 @@ import { DurableObject } from 'cloudflare:workers'
 import { hex, sha256 } from './bytes.ts'
 import type { Env } from './env.ts'
 
-export type Action = 'hear' | 'perform' | 'link' | 'paper' | 'family'
+export type Action = 'hear' | 'perform' | 'link' | 'paper' | 'family' | 'miss' | 'guess'
 
 export const ALLOWED: Record<Action, { you: number; everyone: number }> = {
   hear: { you: 40, everyone: 1500 },
@@ -10,6 +10,8 @@ export const ALLOWED: Record<Action, { you: number; everyone: number }> = {
   link: { you: 6, everyone: 200 },
   paper: { you: 6, everyone: 100 },
   family: { you: 5, everyone: 500 },
+  miss: { you: 60, everyone: 3000 },
+  guess: { you: 200, everyone: 20_000 },
 }
 
 /** One object for each day. Knows how often, never who: addresses are hashed with a salt that dies with the day. */

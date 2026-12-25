@@ -3,13 +3,18 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Comic } from './pages/Comic.tsx'
 import { Home } from './pages/Home.tsx'
+import { Listen } from './pages/Listen.tsx'
 import { Make } from './pages/Make.tsx'
 import { Missing } from './pages/Missing.tsx'
+import { Results } from './pages/Results.tsx'
 import './style.css'
 
 function page(path: string) {
   if (path === '/') return <Home />
   if (path === '/make') return <Make />
+  if (path === '/results') return <Results />
+  const panel = /^\/listen\/([a-z0-9-]{1,24})$/.exec(path)?.[1]
+  if (panel) return <Listen panel={panel} />
   const comic = /^\/c\/([\w-]{22})$/.exec(path)?.[1]
   if (comic) return <Comic id={comic} />
   return <Missing />

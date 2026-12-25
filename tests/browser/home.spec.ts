@@ -55,3 +55,13 @@ test('nothing sticks out sideways', async ({ page }) => {
   await open(page, '/')
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
 })
+
+test('every page is sent with its security headers', async ({ request }) => {
+  for (const path of ['/', '/make', '/results', '/c/aaaaaaaaaaaaaaaaaaaaaa']) {
+    const headers = (await request.get(path)).headers()
+    expect(headers['content-security-policy'], path).toContain("script-src 'self'")
+    expect(headers['permissions-policy'], path).toContain('microphone=(self)')
+    expect(headers['referrer-policy'], path).toBe('no-referrer')
+  }
+  expect((await request.get('/c/aaaaaaaaaaaaaaaaaaaaaa')).headers()['x-robots-tag']).toBe('noindex')
+})

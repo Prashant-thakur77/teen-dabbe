@@ -1,10 +1,13 @@
+import { areStandins } from '../clips.ts'
+
 export function Foot() {
   return (
     <footer className="foot">
-      <p>The voices are AI voices. Mithi and Thatha are a made-up family.</p>
+      <p>The voices are AI voices. Mithi and her grandfather are a made-up family.{areStandins && ' These are stand-in sounds. The real voices are not in yet.'}</p>
       <nav aria-label="More">
         <a href="/make">Make a comic</a>
         <a href="/">Guess first</a>
+        <a href="/results">What people heard</a>
       </nav>
     </footer>
   )

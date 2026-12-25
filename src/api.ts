@@ -1,4 +1,5 @@
 import type { ApiError, Carried, ErrorCode, Face, Lang, StoredBox, Take, Trace, View, VoiceId } from '../shared/types.ts'
+import type { Count, MissRow } from '../shared/evidence.ts'
 import type { Recording } from './sound.ts'
 
 export class ApiFail extends Error {
@@ -65,4 +66,11 @@ export const api = {
   deal: (seen: string[]) => ask<{ round: string; clip: string; figure: string; standin: boolean }>('POST', '/api/sample/deal', { seen }),
   guess: (b: { round: string; face: Face; heardMs: number; player: string }) =>
     ask<{ meant: Face; right: boolean; arm: 'latest' | 'flat'; lineId: string; line: string; english: string; counted: boolean }>('POST', '/api/sample/guess', b),
+
+  sitDown: (panel: string, b: { hindi: boolean; first: boolean; person: string }) =>
+    ask<{ rounds: { round: string; clip: string }[] }>('POST', `/api/listen/${panel}/start`, b),
+  listened: (panel: string, b: { round: string; face: Face; heardMs: number; person: string }) => ask<void>('POST', `/api/listen/${panel}/guess`, b),
+
+  miss: (m: MissRow) => ask<void>('POST', '/api/miss', m),
+  results: () => ask<{ visitors: Count[]; family: Count[]; misses: number; updated: number }>('GET', '/api/results'),
 }

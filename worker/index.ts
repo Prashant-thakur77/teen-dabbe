@@ -1,4 +1,6 @@
 import { Hono, type Context } from 'hono'
+import { LISTENING, readControls, readPanel, whatPeopleHeard, type MissRow } from '../shared/evidence.ts'
+import { PAGE_HEADERS } from '../shared/headers.ts'
 import { cleanLine } from '../shared/line.ts'
 import { isFace, isLang, isVoice, LIMITS, type Carried, type Face, type Lang, type VoiceId } from '../shared/types.ts'
 import { checkBox, checkSound } from './box.ts'
@@ -10,6 +12,7 @@ import type { Action } from './gate.ts'
 import { kaanListens } from './kaan.ts'
 import { explain, latestIsOpen, natakPerforms, type Stage } from './natak.ts'
 import { fitForChildren } from './pehredaar.ts'
+import { asCsv, reportRows } from './report.ts'
 import { CLIPS, deal, figureFor, lineOf, panelClips, type Round } from './samples.ts'
 import { live, transliterate, type Transport } from './sarvam.ts'
 import { hide, reveal, sealCarried } from './seal.ts'
@@ -31,7 +34,7 @@ app.use('*', async (c, next) => {
   await next()
   c.header('X-Content-Type-Options', 'nosniff')
   c.header('Referrer-Policy', 'no-referrer')
-  if (c.req.path.startsWith('/api/')) c.header('Cache-Control', 'no-store')
+  if (c.req.path.startsWith('/api/') && !c.res.headers.has('Cache-Control')) c.header('Cache-Control', 'no-store')
 })
 
 app.use('/api/*', async (c, next) => {
@@ -70,11 +73,14 @@ const stageOf = (env: Env): Stage => ({
 const ledger = (env: Env) => env.LEDGER.get(env.LEDGER.idFromName('main'))
 const room = (env: Env, id: string) => env.COMICS.get(env.COMICS.idFromName(id))
 
-async function allow(c: C, action: Action): Promise<void> {
+async function gate(c: C, action: Action): Promise<'ok' | 'you' | 'everyone'> {
   const today = new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10)
   const judge = !!c.env.JUDGE_CODE && c.req.header('x-judge-code') === c.env.JUDGE_CODE
-  const gate = c.env.GATE.get(c.env.GATE.idFromName(today))
-  const answer = await gate.use(c.req.header('cf-connecting-ip') ?? 'local', action, judge ? 5 : 1)
+  return c.env.GATE.get(c.env.GATE.idFromName(today)).use(c.req.header('cf-connecting-ip') ?? 'local', action, judge ? 5 : 1)
+}
+
+async function allow(c: C, action: Action): Promise<void> {
+  const answer = await gate(c, action)
   if (answer === 'you') throw new Say('limit_you', 'That is all for you today. The samples still play.')
   if (answer === 'everyone') throw new Say('limit_all', 'The stage is full for today. The samples still play.')
 }
@@ -234,6 +240,7 @@ const dice = () => crypto.getRandomValues(new Uint32Array(1))[0]! / 2 ** 32
 app.post('/api/sample/deal', async (c) => {
   const b = await body<{ seen: string[] }>(c)
   const seen = new Set((Array.isArray(b.seen) ? b.seen : []).map(String).slice(0, 40))
+  if (CLIPS.length === 0) throw new Say('voice_off', 'The ear game has no voices yet.')
   const clip = deal(seen, await ledger(c.env).plays(), dice)
   if (!clip) throw new Say('not_found', 'You have heard them all.')
   const round = await hide(secretOf(c.env), { id: randomId(9), clip, until: Date.now() + ROUND_LIVES } satisfies Round)
@@ -247,8 +254,10 @@ app.post('/api/sample/guess', async (c) => {
   if (!isFace(b.face)) throw new Say('bad_input', 'Pick one of the four faces.')
   const { clip } = round
   const line = lineOf(clip)
+  // One address counts at most 200 guesses a day. After that the game goes on, uncounted.
   const counted =
     !clip.standin &&
+    (await gate(c, 'guess')) === 'ok' &&
     (await ledger(c.env).guess({
       source: 'visitor', lineId: clip.line, set: clip.set, lang: 'hi-IN', voice: clip.voice, arm: clip.arm,
       meant: clip.face, heard: b.face, heardMs: Number(b.heardMs) || 0, player: String(b.player ?? '').slice(0, 40), round: round.id,
@@ -291,6 +300,44 @@ app.get('/api/listen/:panel/export', async (c) => {
   return c.json({ rows: await ledger(c.env).exportPanel(c.req.param('panel')) })
 })
 
+// ---------- what did not land ----------
+
+/** Sent only after a grown-up has ticked the box for it. The body has no room for words. */
+app.post('/api/miss', async (c) => {
+  const b = await body<MissRow>(c)
+  const small = (v: unknown, most: number) => Math.min(most, Math.max(0, Math.trunc(Number(v)) || 0))
+  if (!['feeling', 'word', 'voice'].includes(String(b.kind)) || !isFace(b.face) || !isLang(b.lang) || !isVoice(b.voice) || !['latest', 'plain-mood'].includes(String(b.arm))) {
+    throw new Say('bad_input', 'That could not be read.')
+  }
+  await allow(c, 'miss')
+  if (c.env.STANDIN !== '1') {
+    await ledger(c.env).miss({ kind: b.kind!, face: b.face, lang: b.lang, voice: b.voice, arm: b.arm!, take: small(b.take, 9), missing: small(b.missing, 99), added: small(b.added, 99) })
+  }
+  return c.body(null, 204)
+})
+
+app.get('/api/results', async (c) => {
+  const l = ledger(c.env)
+  const [visitors, family, misses] = await Promise.all([l.counts('visitor'), l.counts('family'), l.misses()])
+  c.header('Cache-Control', 'public, max-age=30')
+  return c.json({ visitors, family, misses: misses.length, updated: Date.now() })
+})
+
+app.get('/api/report.json', async (c) => {
+  const l = ledger(c.env)
+  const rows = reportRows(await l.wrong(), await l.misses())
+  c.header('Cache-Control', 'public, max-age=30')
+  return c.json({ made: new Date().toISOString(), panel: readPanel(LISTENING.rows), controls: readControls(), visitors: whatPeopleHeard(await l.counts('visitor')), rows })
+})
+
+app.get('/api/report.csv', async (c) => {
+  const l = ledger(c.env)
+  c.header('Cache-Control', 'public, max-age=30')
+  c.header('Content-Type', 'text/csv; charset=utf-8')
+  c.header('Content-Disposition', 'attachment; filename="teen-dabbe-report.csv"')
+  return c.body(asCsv(reportRows(await l.wrong(), await l.misses())))
+})
+
 app.all('/api/*', () => {
   throw new Say('not_found', 'There is nothing here.')
 })
@@ -300,6 +347,7 @@ app.all('/api/*', () => {
 app.get('/c/:id', async (c) => {
   const page = await c.env.ASSETS!.fetch(new URL('/', c.req.url).toString())
   const res = new Response(page.body, page)
+  for (const [name, value] of Object.entries(PAGE_HEADERS)) res.headers.set(name, value)
   res.headers.set('X-Robots-Tag', 'noindex')
   res.headers.set('Cache-Control', 'no-store')
   return res

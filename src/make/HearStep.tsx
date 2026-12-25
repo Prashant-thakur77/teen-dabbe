@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { webLang } from '../../shared/languages.ts'
 import type { Lang, Take, VoiceId } from '../../shared/types.ts'
+import type { MissRow } from '../../shared/evidence.ts'
 import { api, ApiFail } from '../api.ts'
+import { sharesCounts } from '../keep.ts'
 import { loadClip } from '../sound.ts'
 import type { Text } from '../text/en.ts'
 import { fill, sayFail, useText } from '../text/index.tsx'
@@ -75,6 +77,13 @@ export function HearStep({ box, next, lang, player, onWaiting, onChange, onNext 
     else if (box.take) void play(loadClip(box.take.clip))
   }
 
+  /** Counts a take that did not land. Without a grown-up's yes this sends nothing, and it never sends the words. */
+  const tell = (kind: MissRow['kind']) => {
+    if (!sharesCounts() || !box.take) return
+    const { face, voice, arm, check } = box.take
+    api.miss({ kind, face, lang, voice, arm, take: box.tries + 1, missing: check.missing.length, added: check.added.length }).catch(() => {})
+  }
+
   const name = CAST_NAMES[box.voice as VoiceId]
   if (busy) {
     return (
@@ -127,12 +136,12 @@ export function HearStep({ box, next, lang, player, onWaiting, onChange, onNext 
       {wrong && (
         <div className="row" role="group" aria-label={t.notLike}>
           {box.tries < MOST_TRIES - 1 ? (
-            <button type="button" className="quiet" onClick={() => void perform(box.tries + 1)}>{t.wrongFeeling}</button>
+            <button type="button" className="quiet" onClick={() => { tell('feeling'); void perform(box.tries + 1) }}>{t.wrongFeeling}</button>
           ) : (
             <p className="hint">{t.enough}</p>
           )}
-          <button type="button" className="quiet" onClick={() => onChange({ step: 'say' })}>{t.wrongWord}</button>
-          <button type="button" className="quiet" onClick={() => onChange({ step: 'touch' })}>{t.wrongVoice}</button>
+          <button type="button" className="quiet" onClick={() => { tell('word'); onChange({ step: 'say' }) }}>{t.wrongWord}</button>
+          <button type="button" className="quiet" onClick={() => { tell('voice'); onChange({ step: 'touch' }) }}>{t.wrongVoice}</button>
           <button type="button" className="quiet" onClick={() => onChange({ step: 'face' })}>{t.otherFace}</button>
         </div>
       )}

@@ -62,11 +62,24 @@ describe('the ledger', () => {
     expect(await l.guess(row({ heardMs: 300 }))).toBe(false)
     expect(await l.counts('visitor')).toEqual([{ set: 'fitting', lang: 'hi-IN', voice: 'raja', arm: 'latest', meant: 'angry', heard: 'angry', n: 1 }])
   })
-  it('stops counting one player after sixty', async () => {
+  it('counts a line once for each player, however often they come back', async () => {
     const l = ledger('many')
-    let counted = 0
-    for (let i = 0; i < 65; i++) if (await l.guess(row({}))) counted++
-    expect(counted).toBe(60)
+    expect(await l.guess(row({}))).toBe(true)
+    expect(await l.guess(row({}))).toBe(false)
+    expect(await l.guess(row({ lineId: 's1' }))).toBe(true)
+    expect(await l.guess(row({ player: 'p2' }))).toBe(true)
+  })
+  it('gives nobody a deciding seat twice, not even in a later test', async () => {
+    const l = ledger('later')
+    expect(await l.sit('a', 'person-one-000000', true, true)).toBe(0)
+    expect(await l.sit('b', 'person-one-000000', true, true)).toBe(1000)
+  })
+  it('lists the guesses that missed, without the listeners of the test', async () => {
+    const l = ledger('wrong')
+    await l.guess(row({}))
+    await l.guess(row({ lineId: 's1', heard: 'sad' }))
+    await l.guess(row({ source: 'panel', panel: 'a', seat: 0, heard: 'sad' }))
+    expect(await l.wrong()).toMatchObject([{ source: 'visitor', lineId: 's1', meant: 'angry', heard: 'sad' }])
   })
   it('keeps the test and the visitors apart', async () => {
     const l = ledger('apart')

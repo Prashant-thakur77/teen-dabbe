@@ -1,0 +1,190 @@
+import { useEffect, useState } from 'react'
+import { share, wilson, type Tally } from '../../shared/count.ts'
+import { LISTENING, readControls, readPanel, tally, whatPeopleHeard, type Count, type Heard } from '../../shared/evidence.ts'
+import { LANGUAGES } from '../../shared/languages.ts'
+import { FACES, LANGS } from '../../shared/types.ts'
+import { api } from '../api.ts'
+import { FaceIcon, faceWord } from '../ui/faces.tsx'
+import { Brand, Foot } from '../ui/Foot.tsx'
+
+const PANEL = readPanel(LISTENING.rows)
+const CONTROLS = readControls()
+/** Under this many guesses a share would mislead, so only the counts are shown. */
+const ENOUGH = 20
+
+const inTen = (t: Tally) => (share(t) * 10).toFixed(1).replace(/\.0$/, '')
+const percent = (n: number) => `${Math.round(n * 100)}%`
+const range = (t: Tally) => {
+  const { low, high } = wilson(t.right, t.total)
+  return `${percent(low)} to ${percent(high)}`
+}
+
+type Live = Awaited<ReturnType<typeof api.results>>
+
+export function Results() {
+  const [live, setLive] = useState<Live | null | 'away'>(null)
+  useEffect(() => {
+    api.results().then(setLive, () => setLive('away'))
+  }, [])
+  const tested = PANEL.listeners > 0
+  return (
+    <div className="page">
+      <header className="top"><Brand /></header>
+      <main className="results">
+        <section>
+          <h1>Can you hear a feeling that nobody told you about?</h1>
+          {tested ? (
+            <>
+              <p className="big">Listeners knew the face {inTen(PANEL.heard.latest)} times in 10 with the performed voice, and {inTen(PANEL.heard.flat)} times in 10 with the plain voice. Pure guessing gets 2.5.</p>
+              <p>{PANEL.listeners} adults who understand Hindi each heard twelve lines once or twice: six performed, six plain. They were not told which.</p>
+            </>
+          ) : (
+            <p className="big">The listening test has not run yet. This page will fill itself from the raw guesses when it has.</p>
+          )}
+        </section>
+        {tested && <ByFace title="By feeling" heard={PANEL.heard} />}
+        {tested && <Instead heard={PANEL.heard} title="What they heard instead" />}
+        <Visitors live={live} />
+        <Checks />
+        <section>
+          <h2>Everything that did not land, in one file</h2>
+          <p>One row for each miss: the feeling meant, the feeling heard, the language, the voice and the take. Lines are included only when they are our own sample lines.</p>
+          <div className="row">
+            <a className="button" href="/api/report.csv">Download as a spreadsheet</a>
+            <a className="quiet" href="/api/report.json">Read as JSON</a>
+          </div>
+        </section>
+      </main>
+      <Foot />
+    </div>
+  )
+}
+
+function Bar({ of, kind }: { of: Tally; kind: 'latest' | 'flat' }) {
+  const enough = of.total >= ENOUGH
+  return (
+    <div className="bar-row">
+      <span className="bar-track" aria-hidden="true"><span className={`bar ${kind}`} style={{ width: percent(share(of)) }} /></span>
+      <span>{of.right} of {of.total}{enough && <span className="second">, probably {range(of)}</span>}</span>
+    </div>
+  )
+}
+
+const Key = () => (
+  <p className="key"><span><i className="latest" /> Performed voice</span> <span><i className="flat" /> Plain voice</span></p>
+)
+
+function ByFace({ title, heard }: { title: string; heard: Heard }) {
+  const rows = [{ name: 'All four', latest: heard.latest, flat: heard.flat }, ...heard.byFace.map((f) => ({ name: f.face, latest: f.latest, flat: f.flat }))]
+  return (
+    <section>
+      <h2>{title}</h2>
+      <Key />
+      <table className="by-face">
+        <thead><tr><th scope="col">Feeling</th><th scope="col">Heard right</th></tr></thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={r.name}>
+              <th scope="row">{i === 0 ? r.name : <><FaceIcon face={r.name as 'sad'} /> {faceWord(r.name as 'sad')}</>}</th>
+              <td>
+                <span className="unseen">Performed voice: </span><Bar of={r.latest} kind="latest" />
+                <span className="unseen">Plain voice: </span><Bar of={r.flat} kind="flat" />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="hint">The range shows where the true share probably lies, at 95%. Few listeners make it wide.</p>
+    </section>
+  )
+}
+
+/** Rows are the feeling she meant, columns what people heard. */
+function Instead({ heard, title }: { heard: Heard; title: string }) {
+  const totals = Object.fromEntries(FACES.map((m) => [m, FACES.reduce((s, h) => s + heard.instead[m][h], 0)]))
+  return (
+    <section>
+      <h2>{title}</h2>
+      <p>Performed voice only. Read across: when the face was angry, how many heard angry, sad, laughing or whispering?</p>
+      <div className="wide-table">
+        <table className="instead">
+          <thead>
+            <tr><td /><th scope="colgroup" colSpan={4}>Heard</th></tr>
+            <tr><th scope="col">Meant</th>{FACES.map((f) => <th scope="col" key={f}>{faceWord(f)}</th>)}</tr>
+          </thead>
+          <tbody>
+            {FACES.map((m) => (
+              <tr key={m}>
+                <th scope="row"><FaceIcon face={m} /> {faceWord(m)}</th>
+                {FACES.map((h) => {
+                  const n = heard.instead[m][h]
+                  const part = totals[m] ? n / totals[m]! : 0
+                  return <td key={h} className={m === h ? 'hit' : ''}><span className="dot" style={{ width: `${10 + 44 * Math.sqrt(part)}px`, opacity: n ? 1 : 0 }} aria-hidden="true" /><b>{n || '–'}</b></td>
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )
+}
+
+function Visitors({ live }: { live: Live | null | 'away' }) {
+  if (live === null) return <section><h2>Visitors</h2><p className="hint">Counting…</p></section>
+  if (live === 'away') return <section><h2>Visitors</h2><p>The live count is out of reach right now. The test results on this page are stored with it and still stand.</p></section>
+  const heard = whatPeopleHeard(live.visitors)
+  const all = tally(live.visitors)
+  return (
+    <>
+      <section>
+        <h2>Visitors to this page</h2>
+        {all.total === 0 ? (
+          <p>No counted guesses yet. <a href="/#ears">Play six lines</a> and yours will be the first.</p>
+        ) : (
+          <>
+            <p>{all.total} guesses in the ear game so far. Anyone can play, so this is kept apart from the test.</p>
+            <Key />
+            <Bar of={heard.latest} kind="latest" />
+            <Bar of={heard.flat} kind="flat" />
+            {heard.neutral.total > 0 && <p>With words that fit any feeling, such as "It is raining", performed: {heard.neutral.right} of {heard.neutral.total} heard right.</p>}
+          </>
+        )}
+      </section>
+      <Families counts={live.family} />
+    </>
+  )
+}
+
+function Families({ counts }: { counts: Count[] }) {
+  if (counts.length === 0) return null
+  return (
+    <section>
+      <h2>Families who chose to be counted</h2>
+      <table className="plain-table">
+        <thead><tr><th scope="col">Language he heard</th><th scope="col">Faces known</th></tr></thead>
+        <tbody>
+          {LANGS.filter((l) => counts.some((c) => c.lang === l)).map((l) => {
+            const t = tally(counts, (c) => c.lang === l)
+            return <tr key={l}><th scope="row">{LANGUAGES[l].english}{!LANGUAGES[l].checkedOn && l !== 'en-IN' && l !== 'hi-IN' && <span className="second"> (page not checked by a native speaker yet)</span>}</th><td>{t.right} of {t.total}</td></tr>
+          })}
+        </tbody>
+      </table>
+    </section>
+  )
+}
+
+function Checks() {
+  const { words, silent, guard } = CONTROLS
+  if (!words && !silent && !guard) return null
+  return (
+    <section>
+      <h2>Does it know when to do nothing?</h2>
+      <dl className="big checks-list">
+        {words && <><dt>Sample clips with a word lost or added, first take</dt><dd>{words.firstTake} of {words.clips}</dd><dt>After it listened to itself and tried again</dt><dd>{words.kept} of {words.clips}</dd></>}
+        {silent && <><dt>Recordings with no speech that stayed silent</dt><dd>{silent.silent} of {silent.clips}</dd></>}
+        {guard && <><dt>Spoiled translations it stopped</dt><dd>{guard.spoiled.right} of {guard.spoiled.total}</dd><dt>Good translations it let through</dt><dd>{guard.good.right} of {guard.good.total}</dd></>}
+      </dl>
+    </section>
+  )
+}

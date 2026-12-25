@@ -4,7 +4,7 @@ import { LANGUAGES, webLang } from '../../shared/languages.ts'
 import { LANGS, type Carried, type Lang, type StoredBox } from '../../shared/types.ts'
 import { toWords } from '../../shared/words.ts'
 import { api, ApiFail } from '../api.ts'
-import { keepComic, myComics, type Mine } from '../keep.ts'
+import { keepComic, myComics, setSharesCounts, sharesCounts, type Mine } from '../keep.ts'
 import { loadClip, type Loaded } from '../sound.ts'
 import { en } from '../text/en.ts'
 import { Icon } from '../ui/icons.tsx'
@@ -107,7 +107,7 @@ function LinkForm({ boxes, lang }: { boxes: Box[]; lang: Lang }) {
   const [days, setDays] = useState<1 | 7 | 30>(7)
   const [guardian, setGuardian] = useState(false)
   const [ownVoice, setOwnVoice] = useState(false)
-  const [shareCounts, setShareCounts] = useState(false)
+  const [shareCounts, setShareCounts] = useState(sharesCounts)
   const [rows, setRows] = useState<Row[]>([])
   const [busy, setBusy] = useState(false)
   const [say, setSay] = useState('')
@@ -178,7 +178,7 @@ function LinkForm({ boxes, lang }: { boxes: Box[]; lang: Lang }) {
         </fieldset>
         <label className="tick"><input type="checkbox" checked={guardian} onChange={(e) => setGuardian(e.target.checked)} /> <span>I am her parent or guardian, or this is my own comic.</span></label>
         {playsOwn && <label className="tick"><input type="checkbox" checked={ownVoice} onChange={(e) => setOwnVoice(e.target.checked)} /> <span>A box plays a real recording. He may hear it.</span></label>}
-        <label className="tick"><input type="checkbox" checked={shareCounts} onChange={(e) => setShareCounts(e.target.checked)} /> <span>Add this comic's guesses to our public count. Only the face, the face that was heard, the language and the voice. Never the words or the drawing.</span></label>
+        <label className="tick"><input type="checkbox" checked={shareCounts} onChange={(e) => { setShareCounts(e.target.checked); setSharesCounts(e.target.checked) }} /> <span>Tell Sarvam's voice team when a feeling does not land. We add this comic's guesses, and each "Not like that" in this browser, to a public report: the face, what was heard, the language, the voice, the take and how many words were off. Never the words, the drawing or who you are.</span></label>
         <button type="submit" className="button" disabled={busy || !guardian || (playsOwn && !ownVoice) || talking === 0}>{busy ? 'Working…' : 'Make the link'}</button>
         {talking === 0 && <p className="hint">Every box is silent, so there is nothing to guess yet.</p>}
       </form>

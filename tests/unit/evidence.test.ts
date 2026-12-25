@@ -1,0 +1,93 @@
+import { describe, expect, it } from 'vitest'
+import { readControls, readPanel, whatPeopleHeard, type Count, type PanelRow } from '../../shared/evidence.ts'
+import { armFor, FITTING } from '../../shared/lines.ts'
+import type { Face } from '../../shared/types.ts'
+import { asCsv, reportRows } from '../../worker/report.ts'
+
+const other = (f: Face): Face => (f === 'sad' ? 'angry' : 'sad')
+/** Listeners who hear the performed voice right for the first `good` lines, and always miss the flat one. */
+const listener = (seat: number, good: number, more: Partial<PanelRow> = {}): PanelRow[] => {
+  let n = 0
+  return FITTING.map((l) => {
+    const arm = armFor(seat, l)
+    const right = arm === 'latest' && n++ < good
+    return { at: 1_767_000_000_000, seat, line_id: l.id, voice: l.voice, arm, meant: l.face, heard: right ? l.face : other(l.face), heard_ms: 1500, hindi: 1, first: 1, person: `p${seat}`, ...more }
+  })
+}
+const panel = (good: number, n = 10) => Array.from({ length: n }, (_, seat) => listener(seat, good)).flat()
+
+describe('the listening test', () => {
+  it('has six performed and six flat lines for each listener, sixty of each for ten', () => {
+    const p = readPanel(panel(6))
+    expect(p.listeners).toBe(10)
+    expect(p.deciding.latest).toEqual({ right: 60, total: 60 })
+    expect(p.deciding.flat).toEqual({ right: 0, total: 60 })
+    expect(p.deciding.verdict).toBe('GO')
+  })
+  it('says no when fewer than six in ten are right, and names the faces under half', () => {
+    const p = readPanel(panel(1))
+    expect(p.deciding.verdict).toBe('NO-GO')
+    expect(p.deciding.dropped.length).toBeGreaterThan(0)
+  })
+  it('waits for ten finished listeners', () => {
+    expect(readPanel(panel(6, 9)).deciding.verdict).toBe('NOT ENOUGH')
+  })
+  it('leaves out people who stopped early, do not know Hindi or have heard the lines before', () => {
+    const rows = [...listener(0, 6), ...listener(1, 6).slice(0, 7), ...listener(2, 6, { hindi: 0 }), ...listener(3, 6, { first: 0 }), ...listener(1000, 6)]
+    expect(readPanel(rows).listeners).toBe(1)
+  })
+  it('counts later listeners, but only the first ten decide', () => {
+    const p = readPanel([...panel(6), ...listener(10, 0)])
+    expect(p.listeners).toBe(11)
+    expect(p.heard.latest.total).toBe(66)
+    expect(p.deciding.latest.total).toBe(60)
+  })
+})
+
+describe('counting', () => {
+  const c = (more: Partial<Count>): Count => ({ set: 'fitting', lang: 'hi-IN', voice: 'raja', arm: 'latest', meant: 'angry', heard: 'angry', n: 1, ...more })
+  it('never adds the two voices or the two kinds of line together', () => {
+    const h = whatPeopleHeard([c({ n: 4 }), c({ arm: 'flat', heard: 'sad', n: 3 }), c({ set: 'neutral', n: 2 }), c({ arm: 'plain-mood', n: 9 })])
+    expect(h.latest).toEqual({ right: 4, total: 4 })
+    expect(h.flat).toEqual({ right: 0, total: 3 })
+    expect(h.neutral).toEqual({ right: 2, total: 2 })
+    expect(h.instead.angry.angry).toBe(6)
+  })
+  it('reads the controls from their rows', () => {
+    const w = { line: 'a1', lang: 'hi-IN', face: 'angry', voice: 'raja', arm: 'latest', added: 0 } as const
+    const out = readControls(
+      [{ ...w, take: 1, kept: false, missing: 1 }, { ...w, take: 2, kept: true, missing: 0 }],
+      [{ clip: 'x', kind: 'silence', heard: '', silent: true }],
+      [
+        { id: 'g1', to: 'ta-IN', half: 'held', good: true, adds: 0.1, loses: 0.1, passed: true },
+        { id: 'g2', to: 'ta-IN', half: 'held', good: false, adds: 0.9, loses: 0.1, passed: false },
+        { id: 'g3', to: 'ta-IN', half: 'tune', good: false, adds: 0.1, loses: 0.1, passed: true },
+      ],
+    )
+    expect(out).toEqual({ words: { clips: 1, firstTake: 1, kept: 0 }, silent: { clips: 1, silent: 1 }, guard: { good: { right: 1, total: 1 }, spoiled: { right: 1, total: 1 } } })
+    expect(readControls([], [], [])).toEqual({ words: null, silent: null, guard: null })
+  })
+})
+
+describe('the report', () => {
+  const at = Date.parse('2026-12-26T10:00:00Z')
+  const rows = reportRows(
+    [{ at, source: 'visitor', lineId: 's1', lang: 'hi-IN', voice: 'raja', arm: 'latest', meant: 'sad', heard: 'whisper' }, { at, source: 'family', lineId: null, lang: 'ta-IN', voice: 'dost', arm: 'latest', meant: 'sad', heard: 'angry' }],
+    [{ at, kind: 'word', face: 'laugh', lang: 'ta-IN', voice: 'billi', arm: 'plain-mood', take: 2, missing: 1, added: 0 }],
+    { test: 'a', ran: null, rows: [] },
+    { ran: null, rows: [] },
+  )
+  it('gives one row for each miss, with a line only for our own samples', () => {
+    expect(rows).toHaveLength(3)
+    expect(rows[0]).toMatchObject({ when: '2026-12-26', line: 'मेरा आम खो गया।', face_meant: 'sad', face_heard: 'whisper' })
+    expect(rows[1]!.line).toBeNull()
+    expect(rows[2]).toMatchObject({ kind: 'word', source: 'maker', words_missing: 1, line: null })
+  })
+  it('opens in a spreadsheet with Hindi letters and safe commas', () => {
+    const csv = asCsv(rows)
+    expect(csv.charCodeAt(0)).toBe(0xfeff)
+    expect(csv.split('\r\n')[0]).toContain('when,kind,source,lang')
+    expect(csv).toContain('मेरा आम खो गया।')
+    expect(csv).toContain('"bulbul:v4-flash with speed, pitch and loudness"')
+  })
+})

@@ -1,8 +1,8 @@
 import { DurableObject } from 'cloudflare:workers'
+import type { Count, MissRow, Source, WrongRow } from '../shared/evidence.ts'
 import type { Arm, Face, Lang, VoiceId } from '../shared/types.ts'
 import type { Env } from './env.ts'
 
-export type Source = 'visitor' | 'panel' | 'family'
 export type GuessRow = {
   source: Source
   panel?: string
@@ -18,11 +18,8 @@ export type GuessRow = {
   player: string
   round: string
 }
-export type MissRow = { kind: 'feeling' | 'word' | 'voice'; face: Face; lang: Lang; voice: VoiceId; arm: Arm; take: number; missing: number; added: number }
-export type CountRow = { set: string; lang: Lang; voice: VoiceId; arm: Arm; meant: Face; heard: Face; n: number }
 
 const SEAT_HELD_FOR = 30 * 60_000
-export const MOST_GUESSES = 60
 
 /** Counts guesses and misses. Holds no words, no drawings and no names. */
 export class Ledger extends DurableObject<Env> {
@@ -35,18 +32,16 @@ export class Ledger extends DurableObject<Env> {
       CREATE TABLE IF NOT EXISTS misses (
         at INTEGER, kind TEXT, face TEXT, lang TEXT, voice TEXT, arm TEXT, take INTEGER, missing INTEGER, added INTEGER);
       CREATE TABLE IF NOT EXISTS seats (
-        panel TEXT, seat INTEGER, person TEXT PRIMARY KEY, began INTEGER, hindi INTEGER, first INTEGER);
+        panel TEXT, seat INTEGER, person TEXT, began INTEGER, hindi INTEGER, first INTEGER, PRIMARY KEY (panel, person));
     `)
   }
 
-  /** False when this round was already answered, came too fast, or this player has had enough. */
+  /** False when this round was already answered, came too fast, or this player already knows the line. */
   guess(g: GuessRow): boolean {
     if (g.heardMs < 700) return false
     const sql = this.ctx.storage.sql
-    if (g.source === 'visitor') {
-      const n = sql.exec<{ n: number }>("SELECT count(*) AS n FROM guesses WHERE player = ? AND source = 'visitor'", g.player).one().n
-      if (n >= MOST_GUESSES) return false
-    }
+    const heardBefore = "SELECT 1 FROM guesses WHERE player = ? AND source = 'visitor' AND line_id = ?"
+    if (g.source === 'visitor' && sql.exec(heardBefore, g.player, g.lineId ?? '').toArray().length > 0) return false
     return sql.exec(
       'INSERT OR IGNORE INTO guesses VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
       Date.now(), g.source, g.panel ?? null, g.seat ?? null, g.lineId ?? null, g.set, g.lang, g.voice, g.arm,
@@ -71,9 +66,9 @@ export class Ledger extends DurableObject<Env> {
   }
 
   /** Counts for the results page. Panel and visitors are never added together. */
-  counts(source: Source, panel?: string): CountRow[] {
+  counts(source: Source, panel?: string): Count[] {
     return this.ctx.storage.sql
-      .exec<CountRow>(
+      .exec<Count>(
         `SELECT line_set AS "set", lang, voice, arm, meant, heard, count(*) AS n FROM guesses
          WHERE source = ? AND (? IS NULL OR panel = ?) GROUP BY line_set, lang, voice, arm, meant, heard`,
         source, panel ?? null, panel ?? null,
@@ -85,12 +80,24 @@ export class Ledger extends DurableObject<Env> {
     return this.ctx.storage.sql.exec<MissRow & { at: number }>('SELECT * FROM misses ORDER BY at').toArray()
   }
 
+  /** Guesses that missed, for the report. Listeners of the test are reported from the saved file instead. */
+  wrong(): WrongRow[] {
+    return this.ctx.storage.sql
+      .exec<WrongRow>(
+        `SELECT at, source, line_id AS lineId, lang, voice, arm, meant, heard FROM guesses
+         WHERE meant <> heard AND source <> 'panel' ORDER BY at DESC LIMIT 5000`,
+      )
+      .toArray()
+  }
+
   /** The lowest seat that nobody holds and nobody eligible has finished. */
   sit(panel: string, person: string, hindi: boolean, first: boolean): number {
     const sql = this.ctx.storage.sql
     const [mine] = sql.exec<{ seat: number }>('SELECT seat FROM seats WHERE person = ? AND panel = ?', person, panel).toArray()
     if (mine) return mine.seat
-    const eligible = hindi && first
+    // Someone who took an earlier test already knows the lines.
+    const before = sql.exec('SELECT 1 FROM seats WHERE person = ? AND panel <> ?', person, panel).toArray().length > 0
+    const eligible = hindi && first && !before
     const held = new Set(
       sql
         .exec<{ seat: number }>(
@@ -104,7 +111,7 @@ export class Ledger extends DurableObject<Env> {
     // People who do not qualify still take part, on seats that never decide anything.
     let seat = eligible ? 0 : 1000
     while (held.has(seat)) seat++
-    sql.exec('INSERT INTO seats VALUES (?,?,?,?,?,?)', panel, seat, person, Date.now(), hindi ? 1 : 0, first ? 1 : 0)
+    sql.exec('INSERT INTO seats VALUES (?,?,?,?,?,?)', panel, seat, person, Date.now(), hindi ? 1 : 0, first && !before ? 1 : 0)
     return seat
   }
 

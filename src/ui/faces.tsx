@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { FACES, type Face } from '../../shared/types.ts'
 import { en } from '../text/en.ts'
 import { useText } from '../text/index.tsx'
@@ -56,6 +56,9 @@ export function FaceIcon({ face }: { face: Face }) {
   )
 }
 
+/** The picker that opened last has the keys, so two on one page never answer together. */
+let hasKeys: symbol | null = null
+
 type Props = {
   onPick(face: Face): void
   locked?: boolean
@@ -71,10 +74,14 @@ type Props = {
 /** The four faces. Keys 1 to 4 pick them too. */
 export function FacePicker({ onPick, locked = false, chosen = null, meant = null, only = FACES, keys = true, label }: Props) {
   const t = useText()
+  const me = useRef(Symbol())
+  useEffect(() => {
+    if (!locked && keys) hasKeys = me.current
+  }, [locked, keys])
   useEffect(() => {
     if (locked || !keys) return
     const press = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName)) return
+      if (hasKeys !== me.current || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName)) return
       const face = FACES[Number(e.key) - 1]
       if (face && only.includes(face)) onPick(face)
     }

@@ -2,7 +2,7 @@
 // Each list is marked `standin: true`, and a release refuses to go out with one.
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { FITTING, HOME, NEUTRAL } from '../shared/lines.ts'
+import { FITTING, HOME, HOME_FOUR, NEUTRAL } from '../shared/lines.ts'
 import { mumble } from '../shared/mumble.ts'
 import { FACES, VOICES } from '../shared/types.ts'
 
@@ -12,7 +12,7 @@ const at = (path: string) => new URL(path, root)
 if (process.argv.includes('--if-missing')) {
   const { files } = JSON.parse(readFileSync(at('shared/home-clips.json'), 'utf8')) as { files: Record<string, string> }
   const all = Object.values(files)
-  if (all.length > 0 && all.every((f) => existsSync(at(`public${f}`)))) process.exit(0)
+  if (files['h4-ta'] && all.every((f) => existsSync(at(`public${f}`)))) process.exit(0)
 }
 
 for (const dir of ['public/sample/home/', 'public/sample/c/']) {
@@ -25,7 +25,8 @@ const home = (id: string, words: string, face: Parameters<typeof mumble>[1]) => 
   writeFileSync(at(`public/sample/home/${id}.wav`), mumble(words, face))
   files[id] = `/sample/home/${id}.wav`
 }
-for (const b of HOME) home(b.id, b.line, b.face)
+for (const b of [...HOME, HOME_FOUR]) home(b.id, b.line, b.face)
+home('h4-ta', HOME_FOUR.tamil, HOME_FOUR.face)
 for (const face of FACES) home(`n1-${face}`, NEUTRAL[0]!.line, face)
 home('n1-plain', NEUTRAL[0]!.line, 'flat')
 for (const v of VOICES) home(`v-${v}`, 'एक दो तीन', 'flat')

@@ -6,6 +6,9 @@ export async function open(page: Page, path: string): Promise<{ sounds(): Promis
   page.on('pageerror', (e) => {
     throw e
   })
+  page.on('console', (m) => {
+    if (m.type() === 'error' && m.text().includes('Content Security Policy')) throw new Error(m.text())
+  })
   await page.addInitScript(() => {
     const w = window as unknown as { started: number; playing: number }
     w.started = w.playing = 0

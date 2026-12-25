@@ -9,6 +9,11 @@ export const HOME: (TestLine & { figure: string })[] = [
   { id: 'h3', figure: 'king', face: 'laugh', voice: 'raja', line: 'अरे, आम तो मेरी टोपी में था!', english: 'Oh! It was in my own hat!' },
 ]
 
+/** Her grandfather's box. He speaks Tamil and she hears it in Hindi. Not counted. */
+export const HOME_FOUR: TestLine & { figure: string; tamil: string } = {
+  id: 'h4', figure: 'elephant', face: 'sad', voice: 'dost', line: 'अब मैं क्या खाऊँ?', english: 'Now what will I eat?', tamil: 'இப்போ நான் என்ன சாப்பிடுவேன்?',
+}
+
 /** The listening test. Each voice says each face once, so a voice gives no hint of the face. */
 export const FITTING: TestLine[] = [
   { id: 'a1', face: 'angry', voice: 'raja', line: 'मेरा आम किसने खाया?', english: 'Who ate my mango?' },

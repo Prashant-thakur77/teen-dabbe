@@ -1,4 +1,4 @@
-import type { Point, Stroke } from '../../shared/types.ts'
+import type { Drawing, Point, Stroke } from '../../shared/types.ts'
 
 export type Figure = 'king' | 'cat' | 'elephant'
 
@@ -90,3 +90,5 @@ export const STROKES: Record<Figure, Stroke[]> = {
     { c: 1, w: 14, p: [261, 486, 267, 493, 273, 498, 281, 500, 288, 504, 298, 505, 304, 505, 314, 503, 323, 501, 332, 498] },
   ],
 }
+
+export const DRAWINGS: Record<Figure, Drawing> = { king: { strokes: STROKES.king }, cat: { strokes: STROKES.cat }, elephant: { strokes: STROKES.elephant } }

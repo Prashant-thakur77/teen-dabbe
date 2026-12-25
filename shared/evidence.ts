@@ -1,0 +1,118 @@
+import guard from '../docs/evidence/guard.json' with { type: 'json' }
+import listening from '../docs/evidence/listening.json' with { type: 'json' }
+import silent from '../docs/evidence/silent.json' with { type: 'json' }
+import words from '../docs/evidence/words.json' with { type: 'json' }
+import { goOrNoGo, share, type Tally } from './count.ts'
+import { FACES, type Arm, type Face, type Lang, type VoiceId } from './types.ts'
+
+/**
+ * Every public number is counted here, from the raw rows in `docs/evidence`.
+ * The results page, the report, `npm run evidence` and the tests all use these functions.
+ */
+export type Count = { set: string; lang: Lang; voice: VoiceId; arm: Arm; meant: Face; heard: Face; n: number }
+export type Source = 'visitor' | 'panel' | 'family'
+export type WrongRow = { at: number; source: Source; lineId: string | null; lang: Lang; voice: VoiceId; arm: Arm; meant: Face; heard: Face }
+export type MissRow = { kind: 'feeling' | 'word' | 'voice'; face: Face; lang: Lang; voice: VoiceId; arm: Arm; take: number; missing: number; added: number }
+export type PanelRow = {
+  at: number; seat: number; line_id: string; voice: VoiceId; arm: 'latest' | 'flat'
+  meant: Face; heard: Face; heard_ms: number; hindi: number; first: number; person: string
+}
+export type WordRow = { line: string; lang: Lang; face: Face; voice: VoiceId; arm: 'latest' | 'flat'; take: number; kept: boolean; missing: number; added: number }
+export type SilentRow = { clip: string; kind: 'silence' | 'noise'; heard: string; silent: boolean }
+export type GuardRow = { id: string; to: Lang; half: 'tune' | 'held'; good: boolean; adds: number | null; loses: number | null; passed: boolean }
+type Saved<T> = { ran: string | null; rows: T[] }
+
+export const LISTENING = listening as Saved<PanelRow> & { test: string }
+export const WORDS = words as Saved<WordRow>
+export const SILENT = silent as Saved<SilentRow>
+export const GUARD = guard as Saved<GuardRow>
+
+const SEATS_THAT_DECIDE = 10
+const LINES_IN_TEST = 12
+
+const sum = (counts: Count[], keep: (c: Count) => boolean) => counts.filter(keep).reduce((s, c) => s + c.n, 0)
+export function tally(counts: Count[], keep: (c: Count) => boolean = () => true): Tally {
+  return { right: sum(counts, (c) => keep(c) && c.meant === c.heard), total: sum(counts, keep) }
+}
+
+export type Heard = {
+  latest: Tally
+  flat: Tally
+  byFace: { face: Face; latest: Tally; flat: Tally }[]
+  /** `instead[meant][heard]`, performed voice only. */
+  instead: Record<Face, Record<Face, number>>
+  /** Lines whose words fit any feeling. Performed voice only. */
+  neutral: Tally
+}
+
+/** The performed and the flat voice are never added together, and neither are the two kinds of line. */
+export function whatPeopleHeard(counts: Count[]): Heard {
+  const fits = (arm: Arm, face?: Face) => (c: Count) => c.set === 'fitting' && c.arm === arm && (!face || c.meant === face)
+  return {
+    latest: tally(counts, fits('latest')),
+    flat: tally(counts, fits('flat')),
+    byFace: FACES.map((face) => ({ face, latest: tally(counts, fits('latest', face)), flat: tally(counts, fits('flat', face)) })),
+    instead: Object.fromEntries(
+      FACES.map((meant) => [
+        meant,
+        Object.fromEntries(FACES.map((heard) => [heard, sum(counts, (c) => c.arm === 'latest' && c.meant === meant && c.heard === heard)])),
+      ]),
+    ) as Heard['instead'],
+    neutral: tally(counts, (c) => c.set === 'neutral' && c.arm === 'latest'),
+  }
+}
+
+export type Panel = {
+  listeners: number
+  /** Everyone who finished, understands Hindi and is new to the lines. */
+  heard: Heard
+  /** The first ten of them. Only these decide. */
+  deciding: { listeners: number; latest: Tally; flat: Tally; verdict: ReturnType<typeof goOrNoGo>; dropped: Face[] }
+}
+
+export function readPanel(rows: PanelRow[]): Panel {
+  const byPerson = Map.groupBy(rows.filter((r) => r.hindi && r.first && r.seat < 1000), (r) => r.person)
+  const finished = [...byPerson.values()].filter((mine) => mine.length >= LINES_IN_TEST)
+  const deciding = finished.filter((mine) => mine[0]!.seat < SEATS_THAT_DECIDE)
+  const heard = whatPeopleHeard(toCounts(finished.flat()))
+  const first = whatPeopleHeard(toCounts(deciding.flat()))
+  const verdict = goOrNoGo(first.latest, first.flat)
+  return {
+    listeners: finished.length,
+    heard,
+    deciding: {
+      listeners: deciding.length,
+      latest: first.latest,
+      flat: first.flat,
+      verdict,
+      // A face goes only when the whole test failed, and then every face heard by fewer than half.
+      dropped: verdict === 'NO-GO' ? first.byFace.filter((f) => share(f.latest) < 0.5).map((f) => f.face) : [],
+    },
+  }
+}
+
+const toCounts = (rows: PanelRow[]): Count[] =>
+  rows.map((r) => ({ set: 'fitting', lang: 'hi-IN', voice: r.voice, arm: r.arm, meant: r.meant, heard: r.heard, n: 1 }))
+
+export type Controls = {
+  /** Clips with a word lost or added: in the first take, and in the take that was kept. */
+  words: { clips: number; firstTake: number; kept: number } | null
+  silent: { clips: number; silent: number } | null
+  guard: { good: Tally; spoiled: Tally } | null
+}
+
+export function readControls(w = WORDS.rows, s = SILENT.rows, g = GUARD.rows): Controls {
+  const off = (r: WordRow) => r.missing + r.added > 0
+  const kept = w.filter((r) => r.kept)
+  const held = g.filter((r) => r.half === 'held')
+  return {
+    words: kept.length ? { clips: kept.length, firstTake: w.filter((r) => r.take === 1 && off(r)).length, kept: kept.filter(off).length } : null,
+    silent: s.length ? { clips: s.length, silent: s.filter((r) => r.silent).length } : null,
+    guard: held.length
+      ? {
+          good: { right: held.filter((r) => r.good && r.passed).length, total: held.filter((r) => r.good).length },
+          spoiled: { right: held.filter((r) => !r.good && !r.passed).length, total: held.filter((r) => !r.good).length },
+        }
+      : null,
+  }
+}
