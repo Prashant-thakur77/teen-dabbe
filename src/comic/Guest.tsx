@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { LANGUAGES } from '../../shared/languages.ts'
 import { bothNames, type Names } from '../../shared/names.ts'
-import type { Face, HiddenBox, View } from '../../shared/types.ts'
+import type { Face, HiddenBox, Lang, View } from '../../shared/types.ts'
 import { api } from '../api.ts'
 import { KeepFilm } from '../film/KeepFilm.tsx'
 import { doneHere, keepDone, showHers } from '../keep.ts'
@@ -10,7 +10,7 @@ import { useQuestion } from '../make/useAsked.ts'
 import { GuessBox } from '../pages/GuessBox.tsx'
 import { loadClip } from '../sound.ts'
 import { Performer } from '../stage/Performer.tsx'
-import { fill, useText } from '../text/index.tsx'
+import { Aside, fill, useText } from '../text/index.tsx'
 import { Aloud, Ask } from '../ui/Ask.tsx'
 import { Brand } from '../ui/Foot.tsx'
 import { Icon } from '../ui/icons.tsx'
@@ -26,8 +26,8 @@ type Props = {
   id: string
   view: View
   names: Names | undefined
-  /** The maker looks at this page before it is sent. Nothing is kept, and there is no box four. */
-  look: boolean
+  /** The maker looks at this page before it is sent, and reads this language. Nothing is kept, and there is no box four. */
+  look: Lang | null
   reload(): Promise<void>
 }
 
@@ -41,7 +41,7 @@ export function Guest({ id, view, names, look, reload }: Props) {
   const asked = three.filter((b) => b.plays === 'performed')
   const firstOpen = three.findIndex((b) => !isGuessed(b))
   /** Somebody else may have opened the same link. Their guesses are not "yours". */
-  const yours = look || asked.every((b) => !b.guess || doneHere(id, b.n))
+  const yours = !!look || asked.every((b) => !b.guess || doneHere(id, b.n))
   const begun = asked.some((b) => b.guess && doneHere(id, b.n))
   const [at, setAt] = useState<number | 'hello' | 'score' | 'draw' | 'sent'>(() =>
     four ? 'sent' : !begun ? 'hello' : firstOpen < 0 ? 'score' : firstOpen)
@@ -72,7 +72,7 @@ export function Guest({ id, view, names, look, reload }: Props) {
     <div className="page elder">
       <header className="top"><Brand /></header>
       <main>
-        {look && <p className="look" role="note">{t.onlyLook}</p>}
+        {look && <Aside lang={look}><OnlyLook /></Aside>}
         {at === 'hello' && (
           <section className="plain hello">
             {names && <p className="names">{bothNames(names)}</p>}
@@ -99,7 +99,7 @@ export function Guest({ id, view, names, look, reload }: Props) {
             {count && <h1>{count}</h1>}
             {!look && <Ask of="yourTurn" as="p" />}
             {look
-              ? <a className="button" href={`/c/${id}`}>{t.waitHere} <Icon name="next" /></a>
+              ? <Aside lang={look}><BackToMine id={id} /></Aside>
               : <button type="button" className="button" onClick={() => setAt('draw')}>{t.draw.replace(/[.।]$/, '')} <Icon name="next" /></button>}
           </section>
         )}
@@ -113,7 +113,7 @@ export function Guest({ id, view, names, look, reload }: Props) {
               {whole && <PlayAll show={show} />}
               <button type="button" className={whole ? 'quiet' : 'button'} onClick={next}>{t.makeBack} <Icon name="next" /></button>
             </div>
-            {four && <KeepFilm key={view.version} scenes={scenesOf(boxes)} names={names} />}
+            {four && (four.truth || four.plays !== 'performed') && <KeepFilm key={view.version} scenes={scenesOf(boxes)} names={names} />}
           </section>
         )}
       </main>
@@ -123,6 +123,15 @@ export function Guest({ id, view, names, look, reload }: Props) {
       </footer>
     </div>
   )
+}
+
+function OnlyLook() {
+  const t = useText()
+  return <p className="look" role="note">{t.onlyLook}</p>
+}
+function BackToMine({ id }: { id: string }) {
+  const t = useText()
+  return <a className="button" href={`/c/${id}`}>{t.waitHere} <Icon name="next" /></a>
 }
 
 /** For the maker's look: the answer waits until a face was tried. */

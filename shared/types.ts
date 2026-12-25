@@ -17,14 +17,19 @@ export type Stroke = { c: number; w: number; p: number[] }
 /** `image` is a cut-out from the paper sheet. */
 export type Drawing = { strokes: Stroke[]; image?: string }
 
+/** Words on one side against words on the other. */
+export type Pair = [string[], string[]]
+
 export type WordCheck = {
   said: string
   heard: string
   missing: string[]
   added: string[]
   /** Words that match but are not written alike, hers and the ear's. A grown-up looks at these. */
-  near?: [string[], string[]][]
-  /** Nothing lost and nothing added. */
+  near?: Pair[]
+  /** Those among them that may be another word: "खाया" ate, "खोया" lost. */
+  changed?: Pair[]
+  /** Nothing lost, nothing added, no word that may be another. */
   clean: boolean
   laughSounds: number
 }
@@ -91,7 +96,9 @@ export type HiddenBox = {
   drawing: Drawing
   mouth?: Point
   plays: Plays
-  label: 'none' | 'translated' | 'her-words' | 'own-voice' | 'plainer'
+  label: 'none' | 'translated' | 'her-words' | 'own-voice'
+  /** The latest voice could not take this line. The guess is harder, so the page says it. */
+  plainer?: true
   clip: Sound | null
   original?: Sound
   /** Under a real recording, which has no face to guess. */

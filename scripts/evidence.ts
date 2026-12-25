@@ -21,11 +21,12 @@ if (p.listeners > 0) {
   console.log(`  Listeners who finished        ${p.listeners}`)
   console.log(`  Performed voice, first ten    ${show(p.deciding.latest)}`)
   console.log(`  Plain voice, first ten        ${show(p.deciding.flat)}`)
+  console.log(`  The same without laughing     ${show(p.deciding.noLaugh.latest)}, plain ${show(p.deciding.noLaugh.flat)}`)
   console.log(`  Verdict                       ${goOrNoGo(p.deciding.latest, p.deciding.flat)}${p.deciding.dropped.length ? `, drop ${p.deciding.dropped.join(' and ')}` : ''}`)
   for (const f of p.heard.byFace) console.log(`  ${f.face.padEnd(9)} performed ${show(f.latest)}, plain ${show(f.flat)}`)
 }
 const c = readControls()
-head('Words lost or added in the sample clips', WORDS.ran)
+head('Words lost, added or perhaps changed in the sample clips', WORDS.ran)
 if (c.words) console.log(`  First take ${c.words.firstTake} of ${c.words.clips} clips, after listening back ${c.words.kept} of ${c.words.clips}`)
 head('Recordings with no speech', SILENT.ran)
 if (c.silent) console.log(`  Stayed silent: ${c.silent.silent} of ${c.silent.clips}`)

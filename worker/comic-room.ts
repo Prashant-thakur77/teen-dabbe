@@ -23,9 +23,10 @@ export class ComicRoom extends DurableObject<Env> {
 
   /**
    * The owner sees her own three boxes in full and his box hidden. He sees the reverse.
+   * Whoever drew box four holds a key to its answer. Anyone else with the link waits for her guess.
    * With `look` the owner sees his page before it is sent: her three boxes in his language with their answers, and no guess.
    */
-  async view(key: string | null, look = false): Promise<View> {
+  async view(key: string | null, look = false, fourKey: string | null = null): Promise<View> {
     const owner = await this.isOwner(key)
     const mine = owner && !look
     const comic = (await this.ctx.storage.get<Comic>('comic'))!
@@ -33,8 +34,9 @@ export class ComicRoom extends DurableObject<Env> {
     for (const n of owner && look ? [1, 2, 3] : [1, 2, 3, 4]) {
       const box = await this.ctx.storage.get<StoredBox>(`box:${n}`)
       if (!box) continue
-      if (owner && look) boxes.push(show(box, false, undefined, true))
-      else boxes.push(show(box, mine, await this.ctx.storage.get<Guess>(`guess:${n}`)))
+      const guess = await this.ctx.storage.get<Guess>(`guess:${n}`)
+      if (owner && look) boxes.push(show(box, false, true))
+      else boxes.push(show(box, mine, n === 4 ? !mine && !!fourKey && fourKey === (await this.ctx.storage.get('fourKey')) : mine, guess))
     }
     return {
       mine,
@@ -89,10 +91,10 @@ export class ComicRoom extends DurableObject<Env> {
     }
   }
 
-  /** His box. He may send it again until she has guessed. */
-  async four(box: StoredBox): Promise<boolean> {
+  /** His box. He may send it again until she has guessed. The key opens its answer on the phone that drew it. */
+  async four(box: StoredBox, fourKey: string): Promise<boolean> {
     if (await this.ctx.storage.get('guess:4')) return false
-    await this.ctx.storage.put('box:4', box)
+    await this.ctx.storage.put({ 'box:4': box, fourKey })
     await this.bump()
     return true
   }
@@ -123,18 +125,19 @@ export class ComicRoom extends DurableObject<Env> {
   }
 }
 
-function show(box: StoredBox, ownerLooks: boolean, guess?: Guess, answers = false): HiddenBox {
-  const mineToKnow = ownerLooks === (box.by === 'child')
-  const translated = !mineToKnow && box.carried?.take ? box.carried.take : null
+/** One box as one reader gets it. `knows`: the answer may leave the server before any guess. */
+function show(box: StoredBox, ownerLooks: boolean, knows: boolean, guess?: Guess): HiddenBox {
+  const sameSide = ownerLooks === (box.by === 'child')
+  const translated = !sameSide && box.carried?.take ? box.carried.take : null
   const played = translated ?? box.take
   const clip = box.plays === 'own' ? box.own : box.plays === 'silent' ? null : (played?.clip ?? null)
   const label =
     box.plays === 'own' ? 'own-voice'
     : box.plays === 'silent' ? 'none'
     : translated ? 'translated'
-    : !mineToKnow && box.carried ? 'her-words'
+    : !sameSide && box.carried ? 'her-words'
     : 'none'
-  const open = mineToKnow || !!guess || answers
+  const open = knows || !!guess
   return {
     n: box.n,
     by: box.by,
@@ -143,7 +146,8 @@ function show(box: StoredBox, ownerLooks: boolean, guess?: Guess, answers = fals
     plays: box.plays,
     label,
     clip,
-    ...(box.caption && !mineToKnow ? { caption: box.caption } : {}),
+    ...(box.plays === 'performed' && played?.arm === 'plain-mood' ? { plainer: true as const } : {}),
+    ...(box.caption && !sameSide ? { caption: box.caption } : {}),
     ...(translated && box.take ? { original: box.take.clip } : {}),
     ...(open && box.take && played ? { truth: { meant: box.take.face, line: played.line, ...(played.beats ? { beats: played.beats } : {}) } } : {}),
     ...(guess ? { guess } : {}),

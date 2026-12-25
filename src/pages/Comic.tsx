@@ -4,7 +4,7 @@ import type { View } from '../../shared/types.ts'
 import { api, ApiFail } from '../api.ts'
 import { Guest } from '../comic/Guest.tsx'
 import { Maker } from '../comic/Maker.tsx'
-import { hersIsShown, keepReads, mineOf, readsIn, showHers } from '../keep.ts'
+import { fourKeyOf, hersIsShown, keepReads, mineOf, readsIn, showHers } from '../keep.ts'
 import { InLanguage, sayFail, useText } from '../text/index.tsx'
 import { Brand } from '../ui/Foot.tsx'
 import { PageLang } from '../ui/PageLang.tsx'
@@ -27,7 +27,7 @@ export function Comic({ id }: { id: string }) {
 
   const load = useCallback(async () => {
     try {
-      const v = await api.comic(id, key, look)
+      const v = await api.comic(id, key, look, fourKeyOf(id))
       if (v.mine) setHers(hersIsShown(v.childLang))
       else if (!look) keepReads(v.elderLang)
       setView(v)
@@ -53,7 +53,7 @@ export function Comic({ id }: { id: string }) {
       </InLanguage>
     )
   }
-  return <InLanguage lang={view.elderLang}><Guest id={id} view={view} names={names} look={look} reload={load} /></InLanguage>
+  return <InLanguage lang={view.elderLang}><Guest id={id} view={view} names={names} look={look ? (hersIsShown(view.childLang) ? view.childLang : 'en-IN') : null} reload={load} /></InLanguage>
 }
 
 /** The link says which language its reader reads. The comic itself is no longer there to ask. */

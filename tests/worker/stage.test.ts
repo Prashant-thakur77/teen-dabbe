@@ -79,7 +79,7 @@ describe('performing', () => {
   })
 
   it.each([
-    ['a request it does not take', 400], ['a closed door', 403], ['a name it no longer knows', 404], ['too many callers', 429], ['a crash', 500], ['a long silence', 504], ['an answer without sound', 200],
+    ['a request it does not take', 400], ['a closed door', 403], ['a name it no longer knows', 404], ['a crash', 500], ['a long silence', 504], ['an answer without sound', 200],
   ])('never loses her box to %s from the latest voice', async (_, status) => {
     const latest = (c: { path: string; json?: Record<string, unknown> }) => c.path === '/text-to-speech' && c.json!.model === 'test:expressive'
     const s = fakeSarvam((c) => (latest(c) ? { status, body: status === 200 ? { audios: [] } : { error: { code: 'x', message: 'no' } } } : undefined))
@@ -90,6 +90,39 @@ describe('performing', () => {
     const asked = s.to('/text-to-speech').filter(latest).length
     await post('/api/perform', king)
     expect(s.to('/text-to-speech').filter(latest)).toHaveLength(asked)
+  })
+
+  it('gives only the one line to the plainer voice when there are too many callers at once', async () => {
+    let crowded = true
+    fakeSarvam((c) => (crowded && c.path === '/text-to-speech' && c.json!.model === 'test:expressive' ? { status: 429, body: { error: { code: 'x', message: 'no' } } } : undefined))
+    const arm = async () => ((await (await post('/api/perform', king)).json()) as { take: Take }).take.arm
+    expect(await arm()).toBe('plain-mood')
+    crowded = false
+    expect(await arm()).toBe('latest')
+  })
+
+  it('keeps the first take, and its name, when the second one cannot be finished', async () => {
+    const lost = (c: { path: string }) => c.path === '/speech-to-text'
+    let ears = 0
+    fakeSarvam((c) => (lost(c) ? (++ears === 1 ? { body: { transcript: 'मेरा आम कहाँ', language_code: 'hi-IN' } } : { status: 500, body: {} }) : undefined))
+    const first = ((await (await post('/api/perform', king)).json()) as { take: Take }).take
+    expect(first).toMatchObject({ arm: 'latest', takes: 1, check: { missing: ['गया'] } })
+
+    // Take one is by the latest voice, take two by the plainer one and no better. The kept one keeps its own name.
+    let voices = 0
+    fakeSarvam((c) =>
+      lost(c) ? { body: { transcript: 'मेरा आम कहाँ', language_code: 'hi-IN' } }
+      : c.path === '/text-to-speech' && c.json!.model === 'test:expressive' && ++voices >= 2 ? { status: 429, body: {} } : undefined)
+    expect(((await (await post('/api/perform', king)).json()) as { take: Take }).take).toMatchObject({ arm: 'latest', takes: 2 })
+  })
+
+  it('performs a line again when a word came out as another one', async () => {
+    let ears = 0
+    const s = fakeSarvam((c) => (c.path === '/speech-to-text' && ++ears === 1 ? { body: { transcript: 'मेरा आम कहाँ गाया', language_code: 'hi-IN' } } : undefined))
+    const { take, trace } = (await (await post('/api/perform', king)).json()) as { take: Take; trace: { result: string }[] }
+    expect(s.to('/text-to-speech')).toHaveLength(2)
+    expect(take.check).toMatchObject({ clean: true, changed: [] })
+    expect(trace.map((t) => t.result).join()).toContain('perhaps another word: गया / गाया')
   })
 
   it('says so when the account itself is empty', async () => {

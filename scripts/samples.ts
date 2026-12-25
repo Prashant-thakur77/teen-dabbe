@@ -62,10 +62,10 @@ async function make(job: Job): Promise<string> {
     wordsFile.rows = wordsFile.rows.filter((r) => !(r.line === job.counted!.line && r.face === job.face && r.arm === job.arm))
     wordsFile.rows.push(...tries.map((x, i) => ({
       line: job.counted!.line, lang: job.lang, face: job.face, voice: job.voice, arm: job.arm, take: i + 1, kept: x.kept,
-      missing: x.check.missing.length, added: x.check.added.length, ...(x.requestId ? { request_id: x.requestId } : {}),
+      missing: x.check.missing.length, added: x.check.added.length, changed: x.check.changed?.length ?? 0, ...(x.requestId ? { request_id: x.requestId } : {}),
     })))
   }
-  return `${check.clean ? 'clean' : `missing ${check.missing.join(' ') || '-'}, added ${check.added.join(' ') || '-'}`}, takes ${tries.length}, ${Math.round(sound.length / 1024)} KB`
+  return `${check.clean ? 'clean' : `missing ${check.missing.join(' ') || '-'}, added ${check.added.join(' ') || '-'}, perhaps changed ${check.changed?.length ?? 0}`}, takes ${tries.length}, ${Math.round(sound.length / 1024)} KB`
 }
 
 const results = await Promise.allSettled(

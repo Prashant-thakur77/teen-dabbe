@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { drawMan, makeBox, pageIsFine, open, touchMouth } from './help.ts'
 import { ta } from '../../src/text/ta.ts'
+import { en } from '../../src/text/en.ts'
 import { hi } from '../../src/text/hi.ts'
 
 const STORY = [['राजा आ गया', 'Angry'], ['आम यहाँ है', 'Whispering'], ['सब लोग बाहर हैं', 'Laughing']] as const
@@ -50,13 +51,13 @@ test('she sends it, he guesses in Tamil and draws box four, she guesses his face
   await expect(his.getByRole('heading', { name: ta.hello })).toBeVisible()
   await expect(his.getByText('Mithi → நானா')).toBeVisible()
   await pageIsFine(his)
-  // A look at his page first. She can try it, and it takes no guess from him.
+  // A look at his page first. She can try it, and it takes no guess from him. The note is for her, so it is in her language.
   const look = await (async () => {
     const opened = hers.waitForEvent('popup')
     await hers.getByRole('link', { name: 'Open their page yourself' }).click()
     return opened
   })()
-  await expect(look.getByRole('note')).toHaveText(ta.onlyLook)
+  await expect(look.getByRole('note')).toHaveText(en.onlyLook)
   await look.getByRole('button', { name: ta.open }).click()
   await look.locator('.paper').click()
   await look.getByRole('button', { name: ta.faces.sad }).click()

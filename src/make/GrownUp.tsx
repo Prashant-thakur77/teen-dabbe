@@ -1,11 +1,11 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { webLang } from '../../shared/languages.ts'
 import type { Lang } from '../../shared/types.ts'
-import { toWords } from '../../shared/words.ts'
 import { loadClip, type Loaded } from '../sound.ts'
 import { fill, useText } from '../text/index.tsx'
 import { Curtain } from '../ui/Curtain.tsx'
 import { Icon } from '../ui/icons.tsx'
+import { Marked } from '../ui/Marked.tsx'
 import type { Scene } from '../film/film.ts'
 import { KeepFilm } from '../film/KeepFilm.tsx'
 import { drawingOf, type About, type Box } from './draft.ts'
@@ -114,23 +114,7 @@ function Words({ box, lang }: { box: Box; lang: Lang }): ReactNode {
         <dt>{t.voiceSaid}</dt>
         <dd>{check.heard ? <span lang={webLang(said)}><Marked line={check.heard} words={check.added} near={near.flatMap(([, heard]) => heard)} /></span> : t.voiceNothing}</dd>
       </dl>
-      <p className={check.clean ? 'all-there' : 'off'}>{!check.clean ? differs(box.take, t) : near.length ? t.nearly : t.allThere}</p>
+      <p className={check.clean ? 'all-there' : 'off'}>{!check.clean ? differs(check, t) : near.length ? t.nearly : t.allThere}</p>
     </>
   )
-}
-
-/** A wave under a word that was lost or added, dots under one that only came out a little differently. */
-function Marked({ line, words, near }: { line: string; words: string[]; near: string[] }) {
-  const lost = [...words]
-  const close = [...near]
-  const taken = (from: string[], word: string) => {
-    const at = from.indexOf(word)
-    if (at >= 0) from.splice(at, 1)
-    return at >= 0
-  }
-  return line.split(/(\s+)/).map((part, i) => {
-    const word = toWords(part)[0] ?? ''
-    if (taken(lost, word)) return <mark key={i}>{part}</mark>
-    return taken(close, word) ? <mark key={i} className="near">{part}</mark> : part
-  })
 }

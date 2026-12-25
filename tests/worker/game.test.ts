@@ -1,4 +1,4 @@
-import { env } from 'cloudflare:workers'
+import { env, exports } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
 import { FITTING, NEUTRAL } from '../../shared/lines.ts'
 import { FACES } from '../../shared/types.ts'
@@ -95,5 +95,17 @@ describe('the ledger', () => {
     expect(await l.sit('a', 'person-one-000000', true, true)).toBe(0)
     expect(await l.sit('a', 'no-hindi-00000000', false, true)).toBe(1000)
     expect(await l.sit('b', 'person-tre-000000', true, true)).toBe(0)
+  })
+})
+
+describe('a round of the counted game', () => {
+  const guess = async (round: string, heardMs: number) =>
+    (await (await exports.default.fetch(new Request('https://td.test/api/sample/guess', { method: 'POST', headers: { 'cf-connecting-ip': '10.8.0.1' }, body: JSON.stringify({ round, face: 'angry', heardMs, player: 'one' }) }))).json()) as { counted: boolean }
+  const round = (id: string, standin = false) => hide('test-round-secret', { id, clip: { ...clips[0], standin }, until: Date.now() + 60_000 })
+  it('is used up by its first answer, so nobody can look first and guess afterwards', async () => {
+    const token = await round('look-first')
+    expect(await guess(token, 0)).toMatchObject({ counted: false })
+    expect(await guess(token, 3000)).toMatchObject({ counted: false })
+    expect(await guess(await round('listen-first'), 3000)).toMatchObject({ counted: true })
   })
 })

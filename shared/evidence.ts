@@ -14,12 +14,12 @@ import { FACES, type Arm, type Face, type Lang, type VoiceId } from './types.ts'
 export type Count = { set: string; lang: Lang; voice: VoiceId; arm: Arm; meant: Face; heard: Face; n: number }
 export type Source = 'visitor' | 'panel' | 'family'
 export type WrongRow = { at: number; source: Source; lineId: string | null; lang: Lang; voice: VoiceId; arm: Arm; meant: Face; heard: Face }
-export type MissRow = { kind: 'feeling' | 'word' | 'voice'; face: Face; lang: Lang; voice: VoiceId; arm: Arm; take: number; missing: number; added: number }
+export type MissRow = { kind: 'feeling' | 'word' | 'voice'; face: Face; lang: Lang; voice: VoiceId; arm: Arm; take: number; missing: number; added: number; changed: number }
 export type PanelRow = {
   at: number; seat: number; line_id: string; voice: VoiceId; arm: 'latest' | 'flat'
   meant: Face; heard: Face; heard_ms: number; hindi: number; first: number; person: string
 }
-export type WordRow = { line: string; lang: Lang; face: Face; voice: VoiceId; arm: 'latest' | 'flat'; take: number; kept: boolean; missing: number; added: number }
+export type WordRow = { line: string; lang: Lang; face: Face; voice: VoiceId; arm: 'latest' | 'flat'; take: number; kept: boolean; missing: number; added: number; changed: number }
 export type SilentRow = { clip: string; kind: 'silence' | 'noise'; heard: string; silent: boolean }
 export type GuardRow = { id: string; to: Lang; half: 'tune' | 'held'; good: boolean; adds: number | null; loses: number | null; passed: boolean }
 /** `answer` is the chance that the line does not suit a small child's page. */
@@ -48,6 +48,8 @@ export function tally(counts: Count[], keep: (c: Count) => boolean = () => true)
 export type Heard = {
   latest: Tally
   flat: Tally
+  /** Without the laughing face. A performed laugh is also a sound at the end of the line, and that gives it away. */
+  noLaugh: { latest: Tally; flat: Tally }
   byFace: { face: Face; latest: Tally; flat: Tally }[]
   /** `instead[meant][heard]`, performed voice only. */
   instead: Record<Face, Record<Face, number>>
@@ -61,6 +63,7 @@ export function whatPeopleHeard(counts: Count[]): Heard {
   return {
     latest: tally(counts, fits('latest')),
     flat: tally(counts, fits('flat')),
+    noLaugh: { latest: tally(counts, (c) => fits('latest')(c) && c.meant !== 'laugh'), flat: tally(counts, (c) => fits('flat')(c) && c.meant !== 'laugh') },
     byFace: FACES.map((face) => ({ face, latest: tally(counts, fits('latest', face)), flat: tally(counts, fits('flat', face)) })),
     instead: Object.fromEntries(
       FACES.map((meant) => [
@@ -77,7 +80,7 @@ export type Panel = {
   /** Everyone who finished, understands Hindi and is new to the lines. */
   heard: Heard
   /** The first ten of them. Only these decide. */
-  deciding: { listeners: number; latest: Tally; flat: Tally; verdict: ReturnType<typeof goOrNoGo>; dropped: Face[] }
+  deciding: { listeners: number; latest: Tally; flat: Tally; noLaugh: Heard['noLaugh']; verdict: ReturnType<typeof goOrNoGo>; dropped: Face[] }
 }
 
 export function readPanel(rows: PanelRow[]): Panel {
@@ -94,6 +97,7 @@ export function readPanel(rows: PanelRow[]): Panel {
       listeners: deciding.length,
       latest: first.latest,
       flat: first.flat,
+      noLaugh: first.noLaugh,
       verdict,
       // A face goes only when the whole test failed, and then every face heard by fewer than half.
       dropped: verdict === 'NO-GO' ? first.byFace.filter((f) => share(f.latest) < 0.5).map((f) => f.face) : [],
@@ -105,7 +109,7 @@ const toCounts = (rows: PanelRow[]): Count[] =>
   rows.map((r) => ({ set: 'fitting', lang: 'hi-IN', voice: r.voice, arm: r.arm, meant: r.meant, heard: r.heard, n: 1 }))
 
 export type Controls = {
-  /** Clips with a word lost or added: in the first take, and in the take that was kept. */
+  /** Clips with a word lost, added or perhaps changed: in the first take, and in the take that was kept. */
   words: { clips: number; firstTake: number; kept: number } | null
   silent: { clips: number; silent: number } | null
   guard: { good: Tally; spoiled: Tally } | null
@@ -116,7 +120,7 @@ export type Controls = {
 }
 
 export function readControls(w = WORDS.rows, s = SILENT.rows, g = GUARD.rows, f = FIT.rows, a = ASK.rows, own = ASK.own): Controls {
-  const off = (r: WordRow) => r.missing + r.added > 0
+  const off = (r: WordRow) => r.missing + r.added + r.changed > 0
   const kept = w.filter((r) => r.kept)
   const held = g.filter((r) => r.half === 'held')
   return {

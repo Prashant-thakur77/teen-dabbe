@@ -7,7 +7,7 @@ import { READERS, type Reader } from '../shared/lines.ts'
 import { WRITTEN_BYTES, writtenName } from '../shared/sheet.ts'
 import { isFace, isLang, isVoice, LIMITS, type Carried, type Face, type Lang, type StoredBox, type Told, type Trace, type VoiceId } from '../shared/types.ts'
 import { checkBox, checkSound } from './box.ts'
-import { randomId, toBase64 } from './bytes.ts'
+import { hex, randomId, sha256, toBase64 } from './bytes.ts'
 import type { Comic } from './comic-room.ts'
 import { dubhashiCarries } from './dubhashi.ts'
 import type { Env } from './env.ts'
@@ -97,7 +97,7 @@ async function gate(c: C, action: Action): Promise<'ok' | 'you' | 'everyone'> {
   const judge = !!c.env.JUDGE_CODE && c.req.header('x-judge-code') === c.env.JUDGE_CODE
   // Stand-in answers cost nothing, and every browser test comes from one address.
   const more = c.env.STANDIN === '1' ? 100 : judge ? 5 : 1
-  return c.env.GATE.get(c.env.GATE.idFromName(today)).use(c.req.header('cf-connecting-ip') ?? 'local', action, more)
+  return c.env.GATE.get(c.env.GATE.idFromName(today)).use(c.req.header('cf-connecting-ip') ?? 'local', action, more, judge)
 }
 
 async function allow(c: C, action: Action): Promise<void> {
@@ -157,8 +157,13 @@ app.post('/api/perform', async (c) => {
   show.catch(() => {})
   const trace = await mayGoOn(stage.transport, p.line)
   const done = await show
-  return c.json({ take: done.take, trace: told(c.env, [trace, ...done.trace]) })
+  const { face, lang, voice, arm, check } = done.take
+  const proof = await hide(stage.secret, { id: randomId(9), row: { face, lang, voice, arm, missing: check.missing.length, added: check.added.length, changed: check.changed?.length ?? 0 } } satisfies Proof)
+  return c.json({ take: done.take, proof, trace: told(c.env, [trace, ...done.trace]) })
 })
+
+/** Shows that a performance really took place, for a later "Not like that". It has no words in it. */
+type Proof = { id: string; row: Omit<MissRow, 'kind' | 'take'> }
 
 /** Stops a line that does not suit a small child's page. No answer from the guard is not a yes. */
 async function mayGoOn(t: Transport, line: string): Promise<Trace> {
@@ -263,19 +268,26 @@ async function openComic(env: Env, about: Pick<Comic, 'childLang' | 'elderLang' 
   return { id, ownerKey, expires }
 }
 
-/** Words under a real recording, in the other reader's language. In doubt, or after 12 seconds, there are none. */
+/**
+ * Words under a real recording, in the other reader's language. They pass the same guard as a performed line.
+ * In doubt, or after 12 seconds, there are none.
+ */
 async function captioned(c: C, boxes: StoredBox[], to: Lang): Promise<StoredBox[]> {
   return Promise.all(
     boxes.map(async (box) => {
       if (box.plays !== 'own' || !box.line) return box
-      if (box.lang === to) return { ...box, caption: { line: box.line, lang: to, translated: false } }
+      const { line, ...wordless } = box
       try {
-        if ((await gate(c, 'perform')) !== 'ok') return box
+        if ((await gate(c, 'perform')) !== 'ok') return wordless
+        const t = transportOf(c.env)
         const late = new Promise<never>((_, no) => setTimeout(no, CAPTION_WAITS))
-        const { line, guard } = await Promise.race([dubhashiCarries(transportOf(c.env), box.line, box.lang, to, 'dost'), late])
-        return guard.passed ? { ...box, caption: { line, lang: to, translated: true } } : box
-      } catch {
-        return box
+        await Promise.race([mayGoOn(t, line), late])
+        if (box.lang === to) return { ...box, caption: { line, lang: to, translated: false } }
+        const across = await Promise.race([dubhashiCarries(t, line, box.lang, to, 'dost'), late])
+        return across.guard.passed ? { ...box, caption: { line: across.line, lang: to, translated: true } } : box
+      } catch (e) {
+        if (e instanceof Say && e.code === 'not_for_children') throw e
+        return wordless
       }
     }),
   )
@@ -293,10 +305,13 @@ async function openRoom(c: C) {
 app.get('/api/comic/:id', async (c) => {
   const { r, key } = await openRoom(c)
   c.header('X-Robots-Tag', 'noindex')
-  return c.json(await r.view(key, c.req.query('look') === '1'))
+  return c.json(await r.view(key, c.req.query('look') === '1', c.req.header('x-four-key') ?? null))
 })
 
 app.get('/api/comic/:id/state', async (c) => c.json(await (await openRoom(c)).r.state()))
+
+/** Stands for a comic in the count. Nobody can get from it to the link. */
+const markOf = async (env: Env, id: string): Promise<string> => hex(await sha256(`${secretOf(env)}:${id}`)).slice(0, 20)
 
 app.post('/api/comic/:id/guess', async (c) => {
   const { id, r, key } = await openRoom(c)
@@ -305,7 +320,7 @@ app.post('/api/comic/:id/guess', async (c) => {
   const g = await r.guess(Number(b.n), b.face, key)
   if ('error' in g) throw new Say(g.error ?? 'not_found', g.error === 'not_yours' ? 'This box is for someone else to guess.' : 'There is nothing to guess here.')
   if (g.counted) {
-    await ledger(c.env).guess({ source: 'family', set: 'family', ...g.counted, meant: g.meant, heard: g.heard, heardMs: 1000, player: 'family', round: `${id}:${b.n}` })
+    await ledger(c.env).guess({ source: 'family', set: 'family', ...g.counted, meant: g.meant, heard: g.heard, heardMs: 1000, player: 'family', round: `${await markOf(c.env, id)}:${b.n}` })
   }
   return c.json({ meant: g.meant, right: g.right, first: g.first })
 })
@@ -316,13 +331,15 @@ app.post('/api/comic/:id/four', async (c) => {
   const box = await checkBox(secretOf(c.env), b.box, 4, 'elder', b.ownVoice === true)
   await allow(c, 'four')
   const [readable] = await captioned(c, [box], await r.childLang())
-  if (!(await r.four(readable!))) throw new Say('bad_input', 'She has already guessed your box.')
-  return c.body(null, 204)
+  const fourKey = randomId()
+  if (!(await r.four(readable!, fourKey))) throw new Say('bad_input', 'She has already guessed your box.')
+  return c.json({ fourKey }, 201)
 })
 
 app.delete('/api/comic/:id', async (c) => {
-  const { r, key } = await openRoom(c)
+  const { id, r, key } = await openRoom(c)
   if (!(await r.end(key))) throw new Say('not_yours', 'Only the one who made this comic can delete it.')
+  await ledger(c.env).forget(await markOf(c.env, id))
   return c.body(null, 204)
 })
 
@@ -347,8 +364,10 @@ app.post('/api/sample/guess', async (c) => {
   if (!isFace(b.face)) throw new Say('bad_input', 'Pick one of the four faces.')
   const { clip } = round
   const line = lineOf(clip)
+  // The answer goes out below, so this round is used up now, counted or not.
   // One address counts at most 200 guesses a day. After that the game goes on, uncounted.
   const counted =
+    (await ledger(c.env).spend(round.id)) &&
     !clip.standin &&
     (await gate(c, 'guess')) === 'ok' &&
     (await ledger(c.env).guess({
@@ -365,6 +384,7 @@ app.post('/api/listen/:panel/start', async (c) => {
   const person = String(b.person ?? '')
   if (person.length < 16 || person.length > 40) throw new Say('bad_input', 'Please reload the page.')
   if (CLIPS.length === 0 || CLIPS.some((x) => x.standin)) throw new Say('voice_off', 'The test is not ready: its clips are stand-ins.')
+  await allow(c, 'sit')
   const seat = await ledger(c.env).sit(panel, person, b.hindi === true, b.first === true)
   const rounds = await Promise.all(
     panelClips(seat, dice).map(async (clip) => ({
@@ -395,16 +415,14 @@ app.get('/api/listen/:panel/export', async (c) => {
 
 // ---------- what did not land ----------
 
-/** Sent only after a grown-up has ticked the box for it. The body has no room for words. */
+/** Sent only after a grown-up has ticked the box for it. The row comes from the proof, so nobody can make one up. */
 app.post('/api/miss', async (c) => {
-  const b = await body<MissRow>(c)
-  const small = (v: unknown, most: number) => Math.min(most, Math.max(0, Math.trunc(Number(v)) || 0))
-  if (!['feeling', 'word', 'voice'].includes(String(b.kind)) || !isFace(b.face) || !isLang(b.lang) || !isVoice(b.voice) || !['latest', 'plain-mood'].includes(String(b.arm))) {
-    throw new Say('bad_input', 'That could not be read.')
-  }
+  const b = await body<{ kind: MissRow['kind']; take: number; proof: string }>(c)
+  const done = await reveal<Proof>(secretOf(c.env), String(b.proof ?? ''))
+  if (!done?.row || !['feeling', 'word', 'voice'].includes(String(b.kind))) throw new Say('bad_input', 'That could not be read.')
   await allow(c, 'miss')
-  if (c.env.STANDIN !== '1') {
-    await ledger(c.env).miss({ kind: b.kind!, face: b.face, lang: b.lang, voice: b.voice, arm: b.arm!, take: small(b.take, 9), missing: small(b.missing, 99), added: small(b.added, 99) })
+  if (c.env.STANDIN !== '1' && (await ledger(c.env).spend(done.id))) {
+    await ledger(c.env).miss({ ...done.row, kind: b.kind!, take: Math.min(9, Math.max(0, Math.trunc(Number(b.take)) || 0)) })
   }
   return c.body(null, 204)
 })

@@ -20,6 +20,7 @@ export type GuessRow = {
 }
 
 const SEAT_HELD_FOR = 30 * 60_000
+const SPENT_KEPT_FOR = 86_400_000
 
 /** Counts guesses and misses. Holds no words, no drawings and no names. */
 export class Ledger extends DurableObject<Env> {
@@ -30,10 +31,23 @@ export class Ledger extends DurableObject<Env> {
         at INTEGER, source TEXT, panel TEXT, seat INTEGER, line_id TEXT, line_set TEXT, lang TEXT, voice TEXT, arm TEXT,
         meant TEXT, heard TEXT, heard_ms INTEGER, player TEXT, round TEXT PRIMARY KEY);
       CREATE TABLE IF NOT EXISTS misses (
-        at INTEGER, kind TEXT, face TEXT, lang TEXT, voice TEXT, arm TEXT, take INTEGER, missing INTEGER, added INTEGER);
+        at INTEGER, kind TEXT, face TEXT, lang TEXT, voice TEXT, arm TEXT, take INTEGER, missing INTEGER, added INTEGER, changed INTEGER);
       CREATE TABLE IF NOT EXISTS seats (
         panel TEXT, seat INTEGER, person TEXT, began INTEGER, hindi INTEGER, first INTEGER, PRIMARY KEY (panel, person));
+      CREATE TABLE IF NOT EXISTS spent (once TEXT PRIMARY KEY, at INTEGER);
     `)
+  }
+
+  /** True the first time only. Whoever has seen an answer cannot give it again as a guess. */
+  spend(once: string): boolean {
+    const sql = this.ctx.storage.sql
+    sql.exec('DELETE FROM spent WHERE at < ?', Date.now() - SPENT_KEPT_FOR)
+    return sql.exec('INSERT OR IGNORE INTO spent VALUES (?, ?)', once, Date.now()).rowsWritten > 0
+  }
+
+  /** A family deleted its comic, so its guesses go too. */
+  forget(comic: string): void {
+    this.ctx.storage.sql.exec("DELETE FROM guesses WHERE source = 'family' AND substr(round, 1, ?) = ?", comic.length + 1, `${comic}:`)
   }
 
   /** False when this round was already answered, came too fast, or this player already knows the line. */
@@ -51,8 +65,8 @@ export class Ledger extends DurableObject<Env> {
 
   miss(m: MissRow): void {
     this.ctx.storage.sql.exec(
-      'INSERT INTO misses VALUES (?,?,?,?,?,?,?,?,?)',
-      Date.now(), m.kind, m.face, m.lang, m.voice, m.arm, m.take, m.missing, m.added,
+      'INSERT INTO misses VALUES (?,?,?,?,?,?,?,?,?,?)',
+      Date.now(), m.kind, m.face, m.lang, m.voice, m.arm, m.take, m.missing, m.added, m.changed,
     )
   }
 

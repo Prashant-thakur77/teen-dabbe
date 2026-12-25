@@ -6,6 +6,7 @@ import { api, ApiFail } from '../api.ts'
 import { keepComic, myComics, setSharesCounts, sharesCounts, type Mine } from '../keep.ts'
 import { en, type Text } from '../text/en.ts'
 import { dayIn, fill, langName, sayFail, textIn, useLang, useText } from '../text/index.tsx'
+import { Alert } from '../ui/Alert.tsx'
 import { Curtain } from '../ui/Curtain.tsx'
 import { Qr } from '../ui/Qr.tsx'
 import { drawingOf, type About, type Box } from './draft.ts'
@@ -39,7 +40,9 @@ export function LinkForm({ boxes, lang, about, onAbout }: Props) {
     setRows(performed.map(({ b, n }) => ({ n, state: b.take!.lang === theirs ? 'same' : 'working' })))
     try {
       const across = new Map<number, Carried>()
-      await Promise.all(performed.filter(({ b }) => b.take!.lang !== theirs).map(async ({ b, n }) => {
+      // One after the other: three at once is what makes the voice say "too many".
+      for (const { b, n } of performed) {
+        if (b.take!.lang === theirs) continue
         const { line, lang, face, voice, sig } = b.take!
         // A box that already made it across is not asked for twice.
         const key = `${sig}:${theirs}`
@@ -48,7 +51,7 @@ export function LinkForm({ boxes, lang, about, onAbout }: Props) {
         const c = done.carried
         across.set(n, c)
         set(n, c.take ? { state: 'done', line: c.line } : { state: 'stays' })
-      }))
+      }
       const stored = boxes.map((b, i): StoredBox => ({
         n: (i + 1) as 1 | 2 | 3,
         by: 'child',
@@ -118,7 +121,7 @@ export function LinkForm({ boxes, lang, about, onAbout }: Props) {
           ))}
         </ol>
       )}
-      {say && <p role="alert" className="alert">{say}</p>}
+      {say && <Alert>{say}</Alert>}
       {before.length > 0 && !busy && (
         <p className="hint before">
           {t.madeBefore}: {before.map((c, i) => <a key={c.id} href={`/c/${c.id}`}>{c.names ? bothNames(c.names) : fill(t.comicN, { n: i + 1 })}</a>)}

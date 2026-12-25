@@ -21,6 +21,8 @@ Each method below was written before its run. Rows are saved as they come, in [e
 
 **The comparison.** The words alone can give a feeling away: "My mango is lost" sounds sad on paper. So each line exists twice, with the same speaker: performed with its feeling by Sarvam's latest TTS model, and read plainly by Bulbul v4 Flash. Only the gap between the two belongs to the voice.
 
+**The laughing face is easier.** A performed laugh ends in the sound of a laugh, and nobody needs an actor to hear that. So the result is printed twice: with all four faces, and without this one.
+
 **The listeners.** Ten adults who understand Hindi well and have not heard the lines. Each hears every line once, six performed and six plain, in a mixed order. The next person hears the other half. Nobody is told which is which, and no answer is shown.
 
 **The rule, fixed before the first listener.** Go on only if the performed voice is named right at least 6 times in 10, and more often than the plain voice. If it fails, a face named right by fewer than half is dropped, and the test is run once more with new people.
@@ -29,7 +31,7 @@ Each method below was written before its run. Rows are saved as they come, in [e
 
 ## 2. Does the voice keep her words?
 
-Every stored clip is transcribed by Saaras v4 and compared with its line, word by word. We print how many had a word lost or added in the first take, and how many still did after one retry. A mistake by the transcriber counts against the voice, so the true number can be lower.
+Every stored clip is transcribed by Saaras v4 and compared with its line, word by word. We print how many had a word lost, added or perhaps changed in the first take, and how many still did after one retry. Two words count as the same only if they are spelt alike or are known spellings of one word. खाया (ate) and खोया (lost) are not. A mistake by the transcriber counts against the voice, so the true number can be lower.
 
 ## 3. Does it stay quiet when nobody speaks?
 
@@ -50,6 +52,6 @@ Before a bare box, Sarvam 105B asks one question about the boxes so far. It may 
 ## What we have not tested
 
 - Children's speech. Consent and a proper set of recordings come first.
-- The feeling in languages other than Hindi. Visitors' guesses are counted by language on `/results`, but visitors are not a test.
+- The feeling in languages other than Hindi. Visitors' guesses are counted by language on `/results`, but visitors are not a test, and the answers to the ear game stand in this repo for anyone who looks.
 - If a question helps a small child go on with a story. We only test that it does not tell the story.
 - Real paper. So far the photo reader has been tried on photos of the sheet made on a computer.

@@ -40,7 +40,7 @@ describe('withFeeling', () => {
 describe('sure or not', () => {
   const said = { text: 'राजा आ गया', lang: 'hi-IN', langProbability: 0.98 }
   it('is sure when two listens agree', () => {
-    expect(judgeListening(said, said, 'hi-IN', 1.4)).toEqual({ sure: true, why: 'ok' })
+    expect(judgeListening(said, said, 'hi-IN', 1.4)).toEqual({ sure: true, why: 'ok', apart: [] })
   })
   it('says why it is not', () => {
     const why = (a: string, b: string, lang = 'hi-IN', p = 0.9, s = 1.4) =>
@@ -52,6 +52,11 @@ describe('sure or not', () => {
     expect(why('राजा आ गया', 'राजा आ गया', 'hi-IN', 0.9, 12)).toBe('odd_speed')
     expect(why('राजा आ गया', 'राजा आ गया', 'hi-IN', 0.9, 0.3)).toBe('odd_speed')
     expect(why('', 'राजा')).toBe('two_answers')
+  })
+  it('is never sure when one of them lost a word or heard another, however long the line is', () => {
+    const long = 'राजा ने अपनी बड़ी लाल टोपी में से एक मीठा आम निकाला और नहीं खाया'
+    expect(judgeListening({ text: long }, { text: long.replace('नहीं ', ''), lang: 'hi-IN' }, 'hi-IN', 6)).toEqual({ sure: false, why: 'two_answers', apart: [[['नहीं'], []]] })
+    expect(judgeListening({ text: long }, { text: long.replace('खाया', 'खोया'), lang: 'hi-IN' }, 'hi-IN', 6)).toMatchObject({ sure: false, apart: [[['खाया'], ['खोया']]] })
   })
 })
 

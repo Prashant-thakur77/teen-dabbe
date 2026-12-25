@@ -136,11 +136,11 @@ async function speak(t: Transport, body: Record<string, unknown>, timeoutMs: num
   const b64 = (reply.audios as string[] | undefined)?.[0]
   if (!b64) throw new SarvamError(502, 'no_audio', 'Sarvam sent no sound')
   const mime = b64.startsWith('UklGR') ? 'audio/wav' : 'audio/mpeg'
-  return { mime, b64, requestId: reply.request_id as string | undefined, warnings: ((reply.warnings as unknown[]) ?? []).map(String) }
+  return { mime, b64, requestId: reply.request_id as string | undefined, warnings: ((reply.warnings as unknown[]) ?? []).map((w) => (typeof w === 'string' ? w : JSON.stringify(w))) }
 }
 
 /** Sarvam's latest TTS model. `text` carries the feeling. */
-export const speakLatest = (t: Transport, model: string, text: string, lang: Lang, speaker: string): Promise<Spoken> =>
+export const speakLatest = (t: Transport, model: string, text: string, lang: Lang, speaker?: string): Promise<Spoken> =>
   speak(t, { model, text, language_code: lang, speaker }, 90_000)
 
 /** Bulbul v4 Flash: the flat arm of the test, and the stand-in once early access has ended. */

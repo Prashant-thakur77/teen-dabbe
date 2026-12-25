@@ -21,16 +21,16 @@ export function claims(): Claim[] {
   const row = (id: string, name: string, file: string, ran: string | null, say: string | null): Claim => ({ id, name, file: `docs/evidence/${file}`, ran, say: (ran && say) || NOT_YET })
   return [
     row('heard', 'Can adults hear the feeling?', 'listening.json', LISTENING.ran,
-      p.listeners > 0 ? `${p.deciding.listeners} adults who understand Hindi, not told which voice they heard. Performed voice: right in ${with_(p.deciding.latest)}. Plain voice, same lines: ${with_(p.deciding.flat)}. Pure guessing gets 25%. The rule was fixed first: at least 6 in 10, and more than the plain voice. Result: ${p.deciding.verdict}.` : null),
+      p.listeners > 0 ? `${p.deciding.listeners} adults who understand Hindi, not told which voice they heard. Performed voice: right in ${with_(p.deciding.latest)}. Plain voice, same lines: ${with_(p.deciding.flat)}. Without the laughing face, which is also a sound: ${of(p.deciding.noLaugh.latest)} and ${of(p.deciding.noLaugh.flat)}. Pure guessing gets 25%. The rule was fixed first: at least 6 in 10, and more than the plain voice. Result: ${p.deciding.verdict}.` : null),
     row('words', 'Does the voice keep her words?', 'words.json', WORDS.ran,
-      c.words && `In the stored clips a word was lost or added in ${c.words.firstTake} of ${c.words.clips} first takes, and in ${c.words.kept} of ${c.words.clips} after it listened to itself and tried again.`),
+      c.words && `In the stored clips a word was lost, added or perhaps changed in ${c.words.firstTake} of ${c.words.clips} first takes, and in ${c.words.kept} of ${c.words.clips} after it listened to itself and tried again.`),
     row('silent', 'Does it stay quiet when nobody speaks?', 'silent.json', SILENT.ran, c.silent && `${c.silent.silent} of ${c.silent.clips} recordings with no speech gave no words.`),
     row('guard', 'Does the guard catch a bad translation?', 'guard.json', GUARD.ran,
       c.guard && `On pairs kept back for this test: ${with_(c.guard.spoiled)} spoiled translations stopped, ${with_(c.guard.good)} good ones let through.`),
     row('fit', 'Can pretend play go on stage?', 'fit.json', FIT.ran, c.fit && `${of(c.fit.play)} lines with tigers, ghosts and the like let through. ${of(c.fit.stop)} lines unfit for a small child stopped.`),
     row('ask', 'Does the question leave the story to her?', 'ask.json', ASK.ran,
       c.ask && `${of(c.ask.spoiled)} written questions that told her something or needed only yes or no were stopped. ${of(c.ask.good)} open ones were let through. For ${c.ask.own.stories} stories the model found a question that passed ${c.ask.own.first} times at the first try and ${c.ask.own.second} times at the second. Otherwise the page asks its own.`),
-    { id: 'products', name: 'Sarvam products the code calls', say: `${HOW_MANY}.`, ran: 'counted from the code', file: 'shared/products.ts' },
+    { id: 'products', name: 'Sarvam models and services the code calls', say: `${HOW_MANY}.`, ran: 'counted from the code', file: 'shared/products.ts' },
     { id: 'languages', name: 'Languages', say: `${LANGS.length}: Hindi, English and ${LANGS.length - 2} more.`, ran: 'counted from the code', file: 'shared/types.ts' },
   ]
 }

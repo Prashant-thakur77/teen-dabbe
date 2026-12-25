@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { Lang, Take } from '../../shared/types.ts'
+import type { Lang, Take, WordCheck } from '../../shared/types.ts'
 import type { MissRow } from '../../shared/evidence.ts'
 import { api, ApiFail } from '../api.ts'
 import { sharesCounts } from '../keep.ts'
@@ -52,13 +52,13 @@ export function HearStep({ box, next, lang, player, onWaiting, onChange, onNext 
     setWrong(false)
     onWaiting(true)
     try {
-      const { take, trace } = await api.perform({ line: box.line, lang, face: box.face, voice: box.voice }, engine, mine.signal)
+      const { take, proof, trace } = await api.perform({ line: box.line, lang, face: box.face, voice: box.voice }, engine, mine.signal)
       const kept = better(box.take, take)
       const sound = await loadClip(kept.clip)
       if (mine.signal.aborted) return
       onWaiting(false)
       setEarlier(kept !== take)
-      onChange({ take: kept, trace: [...box.trace, ...trace], tries, plays: 'performed' })
+      onChange({ take: kept, proof, trace: [...box.trace, ...trace], tries, plays: 'performed' })
       setBusy(false)
       void play(sound)
     } catch (e) {
@@ -90,9 +90,7 @@ export function HearStep({ box, next, lang, player, onWaiting, onChange, onNext 
 
   /** Counts a take that did not land. Without a grown-up's yes this sends nothing, and it never sends the words. */
   const tell = (kind: MissRow['kind']) => {
-    if (!sharesCounts() || !box.take) return
-    const { face, voice, arm, check } = box.take
-    api.miss({ kind, face, lang, voice, arm, take: box.tries + 1, missing: check.missing.length, added: check.added.length }).catch(() => {})
+    if (sharesCounts() && box.proof) api.miss({ kind, take: box.tries + 1, proof: box.proof }).catch(() => {})
   }
 
   const name = nameOf(box.voice, t)
@@ -140,7 +138,7 @@ export function HearStep({ box, next, lang, player, onWaiting, onChange, onNext 
         <p className="second">{t.faces[box.face!]}{box.take.arm === 'plain-mood' ? `. ${t.plainToday}` : ''}</p>
       </blockquote>
       {earlier && <p className="hint" role="status">{t.keptEarlier}</p>}
-      {!check.clean && <p className="hint">{differs(box.take, t)}</p>}
+      {!check.clean && <p className="hint">{differs(check, t)}</p>}
       <div className="row">
         <button type="button" className="button" onClick={onNext}>{next} <Icon name="next" /></button>
         <button type="button" className="quiet" onClick={again}><Icon name="again" /> {t.again}</button>
@@ -168,5 +166,10 @@ function better(old: Take | null, now: Take): Take {
   return old && old.check.clean && !now.check.clean ? old : now
 }
 
-export const differs = ({ check }: Take, t: Text): string =>
-  [check.missing.length && fill(t.wordsMissing, { n: check.missing.length }), check.added.length && fill(t.wordsAdded, { n: check.added.length })].filter(Boolean).join('. ')
+/** Says which words are lost, added or perhaps others. */
+export const differs = (check: Pick<WordCheck, 'missing' | 'added' | 'changed'>, t: Text): string =>
+  [
+    check.missing.length && fill(t.wordsMissing, { n: check.missing.join(', ') }),
+    check.added.length && fill(t.wordsAdded, { n: check.added.join(', ') }),
+    check.changed?.length && fill(t.wordsChanged, { n: check.changed.map((pair) => pair.filter((w) => w.length).map((w) => w.join(' ')).join(' → ')).join(', ') }),
+  ].filter(Boolean).join('. ')

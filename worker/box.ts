@@ -1,7 +1,7 @@
 import { cleanLine } from '../shared/line.ts'
 import { isLang, LIMITS, type Drawing, type Sound, type StoredBox } from '../shared/types.ts'
 import { Say } from './errors.ts'
-import { isOurCarried, isOurTake } from './seal.ts'
+import { bare, bareCarried, isOurCarried, isOurTake } from './seal.ts'
 
 const bad = (what: string) => new Say('bad_input', what)
 const SOUND = /^audio\/(?:mpeg|wav|webm|mp4|ogg)(?:;codecs=[\w.]+)?$/
@@ -54,5 +54,5 @@ export async function checkBox(secret: string, raw: unknown, n: 1 | 2 | 3 | 4, b
   if (b.plays !== 'performed' || !b.take || !(await isOurTake(secret, b.take))) throw bad('That box was not performed here.')
   const carried = b.carried ?? null
   if (carried && !(await isOurCarried(secret, b.take.line, carried))) throw bad('That translation was not made here.')
-  return { ...base, lang: b.take.lang, plays: 'performed', take: b.take, carried, own: null }
+  return { ...base, lang: b.take.lang, plays: 'performed', take: bare(b.take), carried: carried && bareCarried(carried), own: null }
 }

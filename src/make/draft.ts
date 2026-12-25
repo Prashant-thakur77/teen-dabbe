@@ -20,6 +20,8 @@ export type Box = {
   own: Sound | null
   face: Face | null
   take: Take | null
+  /** Shows the server that this take was really made, when it did not land. */
+  proof?: string | undefined
   trace: Trace[]
   plays: Plays
   /** How often "Not like that" asked for another take. */

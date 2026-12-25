@@ -15,5 +15,6 @@
     ]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ComicRoom", "Ledger", "Gate"] }],
-  "observability": { "enabled": true }
+  // Private links would stand in the log of each call, so only errors are kept.
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } }
 }

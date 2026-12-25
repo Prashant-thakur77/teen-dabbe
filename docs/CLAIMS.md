@@ -11,7 +11,7 @@ Every figure we state, the rows it comes from, and the command that counts it. T
 | Does the guard catch a bad translation? | Not measured yet. | `docs/evidence/guard.json` | `npm run evidence` |
 | Can pretend play go on stage? | Not measured yet. | `docs/evidence/fit.json` | `npm run evidence` |
 | Does the question leave the story to her? | Not measured yet. | `docs/evidence/ask.json` | `npm run evidence` |
-| Sarvam products the code calls | Nine. | `shared/products.ts` | `npm run evidence` |
+| Sarvam models and services the code calls | Nine. | `shared/products.ts` | `npm run evidence` |
 | Languages | 11: Hindi, English and 9 more. | `shared/types.ts` | `npm run evidence` |
 <!-- end -->
 

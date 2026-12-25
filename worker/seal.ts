@@ -1,4 +1,4 @@
-import type { Carried, Take } from '../shared/types.ts'
+import type { Carried, Take, WordCheck } from '../shared/types.ts'
 import { fromUrlSafe, hex, sha256, toUrlSafe } from './bytes.ts'
 
 const text = new TextEncoder()
@@ -49,11 +49,12 @@ async function genuine(secret: string, parts: unknown[], sig: string): Promise<b
   }
 }
 
+const checkParts = (c: WordCheck) => [c.said, c.heard, c.missing, c.added, c.near ?? null, c.changed ?? null, c.clean, c.laughSounds]
 const takeParts = async (t: Omit<Take, 'sig'>) => [
   'take', t.line, t.lang, t.face, t.voice, t.arm, t.clip.mime, hex(await sha256(t.clip.b64)),
-  t.check.missing.length, t.check.added.length, t.beats ?? null,
+  checkParts(t.check), t.beats ?? null, t.requestId ?? null, t.takes, t.ms,
 ]
-const carriedParts = (c: Omit<Carried, 'sig'>, original: string) => ['carried', original, c.lang, c.line, c.guard, c.take?.sig ?? null]
+const carriedParts = (c: Omit<Carried, 'sig'>, original: string) => ['carried', original, c.lang, c.line, c.guard.by, c.guard.adds, c.guard.loses, c.guard.passed, c.take?.sig ?? null]
 
 export async function sealTake(secret: string, take: Omit<Take, 'sig'>): Promise<Take> {
   return { ...take, sig: await sign(secret, await takeParts(take)) }
@@ -61,6 +62,14 @@ export async function sealTake(secret: string, take: Omit<Take, 'sig'>): Promise
 export async function isOurTake(secret: string, take: Take): Promise<boolean> {
   return genuine(secret, await takeParts(take), take.sig)
 }
+/** Only what was sealed goes on. Anything else a browser added stays outside. */
+export const bare = ({ line, lang, face, voice, arm, clip, check: c, beats, requestId, takes, ms, sig }: Take): Take => ({
+  line, lang, face, voice, arm, clip: { mime: clip.mime, b64: clip.b64 },
+  check: { said: c.said, heard: c.heard, missing: c.missing, added: c.added, ...(c.near ? { near: c.near } : {}), ...(c.changed ? { changed: c.changed } : {}), clean: c.clean, laughSounds: c.laughSounds },
+  ...(beats ? { beats } : {}), ...(requestId ? { requestId } : {}), takes, ms, sig,
+})
+export const bareCarried = ({ lang, line, guard: { by, adds, loses, passed }, take, sig }: Carried): Carried => ({ lang, line, guard: { by, adds, loses, passed }, take: take && bare(take), sig })
+
 export async function sealCarried(secret: string, original: string, c: Omit<Carried, 'sig'>): Promise<Carried> {
   return { ...c, sig: await sign(secret, carriedParts(c, original)) }
 }

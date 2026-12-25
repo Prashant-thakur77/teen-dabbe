@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { agreement, beatsOf, compareWords, isLaughter, matchWord, toWords } from '../../shared/words.ts'
+import { beatsOf, compareWords, differences, isLaughter, matchWord, toWords } from '../../shared/words.ts'
 
 describe('same word, different spelling', () => {
   it.each([
     ['दरवाज़ा', 'दरवाजा'],
     ['मूँछ', 'मूंछ'],
-    ['छिपाया', 'छुपाया'],
     ['கதவு', 'கதவு'],
     ['mango', 'Mango!'],
   ])('%s and %s match', (a, b) => {
@@ -73,10 +72,26 @@ describe('compareWords', () => {
     expect(compareWords('मेरी cycle', 'मेरी बिल्ली').clean).toBe(false)
     expect(compareWords('मेरी cat', 'मेरी टोपी').clean).toBe(false)
   })
-  it('marks a word that differs by a letter', () => {
-    // "ate" and "lost" are one vowel apart. The rule cannot tell a spelling from a slip, so it says so.
-    expect(compareWords('आम खाया', 'आम खोया')).toMatchObject({ clean: true, near: [[['खाया'], ['खोया']]] })
-    expect(compareWords('मेरा आम', 'मेरा आम')).toMatchObject({ clean: true, near: [] })
+  it.each([
+    ['राजा ने आम खाया', 'राजा ने आम खोया', 'खाया', 'खोया'], ['राजा ने शेर को मारा', 'राजा ने शेर को मरा', 'मारा', 'मरा'], ['I want a mango', 'I went a mango', 'want', 'went'],
+    ['my dad is here', 'my dead is here', 'dad', 'dead'], ['she loves him', 'she leaves him', 'loves', 'leaves'],
+  ])('never calls a word clean that may be another one: "%s", heard as "%s"', (said, heard, one, other) => {
+    expect(compareWords(said, heard)).toMatchObject({ clean: false, missing: [], added: [], changed: [[[one], [other]]], near: [[[one], [other]]] })
+  })
+  it.each([
+    ['राजा गये', 'राजा गए'], ['हिन्दी बोलो', 'हिंदी बोलो'], ['शान्ति', 'शांति'], ['दुःख है', 'दुख है'], ['रानी को मिली', 'रानी को मिलि'], ['the colour', 'the color'], ['I travelled', 'I traveled'],
+  ])('takes two spellings of one word as that word, and lets a person look: %s, %s', (a, b) => {
+    const c = compareWords(a, b)
+    expect(c).toMatchObject({ clean: true, changed: [] })
+    expect(c.near).toHaveLength(1)
+  })
+  it.each([
+    ['राजा ने आम नहीं खाया', 'राजा ने आम वहीं खाया'], ['மாம்பழம் இல்லை', 'மாம்பழம் எல்லை'], ['I am not hungry', 'I am now hungry'], ['மாம்பழம் வேண்டாம்', 'மாம்பழம் வேண்டும்'], ["I don't go", 'I done go'],
+  ])('never takes a "not" for a word that looks like it: %s, %s', (said, heard) => {
+    const c = compareWords(said, heard)
+    expect(c.clean).toBe(false)
+    expect(c.missing).toHaveLength(1)
+    expect(c.added).toHaveLength(1)
   })
   it('counts laughter apart, only for the laughing face', () => {
     expect(compareWords('मेरी टोपी में बिल्ली बैठी है!', 'मेरी टोपी में बिल्ली बैठी है हा हा हा', 'laugh')).toMatchObject({ clean: true, laughSounds: 3 })
@@ -103,12 +118,16 @@ describe('laughter', () => {
   })
 })
 
-describe('agreement', () => {
-  it('goes from 0 to 1', () => {
-    expect(agreement('राजा आ गया', 'राजा आ गया।')).toBe(1)
-    expect(agreement('', '')).toBe(0)
-    expect(agreement('मेरा आम कहाँ गया', 'मेरा आम कहाँ')).toBe(0.75)
-    expect(agreement('राजा', 'बिल्ली ऊपर')).toBe(0)
+describe('two hearings of one recording', () => {
+  it('differ nowhere when only the spelling does', () => {
+    expect(differences('राजा आ गया', 'राजा आ गया।')).toEqual([])
+    expect(differences('राजा गये', 'राजा गए')).toEqual([])
+    expect(differences('', '')).toEqual([])
+  })
+  it('name each word that only one of them has, or that may be another', () => {
+    expect(differences('राजा ने आम नहीं खाया', 'राजा ने आम खाया')).toEqual([[['नहीं'], []]])
+    expect(differences('राजा ने आम खाया', 'राजा ने आम नहीं खाया')).toEqual([[[], ['नहीं']]])
+    expect(differences('राजा ने आम खाया', 'राजा ने आम खोया')).toEqual([[['खाया'], ['खोया']]])
   })
 })
 

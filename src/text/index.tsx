@@ -64,6 +64,25 @@ export function sayFail(e: Pick<ApiFail, 'code' | 'message'>, t: Text): string {
   }
 }
 
+/** A few words in another language than the page around them, such as a note to the maker on the other reader's page. */
+export function Aside({ lang, children }: { lang: Lang; children: ReactNode }) {
+  const [pack, setPack] = useState<Pack | null>(lang === 'en-IN' ? { text: en } : null)
+  useEffect(() => {
+    let gone = false
+    void PACKS[lang]().then((p) => !gone && setPack(p), () => !gone && setPack({ text: en }))
+    return () => {
+      gone = true
+    }
+  }, [lang])
+  if (!pack) return null
+  const spoken = pack.text === en ? 'en-IN' : lang
+  return (
+    <div className="aside" lang={webLang(spoken)} style={{ fontFamily: `'${pack.font ?? 'Baloo 2 Variable'}', 'Baloo 2 Variable', system-ui, sans-serif` }}>
+      <Words.Provider value={pack.text}><Tongue.Provider value={spoken}>{children}</Tongue.Provider></Words.Provider>
+    </div>
+  )
+}
+
 /** Everything inside speaks this language. Until it has loaded, nothing is shown in a wrong one. */
 export function InLanguage({ lang, children }: { lang: Lang; children: ReactNode }) {
   const [pack, setPack] = useState<Pack | null>(lang === 'en-IN' ? { text: en, lang } : null)

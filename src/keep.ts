@@ -113,3 +113,23 @@ export function keepDone(id: string, what: number | 'four'): void {
     // Then this phone speaks of the guess as somebody else's after a reload.
   }
 }
+
+const FOUR = 'td.fourkeys'
+type FourKeys = Record<string, string>
+const fourKeys = (): FourKeys => {
+  try {
+    const kept: unknown = JSON.parse(localStorage.getItem(FOUR) ?? '{}')
+    return kept && typeof kept === 'object' && !Array.isArray(kept) ? (kept as FourKeys) : {}
+  } catch {
+    return {}
+  }
+}
+/** The phone that drew box four may see its answer. Anyone else with the link waits for the guess. */
+export const fourKeyOf = (id: string): string | undefined => fourKeys()[id]
+export function keepFourKey(id: string, key: string): void {
+  try {
+    localStorage.setItem(FOUR, JSON.stringify(Object.fromEntries([[id, key], ...Object.entries(fourKeys())].slice(0, 40))))
+  } catch {
+    // Then this phone waits for the guess like everybody else.
+  }
+}

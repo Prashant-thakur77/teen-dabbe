@@ -4,7 +4,7 @@
 
 Her grandfather lives in another city and speaks another language. He opens a private link, hears each box, and has to guess which face she picked. Then he draws box four, and she guesses his.
 
-The voices come from Sarvam's latest TTS model. With a flat voice there would be nothing to guess.
+The voices come from Sarvam's latest TTS model. Take the feeling out of the voice and he has only the words to go on. How much the voice adds is what [our listening test](docs/EVAL.md) counts.
 
 ## Try it in three steps
 
@@ -52,14 +52,14 @@ A review of five studies with over 300 preschool children found that open questi
 ## What happens to one line
 
 1. She draws, and touches who is talking. Only that figure will move.
-2. She says the line. It is heard twice, and the two hearings have to agree. If they do not, the page says it is not sure and shows what it heard. A grown-up then says yes to it, has it said again, or types it. Her own recording can also play instead.
+2. She says the line, or somebody types it. Typed in English letters, it is first shown in her own. It is heard twice, and the two hearings have to agree on every word. If they do not, the page says it is not sure and marks the words. A grown-up then says yes to it, has it said again, or types it. Her own recording can also play instead.
 3. She picks a face. The line goes to the voice as text, with the feeling. Recordings of people never do.
-4. The finished performance is listened to and compared with her line, word by word. A lost or added word means one more take, and if it is still off, the box says which word. A word that only came out in another spelling, such as cycle for साइकिल, gets a dotted line for the grown-up to look at.
+4. The finished performance is listened to and compared with her line, word by word. A word that was lost, added or came out as another one, such as खोया for खाया, means one more take, and if it is still off, the box says which word. A word in another spelling, such as cycle for साइकिल, gets a dotted line for the grown-up to look at.
 5. A grown-up checks the words, picks a language and makes the link. Each line is carried across, and a guard asks if the translation adds or loses anything. In doubt he hears her own language, with a label. The names they call each other can go on the page too. They travel in the part of the link after `#`, which a browser never sends to a website, so we never get them.
 6. He guesses before he sees any face. The server holds the answer until then.
 7. When the guesses are in, the comic can be kept: as a film that their phone makes by itself, or on paper. The film is never uploaded.
 8. The story can go on. The last box of this comic stands before box one of the next, drawn by the other one of the two.
-9. The comic deletes itself after 1, 7 or 30 days.
+9. The comic deletes itself after 1, 7 or 30 days. Whoever made it can do it sooner. Guesses that the family let us count go with it.
 
 ## Where Sarvam does the work
 
@@ -77,15 +77,15 @@ A review of five studies with over 300 preschool children found that open questi
 | Document AI | Munshi | Reads the line a grown-up wrote under each box of the paper sheet. | [worker/munshi.ts:8](worker/munshi.ts#L8) |
 <!-- end -->
 
-The methods were written before the runs: [docs/EVAL.md](docs/EVAL.md). Each figure with its raw rows: [docs/CLAIMS.md](docs/CLAIMS.md). Visitors' guesses are counted live on `/results`, apart from the test, and every feeling that did not land can be downloaded there as a file.
+The methods were written before the runs: [docs/EVAL.md](docs/EVAL.md). Each figure with its raw rows: [docs/CLAIMS.md](docs/CLAIMS.md). Visitors' guesses are counted live on `/results`, apart from the test. They prove little, because the answers can be looked up in this repo. Every feeling that did not land can be downloaded there as a file.
 
 ## What it does not do
 
 - It writes no story, corrects no words and gives a child no score. The one thing it makes up is a question.
 - It copies nobody's voice.
-- It has not been tested with the speech of five-year-olds. Until it has, a child's microphone needs a code that a parent gets after signing a consent form. Typing and drawing need none.
+- It has not been tested with the speech of five-year-olds. Until it has, the page asks before each box whose voice it is, and a child's microphone needs a code that a parent gets after signing a consent form. Typing and drawing need none.
 - The translated pages have not all been read by a native speaker. Each page that has not says so.
-- If Sarvam's latest model refuses, fails or does not answer in time, the box is read by Bulbul v4 Flash. That voice has no feelings, so it gets speed, pitch and loudness only, and the page says it is plainer.
+- If Sarvam's latest model refuses, fails or does not answer in time, the box is read by Bulbul v4 Flash. That voice has no feelings, so it gets speed, pitch and loudness only, and her page and his both say that it is plainer.
 
 ## How it is built
 

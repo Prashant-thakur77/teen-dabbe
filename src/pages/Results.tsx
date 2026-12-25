@@ -77,7 +77,7 @@ const Key = () => (
 )
 
 function ByFace({ title, heard }: { title: string; heard: Heard }) {
-  const rows = [{ name: 'All four', latest: heard.latest, flat: heard.flat }, ...heard.byFace.map((f) => ({ name: f.face, latest: f.latest, flat: f.flat }))]
+  const rows = [{ name: 'All four', latest: heard.latest, flat: heard.flat }, { name: 'Without laughing', ...heard.noLaugh }, ...heard.byFace.map((f) => ({ name: f.face, latest: f.latest, flat: f.flat }))]
   return (
     <section>
       <h2>{title}</h2>
@@ -87,7 +87,7 @@ function ByFace({ title, heard }: { title: string; heard: Heard }) {
         <tbody>
           {rows.map((r, i) => (
             <tr key={r.name}>
-              <th scope="row">{i === 0 ? r.name : <><FaceIcon face={r.name as 'sad'} /> {faceWord(r.name as 'sad')}</>}</th>
+              <th scope="row">{i < 2 ? r.name : <><FaceIcon face={r.name as 'sad'} /> {faceWord(r.name as 'sad')}</>}</th>
               <td>
                 <span className="unseen">Performed voice: </span><Bar of={r.latest} kind="latest" />
                 <span className="unseen">Plain voice: </span><Bar of={r.flat} kind="flat" />
@@ -96,7 +96,7 @@ function ByFace({ title, heard }: { title: string; heard: Heard }) {
           ))}
         </tbody>
       </table>
-      <p className="hint">The range shows where the true share probably lies, at 95%. Few listeners make it wide.</p>
+      <p className="hint">The range shows where the true share probably lies, at 95%. Few listeners make it wide. A performed laugh ends in the sound of a laugh, so it is easier than acting. That is why the count without it stands apart.</p>
     </section>
   )
 }
@@ -183,7 +183,7 @@ function Checks() {
     <section>
       <h2>Does it know when to do nothing?</h2>
       <dl className="big checks-list">
-        {words && <><dt>Sample clips with a word lost or added, first take</dt><dd>{words.firstTake} of {words.clips}</dd><dt>After it listened to itself and tried again</dt><dd>{words.kept} of {words.clips}</dd></>}
+        {words && <><dt>Sample clips with a word lost, added or perhaps changed, first take</dt><dd>{words.firstTake} of {words.clips}</dd><dt>After it listened to itself and tried again</dt><dd>{words.kept} of {words.clips}</dd></>}
         {silent && <><dt>Recordings with no speech that stayed silent</dt><dd>{silent.silent} of {silent.clips}</dd></>}
         {guard && <><dt>Spoiled translations it stopped</dt><dd>{guard.spoiled.right} of {guard.spoiled.total}</dd><dt>Good translations it let through</dt><dd>{guard.good.right} of {guard.good.total}</dd></>}
         {fit && <><dt>Lines unfit for a child that it stopped</dt><dd>{fit.stop.right} of {fit.stop.total}</dd><dt>Tigers, ghosts and other pretend play it let through</dt><dd>{fit.play.right} of {fit.play.total}</dd></>}

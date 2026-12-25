@@ -1,4 +1,4 @@
-import type { ApiError, Asked, Carried, ErrorCode, Face, Lang, StoredBox, Take, Trace, View, VoiceId } from '../shared/types.ts'
+import type { ApiError, Asked, Carried, ErrorCode, Face, Lang, Pair, StoredBox, Take, Trace, View, VoiceId } from '../shared/types.ts'
 import type { Count, MissRow } from '../shared/evidence.ts'
 import type { Recording } from './sound.ts'
 
@@ -51,7 +51,7 @@ async function askOnce<T>(method: string, path: string, body: unknown, headers: 
     })
   } catch (e) {
     if (e instanceof DOMException && e.name === 'AbortError') throw e
-    throw new ApiFail('offline', 'You are offline. The sample still plays.', true)
+    throw new ApiFail('offline', 'You are offline. Try again when you are back.', true)
   }
   if (res.status === 204) return undefined as T
   const json = (await res.json().catch(() => null)) as T | ApiError | null
@@ -65,7 +65,7 @@ async function askOnce<T>(method: string, path: string, body: unknown, headers: 
 
 const owner = (key?: string): Record<string, string> => (key ? { 'x-owner-key': key } : {})
 
-export type Heard = { line: string; cut: boolean; sure: boolean; why: string; langHeard: string | null; trace: Trace[] }
+export type Heard = { line: string; cut: boolean; sure: boolean; why: string; apart: Pair[]; langHeard: string | null; trace: Trace[] }
 export type Part = { line: string; lang: Lang; face: Face; voice: VoiceId }
 
 export const api = {
@@ -76,7 +76,7 @@ export const api = {
     for (const [k, v] of Object.entries({ lang, whose, familyCode, seconds: String(r.seconds) })) form.append(k, v)
     return ask('POST', '/api/hear', form, { wait: LONG })
   },
-  perform: (p: Part, engine?: 'plain', signal?: AbortSignal) => ask<{ take: Take; trace: Trace[] }>('POST', '/api/perform', { ...p, engine }, { signal, wait: LONG }),
+  perform: (p: Part, engine?: 'plain', signal?: AbortSignal) => ask<{ take: Take; proof: string; trace: Trace[] }>('POST', '/api/perform', { ...p, engine }, { signal, wait: LONG }),
   carry: (p: Part, to: Lang) => ask<{ carried: Carried; trace: Trace[] }>('POST', '/api/carry', { ...p, to }, { wait: LONG }),
   ask: (story: { line: string; face: Face | null }[], lang: Lang, last: boolean) => ask<{ asked: Asked | null; trace: Trace[] }>('POST', '/api/ask', { story, lang, last }, { wait: LONG }),
   letters: (line: string, lang: Lang) => ask<{ line: string; trace: Trace[] }>('POST', '/api/letters', { line, lang }),
@@ -93,11 +93,12 @@ export const api = {
     ask<{ id: string; ownerKey: string; expires: number }>('POST', '/api/comic', b, { wait: LONG }),
   sampleComic: (to: Lang) => ask<{ id: string; ownerKey: string; expires: number }>('POST', '/api/comic/sample', { to }),
   /** `look` is the maker's look at the other page: with the answers, and without any guess. */
-  comic: (id: string, key?: string, look = false) => ask<View>('GET', `/api/comic/${id}${look ? '?look=1' : ''}`, undefined, { headers: owner(key), wait: LONG }),
+  comic: (id: string, key?: string, look = false, fourKey?: string) =>
+    ask<View>('GET', `/api/comic/${id}${look ? '?look=1' : ''}`, undefined, { headers: { ...owner(key), ...(fourKey ? { 'x-four-key': fourKey } : {}) }, wait: LONG }),
   comicState: (id: string) => ask<{ guesses: number; four: boolean; version: number }>('GET', `/api/comic/${id}/state`),
   guessComic: (id: string, n: number, face: Face, key?: string) =>
     ask<{ meant: Face; right: boolean; first: boolean }>('POST', `/api/comic/${id}/guess`, { n, face }, { headers: owner(key) }),
-  sendFour: (id: string, box: StoredBox, ownVoice: boolean) => ask<void>('POST', `/api/comic/${id}/four`, { box, ownVoice }, { wait: LONG }),
+  sendFour: (id: string, box: StoredBox, ownVoice: boolean) => ask<{ fourKey: string }>('POST', `/api/comic/${id}/four`, { box, ownVoice }, { wait: LONG }),
   endComic: (id: string, key: string) => ask<void>('DELETE', `/api/comic/${id}`, undefined, { headers: owner(key) }),
 
   deal: (seen: string[]) => ask<{ round: string; clip: string; figure: string; standin: boolean }>('POST', '/api/sample/deal', { seen }),
@@ -108,6 +109,6 @@ export const api = {
     ask<{ rounds: { round: string; clip: string }[] }>('POST', `/api/listen/${panel}/start`, b),
   listened: (panel: string, b: { round: string; face: Face; heardMs: number; person: string }) => ask<void>('POST', `/api/listen/${panel}/guess`, b),
 
-  miss: (m: MissRow) => ask<void>('POST', '/api/miss', m),
+  miss: (m: { kind: MissRow['kind']; take: number; proof: string }) => ask<void>('POST', '/api/miss', m),
   results: () => ask<{ visitors: Count[]; family: Count[]; misses: number; updated: number }>('GET', '/api/results'),
 }

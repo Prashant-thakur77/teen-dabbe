@@ -52,11 +52,14 @@ describe('counting', () => {
     expect(h.flat).toEqual({ right: 0, total: 3 })
     expect(h.neutral).toEqual({ right: 2, total: 2 })
     expect(h.instead.angry.angry).toBe(6)
+    const laughs = whatPeopleHeard([c({ n: 4 }), c({ meant: 'laugh', heard: 'laugh', n: 5 }), c({ meant: 'laugh', heard: 'sad', arm: 'flat', n: 2 })])
+    expect(laughs.latest).toEqual({ right: 9, total: 9 })
+    expect(laughs.noLaugh).toEqual({ latest: { right: 4, total: 4 }, flat: { right: 0, total: 0 } })
   })
   it('reads the controls from their rows', () => {
-    const w = { line: 'a1', lang: 'hi-IN', face: 'angry', voice: 'raja', arm: 'latest', added: 0 } as const
+    const w = { line: 'a1', lang: 'hi-IN', face: 'angry', voice: 'raja', arm: 'latest', added: 0, changed: 0 } as const
     const out = readControls(
-      [{ ...w, take: 1, kept: false, missing: 1 }, { ...w, take: 2, kept: true, missing: 0 }],
+      [{ ...w, take: 1, kept: false, missing: 0, changed: 1 }, { ...w, take: 2, kept: true, missing: 0 }],
       [{ clip: 'x', kind: 'silence', heard: '', silent: true }],
       [
         { id: 'g1', to: 'ta-IN', half: 'held', good: true, adds: 0.1, loses: 0.1, passed: true },
@@ -76,7 +79,7 @@ describe('the report', () => {
   const at = Date.parse('2026-12-26T10:00:00Z')
   const rows = reportRows(
     [{ at, source: 'visitor', lineId: 's1', lang: 'hi-IN', voice: 'raja', arm: 'latest', meant: 'sad', heard: 'whisper' }, { at, source: 'family', lineId: null, lang: 'ta-IN', voice: 'dost', arm: 'latest', meant: 'sad', heard: 'angry' }],
-    [{ at, kind: 'word', face: 'laugh', lang: 'ta-IN', voice: 'billi', arm: 'plain-mood', take: 2, missing: 1, added: 0 }],
+    [{ at, kind: 'word', face: 'laugh', lang: 'ta-IN', voice: 'billi', arm: 'plain-mood', take: 2, missing: 1, added: 0, changed: 2 }],
     { test: 'a', ran: null, rows: [] },
     { ran: null, rows: [] },
   )
@@ -84,7 +87,7 @@ describe('the report', () => {
     expect(rows).toHaveLength(3)
     expect(rows[0]).toMatchObject({ when: '2026-12-26', line: 'मेरा आम खो गया।', face_meant: 'sad', face_heard: 'whisper' })
     expect(rows[1]!.line).toBeNull()
-    expect(rows[2]).toMatchObject({ kind: 'word', source: 'maker', words_missing: 1, line: null })
+    expect(rows[2]).toMatchObject({ kind: 'word', source: 'maker', words_missing: 1, words_changed: 2, line: null })
   })
   it('opens in a spreadsheet with Hindi letters and safe commas', () => {
     const csv = asCsv(rows)

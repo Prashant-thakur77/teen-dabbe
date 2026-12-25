@@ -2,9 +2,12 @@ import { useCallback, useEffect, useState } from 'react'
 import { webLang } from '../../shared/languages.ts'
 import type { Carried, StoredBox, View } from '../../shared/types.ts'
 import { api, ApiFail } from '../api.ts'
+import { keepFourKey } from '../keep.ts'
 import { Bench } from '../make/Bench.tsx'
 import { clearFour, drawingOf, emptyBox, hasInk, loadFour, saveFour, type Box, type Question } from '../make/draft.ts'
+import { nameOf } from '../make/TouchStep.tsx'
 import { fill, sayFail, useText } from '../text/index.tsx'
+import { Alert } from '../ui/Alert.tsx'
 import { Icon } from '../ui/icons.tsx'
 
 /** The last box, drawn by the one who has just guessed the other three. */
@@ -34,7 +37,7 @@ export function BoxFour({ id, view, question, onSent }: { id: string; view: View
         n: 4, by: 'elder', drawing: drawingOf(box), ...(box.mouth ? { mouth: box.mouth } : {}), plays: box.plays, lang: box.lang ?? view.elderLang,
         ...(box.line ? { line: box.line } : {}), take: box.plays === 'performed' ? box.take : null, carried, own: own ? box.own : null,
       }
-      await api.sendFour(id, four, allow)
+      keepFourKey(id, (await api.sendFour(id, four, allow)).fourKey)
       clearFour()
       onSent()
     } catch (e) {
@@ -57,14 +60,14 @@ export function BoxFour({ id, view, question, onSent }: { id: string; view: View
       onNext={() => {}}
       finished={
         <>
-          <h1 id="step">{box.take ? fill(t.saidIt, { name: t.voices[box.voice] }) : t.yourTurn}</h1>
+          <h1 id="step">{box.take ? fill(t.saidIt, { name: nameOf(box.voice, t) }) : t.yourTurn}</h1>
           {box.line && <blockquote className="line"><p lang={webLang(box.lang ?? view.elderLang)}>{box.line}</p>{box.face && <p className="second">{t.faces[box.face]}</p>}</blockquote>}
           {own && <label className="tick"><input type="checkbox" checked={allow} onChange={(e) => setAllow(e.target.checked)} /> <span>{t.ownTick}</span></label>}
           <div className="row">
             <button type="button" className="button" disabled={busy || (own && !allow)} onClick={() => void send()}>{busy ? t.sending : t.send} {!busy && <Icon name="next" />}</button>
             {!busy && <button type="button" className="quiet" onClick={() => change({ step: box.plays === 'silent' ? 'draw' : 'hear' })}>{t.fix}</button>}
           </div>
-          {say && <p role="alert" className="alert">{say}</p>}
+          {say && <Alert>{say}</Alert>}
         </>
       }
     />

@@ -7,11 +7,11 @@ import type { View } from '../../shared/types.ts'
 import { fakeSarvam } from './fake-sarvam.ts'
 
 let address = 0
-const call = (method: string, path: string, json?: unknown, key?: string) =>
+const call = (method: string, path: string, json?: unknown, key?: string, fourKey?: string) =>
   exports.default.fetch(
     new Request(`https://td.test${path}`, {
       method,
-      headers: { 'cf-connecting-ip': `10.2.0.${address}`, ...(key ? { 'x-owner-key': key } : {}) },
+      headers: { 'cf-connecting-ip': `10.2.0.${address}`, ...(key ? { 'x-owner-key': key } : {}), ...(fourKey ? { 'x-four-key': fourKey } : {}) },
       ...(json ? { body: JSON.stringify(json) } : {}),
     }),
   )
@@ -96,12 +96,18 @@ describe('the link', () => {
     fakeSarvam()
     const { id, ownerKey } = await comic([await performed()])
     const his = { ...(await performed('sad', 'अब मैं क्या खाऊँ?')), n: 4, by: 'elder' }
-    expect((await call('POST', `/api/comic/${id}/four`, { box: his, ownVoice: false })).status).toBe(204)
+    const sent = await call('POST', `/api/comic/${id}/four`, { box: his, ownVoice: false })
+    expect(sent.status).toBe(201)
+    const { fourKey } = (await sent.json()) as { fourKey: string }
     expect(await (await call('GET', `/api/comic/${id}/state`)).json()).toMatchObject({ four: true, guesses: 0 })
 
     const hers = (await (await call('GET', `/api/comic/${id}`, undefined, ownerKey)).json()) as View
     expect(hers.boxes[0]).toHaveProperty('truth')
     expect(hers.boxes[1]).not.toHaveProperty('truth')
+    // The link alone does not open it either, or she could look at it in another browser. Only the phone that drew it can.
+    const four = async (key?: string) => ((await (await call('GET', `/api/comic/${id}`, undefined, undefined, key)).json()) as View).boxes[1]!
+    for (const key of [undefined, 'x'.repeat(fourKey.length), ownerKey]) expect(await four(key)).not.toHaveProperty('truth')
+    expect(await four(fourKey)).toMatchObject({ truth: { meant: 'sad' } })
     expect((await call('POST', `/api/comic/${id}/guess`, { n: 4, face: 'sad' })).status).toBe(403)
     expect((await call('POST', `/api/comic/${id}/guess`, { n: 1, face: 'sad' }, ownerKey)).status).toBe(403)
     expect(await (await call('POST', `/api/comic/${id}/guess`, { n: 4, face: 'sad' }, ownerKey)).json()).toEqual({ meant: 'sad', right: true, first: true })
@@ -127,6 +133,26 @@ describe('what may go in', () => {
     expect((await make([own], { ownVoice: true })).status).toBe(201)
     expect((await make([own], { ownVoice: true, guardian: false })).status).toBe(403)
   })
+  it('tells both sides when the plainer voice had to take the line', async () => {
+    const plain = async () => (await comic([await performed()])).id
+    const box = async (id: string) => ((await (await call('GET', `/api/comic/${id}`)).json()) as View).boxes[0]!
+    fakeSarvam()
+    expect(await box(await plain())).not.toHaveProperty('plainer')
+    fakeSarvam((c) => (c.path === '/text-to-speech' && c.json!.model === 'test:expressive' ? { status: 429, body: {} } : undefined))
+    expect(await box(await plain())).toMatchObject({ plainer: true })
+  })
+  it('keeps nothing that a browser added to a sealed clip', async () => {
+    fakeSarvam()
+    const box = await performed()
+    const junk = 'j'.repeat(2000)
+    const { id, ownerKey } = await comic([{ ...box, junk, take: { ...box.take!, junk, check: { ...box.take!.check, junk } }, carried: { ...box.carried!, junk, take: { ...box.carried!.take!, junk } } }])
+    await runInDurableObject(env.COMICS.get(env.COMICS.idFromName(id)), async (_, state) => {
+      expect(JSON.stringify([...(await state.storage.list()).values()])).not.toContain('jjj')
+    })
+    expect(((await (await call('GET', `/api/comic/${id}`, undefined, ownerKey)).json()) as View).boxes[0]!.truth!.meant).toBe('angry')
+    // What the seal covers cannot be changed: how many words were lost, or which voice it was.
+    for (const part of [{ arm: 'plain-mood' }, { takes: 9 }, { check: { ...box.take!.check, missing: ['x'] } }]) expect((await make([{ ...box, take: { ...box.take!, ...part } }])).status).toBe(400)
+  })
   it('puts words in his language under a real recording, and none when the guard doubts them', async () => {
     const own = { n: 1, by: 'child', drawing, plays: 'own', lang: 'hi-IN', line: 'मेरा आम कहाँ गया', take: null, carried: null, own: { mime: 'audio/webm;codecs=opus', b64: 'QUJD' } }
     const seen = async () => {
@@ -137,9 +163,12 @@ describe('what may go in', () => {
     fakeSarvam()
     expect(await seen()).toEqual([{ line: 'என் மாம்பழம் எங்கே போனது?', lang: 'ta-IN', translated: true }, undefined])
     fakeSarvam(({ path, json }) =>
-      path === '/v2/systemone' ? { body: { answers: Object.fromEntries(Object.keys(json!.questions as object).map((id) => [id, { type: 'noul', noul: 0.9 }])) } } : undefined,
+      path === '/v2/systemone' ? { body: { answers: Object.fromEntries(Object.keys(json!.questions as object).map((id) => [id, { type: 'noul', noul: id === 'unfit' ? 0.04 : 0.9 }])) } } : undefined,
     )
     expect(await seen()).toEqual([undefined, undefined])
+    // A line typed beside a recording is checked like any other.
+    fakeSarvam(({ path, json }) => (path === '/v2/systemone' && 'unfit' in (json!.questions as object) ? { body: { answers: { unfit: { type: 'noul', noul: 0.93 } } } } : undefined))
+    expect(await (await make([own], { ownVoice: true })).json()).toMatchObject({ error: { code: 'not_for_children' } })
     fakeSarvam(() => ({ status: 500, body: {} }))
     expect(await seen()).toEqual([undefined, undefined])
   })
@@ -188,5 +217,12 @@ describe('counting', () => {
     const shared = await comic([await performed()], { shareCounts: true })
     await call('POST', `/api/comic/${shared.id}/guess`, { n: 1, face: 'angry' })
     expect(await total()).toBe(before + 1)
+
+    // The count never holds the address of the comic, and deleting the comic takes its guesses out again.
+    await runInDurableObject(env.LEDGER.get(env.LEDGER.idFromName('main')), async (_, state) => {
+      expect(JSON.stringify(state.storage.sql.exec('SELECT * FROM guesses').toArray())).not.toContain(shared.id)
+    })
+    await call('DELETE', `/api/comic/${shared.id}`, undefined, shared.ownerKey)
+    expect(await total()).toBe(before)
   })
 })

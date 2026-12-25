@@ -1,4 +1,4 @@
-import type { Beat, Face, WordCheck } from './types.ts'
+import type { Beat, Face, Pair, WordCheck } from './types.ts'
 
 /** First code point of each Indic block that runs parallel to Devanagari. */
 const BLOCKS = [0x0980, 0x0a00, 0x0a80, 0x0b00, 0x0b80, 0x0c00, 0x0c80, 0x0d00]
@@ -54,19 +54,41 @@ const isNumber = (w: string): boolean => /^\p{N}+$/u.test(w)
 const asNumber = (w: string): string | undefined =>
   NUMBERS.get(w) ?? (isNumber(w) ? [...w].map((c) => (/[0-9]/.test(c) ? c : String((c.codePointAt(0)! - 0x66) % 0x80))).join('') : undefined)
 
-/** `same` means the same word, however it is spelt. `near` is a word that a person should look at. */
-type Match = 'same' | 'near' | null
+/**
+ * `same`: the same word. `spelt`: the same word written another way, which a person may want to look at.
+ * `near`: one letter apart, so it may well be another word.
+ */
+type Match = 'same' | 'spelt' | 'near' | null
 
+/** Words that turn a sentence round, in all eleven languages. */
+const NOTS = new Set(
+  ('नहीं नही न ना मत नाही नको नका नकोस না নেই নয় নি নাই নহে નથી ન ના નહીં નહિ નહી ਨਹੀਂ ਨਹੀ ਨਾ ਨਾਹੀਂ ਮਤ ନାହିଁ ନାହି ନ ନା ନୁହେଁ ନାହାନ୍ତି ' +
+    'இல்லை இல்ல அல்ல வேண்டாம் கூடாது மாட்டேன் மாட்டான் மாட்டாள் లేదు కాదు వద్దు లేను లేడు లేవు ಇಲ್ಲ ಅಲ್ಲ ಬೇಡ ಇಲ್ಲಾ ഇല്ല അല്ല വേണ്ട അരുത് ' +
+    'not no never none nobody nothing nor without cannot').split(' ').map(normalise),
+)
 /** "can't" is one letter away from "can", and says the opposite. */
-const NOT = /^(ca|wo|do|does|did|is|are|was|were|has|have|had|must|need|(w|c|sh)ould)nt$/
+const NOT = /^(ca|wo|do|does|did|is|are|was|were|has|have|had|must|need|ai|(w|c|sh)ould)nt$/
+export const saysNot = (w: string): boolean => NOTS.has(w) || NOT.test(w)
+
+/** Two spellings of one word look the same after this. A vowel inside a word is left alone: "मरा" died and "मारा" hit. */
+function spelling(word: string): string {
+  if (/^[a-z]+$/.test(word)) return word.replace(/our(?=$|s$|ed$|ful$)/, 'or').replace(/is(?=e$|es$|ed$|ing$)/, 'iz').replace(/ll/g, 'l').replace(/^gray$/, 'grey')
+  return toDevanagari(word)
+    .replace(/[\u097A-\u097F]/g, (c) => ({ '\u097A': 'ण्', '\u097B': 'न्', '\u097C': 'र्', '\u097D': 'ल्', '\u097E': 'ळ्', '\u097F': 'क्' })[c]!)
+    .replace(/[ङञणनम]्(?=[क-ह])/g, 'ं')
+    .replace(/ः/g, '')
+    .replace(/ष/g, 'श')
+    .replace(/ये$/, 'ए').replace(/य[िी]$/, 'ई').replace(/ि$/, 'ी').replace(/ु$/, 'ू').replace(/इ$/, 'ई').replace(/उ$/, 'ऊ')
+}
 
 /** One letter in three may differ. Short words must also start with the same letter. */
 export function matchWord(a: string, b: string): Match {
   if (a === b) return 'same'
   const [n, m] = [asNumber(a), asNumber(b)]
   if (n !== undefined && m !== undefined) return n === m ? 'same' : null
-  if (NOT.test(a) !== NOT.test(b)) return null
-  if (/^[a-z]+$/.test(a) !== /^[a-z]+$/.test(b) && !isNumber(a) && !isNumber(b)) return sounds(a) === sounds(b) && sounds(a) !== '' ? 'near' : null
+  if (saysNot(a) !== saysNot(b)) return null
+  if (/^[a-z]+$/.test(a) !== /^[a-z]+$/.test(b) && !isNumber(a) && !isNumber(b)) return sounds(a) === sounds(b) && sounds(a) !== '' ? 'spelt' : null
+  if (spelling(a) === spelling(b)) return 'spelt'
   const x = [...a]
   const y = [...b]
   const longer = Math.max(x.length, y.length)
@@ -80,7 +102,7 @@ function matchJoined(whole: string, first: string, second: string): Match {
   const x = [...whole]
   const far = distance(x, [...(first + second)])
   if (far > 1 || far >= Math.min(distance(x, [...first]), distance(x, [...second]))) return null
-  return far === 0 ? 'same' : 'near'
+  return far === 0 ? 'same' : spelling(whole) === spelling(first + second) ? 'spelt' : 'near'
 }
 
 /** Letters of any Indic script moved onto Devanagari, so one rule covers all. */
@@ -115,26 +137,26 @@ export function isLaughter(word: string): boolean {
   return /^हा$|^(?:ह[ािीेैोौंँः]*){2,}$|^अ?हा+(?:हा+)*$/u.test(w) || /^(?:b?w?a?h+[aeio]+h*){1,}$/.test(w)
 }
 
-type Op = { said?: string[]; heard?: string[]; near?: boolean }
+type Op = { said?: string[]; heard?: string[]; as: Match }
 
-/** A near match costs a little, so a true one always wins. */
-const NEAR = 0.1
+/** What a match costs. A word that stands alone costs 1, and the truest match always wins. */
+const COST = { same: 0, spelt: 0.05, near: 0.1, alone: 1 } as const
 
 /** Lines up two word lists with the fewest unmatched words. One word may match two joined ones. */
 function align(said: string[], heard: string[]): Op[] {
   const n = said.length
   const m = heard.length
   const cost: number[][] = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(Infinity))
-  const back: { i: number; j: number; near: boolean }[][] = Array.from({ length: n + 1 }, () => [])
+  const back: { i: number; j: number; as: Match }[][] = Array.from({ length: n + 1 }, () => [])
   cost[0]![0] = 0
   for (let i = 0; i <= n; i++) {
     for (let j = 0; j <= m; j++) {
       const from = (di: number, dj: number, match: Match | 'alone') => {
         if (!match || i < di || j < dj) return
-        const c = cost[i - di]![j - dj]! + (match === 'alone' ? 1 : match === 'near' ? NEAR : 0)
+        const c = cost[i - di]![j - dj]! + COST[match]
         if (c < cost[i]![j]!) {
           cost[i]![j] = c
-          back[i]![j] = { i: di, j: dj, near: match === 'near' }
+          back[i]![j] = { i: di, j: dj, as: match === 'alone' ? null : match }
         }
       }
       const [s, s1] = [said[i - 1], said[i - 2]]
@@ -144,9 +166,9 @@ function align(said: string[], heard: string[]): Op[] {
       if (s && h && s1) from(2, 1, matchJoined(h, s1, s))
       // "25" may be heard as one word or as two. Nobody here can say which, so a person looks.
       if (s && h && isNumber(s) !== isNumber(h)) {
-        if (asNumber(s) === undefined || asNumber(h) === undefined) from(1, 1, 'near')
-        if (isNumber(s) && Number(asNumber(s)) > 10 && h1 && !isNumber(h1)) from(1, 2, 'near')
-        if (isNumber(h) && Number(asNumber(h)) > 10 && s1 && !isNumber(s1)) from(2, 1, 'near')
+        if (asNumber(s) === undefined || asNumber(h) === undefined) from(1, 1, 'spelt')
+        if (isNumber(s) && Number(asNumber(s)) > 10 && h1 && !isNumber(h1)) from(1, 2, 'spelt')
+        if (isNumber(h) && Number(asNumber(h)) > 10 && s1 && !isNumber(s1)) from(2, 1, 'spelt')
       }
       from(1, 0, 'alone')
       from(0, 1, 'alone')
@@ -158,7 +180,7 @@ function align(said: string[], heard: string[]): Op[] {
     ops.push({
       ...(step.i ? { said: said.slice(i - step.i, i) } : {}),
       ...(step.j ? { heard: heard.slice(j - step.j, j) } : {}),
-      ...(step.near ? { near: true } : {}),
+      as: step.as,
     })
     i -= step.i
     j -= step.j
@@ -170,11 +192,13 @@ function align(said: string[], heard: string[]): Op[] {
 export function compareWords(said: string, heard: string, face?: Face): WordCheck {
   const missing: string[] = []
   const added: string[] = []
-  const near: WordCheck['near'] = []
+  const near: Pair[] = []
+  const changed: Pair[] = []
   let laughSounds = 0
   for (const op of align(toWords(said), toWords(heard))) {
     if (op.said && op.heard) {
-      if (op.near) near.push([op.said, op.heard])
+      if (op.as !== 'same') near.push([op.said, op.heard])
+      if (op.as === 'near') changed.push([op.said, op.heard])
       continue
     }
     if (op.said) missing.push(...op.said)
@@ -183,21 +207,12 @@ export function compareWords(said: string, heard: string, face?: Face): WordChec
       else added.push(w)
     }
   }
-  return { said, heard, missing, added, near, clean: missing.length === 0 && added.length === 0, laughSounds }
+  return { said, heard, missing, added, near, changed, clean: missing.length + added.length + changed.length === 0, laughSounds }
 }
 
-/** Share of words two transcripts have in common, from 0 to 1. */
-export function agreement(a: string, b: string): number {
-  const x = toWords(a)
-  const y = toWords(b)
-  const longest = Math.max(x.length, y.length)
-  if (longest === 0) return 0
-  const matched = align(x, y).filter((op) => op.said && op.heard)
-  const covered = Math.max(
-    matched.reduce((s, op) => s + op.said!.length, 0),
-    matched.reduce((s, op) => s + op.heard!.length, 0),
-  )
-  return Math.min(1, covered / longest)
+/** Where two hearings of one recording differ: a word lost, added, or perhaps another one. The first hearing's words are on the left. */
+export function differences(one: string, other: string): Pair[] {
+  return align(toWords(one), toWords(other)).flatMap((op): Pair[] => (op.as === 'same' || op.as === 'spelt' ? [] : [[op.said ?? [], op.heard ?? []]]))
 }
 
 /** A line as it is written on the page, word by word. */

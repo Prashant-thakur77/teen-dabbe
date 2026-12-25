@@ -2,7 +2,7 @@ import { DurableObject } from 'cloudflare:workers'
 import { hex, sha256 } from './bytes.ts'
 import type { Env } from './env.ts'
 
-export type Action = 'hear' | 'perform' | 'link' | 'four' | 'paper' | 'family' | 'miss' | 'guess' | 'ask'
+export type Action = 'hear' | 'perform' | 'link' | 'four' | 'paper' | 'family' | 'miss' | 'guess' | 'ask' | 'sit'
 
 export const ALLOWED: Record<Action, { you: number; everyone: number }> = {
   hear: { you: 40, everyone: 1500 },
@@ -15,6 +15,7 @@ export const ALLOWED: Record<Action, { you: number; everyone: number }> = {
   ask: { you: 20, everyone: 1000 },
   miss: { you: 60, everyone: 3000 },
   guess: { you: 200, everyone: 20_000 },
+  sit: { you: 60, everyone: 2000 },
 }
 
 /** One object for each day. Knows how often, never who: addresses are hashed with a salt that dies with the day. */
@@ -24,7 +25,8 @@ export class Gate extends DurableObject<Env> {
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS used (who TEXT, action TEXT, n INTEGER, PRIMARY KEY (who, action))')
   }
 
-  async use(address: string, action: Action, more = 1): Promise<'ok' | 'you' | 'everyone'> {
+  /** `always`: a judge is not turned away because others have used up the day. */
+  async use(address: string, action: Action, more = 1, always = false): Promise<'ok' | 'you' | 'everyone'> {
     let salt = await this.ctx.storage.get<string>('salt')
     if (!salt) {
       salt = crypto.randomUUID()
@@ -32,7 +34,7 @@ export class Gate extends DurableObject<Env> {
       await this.ctx.storage.setAlarm(Date.now() + 36 * 3_600_000)
     }
     const who = hex(await sha256(salt + address)).slice(0, 16)
-    if (this.count('*', action) >= ALLOWED[action].everyone) return 'everyone'
+    if (!always && this.count('*', action) >= ALLOWED[action].everyone) return 'everyone'
     if (this.count(who, action) >= ALLOWED[action].you * more) return 'you'
     for (const w of [who, '*']) {
       this.ctx.storage.sql.exec(
