@@ -20,6 +20,7 @@
   [data-night] .crayon { border-color: #ffefc4; }
   [data-night] .crayon[aria-pressed='true'] { box-shadow: 0 0 0 4px var(--ground), 0 0 0 7px var(--ink); }
   [data-night] .mic { color: #ffefc4; }
+  [data-night] .button.danger { color: #ffb3a8; }
   [data-night] .film video { background: var(--navy); }
   /* The feeling still fills the page, but nobody is woken by it. */
   [data-night] .mood { background: color-mix(in oklab, var(--skin) 34%, #0b1243); }

@@ -12,6 +12,7 @@ const PATHS = {
   film: 'M4 6h16v12H4zM8 6v12M16 6v12M4 10h4M4 14h4M16 10h4M16 14h4',
   print: 'M7 9V4h10v5M7 16H4V9h16v7h-3M7 13h10v7H7z',
   yes: 'M5 12.5l4.500 4.500L19 7.500',
+  no: 'M6 6.500c4 3.500 8 7.500 12 11.500M18 6c-4 4-8 8-11.500 12',
   next: 'M5 12h13M12.500 6l6 6-6 6',
   lamp: 'M8 4h8l3.500 9h-15zM12 13v6M8 20h8M16 13v3',
 } as const

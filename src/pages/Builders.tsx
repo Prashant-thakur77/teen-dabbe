@@ -5,6 +5,7 @@ import { Plates } from '../builders/Plates.tsx'
 import { Wires } from '../builders/Wires.tsx'
 import { SiteFoot } from '../site/Foot.tsx'
 import { Header } from '../site/Header.tsx'
+import { Icon } from '../ui/icons.tsx'
 import '../builders/builders.css'
 
 const THOUGHT = [
@@ -58,7 +59,7 @@ export function Builders() {
         <section className="thought" aria-labelledby="thought">
           <h2 id="thought">What we thought, and how it is</h2>
           <dl>
-            {THOUGHT.map(([was, is]) => <div key={was}><dt><s>{was}</s></dt><dd>{is}</dd></div>)}
+            {THOUGHT.map(([was, is]) => <div key={was}><dt><Icon name="no" /> <s>{was}</s></dt><dd><Icon name="yes" /> <span>{is}</span></dd></div>)}
           </dl>
         </section>
 

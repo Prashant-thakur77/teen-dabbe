@@ -40,6 +40,11 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   addEventListener('load', () => void navigator.serviceWorker.register('/sw.js').catch(() => {}))
 }
 
+/** On a slow device the browser gives up the slide from one page to the next. The page is there all the same. */
+addEventListener('unhandledrejection', (e) => {
+  if (e.reason instanceof DOMException && /^Transition was/.test(e.reason.message)) e.preventDefault()
+})
+
 takePass()
 keepFocus()
 document.title = titleOf(location.pathname)

@@ -53,9 +53,13 @@
 
 .thought { display: grid; gap: clamp(30px, 6vh, 64px); padding: clamp(80px, 13vh, 150px) clamp(24px, 6vw, 110px); }
 .thought dl > div { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1fr); gap: 8px clamp(24px, 5vw, 80px); align-items: baseline; padding: 24px 0 28px; }
+.thought :is(dt, dd) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; }
 .thought dt { font-size: clamp(1.4rem, 2.5vw, 2.2rem); font-weight: 750; font-stretch: 88%; line-height: 1.2; color: #3a3a62; }
-/* Crossed out by hand, in red crayon */
-.thought s { text-decoration-color: var(--red); text-decoration-thickness: 2px; text-decoration-skip-ink: none; }
+.thought s { text-decoration: none; }
+/* Marked by hand, as in a school notebook: a red cross, a green tick */
+.thought .icon { stroke-width: 4; }
+.thought .icon-no { width: 1.05em; height: 1.05em; margin-top: .08em; color: var(--red); }
+.thought .icon-yes { width: 1.5em; height: 1.5em; color: var(--leaf); }
 .thought dd { max-width: 34em; font-size: 1.12rem; font-weight: 480; }
 
 .read { display: grid; grid-template-columns: minmax(0, .62fr) minmax(0, 1fr); gap: 30px clamp(28px, 6vw, 110px); padding: 0 clamp(24px, 6vw, 110px) clamp(80px, 13vh, 150px); }

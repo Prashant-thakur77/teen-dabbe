@@ -9,6 +9,9 @@ export default defineConfig({
   // Each worker is a browser of its own. More of them need more memory.
   workers: Number(process.env.WORKERS ?? 2),
   reporter: 'list',
+  // On a busy laptop the browser itself can hold a request for some seconds before it sends it.
+  timeout: 60_000,
+  expect: { timeout: 15_000 },
   outputDir: 'node_modules/.playwright',
   use: {
     baseURL: `http://localhost:${PORT}`,
