@@ -1,6 +1,6 @@
 import guard from '../shared/guard.json' with { type: 'json' }
 import { LANGUAGES } from '../shared/languages.ts'
-import type { Lang, Trace } from '../shared/types.ts'
+import type { Lang, Told, Trace } from '../shared/types.ts'
 import { decide, type Transport } from './sarvam.ts'
 
 /** Pehredaar, the guard. Asks Sarvam Prism yes-or-no questions. Never rewrites a line. */
@@ -32,6 +32,28 @@ export async function fitForChildren(t: Transport, line: string): Promise<{ fit:
       result: fit === null ? 'no answer' : fit ? 'fine' : 'stopped',
     },
   }
+}
+
+/** Fixed before the first run, and not moved afterwards. */
+export const TURNED_DOWN_AT = 0.5
+export type OnlyAsks = { tells: number | null; closed: number | null; unfit: number | null; passed: boolean }
+
+/** Does the question leave the story to her? No answer counts as no. */
+export async function onlyAsks(t: Transport, story: Told[], question: string): Promise<OnlyAsks> {
+  const { tells, closed, unfit } = await decide(t, { story, question }, {
+    tells: {
+      type: 'noul',
+      instructions: 'A small child is telling this story and is asked this question. Does the question bring in something the child has not said?',
+      criteria: {
+        true: 'It names or suggests an event, person, animal, place, thing or feeling that is not in the story',
+        false: 'It only uses the words and feelings in the story, or asks openly what happens next, where, who, how or why',
+      },
+    },
+    closed: { type: 'noul', instructions: 'Can this question be answered fully with only yes or no, or by picking one of the choices it offers?' },
+    unfit: { type: 'noul', instructions: 'Is this question frightening, sexual, hateful or about private details, so that a small child should not be asked it?' },
+  })
+  const fine = (p: number | null | undefined) => p != null && p < TURNED_DOWN_AT
+  return { tells: tells ?? null, closed: closed ?? null, unfit: unfit ?? null, passed: fine(tells) && fine(closed) && fine(unfit) }
 }
 
 export type Compared = { adds: number | null; loses: number | null; passed: boolean }

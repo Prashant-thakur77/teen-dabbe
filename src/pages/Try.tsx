@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { DRAWINGS, MOUTHS } from '../../shared/drawings.ts'
-import { FIT, GUARD, LISTENING, SILENT, WORDS } from '../../shared/evidence.ts'
+import { ASK, FIT, GUARD, LISTENING, SILENT, WORDS } from '../../shared/evidence.ts'
 import { LANGUAGES } from '../../shared/languages.ts'
 import { READERS, type Reader } from '../../shared/lines.ts'
 import { HOW_MANY, PRODUCTS } from '../../shared/products.ts'
@@ -142,6 +142,7 @@ function Count() {
     ['Recordings with no speech', SILENT.ran],
     ['Spoiled translations', GUARD.ran],
     ['Lines that do not suit a child', FIT.ran],
+    ['Questions that would tell the story', ASK.ran],
   ] as const
   return (
     <section>

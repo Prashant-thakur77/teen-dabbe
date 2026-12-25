@@ -2,7 +2,7 @@ import { DurableObject } from 'cloudflare:workers'
 import { hex, sha256 } from './bytes.ts'
 import type { Env } from './env.ts'
 
-export type Action = 'hear' | 'perform' | 'link' | 'four' | 'paper' | 'family' | 'miss' | 'guess'
+export type Action = 'hear' | 'perform' | 'link' | 'four' | 'paper' | 'family' | 'miss' | 'guess' | 'ask'
 
 export const ALLOWED: Record<Action, { you: number; everyone: number }> = {
   hear: { you: 40, everyone: 1500 },
@@ -12,6 +12,7 @@ export const ALLOWED: Record<Action, { you: number; everyone: number }> = {
   four: { you: 30, everyone: 1000 },
   paper: { you: 6, everyone: 100 },
   family: { you: 5, everyone: 500 },
+  ask: { you: 20, everyone: 1000 },
   miss: { you: 60, everyone: 3000 },
   guess: { you: 200, everyone: 20_000 },
 }

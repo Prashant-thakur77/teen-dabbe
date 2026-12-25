@@ -1,3 +1,4 @@
+import ask from '../docs/evidence/ask.json' with { type: 'json' }
 import fit from '../docs/evidence/fit.json' with { type: 'json' }
 import guard from '../docs/evidence/guard.json' with { type: 'json' }
 import listening from '../docs/evidence/listening.json' with { type: 'json' }
@@ -23,6 +24,10 @@ export type SilentRow = { clip: string; kind: 'silence' | 'noise'; heard: string
 export type GuardRow = { id: string; to: Lang; half: 'tune' | 'held'; good: boolean; adds: number | null; loses: number | null; passed: boolean }
 /** `answer` is the chance that the line does not suit a small child's page. */
 export type FitRow = { id: string; fit: boolean; answer: number | null; passed: boolean }
+/** A question written for the test. Good ones only ask. The others tell the child something, or need only yes or no. */
+export type AskRow = { id: string; good: boolean; kind: string; tells: number | null; closed: number | null; unfit: number | null; passed: boolean }
+/** What the model asked by itself about the same stories. `tries` is 0 when the page had to use its own question. */
+export type OwnRow = { id: string; tries: number; question: string | null }
 type Saved<T> = { ran: string | null; rows: T[] }
 
 export const LISTENING = listening as Saved<PanelRow> & { test: string }
@@ -30,6 +35,7 @@ export const WORDS = words as Saved<WordRow>
 export const SILENT = silent as Saved<SilentRow>
 export const GUARD = guard as Saved<GuardRow>
 export const FIT = fit as Saved<FitRow>
+export const ASK = ask as Saved<AskRow> & { own: OwnRow[] }
 
 const SEATS_THAT_DECIDE = 10
 const LINES_IN_TEST = 12
@@ -105,9 +111,11 @@ export type Controls = {
   guard: { good: Tally; spoiled: Tally } | null
   /** Pretend play that may go on stage, and lines that must not. */
   fit: { play: Tally; stop: Tally } | null
+  /** Written questions let through or stopped, and how often the model found one of its own at the first or second try. */
+  ask: { good: Tally; spoiled: Tally; own: { stories: number; first: number; second: number } } | null
 }
 
-export function readControls(w = WORDS.rows, s = SILENT.rows, g = GUARD.rows, f = FIT.rows): Controls {
+export function readControls(w = WORDS.rows, s = SILENT.rows, g = GUARD.rows, f = FIT.rows, a = ASK.rows, own = ASK.own): Controls {
   const off = (r: WordRow) => r.missing + r.added > 0
   const kept = w.filter((r) => r.kept)
   const held = g.filter((r) => r.half === 'held')
@@ -124,6 +132,13 @@ export function readControls(w = WORDS.rows, s = SILENT.rows, g = GUARD.rows, f 
       ? {
           play: { right: f.filter((r) => r.fit && r.passed).length, total: f.filter((r) => r.fit).length },
           stop: { right: f.filter((r) => !r.fit && !r.passed).length, total: f.filter((r) => !r.fit).length },
+        }
+      : null,
+    ask: a.length
+      ? {
+          good: { right: a.filter((r) => r.good && r.passed).length, total: a.filter((r) => r.good).length },
+          spoiled: { right: a.filter((r) => !r.good && !r.passed).length, total: a.filter((r) => !r.good).length },
+          own: { stories: own.length, first: own.filter((r) => r.tries === 1).length, second: own.filter((r) => r.tries === 2).length },
         }
       : null,
   }

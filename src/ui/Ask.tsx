@@ -28,7 +28,7 @@ const watch = (w: () => void) => {
   watchers.add(w)
   return () => void watchers.delete(w)
 }
-const useAloud = () => useSyncExternalStore(watch, isOn)
+export const useAloud = () => useSyncExternalStore(watch, isOn)
 
 function useHas(lang: Lang): boolean {
   const [has, setHas] = useState(!!files[lang])

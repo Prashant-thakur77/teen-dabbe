@@ -7,7 +7,8 @@ import type { Scene } from '../film/film.ts'
 import { KeepFilm } from '../film/KeepFilm.tsx'
 import { forgetComic, hersIsShown, keepReads, mineOf, readsIn, showHers } from '../keep.ts'
 import { Bench } from '../make/Bench.tsx'
-import { clearFour, drawingOf, emptyBox, loadFour, saveFour, type Box } from '../make/draft.ts'
+import { clearFour, drawingOf, emptyBox, hasInk, loadFour, saveFour, type Box, type Question } from '../make/draft.ts'
+import { useQuestion } from '../make/useAsked.ts'
 import { loadClip } from '../sound.ts'
 import { Performer } from '../stage/Performer.tsx'
 import { dayIn, fill, InLanguage, sayFail, useLang, useText } from '../text/index.tsx'
@@ -93,6 +94,13 @@ function Guest({ id, view, names, reload }: { id: string; view: View; names: Nam
   const right = asked.filter((b) => b.guess?.right).length
   const unchecked = !LANGUAGES[view.elderLang].checkedOn && view.elderLang !== 'en-IN'
 
+  const [question, setQuestion] = useState<Question>()
+  const story = at === 'score' || at === 'draw' ? three.flatMap((b) => {
+    const line = b.truth?.line ?? b.caption?.line
+    return line ? [{ line, face: b.truth?.meant ?? null }] : []
+  }) : null
+  useQuestion(story, view.elderLang, true, question?.about, setQuestion)
+
   const guess = async (n: number, face: Face) => {
     await api.guessComic(id, n, face)
     await reload()
@@ -129,7 +137,7 @@ function Guest({ id, view, names, reload }: { id: string; view: View; names: Nam
             <button type="button" className="button" onClick={() => setAt('draw')}>{t.draw.replace(/[.।]$/, '')} <Icon name="next" /></button>
           </section>
         )}
-        {at === 'draw' && <BoxFour id={id} view={view} onSent={() => { setAt('sent'); void reload() }} />}
+        {at === 'draw' && <BoxFour id={id} view={view} question={question} onSent={() => { setAt('sent'); void reload() }} />}
         {at === 'sent' && (
           <section className="plain">
             <Ask of="sent" />
@@ -147,7 +155,7 @@ function Guest({ id, view, names, reload }: { id: string; view: View; names: Nam
   )
 }
 
-function BoxFour({ id, view, onSent }: { id: string; view: View; onSent(): void }) {
+function BoxFour({ id, view, question, onSent }: { id: string; view: View; question: Question | undefined; onSent(): void }) {
   const t = useText()
   const [box, setBox] = useState<Box>(() => loadFour(id, view.elderLang) ?? { ...emptyBox(), voice: 'dost' })
   const [allow, setAllow] = useState(false)
@@ -156,6 +164,9 @@ function BoxFour({ id, view, onSent }: { id: string; view: View; onSent(): void 
   const change = useCallback((p: Partial<Box>) => setBox((b) => ({ ...b, ...p })), [])
   const own = box.plays === 'own'
   useEffect(() => saveFour(id, box), [id, box])
+  useEffect(() => {
+    if (question) setBox((b) => (hasInk(b) || b.asked ? b : { ...b, asked: question }))
+  }, [question])
 
   const send = async () => {
     setBusy(true)

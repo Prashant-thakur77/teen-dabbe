@@ -4,6 +4,7 @@ import { LANGS, type Drawing, type Lang } from '../../shared/types.ts'
 import { Bench } from '../make/Bench.tsx'
 import { clearDraft, drawingOf, emptyBox, hasInk, loadDraft, saveDraft, takeTurn, type About, type Box } from '../make/draft.ts'
 import { GrownUp } from '../make/GrownUp.tsx'
+import { useAsked } from '../make/useAsked.ts'
 import { hersIsShown, showHers } from '../keep.ts'
 import { useOnlyTab } from '../onlyTab.ts'
 import { hush, loadClip, type Loaded } from '../sound.ts'
@@ -82,6 +83,9 @@ function Maker({ lang }: { lang: Lang }) {
     setBoxes((all) => all.map((b, i) => (i === n ? { ...b, ...part } : b)))
     know({ sent: false })
   }, [at, know])
+
+  // Once she has begun to draw, no question comes in between.
+  useAsked(boxes, lang, (n, asked) => setBoxes((all) => all.map((b, i) => (i === n && !hasInk(b) ? { ...b, asked } : b))))
 
   const goTo = (n: number) => {
     hush()

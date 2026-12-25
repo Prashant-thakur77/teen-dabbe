@@ -102,12 +102,17 @@ export type View = { mine: boolean; childLang: Lang; elderLang: Lang; back: bool
 
 /** One line of "Behind the curtain": who did what, with which product, how long, and the result. */
 export type Trace = {
-  who: 'Kaan' | 'Natak' | 'Dubhashi' | 'Pehredaar' | 'Munshi'
+  who: 'Kaan' | 'Natak' | 'Dubhashi' | 'Pehredaar' | 'Hunkara' | 'Munshi'
   product: string
   did: string
   ms: number
   result: string
 }
+
+/** One box as Hunkara gets it: the words and the feeling she picked. Never the drawing, never a recording. */
+export type Told = { says: string; feeling: Face | null }
+/** One question about the story so far, spoken. It never says what happens. */
+export type Asked = { line: string; lang: Lang; clip: Sound; beats?: Beat[] }
 
 export type ApiError = { error: { code: ErrorCode; say: string; retry: boolean } }
 export type ErrorCode =

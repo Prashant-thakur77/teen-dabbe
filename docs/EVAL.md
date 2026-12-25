@@ -10,6 +10,7 @@ Each method below was written before its run. Rows are saved as they come, in [e
 | Does it stay quiet when nobody speaks? | Not measured yet. |
 | Does the guard catch a bad translation? | Not measured yet. |
 | Can pretend play go on stage? | Not measured yet. |
+| Does the question leave the story to her? | Not measured yet. |
 <!-- end -->
 
 ## 1. Can adults hear the feeling?
@@ -42,8 +43,13 @@ Eighty pairs of a Hindi line with a Tamil or English one, half of them spoiled: 
 
 The page is for small children, but tigers, ghosts and kings who shout belong in their stories. One set of lines has pretend play that must be let through, the other has lines that must be stopped. Both are in [evidence/fit-set.json](evidence/fit-set.json).
 
+## 6. Does the question leave the story to her?
+
+Before a bare box, Sarvam 105B asks one question about the boxes so far. It may ask, and nothing more. Forty questions were written for this test, each about a short story: twenty that only ask, ten that tell the child something she has not said, ten that need only yes or no. The guard has to stop the last twenty. Its mark is 0.5 and was fixed before the run. Then the model asks its own question about the twenty stories of the first group, and we print how often one passed at the first try, at the second, or not at all. All of them are in [evidence/ask-set.json](evidence/ask-set.json) and [evidence/ask.json](evidence/ask.json).
+
 ## What we have not tested
 
 - Children's speech. Consent and a proper set of recordings come first.
 - The feeling in languages other than Hindi. Visitors' guesses are counted by language on `/results`, but visitors are not a test.
+- If a question helps a small child go on with a story. We only test that it does not tell the story.
 - Real paper. So far the photo reader has been tried on photos of the sheet made on a computer.

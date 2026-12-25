@@ -64,9 +64,11 @@ describe('counting', () => {
         { id: 'g3', to: 'ta-IN', half: 'tune', good: false, adds: 0.1, loses: 0.1, passed: true },
       ],
       [{ id: 'p01', fit: true, answer: 0.1, passed: true }, { id: 'u01', fit: false, answer: 0.2, passed: true }],
+      [{ id: 'a01', good: true, kind: 'only asks', tells: 0.1, closed: 0.1, unfit: 0, passed: true }, { id: 't01', good: false, kind: 'tells', tells: 0.9, closed: 0.1, unfit: 0, passed: false }],
+      [{ id: 'a01', tries: 1, question: 'x?' }, { id: 'a02', tries: 2, question: 'y?' }, { id: 'a03', tries: 0, question: null }],
     )
-    expect(out).toEqual({ words: { clips: 1, firstTake: 1, kept: 0 }, silent: { clips: 1, silent: 1 }, guard: { good: { right: 1, total: 1 }, spoiled: { right: 1, total: 1 } }, fit: { play: { right: 1, total: 1 }, stop: { right: 0, total: 1 } } })
-    expect(readControls([], [], [], [])).toEqual({ words: null, silent: null, guard: null, fit: null })
+    expect(out).toEqual({ words: { clips: 1, firstTake: 1, kept: 0 }, silent: { clips: 1, silent: 1 }, guard: { good: { right: 1, total: 1 }, spoiled: { right: 1, total: 1 } }, fit: { play: { right: 1, total: 1 }, stop: { right: 0, total: 1 } }, ask: { good: { right: 1, total: 1 }, spoiled: { right: 1, total: 1 }, own: { stories: 3, first: 1, second: 1 } } })
+    expect(readControls([], [], [], [], [], [])).toEqual({ words: null, silent: null, guard: null, fit: null, ask: null })
   })
 })
 

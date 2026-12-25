@@ -1,4 +1,4 @@
-import type { Lang, Sound } from '../shared/types.ts'
+import type { Lang, Sound, Told } from '../shared/types.ts'
 import type { Timed } from '../shared/words.ts'
 import { fromBase64, hex, sha256 } from './bytes.ts'
 
@@ -9,7 +9,7 @@ import { fromBase64, hex, sha256 } from './bytes.ts'
 const API = 'https://api.sarvam.ai'
 
 export type Call = {
-  path: '/speech-to-text' | '/text-to-speech' | '/translate' | '/transliterate' | '/v2/systemone' | `/doc-ai/v1/job/${string}`
+  path: '/speech-to-text' | '/text-to-speech' | '/translate' | '/transliterate' | '/v2/systemone' | '/v2/chat/completions' | `/doc-ai/v1/job/${string}`
   /** A call without `json`, `sound` or `pages` is a GET. */
   json?: Record<string, unknown>
   /** Sound to be heard. Never used with a speech-making path. */
@@ -197,6 +197,32 @@ export async function decide(t: Transport, state: unknown, questions: Record<str
       return [id, typeof p === 'number' && p >= 0 && p <= 1 ? p : null]
     }),
   )
+}
+
+/** Sarvam 105B with its thinking off, held to one text in a fixed shape. Returns an empty text when the shape is wrong. */
+export async function writeQuestion(t: Transport, rules: string, story: Told[]): Promise<string> {
+  const body = await send(t, {
+    path: '/v2/chat/completions',
+    json: {
+      model: 'sarvam-105b',
+      messages: [{ role: 'system', content: rules }, { role: 'user', content: JSON.stringify({ story }) }],
+      reasoning_effort: null,
+      temperature: 0.6,
+      max_tokens: 200,
+      response_format: {
+        type: 'json_schema',
+        json_schema: { name: 'question', strict: true, schema: { type: 'object', properties: { question: { type: 'string' } }, required: ['question'], additionalProperties: false } },
+      },
+    },
+    timeoutMs: 15_000,
+  })
+  const said = (body.choices as { message?: { content?: unknown } }[] | undefined)?.[0]?.message?.content
+  try {
+    const { question } = JSON.parse(String(said)) as { question?: unknown }
+    return typeof question === 'string' ? question : ''
+  } catch {
+    return ''
+  }
 }
 
 const DONE = ['completed', 'partially_completed']

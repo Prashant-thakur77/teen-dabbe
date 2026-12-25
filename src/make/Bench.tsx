@@ -8,6 +8,7 @@ import { CRAYONS } from '../stage/colours.ts'
 import { Performer } from '../stage/Performer.tsx'
 import { useText } from '../text/index.tsx'
 import { Ask } from '../ui/Ask.tsx'
+import { Hunkara } from '../ui/Hunkara.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { usePlayer } from '../usePlayer.ts'
 import { drawingOf, emptyBox, hasInk, type Box } from './draft.ts'
@@ -111,7 +112,7 @@ export function Bench({ box, lang, adult = false, title, under, next, boardLabel
       <div className="bench-panel">
         {step === 'draw' && (
           <>
-            <Ask of={title} />
+            {box.asked ? <Hunkara asked={box.asked} aloud={!hasInk(box)} /> : <Ask of={title} />}
             <p className="big">{under}</p>
             {!hasInk(box) && (
               <div className="ready-made" role="group" aria-label={t.borrow}>

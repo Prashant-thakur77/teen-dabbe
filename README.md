@@ -41,6 +41,14 @@ A five-year-old cannot read yet, and many grandparents never learned. In the 201
 
 So the child's page and the grandparent's page both come in eleven languages, and each question on them is read out loud. A button turns this off. And when a box speaks, its words light up one by one, at the moment the voice says them. In a 2022 study in rural India, 70% of 136 weak readers read along with film subtitles in the language they heard, without being asked to ([eye-tracking study](https://doi.org/10.16910/jemr.15.5.4)). We have not tested if Teen Dabbe helps anybody read, so we do not say that it does.
 
+## It asks. It never tells
+
+Many small children stop after the first box. In storytelling at home there is a listener who says "hmm, and then?", and in Hindi that is called giving *hunkara*. Here Sarvam 105B is that listener. When box one has been performed, it asks one question about it: where the mango was last seen, or what made them so angry. She answers with a drawing.
+
+It may do nothing else. Plain code lets through one short question in her language and no other text. Then Sarvam Prism is asked if the question tells her something she has not said, or needs only yes or no. If so, it is thrown away. After two tries the page uses its own question, "And then what happened?", which was there from the start.
+
+A review of five studies with over 300 preschool children found that open questions while sharing a picture book had positive effects on spoken language ([What Works Clearinghouse](https://ies.ed.gov/ncee/wwc/Docs/InterventionReports/WWC_Dialogic_Reading_020807.pdf)). Those were books and trained adults. We have not tested ours with children.
+
 ## What happens to one line
 
 1. She draws, and touches who is talking. Only that figure will move.
@@ -60,9 +68,10 @@ So the child's page and the grandparent's page both come in eleven languages, an
 | Saaras v4 | Kaan | Writes down her line word for word, twice, to see if both agree. Later it listens to every performance, reports each word that was lost or added, and says when each word was spoken, so the words light up with the voice. | [worker/kaan.ts:10](worker/kaan.ts#L10) |
 | Sarvam's latest TTS model | Natak | Performs one line with one feeling: angry, sad, laughing or whispering. | [worker/natak.ts:25](worker/natak.ts#L25) |
 | Bulbul v4 Flash | Natak | Reads the same lines with no feeling, as the comparison in the listening test. Reads out each question on the page, for a child or a grandparent who cannot read. Steps in when the latest voice is out of reach. | [worker/sarvam.ts:147](worker/sarvam.ts#L147) |
+| Sarvam 105B | Hunkara | Listens to the boxes so far and asks one question about them, so that nobody is stuck before a bare box. It never writes any of the story. A question that tells her something is thrown away. | [worker/hunkara.ts:44](worker/hunkara.ts#L44) |
 | Mayura | Dubhashi | Carries her line into his language, in everyday speech. | [worker/dubhashi.ts:11](worker/dubhashi.ts#L11) |
 | Sarvam Translate | Dubhashi | Tries again when the guard turns the first translation down. | [worker/sarvam.ts:156](worker/sarvam.ts#L156) |
-| Sarvam Prism | Pehredaar | Answers three questions with a probability. Does this translation add something? Does it lose something? Is this line unfit for a small child? | [worker/pehredaar.ts:40](worker/pehredaar.ts#L40) |
+| Sarvam Prism | Pehredaar | Gives the probability of a yes. Does this translation add something, or lose something? Is this line unfit for a small child? Does this question tell her something she has not said? | [worker/pehredaar.ts:62](worker/pehredaar.ts#L62) |
 | Transliterate | Munshi | Turns mera aam, typed in English letters, into मेरा आम. | [worker/sarvam.ts:179](worker/sarvam.ts#L179) |
 | Document AI | Munshi | Reads the line a grown-up wrote under each box of the paper sheet. | [worker/munshi.ts:8](worker/munshi.ts#L8) |
 <!-- end -->
@@ -71,7 +80,7 @@ The methods were written before the runs: [docs/EVAL.md](docs/EVAL.md). Each fig
 
 ## What it does not do
 
-- It writes no story, corrects no words and gives a child no score.
+- It writes no story, corrects no words and gives a child no score. The one thing it makes up is a question.
 - It copies nobody's voice.
 - It has not been tested with the speech of five-year-olds. Until it has, a child's microphone needs a code that a parent gets after signing a consent form. Typing and drawing need none.
 - The translated pages have not all been read by a native speaker. Each page that has not says so.

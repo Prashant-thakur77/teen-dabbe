@@ -76,9 +76,20 @@ button:disabled { opacity: .45; cursor: default; }
 .say { display: inline-grid; place-items: center; width: 48px; height: 48px; margin: 0 0 0 6px; padding: 0; vertical-align: middle; color: var(--ink); background: none; border: var(--line) solid var(--ink); border-radius: 52% 46% 50% 48%; cursor: pointer; }
 .say:hover, .say.on { background: var(--paper); }
 .say .icon { width: 26px; height: 26px; }
+.hunkara { display: grid; grid-template-columns: 92px minmax(0, 1fr); column-gap: 18px; align-items: center; width: 100%; max-width: 34em; }
+.hunkara .hint { grid-column: 2; margin-top: 8px; }
+.listener { width: 100%; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.listener .skin { fill: #9fdcc0; }
+.listener .ear { fill: #7cc9a6; }
+.listener .dot { stroke-width: 11; }
+.bubble { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px 12px 18px; background: var(--paper); border: var(--line) solid var(--ink); border-radius: 22px 18px 24px 16px / 18px 24px 16px 22px; }
+.bubble::before { content: ''; position: absolute; left: -11px; top: calc(50% - 9px); width: 17px; height: 17px; background: var(--paper); border: solid var(--ink); border-width: 0 0 var(--line) var(--line); border-radius: 0 0 0 5px; transform: rotate(45deg); }
+.bench-panel .bubble h1 { font-size: clamp(1.3rem, 2vw, 1.6rem); line-height: 1.25; }
+.bubble .said-now::before { background: var(--mango); }
+.bubble .say { flex: none; margin: 0; }
 .word { position: relative; display: inline-block; }
 .said-now::before { content: ''; position: absolute; z-index: -1; inset: .05em -.17em; background: var(--paper); border-radius: .28em .34em .24em .36em; }
-p:has(> .word) { isolation: isolate; }
+:is(p, h1):has(> .word) { isolation: isolate; }
 .strip figcaption { display: grid; gap: 4px; }
 .strip figcaption p { font-size: 1.22rem; font-weight: 600; line-height: 1.35; }
 

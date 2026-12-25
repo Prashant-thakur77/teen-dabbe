@@ -4,7 +4,7 @@ import { PAGE_HEADERS } from '../shared/headers.ts'
 import { cleanLine } from '../shared/line.ts'
 import { READERS, type Reader } from '../shared/lines.ts'
 import { WRITTEN_BYTES, writtenName } from '../shared/sheet.ts'
-import { isFace, isLang, isVoice, LIMITS, type Carried, type Face, type Lang, type StoredBox, type Trace, type VoiceId } from '../shared/types.ts'
+import { isFace, isLang, isVoice, LIMITS, type Carried, type Face, type Lang, type StoredBox, type Told, type Trace, type VoiceId } from '../shared/types.ts'
 import { checkBox, checkSound } from './box.ts'
 import { randomId, toBase64 } from './bytes.ts'
 import type { Comic } from './comic-room.ts'
@@ -12,6 +12,7 @@ import { dubhashiCarries } from './dubhashi.ts'
 import type { Env } from './env.ts'
 import { Say } from './errors.ts'
 import type { Action } from './gate.ts'
+import { hunkaraAsks } from './hunkara.ts'
 import { kaanListens } from './kaan.ts'
 import { explain, latestIsOpen, natakPerforms, type Stage } from './natak.ts'
 import { munshiReads } from './munshi.ts'
@@ -176,6 +177,20 @@ app.post('/api/carry', async (c) => {
     take: done?.take ?? null,
   })
   return c.json({ carried, trace: [checked, ...across.trace, ...(done?.trace ?? [])] })
+})
+
+/** One question about the lines so far. The page has its own if this finds none, so it is never an error that she sees. */
+app.post('/api/ask', async (c) => {
+  const b = await body<{ story: { line: unknown; face: unknown }[]; lang: Lang; last: boolean }>(c)
+  const { lang } = b
+  if (!isLang(lang) || !Array.isArray(b.story) || b.story.length > 3) throw new Say('bad_input', 'There is no story here yet.')
+  const story = b.story.flatMap((told): Told[] => {
+    const says = typeof told?.line === 'string' ? cleanLine(told.line.slice(0, 2000), lang).line : ''
+    return says ? [{ says, feeling: isFace(told.face) ? told.face : null }] : []
+  })
+  if (!story.length) throw new Say('bad_input', 'There is no story here yet.')
+  await allow(c, 'ask')
+  return c.json(await hunkaraAsks(transportOf(c.env), story, lang, b.last === true))
 })
 
 app.post('/api/letters', async (c) => {

@@ -20,6 +20,35 @@ test('draw, touch, type, pick a face, hear it, and make a comic', async ({ page 
   await pageIsFine(page)
 })
 
+test('Hunkara asks one question about her story, and says who wrote it', async ({ page }) => {
+  const { sounds } = await open(page, '/make')
+  await expect(page.locator('.hunkara')).toHaveCount(0)
+  await makeBox(page, 'राजा आ गया', 'Angry')
+  await page.getByRole('button', { name: 'Next box' }).click()
+  await expect(page.getByRole('heading', { name: 'फिर राजा ने क्या किया?' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Then what happens?' })).toHaveCount(0)
+  await pageIsFine(page)
+  const before = await sounds()
+  await page.locator('.hunkara .say').click()
+  await expect.poll(sounds).toBeGreaterThan(before)
+  // It is hers to answer or not. The question stays after a reload, and no box is filled in for her.
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'फिर राजा ने क्या किया?' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Done drawing' })).toBeDisabled()
+  await makeBox(page, 'आम यहाँ है', 'Sad')
+  await page.getByText('Behind the curtain').click()
+  await expect(page.locator('.curtain')).toContainText('Hunkara')
+})
+
+test('with no question to ask, the page keeps its own', async ({ page }) => {
+  await open(page, '/make')
+  await page.route('**/api/ask', (r) => r.fulfill({ status: 503, json: { error: { code: 'busy', message: 'Busy.' } } }))
+  await makeBox(page, 'राजा आ गया', 'Angry')
+  await page.getByRole('button', { name: 'Next box' }).click()
+  await expect(page.getByRole('heading', { name: 'Then what happens?' })).toBeVisible()
+  await expect(page.locator('.hunkara, [role=alert]')).toHaveCount(0)
+})
+
 test('a grown-up says the line', async ({ page }) => {
   await open(page, '/make')
   await drawMan(page)

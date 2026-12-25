@@ -14,6 +14,13 @@
       "source": "Eye-tracking study, Journal of Eye Movement Research 15(5), 2022",
       "link": "https://doi.org/10.16910/jemr.15.5.4",
       "opened": "2026-12-25"
+    },
+    {
+      "say": "A review of five studies with over 300 preschool children found that sharing a picture book by asking open questions had positive effects on spoken language, and no discernible ones on hearing the sounds in words.",
+      "figures": ["300"],
+      "source": "What Works Clearinghouse, US Department of Education, Dialogic Reading, 2007",
+      "link": "https://ies.ed.gov/ncee/wwc/Docs/InterventionReports/WWC_Dialogic_Reading_020807.pdf",
+      "opened": "2026-12-26"
     }
   ]
 }

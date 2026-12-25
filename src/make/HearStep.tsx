@@ -150,7 +150,7 @@ export function HearStep({ box, next, lang, player, onWaiting, onChange, onNext 
           <button type="button" className="quiet" onClick={() => onChange({ step: 'face' })}>{t.otherFace}</button>
         </div>
       )}
-      <Curtain trace={box.trace} />
+      <Curtain trace={[...(box.asked?.trace ?? []), ...box.trace]} />
     </>
   )
 }

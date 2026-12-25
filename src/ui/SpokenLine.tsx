@@ -13,10 +13,12 @@ type Props = {
   beats?: Beat[] | undefined
   /** The clip that says this line, while it plays. */
   playing: Playing | null
+  /** The heading of the step, when the line is the question itself. */
+  heading?: boolean
 }
 
 /** A line whose words light up as the voice says them. A word the ear did not find stays unlit. */
-export function SpokenLine({ line, lang, beats, playing }: Props) {
+export function SpokenLine({ line, lang, beats, playing, heading = false }: Props) {
   const words = useMemo(() => written(line), [line])
   const [now, setNow] = useState(-1)
 
@@ -36,10 +38,11 @@ export function SpokenLine({ line, lang, beats, playing }: Props) {
     }
   }, [playing, beats])
 
+  const Tag = heading ? 'h1' : 'p'
   return (
-    <p {...(lang ? { lang: webLang(lang) } : {})}>
+    <Tag {...(heading ? { id: 'step' } : {})} {...(lang ? { lang: webLang(lang) } : {})}>
       {words.flatMap((w, i) => [i > 0 && ' ', <span key={i} className={i === now ? 'word said-now' : 'word'}>{w}</span>])}
-    </p>
+    </Tag>
   )
 }
 

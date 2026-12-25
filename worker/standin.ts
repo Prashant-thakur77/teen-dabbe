@@ -23,6 +23,10 @@ export const standin: Transport = async (call) => {
       return ok({ translated_text: `(${String(call.json!.target_language_code)}) stand-in words`.replace(/[()]/g, '') })
     case '/transliterate':
       return ok({ transliterated_text: 'राजा आ गया' })
+    case '/v2/chat/completions': {
+      const question = JSON.stringify(call.json!.messages).includes('Write in Tamil') ? 'பிறகு ராஜா என்ன செய்தார்?' : 'फिर राजा ने क्या किया?'
+      return ok({ choices: [{ message: { content: JSON.stringify({ question }) } }] })
+    }
     case '/v2/systemone':
       return ok({
         answers: Object.fromEntries(Object.keys(call.json!.questions as object).map((id) => [id, { type: 'noul', noul: 0.05 }])),

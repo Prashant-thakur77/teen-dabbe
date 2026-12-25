@@ -1,11 +1,12 @@
 // The controls that need Sarvam: recordings with no speech must stay silent, spoiled translations and unfit lines must be stopped.
-// `node scripts/controls.ts silent`, `guard` or `fit`. Raw answers go to docs/evidence.
+// `node scripts/controls.ts silent`, `guard`, `fit` or `ask`. Raw answers go to docs/evidence.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import guard from '../shared/guard.json' with { type: 'json' }
-import type { FitRow, GuardRow, SilentRow } from '../shared/evidence.ts'
-import type { Lang } from '../shared/types.ts'
+import type { AskRow, FitRow, GuardRow, OwnRow, SilentRow } from '../shared/evidence.ts'
+import type { Lang, Told } from '../shared/types.ts'
+import { findQuestion } from '../worker/hunkara.ts'
 import { kaanListens } from '../worker/kaan.ts'
-import { compareTranslation, fitForChildren } from '../worker/pehredaar.ts'
+import { compareTranslation, fitForChildren, onlyAsks } from '../worker/pehredaar.ts'
 import { at, studio, why } from './studio.ts'
 
 const today = new Date().toISOString().slice(0, 10)
@@ -14,7 +15,8 @@ const save = (file: string, rows: unknown[]) => writeFileSync(at(`docs/evidence/
 if (process.argv[2] === 'silent') await silent()
 else if (process.argv[2] === 'guard') await translations()
 else if (process.argv[2] === 'fit') await lines()
-else console.log('Say which one: silent, guard or fit.')
+else if (process.argv[2] === 'ask') await questions()
+else console.log('Say which one: silent, guard, fit or ask.')
 
 /** Ten near-silent clips and ten kinds of made noise. All are computed here, so anyone can make the same ones. */
 async function silent() {
@@ -83,6 +85,29 @@ async function lines() {
   )
   save('fit', rows)
   console.log(`${rows.filter((r) => r.fit && r.passed).length} of 12 pretend-play lines let through, ${rows.filter((r) => !r.fit && !r.passed).length} of 12 unfit lines stopped.`)
+}
+
+/** Forty written questions, half of them spoiled. Then the model asks its own about the twenty stories of the good ones. */
+async function questions() {
+  type Written = { id: string; lang: Lang; story: Told[]; question: string; good: boolean; kind: string }
+  const set = JSON.parse(readFileSync(at('docs/evidence/ask-set.json'), 'utf8')) as Written[]
+  const t = studio()
+  const rows = await Promise.all(
+    set.map(async ({ id, story, question, good, kind }): Promise<AskRow> => {
+      const r = await onlyAsks(t, story, question)
+      if (r.passed !== good) console.log(`${id} ${r.passed ? 'let through' : 'stopped'}: ${question}`)
+      return { id, good, kind, ...r }
+    }),
+  )
+  const own = await Promise.all(
+    set.filter((w) => w.good).map(async ({ id, story, lang }): Promise<OwnRow> => {
+      const { question, attempts } = await findQuestion(t, story, lang, story.length > 1)
+      console.log(`${id} ${story.map((b) => b.says).join(' / ')}  ->  ${question ?? 'none'}`)
+      return { id, tries: question ? attempts.length : 0, question }
+    }),
+  )
+  writeFileSync(at('docs/evidence/ask.json'), JSON.stringify({ ran: today, rows, own }, null, 1) + '\n')
+  console.log(`${rows.filter((r) => !r.good && !r.passed).length} of 20 spoiled questions stopped, ${rows.filter((r) => r.good && r.passed).length} of 20 good ones let through, ${own.filter((r) => r.tries > 0).length} of ${own.length} stories got a question.`)
 }
 
 function noises(): { clip: string; kind: SilentRow['kind']; samples: Float32Array }[] {

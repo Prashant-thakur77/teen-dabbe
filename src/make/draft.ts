@@ -1,9 +1,11 @@
 import { langOf } from '../../shared/languages.ts'
 import { namesIn, type Names } from '../../shared/names.ts'
 import { showHers } from '../keep.ts'
-import { isFace, isLang, isVoice, type Drawing, type Face, type Lang, type Plays, type Point, type Sound, type Stroke, type Take, type Trace, type VoiceId } from '../../shared/types.ts'
+import { isFace, isLang, isVoice, type Asked, type Drawing, type Face, type Lang, type Plays, type Point, type Sound, type Stroke, type Take, type Trace, type VoiceId } from '../../shared/types.ts'
 
 export type Step = 'draw' | 'touch' | 'say' | 'face' | 'hear' | 'done'
+/** Hunkara's question, and the lines it is about. */
+export type Question = Asked & { about: string; trace: Trace[] }
 export type Box = {
   step: Step
   strokes: Stroke[]
@@ -23,6 +25,8 @@ export type Box = {
   plays: Plays
   /** How often "Not like that" asked for another take. */
   tries: number
+  /** Asked while this box was still bare. */
+  asked?: Question | undefined
 }
 /** Whom the comic is for. Stays in this browser. */
 export type About = {
@@ -77,7 +81,7 @@ export function saveDraft(d: Draft): void {
     localStorage.setItem(KEY, JSON.stringify({ ...d, boxes }))
   } catch {
     try {
-      localStorage.setItem(KEY, JSON.stringify({ ...d, boxes: boxes.map((b) => ({ ...b, take: null })) }))
+      localStorage.setItem(KEY, JSON.stringify({ ...d, boxes: boxes.map((b) => ({ ...b, take: null, asked: undefined })) }))
     } catch {
       // No room at all. The comic still works until the page is closed.
     }
@@ -112,7 +116,7 @@ export function loadFour(id: string, lang: Lang): Box | null {
   }
 }
 export function saveFour(id: string, box: Box): void {
-  for (const kept of [{ ...box, own: null }, { ...box, own: null, take: null }]) {
+  for (const kept of [{ ...box, own: null }, { ...box, own: null, take: null, asked: undefined }]) {
     try {
       return localStorage.setItem(FOUR, JSON.stringify({ id, box: kept }))
     } catch {

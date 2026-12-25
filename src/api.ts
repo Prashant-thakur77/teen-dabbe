@@ -1,4 +1,4 @@
-import type { ApiError, Carried, ErrorCode, Face, Lang, StoredBox, Take, Trace, View, VoiceId } from '../shared/types.ts'
+import type { ApiError, Asked, Carried, ErrorCode, Face, Lang, StoredBox, Take, Trace, View, VoiceId } from '../shared/types.ts'
 import type { Count, MissRow } from '../shared/evidence.ts'
 import type { Recording } from './sound.ts'
 
@@ -52,6 +52,7 @@ export const api = {
   },
   perform: (p: Part, engine?: 'plain', signal?: AbortSignal) => ask<{ take: Take; trace: Trace[] }>('POST', '/api/perform', { ...p, engine }, {}, signal),
   carry: (p: Part, to: Lang) => ask<{ carried: Carried; trace: Trace[] }>('POST', '/api/carry', { ...p, to }),
+  ask: (story: { line: string; face: Face | null }[], lang: Lang, last: boolean) => ask<{ asked: Asked | null; trace: Trace[] }>('POST', '/api/ask', { story, lang, last }),
   letters: (line: string, lang: Lang) => ask<{ line: string }>('POST', '/api/letters', { line, lang }),
 
   /** Only pictures of the written lines go out. The drawings stay here. */

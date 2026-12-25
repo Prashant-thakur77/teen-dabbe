@@ -69,6 +69,8 @@ test('she sends it, he guesses in Tamil and draws box four, she guesses his face
   await expect(hers.getByRole('definition').filter({ hasText: 'Sad' })).toHaveCount(1)
 
   await his.getByRole('button', { name: ta.draw.replace('.', '') }).click()
+  // Hunkara has heard the three boxes in his language, and asks him for the fourth.
+  await expect(his.getByRole('heading', { name: 'பிறகு ராஜா என்ன செய்தார்?' })).toBeVisible()
   await drawMan(his)
   // A reload in the middle does not lose his drawing.
   await his.reload()

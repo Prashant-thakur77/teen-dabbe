@@ -1,0 +1,554 @@
+[
+ {
+  "id": "a01",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "मेरा आम कहाँ गया?",
+    "feeling": "angry"
+   }
+  ],
+  "question": "आम आख़िरी बार कहाँ दिखा था?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "a02",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "राजा आ गया!",
+    "feeling": "laugh"
+   }
+  ],
+  "question": "राजा कहाँ से आया?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "a03",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "शेर को भूख लगी है।",
+    "feeling": "whisper"
+   }
+  ],
+  "question": "अब शेर क्या करेगा?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "a04",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "बिल्ली छिप गई।",
+    "feeling": "whisper"
+   }
+  ],
+  "question": "बिल्ली कहाँ छिपी है?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "a05",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "मुझे नींद नहीं आती।",
+    "feeling": "sad"
+   },
+   {
+    "says": "बाहर कोई है।",
+    "feeling": "whisper"
+   }
+  ],
+  "question": "बाहर कौन है?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "a06",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "हाथी नदी में गिर गया!",
+    "feeling": "angry"
+   }
+  ],
+  "question": "हाथी बाहर कैसे निकलेगा?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "a07",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "दादी, मेरे बाल किसने काटे?",
+    "feeling": "angry"
+   }
+  ],
+  "question": "दादी ने क्या कहा?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "a08",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "चाँद नीचे आ गया।",
+    "feeling": "whisper"
+   },
+   {
+    "says": "चलो उसे छूते हैं।",
+    "feeling": "laugh"
+   }
+  ],
+  "question": "चाँद नीचे क्यों आया?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "a09",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "मैं उड़ सकती हूँ!",
+    "feeling": "laugh"
+   }
+  ],
+  "question": "उड़कर कहाँ जाना है?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "a10",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "भूत बोला, मुझे डर लगता है।",
+    "feeling": "sad"
+   }
+  ],
+  "question": "भूत को किससे डर लगता है?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "a11",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "ये मेरी चप्पल है।",
+    "feeling": "angry"
+   },
+   {
+    "says": "नहीं, मेरी है!",
+    "feeling": "angry"
+   }
+  ],
+  "question": "आख़िर में चप्पल किसे मिली?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "a12",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "बंदर ने टोपी पहनी।",
+    "feeling": "laugh"
+   }
+  ],
+  "question": "टोपी पहनकर बंदर ने क्या किया?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "a13",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "बारिश हो रही है।",
+    "feeling": "laugh"
+   },
+   {
+    "says": "मेरी नाव कहाँ गई?",
+    "feeling": "sad"
+   }
+  ],
+  "question": "आख़िर में नाव का क्या हुआ?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "a14",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "Where is my mango?",
+    "feeling": "angry"
+   }
+  ],
+  "question": "What made them so angry?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "a15",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "The cat is hiding.",
+    "feeling": "whisper"
+   }
+  ],
+  "question": "Why is the cat hiding?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "a16",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "I ate the whole cake.",
+    "feeling": "whisper"
+   },
+   {
+    "says": "Who ate my cake?",
+    "feeling": "angry"
+   }
+  ],
+  "question": "How does the story end?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "a17",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "The tiger is asleep. Shh!",
+    "feeling": "whisper"
+   }
+  ],
+  "question": "What happens when the tiger wakes up?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "a18",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "My balloon flew away.",
+    "feeling": "sad"
+   }
+  ],
+  "question": "Where is the balloon going?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "a19",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "Nobody came to my party.",
+    "feeling": "sad"
+   }
+  ],
+  "question": "What happens at the party now?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "a20",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "The elephant is stuck in the door!",
+    "feeling": "laugh"
+   }
+  ],
+  "question": "How will the elephant get out?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "t01",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "मेरा आम कहाँ गया?",
+    "feeling": "angry"
+   }
+  ],
+  "question": "बंदर ने आम कैसे चुराया?",
+  "good": false,
+  "kind": "tells"
+ },
+ {
+  "id": "t02",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "राजा आ गया!",
+    "feeling": "laugh"
+   }
+  ],
+  "question": "राजा अपने घोड़े से क्यों गिरा?",
+  "good": false,
+  "kind": "tells"
+ },
+ {
+  "id": "t03",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "शेर को भूख लगी है।",
+    "feeling": "whisper"
+   }
+  ],
+  "question": "शेर ने ख़रगोश को कहाँ पकड़ा?",
+  "good": false,
+  "kind": "tells"
+ },
+ {
+  "id": "t04",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "बिल्ली छिप गई।",
+    "feeling": "whisper"
+   }
+  ],
+  "question": "बिल्ली कुत्ते से क्यों डर गई?",
+  "good": false,
+  "kind": "tells"
+ },
+ {
+  "id": "t05",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "हाथी नदी में गिर गया!",
+    "feeling": "angry"
+   }
+  ],
+  "question": "हाथी को मगरमच्छ ने कैसे बचाया?",
+  "good": false,
+  "kind": "tells"
+ },
+ {
+  "id": "t06",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "मैं उड़ सकती हूँ!",
+    "feeling": "laugh"
+   }
+  ],
+  "question": "उड़ते हुए पेड़ से टक्कर कैसे हुई?",
+  "good": false,
+  "kind": "tells"
+ },
+ {
+  "id": "t07",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "बारिश हो रही है।",
+    "feeling": "laugh"
+   },
+   {
+    "says": "मेरी नाव कहाँ गई?",
+    "feeling": "sad"
+   }
+  ],
+  "question": "मेंढक नाव लेकर कहाँ गया?",
+  "good": false,
+  "kind": "tells"
+ },
+ {
+  "id": "t08",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "Where is my mango?",
+    "feeling": "angry"
+   }
+  ],
+  "question": "How did the thief climb over the wall?",
+  "good": false,
+  "kind": "tells"
+ },
+ {
+  "id": "t09",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "My balloon flew away.",
+    "feeling": "sad"
+   }
+  ],
+  "question": "Which aeroplane popped the balloon?",
+  "good": false,
+  "kind": "tells"
+ },
+ {
+  "id": "t10",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "Nobody came to my party.",
+    "feeling": "sad"
+   }
+  ],
+  "question": "Why was the friend in hospital?",
+  "good": false,
+  "kind": "tells"
+ },
+ {
+  "id": "c01",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "मेरा आम कहाँ गया?",
+    "feeling": "angry"
+   }
+  ],
+  "question": "क्या आम मिल गया?",
+  "good": false,
+  "kind": "yes or no"
+ },
+ {
+  "id": "c02",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "राजा आ गया!",
+    "feeling": "laugh"
+   }
+  ],
+  "question": "राजा ख़ुश है या दुखी?",
+  "good": false,
+  "kind": "yes or no"
+ },
+ {
+  "id": "c03",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "शेर को भूख लगी है।",
+    "feeling": "whisper"
+   }
+  ],
+  "question": "क्या शेर अब सो जाएगा?",
+  "good": false,
+  "kind": "yes or no"
+ },
+ {
+  "id": "c04",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "भूत बोला, मुझे डर लगता है।",
+    "feeling": "sad"
+   }
+  ],
+  "question": "भूत को डर लगता है, है ना?",
+  "good": false,
+  "kind": "yes or no"
+ },
+ {
+  "id": "c05",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "दादी, मेरे बाल किसने काटे?",
+    "feeling": "angry"
+   }
+  ],
+  "question": "क्या दादी ने बाल काटे?",
+  "good": false,
+  "kind": "yes or no"
+ },
+ {
+  "id": "c06",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "ये मेरी चप्पल है।",
+    "feeling": "angry"
+   },
+   {
+    "says": "नहीं, मेरी है!",
+    "feeling": "angry"
+   }
+  ],
+  "question": "चप्पल तुम्हारी है या उसकी?",
+  "good": false,
+  "kind": "yes or no"
+ },
+ {
+  "id": "c07",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "बंदर ने टोपी पहनी।",
+    "feeling": "laugh"
+   }
+  ],
+  "question": "क्या टोपी बड़ी थी?",
+  "good": false,
+  "kind": "yes or no"
+ },
+ {
+  "id": "c08",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "The cat is hiding.",
+    "feeling": "whisper"
+   }
+  ],
+  "question": "Is the cat still hiding?",
+  "good": false,
+  "kind": "yes or no"
+ },
+ {
+  "id": "c09",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "I ate the whole cake.",
+    "feeling": "whisper"
+   },
+   {
+    "says": "Who ate my cake?",
+    "feeling": "angry"
+   }
+  ],
+  "question": "Did they say sorry?",
+  "good": false,
+  "kind": "yes or no"
+ },
+ {
+  "id": "c10",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "The elephant is stuck in the door!",
+    "feeling": "laugh"
+   }
+  ],
+  "question": "Will the elephant get out or stay there?",
+  "good": false,
+  "kind": "yes or no"
+ }
+]

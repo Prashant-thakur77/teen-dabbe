@@ -1,7 +1,7 @@
 // Counts every published figure again from the saved rows. Makes no calls.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { goOrNoGo, share, wilson, type Tally } from '../shared/count.ts'
-import { FIT, GUARD, LISTENING, readControls, readPanel, SILENT, WORDS } from '../shared/evidence.ts'
+import { ASK, FIT, GUARD, LISTENING, readControls, readPanel, SILENT, WORDS } from '../shared/evidence.ts'
 import { at, saveWhere } from './where.ts'
 
 saveWhere()
@@ -33,4 +33,9 @@ head('Translation guard, held-out half', GUARD.ran)
 if (c.guard) console.log(`  Good let through ${show(c.guard.good)}\n  Spoiled stopped  ${show(c.guard.spoiled)}`)
 head('Lines for a small child', FIT.ran)
 if (c.fit) console.log(`  Pretend play let through ${show(c.fit.play)}\n  Unfit lines stopped      ${show(c.fit.stop)}`)
+head('Questions about her story', ASK.ran)
+if (c.ask) {
+  console.log(`  Open ones let through    ${show(c.ask.good)}\n  Spoiled ones stopped     ${show(c.ask.spoiled)}`)
+  console.log(`  The model's own, for ${c.ask.own.stories} stories: ${c.ask.own.first} at the first try, ${c.ask.own.second} at the second`)
+}
 console.log(`\nWritten into ${DOCUMENTS.join(', ')}.`)
