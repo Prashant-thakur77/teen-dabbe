@@ -1,33 +1,37 @@
 import '@fontsource-variable/baloo-2'
-import { StrictMode } from 'react'
+import { StrictMode, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { takePass } from './keep.ts'
-import { Comic } from './pages/Comic.tsx'
 import { Home } from './pages/Home.tsx'
-import { Listen } from './pages/Listen.tsx'
-import { Make } from './pages/Make.tsx'
-import { Missing } from './pages/Missing.tsx'
-import { Paper } from './pages/Paper.tsx'
-import { Results } from './pages/Results.tsx'
-import { Try } from './pages/Try.tsx'
 import './style.css'
 
-function page(path: string) {
+/** The first page comes with the script. Every other one is fetched when it is opened. */
+async function page(path: string): Promise<ReactNode> {
   if (path === '/') return <Home />
-  if (path === '/make') return <Make />
-  if (path === '/paper') return <Paper />
-  if (path === '/results') return <Results />
-  if (path === '/try' || path === '/judges') return <Try />
+  if (path === '/make') return make((await import('./pages/Make.tsx')).Make)
+  if (path === '/paper') return make((await import('./pages/Paper.tsx')).Paper)
+  if (path === '/results') return make((await import('./pages/Results.tsx')).Results)
+  if (path === '/try' || path === '/judges') return make((await import('./pages/Try.tsx')).Try)
   const panel = /^\/listen\/([a-z0-9-]{1,24})$/.exec(path)?.[1]
-  if (panel) return <Listen panel={panel} />
+  if (panel) {
+    const { Listen } = await import('./pages/Listen.tsx')
+    return <Listen panel={panel} />
+  }
   const comic = /^\/c\/([\w-]{22})$/.exec(path)?.[1]
-  if (comic) return <Comic id={comic} />
-  return <Missing />
+  if (comic) {
+    const { Comic } = await import('./pages/Comic.tsx')
+    return <Comic id={comic} />
+  }
+  return make((await import('./pages/Missing.tsx')).Missing)
 }
+const make = (Page: () => ReactNode) => <Page />
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   addEventListener('load', () => void navigator.serviceWorker.register('/sw.js').catch(() => {}))
 }
 
 takePass()
-createRoot(document.getElementById('app')!).render(<StrictMode>{page(location.pathname.replace(/\/+$/, '') || '/')}</StrictMode>)
+const root = createRoot(document.getElementById('app')!)
+void page(location.pathname.replace(/\/+$/, '') || '/')
+  .catch(() => <main className="plain"><h1>This page did not load.</h1><a className="button" href={location.pathname}>Try again</a></main>)
+  .then((shown) => root.render(<StrictMode>{shown}</StrictMode>))

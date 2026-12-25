@@ -50,3 +50,12 @@ test("nothing of a family's comic is kept in the browser's store", async ({ page
   expect(kept.length).toBeGreaterThan(10)
   expect(kept.filter((p) => p.startsWith('/api/') || p.startsWith('/c/'))).toEqual([])
 })
+
+test('when a page cannot be fetched, it says so and offers another try', async ({ page }) => {
+  await page.route('**/assets/Results-*.js', (r) => r.abort())
+  await open(page, '/results')
+  await expect(page.getByRole('heading', { name: 'This page did not load.' })).toBeVisible()
+  await page.unroute('**/assets/Results-*.js')
+  await page.getByRole('link', { name: 'Try again' }).click()
+  await expect(page.getByRole('heading', { name: 'Can you hear a feeling' })).toBeVisible()
+})

@@ -47,6 +47,7 @@ const scribble = (x: number, y: number) =>
 
 export async function madePhoto(browser: Browser, sheetPage: Page, shot: Shot = {}): Promise<Buffer> {
   const { figures = ['king', 'cat', 'elephant'], faces = ['angry', 'whisper', 'laugh'], lines = [true, true, true] } = shot
+  await sheetPage.locator('.sheet').waitFor()
   const { svg, css } = await sheetPage.evaluate(() => ({
     svg: document.querySelector('.sheet')!.outerHTML,
     css: [...document.styleSheets].flatMap((s) => [...s.cssRules]).map((r) => r.cssText).filter((t) => /\.(sheet|face-art)\b/.test(t) && !t.startsWith('@media')).join('\n'),
