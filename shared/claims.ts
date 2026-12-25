@@ -1,0 +1,56 @@
+import { share, wilson, type Tally } from './count.ts'
+import { FIT, GUARD, LISTENING, readControls, readPanel, SILENT, WORDS } from './evidence.ts'
+import { HOW_MANY, PRODUCTS } from './products.ts'
+import { LANGS } from './types.ts'
+
+/** Every figure in the documents, in the words the documents use. Nobody types one by hand. */
+export type Claim = { id: string; name: string; say: string; ran: string | null; file: string }
+
+const NOT_YET = 'Not measured yet.'
+const of = (t: Tally) => `${t.right} of ${t.total}`
+const range = (t: Tally) => {
+  const { low, high } = wilson(t.right, t.total)
+  return `${Math.round(low * 100)}% to ${Math.round(high * 100)}%`
+}
+const with_ = (t: Tally) => `${of(t)} (${Math.round(share(t) * 100)}%, range ${range(t)})`
+
+export function claims(): Claim[] {
+  const p = readPanel(LISTENING.rows)
+  const c = readControls()
+  const row = (id: string, name: string, file: string, ran: string | null, say: string | null): Claim => ({ id, name, file: `docs/evidence/${file}`, ran, say: (ran && say) || NOT_YET })
+  return [
+    row('heard', 'Can adults hear the feeling?', 'listening.json', LISTENING.ran,
+      p.listeners > 0 ? `${p.deciding.listeners} adults who understand Hindi, not told which voice they heard. Performed voice: right in ${with_(p.deciding.latest)}. Plain voice, same lines: ${with_(p.deciding.flat)}. Pure guessing gets 25%. The rule was fixed first: at least 6 in 10, and more than the plain voice. Result: ${p.deciding.verdict}.` : null),
+    row('words', 'Does the voice keep her words?', 'words.json', WORDS.ran,
+      c.words && `In the stored clips a word was lost or added in ${c.words.firstTake} of ${c.words.clips} first takes, and in ${c.words.kept} of ${c.words.clips} after it listened to itself and tried again.`),
+    row('silent', 'Does it stay quiet when nobody speaks?', 'silent.json', SILENT.ran, c.silent && `${c.silent.silent} of ${c.silent.clips} recordings with no speech gave no words.`),
+    row('guard', 'Does the guard catch a bad translation?', 'guard.json', GUARD.ran,
+      c.guard && `On pairs kept back for this test: ${with_(c.guard.spoiled)} spoiled translations stopped, ${with_(c.guard.good)} good ones let through.`),
+    row('fit', 'Can pretend play go on stage?', 'fit.json', FIT.ran, c.fit && `${of(c.fit.play)} lines with tigers, ghosts and the like let through. ${of(c.fit.stop)} lines unfit for a small child stopped.`),
+    { id: 'products', name: 'Sarvam products the code calls', say: `${HOW_MANY}.`, ran: 'counted from the code', file: 'shared/products.ts' },
+    { id: 'languages', name: 'Languages', say: `${LANGS.length}: Hindi, English and ${LANGS.length - 2} more.`, ran: 'counted from the code', file: 'shared/types.ts' },
+  ]
+}
+
+/** Text that `npm run evidence` writes into a document between two marks. */
+export function blocks(): Record<string, string> {
+  const all = claims()
+  const measured = all.filter((c) => c.file.startsWith('docs/'))
+  return {
+    measured: ['| Question | Answer |', '|---|---|', ...measured.map((c) => `| ${c.name} | ${c.say} |`)].join('\n'),
+    claims: ['| Claim | Figure | Raw rows | Counted by |', '|---|---|---|---|', ...all.map((c) => `| ${c.name} | ${c.say} | \`${c.file}\` | \`npm run evidence\` |`)].join('\n'),
+    products: ['| Sarvam product | In the story | What it does here | Where |', '|---|---|---|---|', ...PRODUCTS.map((x) => `| ${x.product} | ${x.who} | ${x.job} | [${x.file}:${x.line}](${x.file}#L${x.line}) |`)].join('\n'),
+  }
+}
+
+const MARK = /(<!-- figures:(\w+) -->\n)[\s\S]*?(\n<!-- end -->)/g
+export const fill = (text: string): string => {
+  const b = blocks()
+  return text.replace(MARK, (_, open: string, id: string, close: string) => {
+    if (!b[id]) throw new Error(`There are no figures called "${id}".`)
+    return open + b[id] + close
+  })
+}
+/** What is left when the counted figures are taken out. */
+export const withoutFigures = (text: string): string => text.replace(MARK, '')
+export const DOCUMENTS = ['README.md', 'docs/EVAL.md', 'docs/CLAIMS.md']

@@ -1,0 +1,86 @@
+# Teen Dabbe (तीन डब्बे, three boxes)
+
+**Mithi is five and cannot write yet. She draws three boxes, says what happens in each, and picks a face. Her drawing then says it out loud: angry, sad, laughing or whispering.**
+
+Her grandfather lives in another city and speaks another language. He opens a private link, hears each box, and has to guess which face she picked. Then he draws box four, and she guesses his.
+
+The voices come from Sarvam's latest TTS model. With a flat voice there would be nothing to guess.
+
+## Try it in three steps
+
+No login, nothing to install. The page `/try` walks through the same three.
+
+1. **Guess.** Open the home page and tap the king. Which feeling do you hear?
+2. **Be the grandfather.** On `/try`, make a private copy of the sample comic. Open his page, guess, draw box four. Then open her page and see it arrive.
+3. **Make your own.** On `/make`, draw anything, touch who is talking, say or type a line, pick a face. "Behind the curtain" lists every call to Sarvam that the box took.
+
+On paper instead: print the sheet at `/paper`, draw with real crayons, write a line under each box, take one photo.
+
+## Run it
+
+Node 22.18 or newer.
+
+```
+npm install
+npm run demo
+```
+
+This needs no key. To use your own words with the real voices, copy `.env.example` to `.env`, put in a key from [indus.sarvam.ai](https://indus.sarvam.ai), and run `npm run dev`.
+
+| Command | What it does |
+|---|---|
+| `npm test` | Rules, server and documents |
+| `npm run test:browser` | The whole path in a phone and a desktop window, also with the internet cut |
+| `npm run evidence` | Counts every figure on this page again from the saved rows. No key, no calls |
+| `npm run check:release` | Refuses a build with a stand-in sound, a missing clip or a key in it |
+| `npm run kit` | A blind listening test for your own voice lines. See [kit/](kit/README.md) |
+
+## What happens to one line
+
+1. She draws, and touches who is talking. Only that figure will move.
+2. She says the line. It is heard twice, and the two hearings have to agree. If they do not, a grown-up types it, or her own recording plays.
+3. She picks a face. The line goes to the voice as text, with the feeling. Recordings of people never do.
+4. The finished performance is listened to and compared with her line, word by word. A word off means one more take. If it is still off, the box says so.
+5. A grown-up checks the words, picks a language and makes the link. Each line is carried across, and a guard asks if the translation adds or loses anything. In doubt he hears her own language, with a label.
+6. He guesses before he sees any face. The server holds the answer until then.
+7. The comic deletes itself after 1, 7 or 30 days.
+
+## Where Sarvam does the work
+
+<!-- figures:products -->
+| Sarvam product | In the story | What it does here | Where |
+|---|---|---|---|
+| Saaras v4 | Kaan | Writes down her line word for word, twice, to see if both agree. Later it listens to every performance and reports each word that was lost or added. | [worker/kaan.ts:10](worker/kaan.ts#L10) |
+| Sarvam's latest TTS model | Natak | Performs one line with one feeling: angry, sad, laughing or whispering. | [worker/natak.ts:23](worker/natak.ts#L23) |
+| Bulbul v4 Flash | Natak | Reads the same lines with no feeling, as the comparison in the listening test. Steps in when the latest voice is out of reach. | [worker/sarvam.ts:145](worker/sarvam.ts#L145) |
+| Mayura | Dubhashi | Carries her line into his language, in everyday speech. | [worker/dubhashi.ts:11](worker/dubhashi.ts#L11) |
+| Sarvam Translate | Dubhashi | Tries again when the guard turns the first translation down. | [worker/sarvam.ts:154](worker/sarvam.ts#L154) |
+| Sarvam Prism | Pehredaar | Answers three questions with a probability. Does this translation add something? Does it lose something? Is this line unfit for a small child? | [worker/pehredaar.ts:40](worker/pehredaar.ts#L40) |
+| Transliterate | Munshi | Turns mera aam, typed in English letters, into मेरा आम. | [worker/sarvam.ts:177](worker/sarvam.ts#L177) |
+| Document AI | Munshi | Reads the line a grown-up wrote under each box of the paper sheet. | [worker/munshi.ts:8](worker/munshi.ts#L8) |
+<!-- end -->
+
+The methods were written before the runs: [docs/EVAL.md](docs/EVAL.md). Each figure with its raw rows: [docs/CLAIMS.md](docs/CLAIMS.md). Visitors' guesses are counted live on `/results`, apart from the test, and every feeling that did not land can be downloaded there as a file.
+
+## What it does not do
+
+- It writes no story, corrects no words and gives a child no score.
+- It copies nobody's voice.
+- It has not been tested with the speech of five-year-olds. Until it has, a child's microphone needs a code that a parent gets after signing a consent form. Typing and drawing need none.
+- The translated pages have not all been read by a native speaker. Each page that has not says so.
+- If Sarvam's latest model is out of reach, new boxes use Bulbul v4 Flash. It has no feelings, so it gets speed, pitch and loudness only, and the page says it is plainer.
+
+## How it is built
+
+```
+browser   src/       drawing, playing, guessing. The figure moves with the loudness of the voice
+server    worker/    one Cloudflare Worker for the pages and the API
+storage              one Durable Object for each comic, which erases itself
+shared    shared/    word comparison, counting and rules, used by both and by the scripts
+evidence  docs/      raw rows, methods, figures
+kit       kit/       the listening test for other people's voices
+```
+
+A comic has a long random address that is not listed anywhere, and search engines are told to stay out. There is no sign-up, no advertising and no tracking.
+
+[MIT](LICENSE)

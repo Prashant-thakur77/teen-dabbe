@@ -1,0 +1,42 @@
+# How we test it
+
+Each method below was written before its run. Rows are saved as they come, in [evidence/](evidence), and are not edited afterwards. `npm run evidence` counts them again without a key.
+
+<!-- figures:measured -->
+<!-- end -->
+
+## 1. Can adults hear the feeling?
+
+**The question.** A person hears one line and does not know which face was picked. Do they name the right one of four?
+
+**The lines.** Twelve short Hindi lines, three for each face, in words a child would use. They are in [shared/lines.ts](../shared/lines.ts). Each of three speakers says each face once, so a speaker gives no hint.
+
+**The comparison.** The words alone can give a feeling away: "My mango is lost" sounds sad on paper. So each line exists twice, with the same speaker: performed with its feeling by Sarvam's latest TTS model, and read plainly by Bulbul v4 Flash. Only the gap between the two belongs to the voice.
+
+**The listeners.** Ten adults who understand Hindi well and have not heard the lines. Each hears every line once, six performed and six plain, in a mixed order. The next person hears the other half. Nobody is told which is which, and no answer is shown.
+
+**The rule, fixed before the first listener.** Go on only if the performed voice is named right at least 6 times in 10, and more often than the plain voice. If it fails, a face named right by fewer than half is dropped, and the test is run once more with new people.
+
+**What it cannot show.** Ten people are few, so each share is printed with the range it probably lies in (95%, Wilson). It covers Hindi, these lines and these speakers. The listeners are adults, not five-year-olds.
+
+## 2. Does the voice keep her words?
+
+Every stored clip is transcribed by Saaras v4 and compared with its line, word by word. We print how many had a word lost or added in the first take, and how many still did after one retry. A mistake by the transcriber counts against the voice, so the true number can be lower.
+
+## 3. Does it stay quiet when nobody speaks?
+
+Ten silent recordings and ten of noise, all made by us. The right result is no words and no performance.
+
+## 4. Does the guard catch a bad translation?
+
+Eighty pairs of a Hindi line with a Tamil or English one, half of them spoiled: a fact added, a person lost, a number or a name changed. The pairs were made for this test, apart from the code, and no native Tamil speaker has checked them yet. Forty were used to choose the cut-off. The other forty were kept back, and only those are reported.
+
+## 5. Can pretend play go on stage?
+
+The page is for small children, but tigers, ghosts and kings who shout belong in their stories. One set of lines has pretend play that must be let through, the other has lines that must be stopped. Both are in [evidence/fit-set.json](evidence/fit-set.json).
+
+## What we have not tested
+
+- Children's speech. Consent and a proper set of recordings come first.
+- The feeling in languages other than Hindi. Visitors' guesses are counted by language on `/results`, but visitors are not a test.
+- Real paper. So far the photo reader has been tried on photos of the sheet made on a computer.

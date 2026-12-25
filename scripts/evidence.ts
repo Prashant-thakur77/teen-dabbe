@@ -1,6 +1,13 @@
 // Counts every published figure again from the saved rows. Makes no calls.
+import { readFileSync, writeFileSync } from 'node:fs'
 import { goOrNoGo, share, wilson, type Tally } from '../shared/count.ts'
 import { FIT, GUARD, LISTENING, readControls, readPanel, SILENT, WORDS } from '../shared/evidence.ts'
+import { at, saveWhere } from './where.ts'
+
+saveWhere()
+// The line numbers above are read by this file, so it is loaded after them.
+const { DOCUMENTS, fill } = await import('../shared/claims.ts')
+for (const d of DOCUMENTS) writeFileSync(at(d), fill(readFileSync(at(d), 'utf8')))
 
 const show = (t: Tally) => {
   const { low, high } = wilson(t.right, t.total)
@@ -26,3 +33,4 @@ head('Translation guard, held-out half', GUARD.ran)
 if (c.guard) console.log(`  Good let through ${show(c.guard.good)}\n  Spoiled stopped  ${show(c.guard.spoiled)}`)
 head('Lines for a small child', FIT.ran)
 if (c.fit) console.log(`  Pretend play let through ${show(c.fit.play)}\n  Unfit lines stopped      ${show(c.fit.stop)}`)
+console.log(`\nWritten into ${DOCUMENTS.join(', ')}.`)
