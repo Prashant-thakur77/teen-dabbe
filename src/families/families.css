@@ -1,0 +1,96 @@
+/* The letter: one sheet of thin blue paper, a stamp, and the day it ends */
+.families-open { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); align-items: center; gap: 40px clamp(28px, 5vw, 90px); min-height: 100svh; padding: 128px clamp(24px, 5vw, 96px) 72px; background: #f0a0bd; color: var(--navy); --soft: var(--navy); --edge: var(--navy); overflow: clip; }
+.families-words { display: grid; gap: 26px; align-self: center; }
+.families-words h1 { max-width: 8.4em; font-size: clamp(2.7rem, 6.3vw, 6.4rem); font-stretch: 78%; line-height: .92; letter-spacing: -.02em; }
+.families-words .lead { max-width: 24em; }
+.letter-desk { display: grid; gap: 30px; }
+.letter { --blue: #23508e; position: relative; display: grid; gap: 20px; align-content: start; min-height: clamp(330px, 31vw, 480px); padding: clamp(18px, 2.4vw, 34px); color: var(--blue); background: linear-gradient(#a9c6de, #a9c6de) 0 50% / 100% 2px no-repeat, #d3e5f2; border-radius: 3px; box-shadow: 12px 14px 0 var(--navy); rotate: -1.6deg; transition: background-color .4s, box-shadow .4s; }
+.letter::before { content: ''; position: absolute; inset: 9px; border: 2px solid var(--blue); pointer-events: none; }
+.letter-top { display: flex; justify-content: space-between; gap: 18px; }
+.letter dl { flex: 1; display: grid; gap: 14px; align-content: start; padding: 10px 0 0 12px; }
+.letter dl > div { display: grid; grid-template-columns: 3.2em minmax(0, 1fr); align-items: baseline; max-width: 19em; border-bottom: 2px solid var(--blue); }
+.letter dt { font-size: .95rem; font-weight: 600; }
+.letter dd { font-size: clamp(1.2rem, 1.9vw, 1.7rem); font-weight: 700; line-height: 1.25; color: var(--navy); }
+/* Teeth of a stamp: round bites taken out of a pale edge */
+.postage { position: relative; flex: none; width: 135px; margin: 6px 6px 0 0; }
+.postage-paper { height: 165px; padding: 12px; background: var(--paper); mask: radial-gradient(circle, transparent 4px, #000 4.5px) -7.5px -7.5px / 15px 15px, linear-gradient(#000 0 0) center / calc(100% - 15px) calc(100% - 15px) no-repeat; }
+.postage-sun { position: relative; height: 100%; background: var(--sun); overflow: clip; }
+.postmark { position: absolute; z-index: 2; right: 14%; top: 40%; width: 176%; overflow: visible; rotate: -11deg; fill: none; stroke: var(--navy); stroke-width: 5; stroke-linecap: round; }
+.postmark circle:nth-child(2) { stroke-width: 3; }
+.postmark text { fill: var(--navy); stroke: none; font-size: 24px; font-weight: 700; text-anchor: middle; }
+.postmark .day { font-size: 42px; font-weight: 800; }
+.letter-boxes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; align-self: end; margin-top: auto; }
+.letter-boxes li, .evening-boxes li { position: relative; display: grid; place-items: center; aspect-ratio: 1; background: var(--paper); border: 4px solid var(--navy); border-radius: var(--cut); overflow: clip; }
+.letter-boxes .empty, .evening-boxes .empty { font-size: clamp(1.6rem, 3vw, 2.6rem); font-weight: 800; color: #6a6f9c; background: none; border-style: dashed; }
+.letter.gone { background-color: #e7e3da; box-shadow: 4px 5px 0 var(--navy); --blue: #55586f; background-image: none; }
+.letter.gone > .letter-top { opacity: .28; }
+.letter-end { align-self: center; justify-self: center; max-width: 14em; font-size: clamp(1.5rem, 2.6vw, 2.4rem); font-weight: 750; line-height: 1.15; text-align: center; color: var(--navy); }
+.letter-tools { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 16px clamp(20px, 3vw, 44px); }
+.letter-days { display: flex; flex-wrap: wrap; gap: 0; margin: 0; padding: 0; border: 0; }
+.letter-days legend, .letter-ahead label { padding: 0; margin-bottom: 7px; font-weight: 700; }
+.letter-days label { position: relative; cursor: pointer; }
+.letter-days label + label { margin-left: -3px; }
+.letter-days input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.letter-days span { display: grid; place-items: center; min-height: 46px; padding: 4px 16px; font-weight: 750; background: var(--paper); border: var(--line) solid var(--navy); }
+.letter-days :checked + span { color: var(--cream); background: var(--navy); }
+.letter-days :focus-visible + span { outline: 4px solid var(--navy); outline-offset: 4px; }
+.letter-ahead { display: grid; }
+.letter-ahead input { appearance: none; width: 100%; height: 46px; margin: 0; background: linear-gradient(var(--navy) 0 0) var(--upto) 50% / 6px 34px no-repeat, linear-gradient(to right, var(--navy) var(--upto), #0b145755 0) 50% / 100% 7px no-repeat; cursor: grab; }
+.letter-ahead input::-webkit-slider-thumb { appearance: none; width: 34px; height: 34px; background: var(--red); border: 4px solid var(--navy); border-radius: 50%; }
+.letter-ahead input::-moz-range-thumb { width: 26px; height: 26px; background: var(--red); border: 4px solid var(--navy); border-radius: 50%; }
+.letter-says { min-height: 3em; }
+.letter-tools .quiet { justify-self: end; align-self: start; white-space: nowrap; }
+.letter-tools .letter-says { grid-column: 1; max-width: 21em; }
+
+/* Who gets what: big plain words, no boxes */
+.inside { display: grid; gap: clamp(34px, 6vh, 66px); padding: clamp(80px, 13vh, 150px) clamp(24px, 6vw, 110px); }
+.inside dl > div { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1fr); gap: 6px clamp(24px, 5vw, 80px); align-items: baseline; padding: 20px 0 22px; border-top: 4px solid var(--navy); }
+.inside dt { color: var(--navy); font-size: clamp(1.5rem, 2.9vw, 2.6rem); font-weight: 800; font-stretch: 84%; line-height: 1.06; letter-spacing: -.01em; }
+.inside dd { max-width: 34em; font-weight: 480; }
+.inside dd b { display: block; font-size: 1.2rem; font-weight: 700; color: var(--pink-ink, #9c2a5c); }
+.inside-note { max-width: 44em; padding: 20px 24px; background: var(--pink-pale); border-left: 12px solid var(--pink); border-radius: 0 7px 5px 0; }
+
+.evening { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); align-items: center; gap: 40px clamp(30px, 6vw, 110px); padding: clamp(80px, 13vh, 150px) clamp(24px, 6vw, 110px); color: var(--cream); background: var(--navy); --soft: #c9c7e4; }
+.evening-words { display: grid; gap: 20px; align-content: start; }
+.evening-play { display: grid; gap: 20px; }
+.evening-boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.evening-boxes li { border-color: var(--cream); }
+.evening-boxes .on { background: var(--lion); }
+.evening-boxes .empty { color: #c9c7e4; }
+.evening .chips button { border-color: var(--cream); }
+.evening .chips [aria-pressed='true'] { background: var(--sun); }
+.evening-so { min-height: 6.4em; max-width: none; padding-left: 20px; font-size: 1.12rem; border-left: 10px solid transparent; }
+.evening-so.yes { border-color: var(--sun); }
+.evening-so.no { border-color: #ff8f7d; }
+
+/* Questions are small boxes. A tap slides the answer out. */
+.asked { display: grid; grid-template-columns: minmax(0, .62fr) minmax(0, 1fr); gap: 34px clamp(30px, 6vw, 110px); padding: clamp(80px, 13vh, 150px) clamp(24px, 6vw, 110px); background: var(--pink-pale); }
+.asked h2 { position: sticky; top: 120px; align-self: start; }
+.drawers { display: grid; gap: 10px; interpolate-size: allow-keywords; }
+.drawers details { background: var(--paper); border: 4px solid var(--navy); border-radius: var(--cut); overflow: clip; }
+.drawers summary { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 62px; padding: 10px 20px; font-size: clamp(1.15rem, 1.7vw, 1.4rem); font-weight: 750; line-height: 1.2; background: #f0a0bd; list-style: none; cursor: pointer; }
+.drawers summary::-webkit-details-marker { display: none; }
+.drawers summary::after { content: ''; flex: none; width: 34px; height: 14px; background: linear-gradient(var(--red) 0 0) 0 / 100% 100% no-repeat; border: 3px solid var(--navy); border-radius: 2px; transition: width .3s var(--tray); }
+.drawers [open] summary::after { width: 62px; }
+.drawers summary:hover { background: #f6b8ce; }
+.drawers summary:focus-visible { outline-offset: -8px; }
+.drawers p { padding: 16px 20px 20px; }
+.drawers details::details-content { height: 0; overflow: clip; transition: height .32s var(--out), content-visibility .32s allow-discrete; }
+.drawers details[open]::details-content { height: auto; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .postmark { animation: franked .3s var(--press) both; }
+  @keyframes franked { from { transform: scale(1.7); opacity: 0; } }
+}
+@media (max-width: 900px) {
+  .families-open, .evening, .asked { grid-template-columns: minmax(0, 1fr); }
+  .families-open { padding: 112px 22px 60px; gap: 34px; }
+  .letter { min-height: 300px; box-shadow: 8px 9px 0 var(--navy); }
+  .postage { width: 105px; }
+  .postage-paper { height: 120px; padding: 11px; }
+  .postmark { right: 2%; top: 52%; width: 158%; }
+  .letter-tools { grid-template-columns: minmax(0, 1fr); }
+  .letter-tools .quiet { justify-self: start; }
+  .inside dl > div { grid-template-columns: minmax(0, 1fr); }
+  .asked h2 { position: static; }
+}

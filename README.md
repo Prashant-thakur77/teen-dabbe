@@ -59,7 +59,7 @@ A review of five studies with over 300 preschool children found that open questi
 6. He guesses before he sees any face. The server holds the answer until then.
 7. When the guesses are in, the comic can be kept: as a film that their phone makes by itself, or on paper. The film is never uploaded.
 8. The story can go on. The last box of this comic stands before box one of the next, drawn by the other one of the two.
-9. The comic deletes itself after 1, 7 or 30 days. Whoever made it can do it sooner. Guesses that the family let us count go with it.
+9. The comic deletes itself after 1, 7 or 30 days. Whoever made it can do it sooner, and then the guesses that the family let us count go too.
 
 ## Where Sarvam does the work
 

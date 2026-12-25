@@ -1,0 +1,33 @@
+/** What sets off which calls to Sarvam, in order. A test counts the real calls and compares them with this list. */
+export type Moment = { id: string; when: string; calls: { to: string; does: string }[]; or: string }
+
+export const MOMENTS: Moment[] = [
+  { id: 'hear', when: 'She says her line', calls: [
+    { to: 'saaras', does: 'writes it down, knowing the language' },
+    { to: 'saaras', does: 'writes it down again, knowing nothing' },
+  ], or: 'If two words differ, a grown-up is asked. Both calls start together.' },
+  { id: 'letters', when: 'Somebody types "mera aam"', calls: [
+    { to: 'letters', does: 'writes it as मेरा आम' },
+  ], or: 'The new letters are shown first. Nothing is performed that nobody has seen.' },
+  { id: 'perform', when: 'The king performs', calls: [
+    { to: 'prism', does: 'says how likely the line is unfit for a child' },
+    { to: 'latest', does: 'says it with the face she picked' },
+    { to: 'saaras', does: 'writes down what was really said, with the time of each word' },
+  ], or: 'If a word is off, the last two run once more. If the latest voice is out of reach, Bulbul v4 Flash steps in and the page says so.' },
+  { id: 'carry', when: 'It crosses into Tamil', calls: [
+    { to: 'prism', does: 'checks the line for a child, as before' },
+    { to: 'mayura', does: 'carries it over in everyday speech' },
+    { to: 'prism', does: 'answers two questions: does it add something, does it lose something?' },
+    { to: 'latest', does: 'says the Tamil line with her face' },
+    { to: 'saaras', does: 'listens to that too' },
+  ], or: 'If Mayura is turned down, Sarvam Translate tries once and is asked the same. After that he hears her Hindi, with a label.' },
+  { id: 'ask', when: 'She is stuck', calls: [
+    { to: 'llm', does: 'thinks of one question about her own story' },
+    { to: 'prism', does: 'checks that it tells her nothing, needs more than yes or no, and suits a child' },
+    { to: 'flash', does: 'reads it out' },
+    { to: 'saaras', does: 'makes sure every word is there' },
+  ], or: 'Two questions turned down? Then the page asks its own: "And then what happened?"' },
+  { id: 'paper', when: 'She drew on paper', calls: [
+    { to: 'docs', does: 'reads the strips a grown-up wrote on' },
+  ], or: 'The drawings never leave the browser. If nothing can be read, somebody types the lines.' },
+]
