@@ -83,6 +83,7 @@
   .station:nth-of-type(even) .station-words { order: 0; }
   .station > .figure { --s: min(78vw, 380px); }
   .king-desk { margin-top: 44px; }
+  .lock-desk pre { min-height: 13rem; padding: 14px; font-size: max(12px, min(.9rem, 3.3vw)); white-space: pre-wrap; }
   .trip-line { grid-template-columns: 1fr auto; padding-block: 8px 10px; }
   .trip-boxes i { width: 17px; height: 15px; }
   .trip-name { order: -1; font-size: .95rem; }
