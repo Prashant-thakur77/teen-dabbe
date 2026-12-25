@@ -1,0 +1,97 @@
+import { CAST, PLAIN_MOOD } from '../shared/cast.ts'
+import { withFeeling } from '../shared/line.ts'
+import type { Face, Lang, Take, Trace, VoiceId, WordCheck } from '../shared/types.ts'
+import { compareWords, toWords } from '../shared/words.ts'
+import { Say } from './errors.ts'
+import { hear, SarvamError, speakLatest, speakPlain, type Spoken, type Transport } from './sarvam.ts'
+import { sealTake } from './seal.ts'
+
+/** Natak, the performer. One line, one face. Listens back to every take before anyone hears it. */
+
+export type Performance = { line: string; lang: Lang; face: Face; voice: VoiceId; plain?: boolean }
+export type Stage = { transport: Transport; latestModel?: string; secret: string }
+
+const CLOSED_FOR = 30 * 60_000
+let closedUntil = 0
+export const latestIsOpen = (model?: string): boolean => !!model && Date.now() >= closedUntil
+export const reopen = (): void => void (closedUntil = 0)
+
+const faults = (c: WordCheck, spoken: Spoken) => c.missing.length + c.added.length + (feelingWasChanged(spoken) ? 1 : 0)
+/** Sarvam warns when it swapped a feeling for another one. */
+const feelingWasChanged = (s: Spoken) => s.warnings.some((w) => /tag/i.test(w))
+
+export async function natakPerforms(stage: Stage, p: Performance): Promise<{ take: Take; trace: Trace[] }> {
+  const trace: Trace[] = []
+  const speaker = CAST[p.voice].speaker
+  let arm: Take['arm'] = !p.plain && latestIsOpen(stage.latestModel) ? 'latest' : 'plain-mood'
+
+  const speak = async (): Promise<Spoken> => {
+    if (arm === 'latest') {
+      try {
+        return await speakLatest(stage.transport, stage.latestModel!, withFeeling(p.line, p.face), p.lang, speaker)
+      } catch (e) {
+        // 422 means the early access is not open for this account.
+        if (!(e instanceof SarvamError) || e.status !== 422) throw e
+        closedUntil = Date.now() + CLOSED_FOR
+        arm = 'plain-mood'
+      }
+    }
+    return speakPlain(stage.transport, p.line, p.lang, speaker, PLAIN_MOOD[p.face])
+  }
+
+  const begun = Date.now()
+  let best: { spoken: Spoken; check: WordCheck; faults: number } | undefined
+  let takes = 0
+  while (takes < 2) {
+    takes++
+    const t0 = Date.now()
+    const spoken = await speak()
+    trace.push({
+      who: 'Natak',
+      product: arm === 'latest' ? "Sarvam's latest TTS model" : 'Bulbul v4 Flash',
+      did: takes === 1 ? 'performed the line' : 'performed it again',
+      ms: Date.now() - t0,
+      result: p.face,
+    })
+    const t1 = Date.now()
+    const heard = await hear(stage.transport, spoken, p.lang)
+    const check = compareWords(p.line, heard.text, p.face)
+    const total = toWords(p.line).length
+    trace.push({
+      who: 'Kaan',
+      product: 'Saaras v4',
+      did: 'listened to the performance',
+      ms: Date.now() - t1,
+      result: check.clean ? `${total} of ${total} words, none added` : `${total - check.missing.length} of ${total} words, ${check.added.length} added`,
+    })
+    const n = faults(check, spoken)
+    if (!best || n < best.faults) best = { spoken, check, faults: n }
+    if (n === 0) break
+  }
+
+  const { spoken, check } = best!
+  const take = await sealTake(stage.secret, {
+    line: p.line,
+    lang: p.lang,
+    face: p.face,
+    voice: p.voice,
+    arm,
+    clip: { mime: spoken.mime, b64: spoken.b64 },
+    check,
+    requestId: spoken.requestId,
+    takes,
+    ms: Date.now() - begun,
+  })
+  return { take, trace }
+}
+
+/** Turns a failure at Sarvam into a sentence for the page. */
+export function explain(e: unknown): Say {
+  if (e instanceof Say) return e
+  if (e instanceof SarvamError) {
+    if (e.status === 402 || e.status === 403) return new Say('voice_off', 'Natak has lost his voice for now. The samples still play.')
+    if (e.status === 400 || e.status === 422) return new Say('bad_input', 'Natak could not perform that line. Try other words.')
+    return new Say('voice_busy', 'Natak is busy. Try again in a moment.', true)
+  }
+  return new Say('server', 'Something broke on our side. Your comic is safe.', true)
+}

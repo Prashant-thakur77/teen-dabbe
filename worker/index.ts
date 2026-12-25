@@ -1,0 +1,308 @@
+import { Hono, type Context } from 'hono'
+import { cleanLine } from '../shared/line.ts'
+import { isFace, isLang, isVoice, LIMITS, type Carried, type Face, type Lang, type VoiceId } from '../shared/types.ts'
+import { checkBox, checkSound } from './box.ts'
+import { randomId, toBase64 } from './bytes.ts'
+import { dubhashiCarries } from './dubhashi.ts'
+import type { Env } from './env.ts'
+import { Say } from './errors.ts'
+import type { Action } from './gate.ts'
+import { kaanListens } from './kaan.ts'
+import { explain, latestIsOpen, natakPerforms, type Stage } from './natak.ts'
+import { fitForChildren } from './pehredaar.ts'
+import { CLIPS, deal, figureFor, lineOf, panelClips, type Round } from './samples.ts'
+import { live, transliterate, type Transport } from './sarvam.ts'
+import { hide, reveal, sealCarried } from './seal.ts'
+import { standin } from './standin.ts'
+
+export { ComicRoom } from './comic-room.ts'
+export { Gate } from './gate.ts'
+export { Ledger } from './ledger.ts'
+
+type C = Context<{ Bindings: Env }>
+const app = new Hono<{ Bindings: Env }>()
+
+const DAY = 86_400_000
+const ROUND_LIVES = 30 * 60_000
+
+// ---------- shared by all routes ----------
+
+app.use('*', async (c, next) => {
+  await next()
+  c.header('X-Content-Type-Options', 'nosniff')
+  c.header('Referrer-Policy', 'no-referrer')
+  if (c.req.path.startsWith('/api/')) c.header('Cache-Control', 'no-store')
+})
+
+app.use('/api/*', async (c, next) => {
+  if (c.req.method === 'POST' || c.req.method === 'DELETE') {
+    const from = c.req.header('origin')
+    if (from && new URL(from).host !== new URL(c.req.url).host) throw new Say('not_yours', 'Open Teen Dabbe itself to do that.')
+    if (Number(c.req.header('content-length') ?? 0) > LIMITS.comicBytes * 1.4) throw new Say('too_big', 'That is too much at once.')
+  }
+  await next()
+})
+
+app.onError((e, c) => {
+  const say = explain(e)
+  // The kind of failure only: no lines, no sound, no addresses, no model names.
+  if (say.code === 'server') console.error('server error', e instanceof Error ? e.name : typeof e)
+  return c.json(say.toJSON(), say.status as 400)
+})
+
+function secretOf(env: Env): string {
+  if (!env.ROUND_SECRET) throw new Say('server', 'ROUND_SECRET is not set.')
+  return env.ROUND_SECRET
+}
+
+function transportOf(env: Env): Transport {
+  if (env.STANDIN === '1') return standin
+  if (!env.SARVAM_API_KEY) throw new Say('voice_off', 'Natak has lost his voice for now. The samples still play.')
+  return live(env.SARVAM_API_KEY)
+}
+
+const stageOf = (env: Env): Stage => ({
+  transport: transportOf(env),
+  latestModel: env.STANDIN === '1' ? 'standin' : env.EXPRESSIVE_TTS_MODEL,
+  secret: secretOf(env),
+})
+
+const ledger = (env: Env) => env.LEDGER.get(env.LEDGER.idFromName('main'))
+const room = (env: Env, id: string) => env.COMICS.get(env.COMICS.idFromName(id))
+
+async function allow(c: C, action: Action): Promise<void> {
+  const today = new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10)
+  const judge = !!c.env.JUDGE_CODE && c.req.header('x-judge-code') === c.env.JUDGE_CODE
+  const gate = c.env.GATE.get(c.env.GATE.idFromName(today))
+  const answer = await gate.use(c.req.header('cf-connecting-ip') ?? 'local', action, judge ? 5 : 1)
+  if (answer === 'you') throw new Say('limit_you', 'That is all for you today. The samples still play.')
+  if (answer === 'everyone') throw new Say('limit_all', 'The stage is full for today. The samples still play.')
+}
+
+async function body<T>(c: C): Promise<Partial<T>> {
+  try {
+    return (await c.req.json()) as Partial<T>
+  } catch {
+    throw new Say('bad_input', 'That could not be read.')
+  }
+}
+
+function lineFrom(b: { line?: unknown; lang?: unknown; face?: unknown; voice?: unknown }): { line: string; lang: Lang; face: Face; voice: VoiceId } {
+  if (!isLang(b.lang) || !isFace(b.face) || !isVoice(b.voice) || typeof b.line !== 'string') throw new Say('bad_input', 'Something is missing in this box.')
+  const { line } = cleanLine(b.line.slice(0, 2000), b.lang)
+  if (!line) throw new Say('bad_input', 'There are no words in this box yet.')
+  return { line, lang: b.lang, face: b.face, voice: b.voice }
+}
+
+// ---------- the stage ----------
+
+app.get('/api/health', (c) =>
+  c.json({
+    ok: true,
+    voice: c.env.STANDIN === '1' ? 'standin' : !c.env.SARVAM_API_KEY ? 'off' : latestIsOpen(c.env.EXPRESSIVE_TTS_MODEL) ? 'latest' : 'plain',
+    clips: CLIPS.length,
+  }),
+)
+
+app.post('/api/hear', async (c) => {
+  const form = await c.req.parseBody()
+  const file = form.audio
+  const lang = form.lang
+  if (!(file instanceof File) || !isLang(lang)) throw new Say('bad_input', 'That recording could not be read.')
+  if (file.size > LIMITS.clipBytes) throw new Say('too_big', 'That was too long. Fifteen seconds is the most.')
+  if (form.whose !== 'grown-up') {
+    await allow(c, 'family')
+    if (!c.env.FAMILY_CODE || form.familyCode !== c.env.FAMILY_CODE) {
+      throw new Say('consent_needed', "Say her line for her, just as she said it. A child's own voice needs a family code.")
+    }
+  }
+  await allow(c, 'hear')
+  const sound = checkSound({ mime: file.type.replace(/\s/g, ''), b64: toBase64(new Uint8Array(await file.arrayBuffer())) })
+  return c.json(await kaanListens(transportOf(c.env), sound, lang, Number(form.seconds) || 0))
+})
+
+app.post('/api/perform', async (c) => {
+  const b = await body<{ line: string; lang: Lang; face: Face; voice: VoiceId; engine: string }>(c)
+  const p = lineFrom(b)
+  await allow(c, 'perform')
+  const stage = stageOf(c.env)
+  // The guard looks at the words while the performance is made. Nothing leaves before both are done.
+  const show = natakPerforms(stage, { ...p, plain: b.engine === 'plain' })
+  show.catch(() => {})
+  const { fit, trace } = await fitForChildren(stage.transport, p.line)
+  if (fit === null) throw new Say('voice_busy', 'Pehredaar is away. Try again in a minute.', true)
+  if (!fit) throw new Say('not_for_children', 'This line cannot go on this stage. Try another?')
+  const done = await show
+  return c.json({ take: done.take, trace: [trace, ...done.trace] })
+})
+
+app.post('/api/carry', async (c) => {
+  const b = await body<{ line: string; lang: Lang; face: Face; voice: VoiceId; to: Lang }>(c)
+  const p = lineFrom(b)
+  if (!isLang(b.to) || b.to === p.lang) throw new Say('bad_input', 'Pick another language for him.')
+  await allow(c, 'perform')
+  const stage = stageOf(c.env)
+  const across = await dubhashiCarries(stage.transport, p.line, p.lang, b.to, p.voice)
+  const done = across.guard.passed ? await natakPerforms(stage, { ...p, line: across.line, lang: b.to }) : null
+  const carried: Carried = await sealCarried(stage.secret, p.line, {
+    lang: b.to,
+    line: across.line,
+    guard: across.guard,
+    take: done?.take ?? null,
+  })
+  return c.json({ carried, trace: [...across.trace, ...(done?.trace ?? [])] })
+})
+
+app.post('/api/letters', async (c) => {
+  const b = await body<{ line: string; lang: Lang }>(c)
+  if (typeof b.line !== 'string' || !isLang(b.lang)) throw new Say('bad_input', 'There are no words here yet.')
+  await allow(c, 'hear')
+  const line = await transliterate(transportOf(c.env), cleanLine(b.line.slice(0, 500), 'en-IN').line, b.lang)
+  return c.json({ line: cleanLine(line, b.lang).line })
+})
+
+// ---------- family comics ----------
+
+app.post('/api/comic', async (c) => {
+  const b = await body<{ boxes: unknown[]; childLang: Lang; elderLang: Lang; days: number; guardian: boolean; ownVoice: boolean; shareCounts: boolean }>(c)
+  if (b.guardian !== true) throw new Say('consent_needed', 'A grown-up has to say yes first.')
+  if (!isLang(b.childLang) || !isLang(b.elderLang) || ![1, 7, 30].includes(Number(b.days))) throw new Say('bad_input', 'Pick a language and how long the link lives.')
+  if (!Array.isArray(b.boxes) || b.boxes.length < 1 || b.boxes.length > 3) throw new Say('bad_input', 'A comic has one to three boxes.')
+  const boxes = await Promise.all(
+    b.boxes.map((raw, i) => checkBox(secretOf(c.env), raw, (i + 1) as 1 | 2 | 3, 'child', b.ownVoice === true)),
+  )
+  await allow(c, 'link')
+  const id = randomId()
+  const ownerKey = randomId()
+  const expires = Date.now() + Number(b.days) * DAY
+  await room(c.env, id).create(
+    { childLang: b.childLang, elderLang: b.elderLang, shareCounts: b.shareCounts === true, expires, made: Date.now() },
+    ownerKey,
+    boxes,
+  )
+  return c.json({ id, ownerKey, expires }, 201)
+})
+
+async function openRoom(c: C) {
+  const id = c.req.param('id') ?? ''
+  const r = room(c.env, id)
+  const status = /^[\w-]{22}$/.test(id) ? await r.status() : 'unknown'
+  if (status === 'ended') throw new Say('gone', 'This comic has ended and was deleted.')
+  if (status === 'unknown') throw new Say('not_found', 'There is no comic here.')
+  return { id, r, key: c.req.header('x-owner-key') ?? null }
+}
+
+app.get('/api/comic/:id', async (c) => {
+  const { r, key } = await openRoom(c)
+  c.header('X-Robots-Tag', 'noindex')
+  return c.json(await r.view(key))
+})
+
+app.get('/api/comic/:id/state', async (c) => c.json(await (await openRoom(c)).r.state()))
+
+app.post('/api/comic/:id/guess', async (c) => {
+  const { id, r, key } = await openRoom(c)
+  const b = await body<{ n: number; face: Face }>(c)
+  if (![1, 2, 3, 4].includes(Number(b.n)) || !isFace(b.face)) throw new Say('bad_input', 'Pick one of the four faces.')
+  const g = await r.guess(Number(b.n), b.face, key)
+  if ('error' in g) throw new Say(g.error ?? 'not_found', g.error === 'not_yours' ? 'This box is for someone else to guess.' : 'There is nothing to guess here.')
+  if (g.counted) {
+    await ledger(c.env).guess({ source: 'family', set: 'family', ...g.counted, meant: g.meant, heard: g.heard, heardMs: 1000, player: 'family', round: `${id}:${b.n}` })
+  }
+  return c.json({ meant: g.meant, right: g.right })
+})
+
+app.post('/api/comic/:id/four', async (c) => {
+  const { r } = await openRoom(c)
+  const b = await body<{ box: unknown; ownVoice: boolean }>(c)
+  const box = await checkBox(secretOf(c.env), b.box, 4, 'elder', b.ownVoice === true)
+  await allow(c, 'link')
+  if (!(await r.four(box))) throw new Say('bad_input', 'She has already guessed your box.')
+  return c.body(null, 204)
+})
+
+app.delete('/api/comic/:id', async (c) => {
+  const { r, key } = await openRoom(c)
+  if (!(await r.end(key))) throw new Say('not_yours', 'Only the one who made this comic can delete it.')
+  return c.body(null, 204)
+})
+
+// ---------- the ear game and the listening test ----------
+
+const dice = () => crypto.getRandomValues(new Uint32Array(1))[0]! / 2 ** 32
+
+app.post('/api/sample/deal', async (c) => {
+  const b = await body<{ seen: string[] }>(c)
+  const seen = new Set((Array.isArray(b.seen) ? b.seen : []).map(String).slice(0, 40))
+  const clip = deal(seen, await ledger(c.env).plays(), dice)
+  if (!clip) throw new Say('not_found', 'You have heard them all.')
+  const round = await hide(secretOf(c.env), { id: randomId(9), clip, until: Date.now() + ROUND_LIVES } satisfies Round)
+  return c.json({ round, clip: `/sample/c/${clip.file}`, figure: figureFor(clip.voice), standin: clip.standin })
+})
+
+app.post('/api/sample/guess', async (c) => {
+  const b = await body<{ round: string; face: Face; heardMs: number; player: string }>(c)
+  const round = await reveal<Round>(secretOf(c.env), String(b.round ?? ''))
+  if (!round || round.panel || round.until < Date.now()) throw new Say('gone', 'That round is over. Take another.')
+  if (!isFace(b.face)) throw new Say('bad_input', 'Pick one of the four faces.')
+  const { clip } = round
+  const line = lineOf(clip)
+  const counted =
+    !clip.standin &&
+    (await ledger(c.env).guess({
+      source: 'visitor', lineId: clip.line, set: clip.set, lang: 'hi-IN', voice: clip.voice, arm: clip.arm,
+      meant: clip.face, heard: b.face, heardMs: Number(b.heardMs) || 0, player: String(b.player ?? '').slice(0, 40), round: round.id,
+    }))
+  return c.json({ meant: clip.face, right: clip.face === b.face, arm: clip.arm, lineId: clip.line, line: line.line, english: line.english, counted })
+})
+
+app.post('/api/listen/:panel/start', async (c) => {
+  const panel = c.req.param('panel')
+  if (!/^[a-z0-9-]{1,24}$/.test(panel)) throw new Say('not_found', 'There is no test here.')
+  const b = await body<{ hindi: boolean; first: boolean; person: string }>(c)
+  const person = String(b.person ?? '')
+  if (person.length < 16 || person.length > 40) throw new Say('bad_input', 'Please reload the page.')
+  if (CLIPS.length === 0 || CLIPS.some((x) => x.standin)) throw new Say('voice_off', 'The test is not ready: its clips are stand-ins.')
+  const seat = await ledger(c.env).sit(panel, person, b.hindi === true, b.first === true)
+  const rounds = await Promise.all(
+    panelClips(seat, dice).map(async (clip) => ({
+      round: await hide(secretOf(c.env), { id: `${panel}:${person}:${clip.line}`, clip, until: Date.now() + ROUND_LIVES * 4, seat, panel } satisfies Round),
+      clip: `/sample/c/${clip.file}`,
+    })),
+  )
+  return c.json({ rounds })
+})
+
+app.post('/api/listen/:panel/guess', async (c) => {
+  const b = await body<{ round: string; face: Face; heardMs: number; person: string }>(c)
+  const round = await reveal<Round>(secretOf(c.env), String(b.round ?? ''))
+  if (!round || round.panel !== c.req.param('panel') || round.until < Date.now()) throw new Say('gone', 'That round is over.')
+  if (!isFace(b.face)) throw new Say('bad_input', 'Pick one of the four faces.')
+  const { clip } = round
+  await ledger(c.env).guess({
+    source: 'panel', panel: round.panel, seat: round.seat, lineId: clip.line, set: clip.set, lang: 'hi-IN', voice: clip.voice,
+    arm: clip.arm, meant: clip.face, heard: b.face, heardMs: Number(b.heardMs) || 0, player: String(b.person), round: round.id,
+  })
+  return c.body(null, 204)
+})
+
+app.get('/api/listen/:panel/export', async (c) => {
+  if (!c.env.PANEL_KEY || c.req.header('x-panel-key') !== c.env.PANEL_KEY) throw new Say('not_yours', 'This needs the panel key.')
+  return c.json({ rows: await ledger(c.env).exportPanel(c.req.param('panel')) })
+})
+
+app.all('/api/*', () => {
+  throw new Say('not_found', 'There is nothing here.')
+})
+
+// ---------- pages ----------
+
+app.get('/c/:id', async (c) => {
+  const page = await c.env.ASSETS!.fetch(new URL('/', c.req.url).toString())
+  const res = new Response(page.body, page)
+  res.headers.set('X-Robots-Tag', 'noindex')
+  res.headers.set('Cache-Control', 'no-store')
+  return res
+})
+
+export default app

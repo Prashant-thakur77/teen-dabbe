@@ -1,0 +1,86 @@
+import { env } from 'cloudflare:workers'
+import { describe, expect, it } from 'vitest'
+import { FITTING, NEUTRAL } from '../../shared/lines.ts'
+import { FACES } from '../../shared/types.ts'
+import type { GuessRow } from '../../worker/ledger.ts'
+import { deal, panelClips, type SampleClip } from '../../worker/samples.ts'
+import { hide, reveal } from '../../worker/seal.ts'
+
+const clips: SampleClip[] = [
+  ...FITTING.flatMap((l) => (['latest', 'flat'] as const).map((arm) => ({ line: l.id, set: 'fitting' as const, face: l.face, voice: l.voice, arm, file: `${l.id}${arm}`, standin: false }))),
+  ...NEUTRAL.flatMap((l) => FACES.map((face) => ({ line: l.id, set: 'neutral' as const, face, voice: l.voice, arm: 'latest' as const, file: `${l.id}${face}`, standin: false }))),
+]
+const row = (more: Partial<GuessRow>): GuessRow => ({
+  source: 'visitor', set: 'fitting', lang: 'hi-IN', voice: 'raja', arm: 'latest', meant: 'angry', heard: 'angry', heardMs: 2000, player: 'p1', round: crypto.randomUUID(), lineId: 'a1', ...more,
+})
+
+describe('dealing', () => {
+  it('never repeats a line for one visitor and never uses the line shown on the home page', () => {
+    const seen = new Set<string>()
+    for (let c = deal(seen, [], Math.random, clips); c; c = deal(seen, [], Math.random, clips)) {
+      expect(seen.has(c.line)).toBe(false)
+      seen.add(c.line)
+    }
+    expect(seen.size).toBe(12 + 7)
+    expect(seen.has('n1')).toBe(false)
+  })
+  it('plays fitting lines about equally each way', () => {
+    let latest = 0
+    let all = 0
+    for (let i = 0; i < 6000; i++) {
+      const c = deal(new Set(), [], Math.random, clips)!
+      if (c.set !== 'fitting') continue
+      all++
+      if (c.arm === 'latest') latest++
+    }
+    expect(latest / all).toBeGreaterThan(0.47)
+    expect(latest / all).toBeLessThan(0.53)
+  })
+  it('gives a seat twelve different lines', () => {
+    const list = panelClips(3, Math.random, clips)
+    expect(new Set(list.map((c) => c.line)).size).toBe(12)
+    expect(list.filter((c) => c.arm === 'latest')).toHaveLength(6)
+  })
+})
+
+describe('round tokens', () => {
+  it('cannot be read or changed by the browser', async () => {
+    const token = await hide('s', { clip: { face: 'angry', line: 'a1' } })
+    expect(atob(token.replace(/-/g, '+').replace(/_/g, '/'))).not.toContain('angry')
+    expect(await reveal('s', token)).toMatchObject({ clip: { face: 'angry' } })
+    expect(await reveal('other', token)).toBeNull()
+    expect(await reveal('s', `${token.slice(0, -2)}AA`)).toBeNull()
+  })
+})
+
+describe('the ledger', () => {
+  const ledger = (name: string) => env.LEDGER.get(env.LEDGER.idFromName(name))
+  it('counts a round once and drops guesses that came too fast', async () => {
+    const l = ledger('once')
+    expect(await l.guess(row({ round: 'r1' }))).toBe(true)
+    expect(await l.guess(row({ round: 'r1', heard: 'sad' }))).toBe(false)
+    expect(await l.guess(row({ heardMs: 300 }))).toBe(false)
+    expect(await l.counts('visitor')).toEqual([{ set: 'fitting', lang: 'hi-IN', voice: 'raja', arm: 'latest', meant: 'angry', heard: 'angry', n: 1 }])
+  })
+  it('stops counting one player after sixty', async () => {
+    const l = ledger('many')
+    let counted = 0
+    for (let i = 0; i < 65; i++) if (await l.guess(row({}))) counted++
+    expect(counted).toBe(60)
+  })
+  it('keeps the test and the visitors apart', async () => {
+    const l = ledger('apart')
+    await l.guess(row({}))
+    await l.guess(row({ source: 'panel', panel: 'a', seat: 0 }))
+    expect((await l.counts('visitor')).reduce((s, r) => s + r.n, 0)).toBe(1)
+    expect((await l.counts('panel', 'a')).reduce((s, r) => s + r.n, 0)).toBe(1)
+  })
+  it('gives eligible listeners the lowest free seat and others a seat that never decides', async () => {
+    const l = ledger('seats')
+    expect(await l.sit('a', 'person-one-000000', true, true)).toBe(0)
+    expect(await l.sit('a', 'person-two-000000', true, true)).toBe(1)
+    expect(await l.sit('a', 'person-one-000000', true, true)).toBe(0)
+    expect(await l.sit('a', 'no-hindi-00000000', false, true)).toBe(1000)
+    expect(await l.sit('b', 'person-tre-000000', true, true)).toBe(0)
+  })
+})

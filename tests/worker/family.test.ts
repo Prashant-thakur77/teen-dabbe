@@ -1,0 +1,152 @@
+import { env, exports } from 'cloudflare:workers'
+import { runDurableObjectAlarm, runInDurableObject } from 'cloudflare:test'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { reopen } from '../../worker/natak.ts'
+import type { Carried, StoredBox, Take } from '../../shared/types.ts'
+import type { View } from '../../worker/comic-room.ts'
+import { fakeSarvam } from './fake-sarvam.ts'
+
+let address = 0
+const call = (method: string, path: string, json?: unknown, key?: string) =>
+  exports.default.fetch(
+    new Request(`https://td.test${path}`, {
+      method,
+      headers: { 'cf-connecting-ip': `10.2.0.${address}`, ...(key ? { 'x-owner-key': key } : {}) },
+      ...(json ? { body: JSON.stringify(json) } : {}),
+    }),
+  )
+const drawing = { strokes: [{ c: 1, w: 10, p: [100, 100, 200, 200] }] }
+
+async function performed(face = 'angry', line = 'मेरा आम कहाँ गया?', to: string | null = 'ta-IN'): Promise<StoredBox> {
+  const { take } = (await (await call('POST', '/api/perform', { line, lang: 'hi-IN', face, voice: 'raja' })).json()) as { take: Take }
+  const carried = to
+    ? ((await (await call('POST', '/api/carry', { line: take.line, lang: 'hi-IN', face, voice: 'raja', to })).json()) as { carried: Carried }).carried
+    : null
+  return { n: 1, by: 'child', drawing, plays: 'performed', lang: 'hi-IN', take, carried, own: null }
+}
+const make = (boxes: unknown[], more = {}) =>
+  call('POST', '/api/comic', { boxes, childLang: 'hi-IN', elderLang: 'ta-IN', days: 7, guardian: true, ownVoice: false, shareCounts: false, ...more })
+async function comic(boxes: unknown[], more = {}) {
+  return (await (await make(boxes, more)).json()) as { id: string; ownerKey: string; expires: number }
+}
+
+beforeEach(() => {
+  address++
+  reopen()
+})
+afterEach(() => vi.unstubAllGlobals())
+
+describe('the link', () => {
+  it('gives him nothing that names the face until he has guessed', async () => {
+    fakeSarvam()
+    const { id } = await comic([await performed('laugh')])
+    const raw = await (await call('GET', `/api/comic/${id}`)).text()
+    for (const word of ['laugh', 'angry', 'face', 'check', 'laughSounds', 'arm', 'meant', 'मेरा']) expect(raw).not.toContain(word)
+    const box = (JSON.parse(raw) as View).boxes[0]!
+    expect(Object.keys(box).sort()).toEqual(['by', 'clip', 'drawing', 'label', 'n', 'original', 'plays'])
+    expect(box.label).toBe('translated')
+
+    expect(await (await call('POST', `/api/comic/${id}/guess`, { n: 1, face: 'sad' })).json()).toEqual({ meant: 'laugh', right: false })
+    const after = ((await (await call('GET', `/api/comic/${id}`)).json()) as View).boxes[0]!
+    expect(after).toMatchObject({ truth: { meant: 'laugh' }, guess: { face: 'sad', right: false } })
+  })
+
+  it('keeps the first guess', async () => {
+    fakeSarvam()
+    const { id } = await comic([await performed('angry')])
+    await call('POST', `/api/comic/${id}/guess`, { n: 1, face: 'sad' })
+    expect(await (await call('POST', `/api/comic/${id}/guess`, { n: 1, face: 'angry' })).json()).toEqual({ meant: 'angry', right: false })
+  })
+
+  it('plays her own language when the guard doubts both translations', async () => {
+    const s = fakeSarvam((c) =>
+      c.path === '/v2/systemone' && 'adds' in (c.json!.questions as object) ? { body: { answers: { adds: { noul: 0.9 }, loses: { noul: 0.1 } } } } : undefined,
+    )
+    const box = await performed()
+    expect(box.carried).toMatchObject({ take: null, guard: { by: 'none', passed: false } })
+    expect(s.to('/translate').map((c) => c.json!.model)).toEqual(['mayura:v1', 'sarvam-translate:v1'])
+    const { id } = await comic([box])
+    const seen = ((await (await call('GET', `/api/comic/${id}`)).json()) as View).boxes[0]!
+    expect(seen.label).toBe('her-words')
+    expect(seen.clip).toEqual(box.take!.clip)
+  })
+
+  it('goes both ways: his box is hidden from her until she guesses', async () => {
+    fakeSarvam()
+    const { id, ownerKey } = await comic([await performed()])
+    const his = { ...(await performed('sad', 'अब मैं क्या खाऊँ?')), n: 4, by: 'elder' }
+    expect((await call('POST', `/api/comic/${id}/four`, { box: his, ownVoice: false })).status).toBe(204)
+    expect(await (await call('GET', `/api/comic/${id}/state`)).json()).toMatchObject({ four: true, guesses: 0 })
+
+    const hers = (await (await call('GET', `/api/comic/${id}`, undefined, ownerKey)).json()) as View
+    expect(hers.boxes[0]).toHaveProperty('truth')
+    expect(hers.boxes[1]).not.toHaveProperty('truth')
+    expect((await call('POST', `/api/comic/${id}/guess`, { n: 4, face: 'sad' })).status).toBe(403)
+    expect((await call('POST', `/api/comic/${id}/guess`, { n: 1, face: 'sad' }, ownerKey)).status).toBe(403)
+    expect(await (await call('POST', `/api/comic/${id}/guess`, { n: 4, face: 'sad' }, ownerKey)).json()).toEqual({ meant: 'sad', right: true })
+    expect((await call('POST', `/api/comic/${id}/four`, { box: his })).status).toBe(400)
+  })
+})
+
+describe('what may go in', () => {
+  it('refuses a clip this server did not make', async () => {
+    fakeSarvam()
+    const box = await performed()
+    expect((await make([{ ...box, take: { ...box.take!, face: 'sad' } }])).status).toBe(400)
+    expect((await make([{ ...box, take: { ...box.take!, clip: { mime: 'audio/mpeg', b64: 'QUJD' } } }])).status).toBe(400)
+    expect((await make([{ ...box, carried: { ...box.carried!, line: 'x' } }])).status).toBe(400)
+  })
+  it('refuses a real voice without the tick, and any link without a grown-up', async () => {
+    fakeSarvam()
+    const own = { n: 1, by: 'child', drawing, plays: 'own', lang: 'hi-IN', take: null, carried: null, own: { mime: 'audio/webm;codecs=opus', b64: 'QUJD' } }
+    expect((await make([own])).status).toBe(403)
+    expect((await make([own], { ownVoice: true })).status).toBe(201)
+    expect((await make([own], { ownVoice: true, guardian: false })).status).toBe(403)
+  })
+  it('keeps a silent box silent', async () => {
+    fakeSarvam()
+    const { id } = await comic([{ n: 1, by: 'child', drawing, plays: 'silent', lang: 'hi-IN' }])
+    const v = (await (await call('GET', `/api/comic/${id}`)).json()) as View
+    expect(v.boxes[0]).toMatchObject({ plays: 'silent', clip: null })
+    expect((await call('POST', `/api/comic/${id}/guess`, { n: 1, face: 'sad' })).status).toBe(404)
+  })
+})
+
+describe('the end', () => {
+  it('deletes everything on time and remembers only that it ended', async () => {
+    fakeSarvam()
+    const { id, expires } = await comic([await performed()], { days: 1 })
+    expect(expires - Date.now()).toBeLessThanOrEqual(86_400_000)
+    const stub = env.COMICS.get(env.COMICS.idFromName(id))
+    expect(await runDurableObjectAlarm(stub)).toBe(true)
+    expect((await call('GET', `/api/comic/${id}`)).status).toBe(410)
+    await runInDurableObject(stub, async (_, state) => {
+      expect([...(await state.storage.list()).entries()]).toEqual([['ended', true]])
+    })
+  })
+  it('lets only the maker delete it', async () => {
+    fakeSarvam()
+    const { id, ownerKey } = await comic([await performed()])
+    expect((await call('DELETE', `/api/comic/${id}`)).status).toBe(403)
+    expect((await call('DELETE', `/api/comic/${id}`, undefined, ownerKey)).status).toBe(204)
+    expect((await call('GET', `/api/comic/${id}`)).status).toBe(410)
+  })
+  it('says nothing about unknown links', async () => {
+    expect((await call('GET', '/api/comic/AAAAAAAAAAAAAAAAAAAAAA')).status).toBe(404)
+    expect((await call('GET', '/api/comic/x')).status).toBe(404)
+  })
+})
+
+describe('counting', () => {
+  it('counts a family guess only when the grown-up said yes', async () => {
+    fakeSarvam()
+    const total = async () => (await env.LEDGER.get(env.LEDGER.idFromName('main')).counts('family')).reduce((s, r) => s + r.n, 0)
+    const before = await total()
+    const quiet = await comic([await performed()])
+    await call('POST', `/api/comic/${quiet.id}/guess`, { n: 1, face: 'angry' })
+    expect(await total()).toBe(before)
+    const shared = await comic([await performed()], { shareCounts: true })
+    await call('POST', `/api/comic/${shared.id}/guess`, { n: 1, face: 'angry' })
+    expect(await total()).toBe(before + 1)
+  })
+})

@@ -1,0 +1,156 @@
+import { exports } from 'cloudflare:workers'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { reopen } from '../../worker/natak.ts'
+import type { Take } from '../../shared/types.ts'
+import { fakeSarvam } from './fake-sarvam.ts'
+
+let address = 0
+export const post = (path: string, json: unknown, headers: Record<string, string> = {}) =>
+  exports.default.fetch(
+    new Request(`https://td.test${path}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'cf-connecting-ip': `10.0.0.${address}`, ...headers },
+      body: JSON.stringify(json),
+    }),
+  )
+const king = { line: 'मेरा आम कहाँ गया?', lang: 'hi-IN', face: 'angry', voice: 'raja' }
+
+beforeEach(() => {
+  address++
+  reopen()
+})
+afterEach(() => vi.unstubAllGlobals())
+
+describe('performing', () => {
+  it('directs the voice with the face she picked and listens back', async () => {
+    const s = fakeSarvam()
+    const res = await post('/api/perform', king)
+    expect(res.status).toBe(200)
+    const { take, trace } = (await res.json()) as { take: Take; trace: { who: string }[] }
+    expect(s.to('/text-to-speech')[0]!.json).toMatchObject({
+      model: 'test:expressive', text: '<angry>मेरा आम कहाँ गया?', language_code: 'hi-IN', speaker: 'ashok_hi_character',
+    })
+    expect(take).toMatchObject({ arm: 'latest', takes: 1, check: { clean: true } })
+    expect(trace.map((t) => t.who)).toEqual(['Pehredaar', 'Natak', 'Kaan'])
+  })
+
+  it('tries once more when a word is lost, and keeps the better take', async () => {
+    let heard = 0
+    const s = fakeSarvam((c) =>
+      c.path === '/speech-to-text' && ++heard === 1 ? { body: { transcript: 'मेरा आम गया' } } : undefined,
+    )
+    const { take } = (await (await post('/api/perform', king)).json()) as { take: Take }
+    expect(s.to('/text-to-speech')).toHaveLength(2)
+    expect(take).toMatchObject({ takes: 2, check: { clean: true, missing: [] } })
+  })
+
+  it('stops after two takes and says which word is off', async () => {
+    const s = fakeSarvam((c) => (c.path === '/speech-to-text' ? { body: { transcript: 'मेरा आम गया' } } : undefined))
+    const { take } = (await (await post('/api/perform', king)).json()) as { take: Take }
+    expect(s.to('/text-to-speech')).toHaveLength(2)
+    expect(take.check).toMatchObject({ clean: false, missing: ['कहां'] })
+  })
+
+  it('takes again when Sarvam says it swapped the feeling', async () => {
+    let n = 0
+    const s = fakeSarvam((c) =>
+      c.path === '/text-to-speech' && ++n === 1 ? { body: { audios: ['QUFB'], warnings: ['tag changed'] } } : undefined,
+    )
+    await post('/api/perform', king)
+    expect(s.to('/text-to-speech')).toHaveLength(2)
+  })
+
+  it('uses the plainer voice when early access is closed, and says so', async () => {
+    const s = fakeSarvam((c) =>
+      c.path === '/text-to-speech' && c.json!.model === 'test:expressive' ? { status: 422, body: { error: { code: 'x', message: 'no' } } } : undefined,
+    )
+    const { take, trace } = (await (await post('/api/perform', king)).json()) as { take: Take; trace: { product: string }[] }
+    expect(take.arm).toBe('plain-mood')
+    expect(trace.some((t) => t.product === 'Bulbul v4 Flash')).toBe(true)
+    const plain = s.to('/text-to-speech').at(-1)!.json!
+    expect(plain).toMatchObject({ model: 'bulbul:v4-flash', text: 'मेरा आम कहाँ गया?', pace: 1.12 })
+    await post('/api/perform', king)
+    expect(s.to('/text-to-speech').filter((c) => c.json!.model === 'test:expressive')).toHaveLength(1)
+  })
+
+  it('never sends sound to a speech-making path, and never names the model', async () => {
+    const s = fakeSarvam()
+    const text = await (await post('/api/perform', king)).text()
+    for (const c of s.to('/text-to-speech')) {
+      expect(c.form).toBeUndefined()
+      expect(Object.keys(c.json!).sort()).toEqual(['language_code', 'model', 'output_audio_codec', 'speaker', 'speech_sample_rate', 'text'])
+    }
+    expect(text).not.toContain('test:expressive')
+    expect(text).not.toContain('test-key')
+  })
+
+  it('stops a line that does not belong in a child’s comic', async () => {
+    fakeSarvam((c) => (c.path === '/v2/systemone' ? { body: { answers: { unfit: { noul: 0.93 } } } } : undefined))
+    const res = await post('/api/perform', king)
+    expect(res.status).toBe(422)
+    expect(await res.json()).toMatchObject({ error: { code: 'not_for_children' } })
+  })
+
+  it('waits when the guard gives no answer', async () => {
+    fakeSarvam((c) => (c.path === '/v2/systemone' ? { body: { answers: {} } } : undefined))
+    expect((await post('/api/perform', king)).status).toBe(503)
+  })
+
+  it.each([
+    [402, 'voice_off'],
+    [403, 'voice_off'],
+    [400, 'bad_input'],
+  ])('turns a %i into a sentence', async (status, code) => {
+    fakeSarvam((c) => (c.path === '/text-to-speech' ? { status, body: { error: { code: 'e', message: 'secret detail' } } } : undefined))
+    const text = await (await post('/api/perform', king)).text()
+    expect(JSON.parse(text).error.code).toBe(code)
+    expect(text).not.toContain('secret detail')
+  })
+
+  it('refuses empty lines, unknown faces and other sites', async () => {
+    fakeSarvam()
+    expect((await post('/api/perform', { ...king, line: '🥭 !!' })).status).toBe(400)
+    expect((await post('/api/perform', { ...king, face: 'lust' })).status).toBe(400)
+    expect((await post('/api/perform', king, { origin: 'https://elsewhere.test' })).status).toBe(403)
+  })
+
+  it('stops one visitor after forty in a day', async () => {
+    fakeSarvam()
+    let last = 200
+    for (let i = 0; i < 41; i++) last = (await post('/api/perform', king)).status
+    expect(last).toBe(429)
+  })
+})
+
+describe('hearing', () => {
+  const say = (fields: Record<string, string>) => {
+    const form = new FormData()
+    form.append('audio', new File([new Uint8Array([1, 2, 3, 4])], 'a.webm', { type: 'audio/webm;codecs=opus' }))
+    for (const [k, v] of Object.entries({ lang: 'hi-IN', seconds: '1.5', ...fields })) form.append(k, v)
+    return exports.default.fetch(new Request('https://td.test/api/hear', { method: 'POST', body: form, headers: { 'cf-connecting-ip': `10.1.0.${address}` } }))
+  }
+
+  it('listens twice, word for word, and passes no expected words', async () => {
+    const s = fakeSarvam()
+    const res = await say({ whose: 'grown-up' })
+    expect(await res.json()).toMatchObject({ line: 'राजा आ गया।', sure: true, why: 'ok' })
+    const calls = s.to('/speech-to-text')
+    expect(calls.map((c) => c.form!.get('language_code')).sort()).toEqual(['hi-IN', 'unknown'])
+    for (const c of calls) {
+      expect(c.form!.get('mode')).toBe('verbatim')
+      expect(c.form!.get('model')).toBe('saaras:v4')
+      expect(c.form!.has('keyterms')).toBe(false)
+    }
+  })
+  it('is not sure when the two listens differ', async () => {
+    fakeSarvam((c) => (c.form?.get('language_code') === 'unknown' ? { body: { transcript: 'बाजा बज रहा है', language_code: 'hi-IN' } } : undefined))
+    expect(await (await say({ whose: 'grown-up' })).json()).toMatchObject({ sure: false, why: 'two_answers' })
+  })
+  it('keeps a child’s own microphone shut without the family code', async () => {
+    const s = fakeSarvam()
+    expect((await say({ whose: 'child' })).status).toBe(403)
+    expect((await say({ whose: 'child', familyCode: 'guess' })).status).toBe(403)
+    expect(s.calls).toHaveLength(0)
+    expect((await say({ whose: 'child', familyCode: 'aam-raja' })).status).toBe(200)
+  })
+})

@@ -1,0 +1,40 @@
+import { vi } from 'vitest'
+
+export type Seen = { path: string; json?: Record<string, unknown>; form?: FormData }
+type Answer = { status?: number; body: unknown; headers?: Record<string, string> }
+type Rule = (call: Seen) => Answer | undefined
+
+/** Stands in for api.sarvam.ai. Every clip it makes carries its words, and the ear reads them back. */
+export function fakeSarvam(rule: Rule = () => undefined) {
+  const calls: Seen[] = []
+  const clips = new Map<string, string>()
+  let n = 0
+  vi.stubGlobal('fetch', async (input: string, init: RequestInit) => {
+    const path = new URL(input).pathname
+    const call: Seen = { path }
+    if (init.body instanceof FormData) call.form = init.body
+    else call.json = JSON.parse(String(init.body))
+    calls.push(call)
+    const reply = (a: Answer) => new Response(JSON.stringify(a.body), { status: a.status ?? 200, headers: a.headers })
+    const special = rule(call)
+    if (special) return reply(special)
+    if (path === '/text-to-speech') {
+      const id = btoa(`clip-${++n}`).replace(/=/g, '')
+      const b64 = id.padEnd(Math.ceil(id.length / 4) * 4, 'A')
+      clips.set(b64, String(call.json!.text).replace(/<[^>]*>|\[[^\]]*\]/g, '').trim())
+      return reply({ body: { request_id: `r${n}`, audios: [b64] } })
+    }
+    if (path === '/speech-to-text') {
+      const bytes = new Uint8Array(await (call.form!.get('file') as File).arrayBuffer())
+      const text = clips.get(btoa(String.fromCharCode(...bytes))) ?? 'राजा आ गया'
+      return reply({ body: { transcript: text, language_code: 'hi-IN', language_probability: 0.97 } })
+    }
+    if (path === '/translate') return reply({ body: { translated_text: 'என் மாம்பழம் எங்கே போனது?' } })
+    if (path === '/v2/systemone') {
+      const answers = Object.fromEntries(Object.keys(call.json!.questions as object).map((id) => [id, { type: 'noul', noul: 0.04 }]))
+      return reply({ body: { answers } })
+    }
+    return reply({ status: 404, body: {} })
+  })
+  return { calls, to: (path: string) => calls.filter((c) => c.path === path) }
+}

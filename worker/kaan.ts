@@ -1,0 +1,32 @@
+import { cleanLine } from '../shared/line.ts'
+import { judgeListening, type Why } from '../shared/sure.ts'
+import type { Lang, Sound, Trace } from '../shared/types.ts'
+import { toWords } from '../shared/words.ts'
+import { hear, type Transport } from './sarvam.ts'
+
+export type Hearing = { line: string; cut: boolean; sure: boolean; why: Why; langHeard: string | null; trace: Trace[] }
+
+/** Kaan, the ears. Hears her line twice and says whether the two agree. Keeps nothing. */
+export async function kaanListens(t: Transport, sound: Sound, lang: Lang, seconds: number): Promise<Hearing> {
+  const start = Date.now()
+  const [told, open] = await Promise.all([hear(t, sound, lang), hear(t, sound, 'unknown')])
+  const { sure, why } = judgeListening(told, open, lang, seconds)
+  const { line, cut } = cleanLine(told.text, lang)
+  const count = toWords(told.text).length
+  return {
+    line,
+    cut,
+    sure: sure && line !== '',
+    why: line === '' ? 'no_words' : why,
+    langHeard: open.lang,
+    trace: [
+      {
+        who: 'Kaan',
+        product: 'Saaras v4',
+        did: 'heard the line twice',
+        ms: Date.now() - start,
+        result: sure ? `${count} words, both times the same` : 'not sure',
+      },
+    ],
+  }
+}
