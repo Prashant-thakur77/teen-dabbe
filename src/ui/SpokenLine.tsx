@@ -24,6 +24,8 @@ export function SpokenLine({ line, lang, beats, playing }: Props) {
     if (!playing || !beats) return
     let frame = 0
     const look = () => {
+      // A clip that was just cut off must not light its last word here.
+      if (playing.over()) return setNow(-1)
       setNow(wordAt(beats, playing.seconds()))
       frame = requestAnimationFrame(look)
     }
@@ -36,7 +38,7 @@ export function SpokenLine({ line, lang, beats, playing }: Props) {
 
   return (
     <p {...(lang ? { lang: webLang(lang) } : {})}>
-      {words.map((w, i) => <span key={i}>{i > 0 && ' '}<span className={i === now ? 'said-now' : undefined}>{w}</span></span>)}
+      {words.flatMap((w, i) => [i > 0 && ' ', <span key={i} className={i === now ? 'word said-now' : 'word'}>{w}</span>])}
     </p>
   )
 }

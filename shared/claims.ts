@@ -1,3 +1,4 @@
+import outside from '../docs/evidence/outside.json' with { type: 'json' }
 import { share, wilson, type Tally } from './count.ts'
 import { FIT, GUARD, LISTENING, readControls, readPanel, SILENT, WORDS } from './evidence.ts'
 import { HOW_MANY, PRODUCTS } from './products.ts'
@@ -32,6 +33,9 @@ export function claims(): Claim[] {
   ]
 }
 
+/** What others measured, each with its source. */
+export const OUTSIDE = outside.rows
+
 /** Text that `npm run evidence` writes into a document between two marks. */
 export function blocks(): Record<string, string> {
   const all = claims()
@@ -39,16 +43,17 @@ export function blocks(): Record<string, string> {
   return {
     measured: ['| Question | Answer |', '|---|---|', ...measured.map((c) => `| ${c.name} | ${c.say} |`)].join('\n'),
     claims: ['| Claim | Figure | Raw rows | Counted by |', '|---|---|---|---|', ...all.map((c) => `| ${c.name} | ${c.say} | \`${c.file}\` | \`npm run evidence\` |`)].join('\n'),
+    outside: ['| Fact | Source | Read on |', '|---|---|---|', ...OUTSIDE.map((o) => `| ${o.say} | [${o.source}](${o.link}) | ${o.opened} |`)].join('\n'),
     products: ['| Sarvam product | In the story | What it does here | Where |', '|---|---|---|---|', ...PRODUCTS.map((x) => `| ${x.product} | ${x.who} | ${x.job} | [${x.file}:${x.line}](${x.file}#L${x.line}) |`)].join('\n'),
   }
 }
 
-const MARK = /(<!-- figures:(\w+) -->\n)[\s\S]*?(\n<!-- end -->)/g
+const MARK = /(<!-- figures:(\w+) -->\n)(?:[\s\S]*?\n)??(<!-- end -->)/g
 export const fill = (text: string): string => {
   const b = blocks()
   return text.replace(MARK, (_, open: string, id: string, close: string) => {
     if (!b[id]) throw new Error(`There are no figures called "${id}".`)
-    return open + b[id] + close
+    return `${open}${b[id]}\n${close}`
   })
 }
 /** What is left when the counted figures are taken out. */

@@ -3,6 +3,7 @@ import { clip, hasClip } from '../clips.ts'
 import type { Loaded } from '../sound.ts'
 import { en, type Text } from '../text/en.ts'
 import { useText } from '../text/index.tsx'
+import { Ask } from '../ui/Ask.tsx'
 import { Icon } from '../ui/icons.tsx'
 import type { Box } from './draft.ts'
 
@@ -17,7 +18,7 @@ export function TouchStep({ box, onVoice, play, onBack, onSilent, onDone }: Prop
   if (!box.mouth) {
     return (
       <>
-        <h1 id="step">{t.who}</h1>
+        <Ask key="who" of="who" />
         <p className="big">{t.comeAlive}</p>
         <div className="row">
           <button type="button" className="quiet" onClick={onSilent}>{t.nobody}</button>
@@ -28,7 +29,7 @@ export function TouchStep({ box, onVoice, play, onBack, onSilent, onDone }: Prop
   }
   return (
     <>
-      <h1 id="step">{t.voice}</h1>
+      <Ask key="voice" of="voice" />
       <div className="voices" role="group" aria-label={t.voice}>
         {VOICES.map((v) => (
           <button

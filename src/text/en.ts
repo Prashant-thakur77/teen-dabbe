@@ -118,6 +118,9 @@ export const en = {
   useCode: 'Use the code',
   otherTab: 'This comic is open in another tab.',
   useHere: 'Go on here',
+  // Reading aloud
+  hearThis: 'Hear this',
+  aloud: 'Read the page aloud',
   faces: { angry: 'Angry', sad: 'Sad', laugh: 'Laughing', whisper: 'Whispering' },
   voices: { raja: 'Big', billi: 'Small', dost: 'Friend', daadi: 'Old' },
   colours: { c0: 'Black', c1: 'Red', c2: 'Orange', c3: 'Green', c4: 'Blue', c5: 'Pink' },

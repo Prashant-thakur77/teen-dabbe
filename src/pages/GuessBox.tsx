@@ -5,6 +5,7 @@ import { loadClip } from '../sound.ts'
 import { Performer } from '../stage/Performer.tsx'
 import { ApiFail } from '../api.ts'
 import { fill, sayFail, useText } from '../text/index.tsx'
+import { Ask } from '../ui/Ask.tsx'
 import { FacePicker } from '../ui/faces.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { SpokenLine } from '../ui/SpokenLine.tsx'
@@ -27,6 +28,7 @@ export function GuessBox({ box, whose, onGuess, onNext, next }: Props) {
   const { playing, play } = usePlayer()
   const [open, setOpen] = useState(false)
   const [started, setStarted] = useState(false)
+  const [heard, setHeard] = useState(false)
   const [sending, setSending] = useState(false)
   const [say, setSay] = useState('')
   /** The clip that says the line on the page. Her own language can play too, and that is another line. */
@@ -44,7 +46,7 @@ export function GuessBox({ box, whose, onGuess, onNext, next }: Props) {
     setStarted(true)
     setOther(false)
     timer.current = setTimeout(() => setOpen(true), LISTEN_FIRST)
-    void play(sound).catch(() => setOpen(true))
+    void play(sound).then((whole) => whole && setHeard(true), () => setOpen(true))
   }
 
   const pick = useCallback(async (face: Face) => {
@@ -62,7 +64,7 @@ export function GuessBox({ box, whose, onGuess, onNext, next }: Props) {
   }, [onGuess, play, sound, t])
 
   const note = box.label === 'translated' ? t.translated : box.label === 'her-words' ? t.herWords : box.label === 'own-voice' ? t.ownVoice : ''
-  const ask = whose === 'her' ? t.which : t.whichHis
+  const ask = whose === 'her' ? 'which' : 'whichHis'
 
   return (
     <section className="bench" aria-labelledby="step">
@@ -75,7 +77,7 @@ export function GuessBox({ box, whose, onGuess, onNext, next }: Props) {
       </div>
       <div className="bench-panel" aria-live="polite">
         {!sound ? (
-          <h1 id="step">{t.silent}</h1>
+          <Ask of="silent" />
         ) : !canGuess ? (
           <>
             <h1 id="step">{fill(t.box, { n: box.n })}</h1>
@@ -102,8 +104,8 @@ export function GuessBox({ box, whose, onGuess, onNext, next }: Props) {
           </>
         ) : (
           <>
-            <h1 id="step">{ask}</h1>
-            <FacePicker label={ask} locked={!open || sending} onPick={(f) => void pick(f)} />
+            <Ask of={ask} first={heard ? ask : started ? null : 'tap'} />
+            <FacePicker label={t[ask]} locked={!open || sending} onPick={(f) => void pick(f)} />
             {started && <button type="button" className="quiet" onClick={listen}><Icon name="again" /> {t.again}</button>}
             {say && <p role="alert" className="alert">{say}</p>}
             {note && <p className="hint">{note} {t.aiVoice}</p>}

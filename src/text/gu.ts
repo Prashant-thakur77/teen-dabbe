@@ -116,6 +116,8 @@ export const gu: Text = {
   useCode: 'કોડ વાપરો',
   otherTab: 'આ કોમિક બીજા ટેબમાં ખુલ્લી છે.',
   useHere: 'અહીં જ આગળ વધો',
+  hearThis: 'આ સાંભળો',
+  aloud: 'પાનું વાંચી સંભળાવો',
   faces: { angry: 'ગુસ્સો', sad: 'ઉદાસ', laugh: 'હાસ્ય', whisper: 'કાનાફૂસી' },
   voices: { raja: 'મોટો', billi: 'નાનો', dost: 'મિત્ર', daadi: 'દાદી' },
   colours: { c0: 'કાળો', c1: 'લાલ', c2: 'નારંગી', c3: 'લીલો', c4: 'વાદળી', c5: 'ગુલાબી' },

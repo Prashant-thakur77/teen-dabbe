@@ -1,11 +1,13 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { DRAWINGS, MOUTHS, type Figure } from '../../shared/drawings.ts'
 import { figureAt } from '../../shared/figures.ts'
+import type { SaidKey } from '../../shared/page-voice.ts'
 import { LIMITS, type Lang, type Stroke } from '../../shared/types.ts'
 import { Board } from '../stage/Board.tsx'
 import { CRAYONS } from '../stage/colours.ts'
 import { Performer } from '../stage/Performer.tsx'
 import { useText } from '../text/index.tsx'
+import { Ask } from '../ui/Ask.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { usePlayer } from '../usePlayer.ts'
 import { drawingOf, emptyBox, hasInk, type Box } from './draft.ts'
@@ -20,7 +22,7 @@ type Props = {
   box: Box
   lang: Lang
   adult?: boolean
-  title: string
+  title: SaidKey
   under: string
   /** What the last button says. */
   next: string
@@ -109,7 +111,7 @@ export function Bench({ box, lang, adult = false, title, under, next, boardLabel
       <div className="bench-panel">
         {step === 'draw' && (
           <>
-            <h1 id="step">{title}</h1>
+            <Ask of={title} />
             <p className="big">{under}</p>
             {!hasInk(box) && (
               <div className="ready-made" role="group" aria-label={t.borrow}>

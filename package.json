@@ -21,6 +21,7 @@
     "standins": "node scripts/standin-clips.ts",
     "check:access": "node scripts/check-access.ts",
     "samples": "node scripts/samples.ts",
+    "page-voice": "node scripts/page-voice.ts",
     "cast": "node scripts/cast.ts",
     "controls": "node scripts/controls.ts",
     "record": "node scripts/record.ts",

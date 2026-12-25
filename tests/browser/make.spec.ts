@@ -152,3 +152,41 @@ test('a pass in the link raises the limit and leaves the address bar', async ({ 
   expect(page.url()).toMatch(/\/make$/)
   expect(await page.evaluate(() => localStorage.getItem('td.judge'))).toBe('four-mangoes')
 })
+
+test('the page reads its questions aloud, never over another sound, and can be told to stop', async ({ page }) => {
+  const said: string[] = []
+  page.on('request', (r) => { const m = /\/say\/([\w-]+)\/(\w+)-/.exec(r.url()); if (m) said.push(`${m[1]} ${m[2]}`) })
+  const { sounds, playing } = await open(page, '/make')
+  await page.getByRole('button', { name: 'Hear this: Draw the first bit.' }).click()
+  await expect.poll(sounds).toBe(1)
+  await drawMan(page)
+  await page.getByRole('button', { name: 'Done drawing' }).click()
+  await expect.poll(() => said).toContain('en-IN who')
+  await touchMouth(page)
+  await expect.poll(() => said).toContain('en-IN voice')
+  // A voice she tries takes over from the question.
+  await page.getByRole('button', { name: /Billi/ }).click()
+  await page.waitForTimeout(500)
+  expect(await playing()).toBeLessThanOrEqual(1)
+
+  await page.getByRole('button', { name: 'Read the page aloud' }).click()
+  await page.getByRole('button', { name: 'This one' }).click()
+  await page.getByRole('button', { name: 'Type it' }).click()
+  await page.waitForTimeout(700)
+  expect(said).not.toContain('en-IN what')
+  // Asked for by hand, it still speaks, now in her language.
+  await page.getByRole('button', { name: /Show this page in/ }).click()
+  await page.locator('.say').click()
+  await expect.poll(() => said).toContain('hi-IN what')
+})
+
+test('the page never speaks into an open microphone', async ({ page }) => {
+  const { playing } = await open(page, '/make')
+  await page.getByRole('button', { name: /Use a ready drawing 1/ }).click()
+  await page.getByRole('button', { name: 'This one' }).click()
+  await page.getByRole('button', { name: 'Say it' }).click()
+  await page.getByRole('button', { name: "A grown-up's" }).click()
+  await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible()
+  await page.waitForTimeout(800)
+  expect(await playing()).toBe(0)
+})

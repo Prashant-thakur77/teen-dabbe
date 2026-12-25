@@ -116,6 +116,8 @@ export const hi: Text = {
   useCode: 'कोड लगाइए',
   otherTab: 'यह कॉमिक दूसरे टैब में खुली है।',
   useHere: 'यहीं आगे बढ़िए',
+  hearThis: 'यह सुनिए',
+  aloud: 'पन्ना बोलकर सुनाइए',
   faces: { angry: 'गुस्सा', sad: 'उदास', laugh: 'हँसी', whisper: 'चुपके से' },
   voices: { raja: 'बड़ी', billi: 'छोटी', dost: 'दोस्त', daadi: 'बूढ़ी' },
   colours: { c0: 'काला', c1: 'लाल', c2: 'नारंगी', c3: 'हरा', c4: 'नीला', c5: 'गुलाबी' },

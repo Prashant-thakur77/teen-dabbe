@@ -116,6 +116,8 @@ export const od: Text = {
   useCode: 'କୋଡ୍ ବ୍ୟବହାର କରନ୍ତୁ',
   otherTab: 'ଏହି କମିକ୍ ଅନ୍ୟ ଟ୍ୟାବରେ ଖୋଲା ଅଛି।',
   useHere: 'ଏଠାରେ ଆଗକୁ ବଢ଼ନ୍ତୁ',
+  hearThis: 'ଏହା ଶୁଣନ୍ତୁ',
+  aloud: 'ପୃଷ୍ଠାଟି ପଢ଼ି ଶୁଣାନ୍ତୁ',
   faces: { angry: 'ରାଗ', sad: 'ଦୁଃଖ', laugh: 'ହସ', whisper: 'ଫୁସ୍‌ଫୁସ୍' },
   voices: { raja: 'ବଡ଼', billi: 'ଛୋଟ', dost: 'ସାଙ୍ଗ', daadi: 'ଜେଜେମା' },
   colours: { c0: 'କଳା', c1: 'ନାଲି', c2: 'କମଳା', c3: 'ସବୁଜ', c4: 'ନୀଳ', c5: 'ଗୋଲାପି' },

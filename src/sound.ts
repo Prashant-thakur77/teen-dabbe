@@ -3,6 +3,8 @@ import type { Sound as Clip } from '../shared/types.ts'
 const PER_SECOND = 60
 let context: AudioContext | undefined
 let current: Playing | undefined
+/** From the tap on the microphone until the tape stops. */
+let taping = false
 
 function audio(): AudioContext {
   context ??= new AudioContext()
@@ -18,7 +20,7 @@ function mode(type: SoundMode): void {
 
 /** Call from a tap. Phones keep sound off until then. */
 export function wake(): void {
-  mode('playback')
+  if (!taping) mode('playback')
   const a = audio()
   if (a.state !== 'running') void a.resume()
 }
@@ -27,6 +29,7 @@ export type Playing = {
   /** Loudness now, from 0 to 1, measured against this clip's own loudest moment. */
   level(): number
   seconds(): number
+  over(): boolean
   done: Promise<boolean>
   stop(): void
 }
@@ -63,6 +66,7 @@ export class Loaded {
     const playing: Playing = {
       level: () => (over ? 0 : (this.shape[Math.floor(seconds() * PER_SECOND)] ?? 0)),
       seconds,
+      over: () => over,
       done,
       stop: () => {
         end(false)
@@ -80,6 +84,8 @@ export class Loaded {
 }
 
 export const hush = (): void => current?.stop()
+/** The page may speak now: someone has touched it, nothing plays, and nobody is being recorded. */
+export const isQuiet = (): boolean => context?.state === 'running' && !current && !taping
 
 function envelope(buffer: AudioBuffer): Float32Array {
   const data = buffer.getChannelData(0)
@@ -136,10 +142,17 @@ const QUIET_ENDS_AFTER = 1.2
 /** Records until she stops talking, someone taps, or fifteen seconds pass. Gives a 16 kHz WAV every phone can play. */
 export async function record(): Promise<Recorder> {
   hush()
+  taping = true
   mode('play-and-record')
   const a = audio()
-  await a.resume()
-  const mic = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } })
+  let mic: MediaStream
+  try {
+    await a.resume()
+    mic = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } })
+  } catch (e) {
+    taping = false
+    throw e
+  }
   const source = a.createMediaStreamSource(mic)
   const ear = a.createAnalyser()
   ear.fftSize = 1024
@@ -171,6 +184,7 @@ export async function record(): Promise<Recorder> {
   const result = new Promise<Recording | null>((resolve) => {
     tape.onstop = async () => {
       mic.getTracks().forEach((t) => t.stop())
+      taping = false
       mode('playback')
       source.disconnect()
       const seconds = (performance.now() - began) / 1000

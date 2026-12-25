@@ -4,8 +4,10 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { FITTING, HOME, HOME_FOUR, NEUTRAL } from '../shared/lines.ts'
 import { mumble, readMumble } from '../shared/mumble.ts'
+import { SAID, saidName, type SaidList } from '../shared/page-voice.ts'
 import { FACES, VOICES, type Beat } from '../shared/types.ts'
 import { beatsOf } from '../shared/words.ts'
+import { pageText } from './texts.ts'
 
 const root = new URL('..', import.meta.url)
 const at = (path: string) => new URL(path, root)
@@ -18,7 +20,7 @@ if (!now.standin) {
 if (process.argv.includes('--if-missing')) {
   const { files } = JSON.parse(readFileSync(at('shared/home-clips.json'), 'utf8')) as { files: Record<string, string> }
   const all = Object.values(files)
-  if (files['h1-en'] && all.every((f) => existsSync(at(`public${f}`)))) process.exit(0)
+  if (files['h1-en'] && existsSync(at('public/say/list.json')) && all.every((f) => existsSync(at(`public${f}`)))) process.exit(0)
 }
 
 for (const dir of ['public/sample/home/', 'public/sample/c/']) {
@@ -55,4 +57,20 @@ const counted = [
   return { ...c, file, standin: true }
 })
 writeFileSync(at('worker/clips.json'), JSON.stringify(counted, null, 1) + '\n')
+
+// The questions the pages read out. Real ones replace this folder, and with it the rule that keeps stand-ins out of git.
+if (!existsSync(at('public/say/list.json')) || (JSON.parse(readFileSync(at('public/say/list.json'), 'utf8')) as SaidList).standin) {
+  rmSync(at('public/say/'), { recursive: true, force: true })
+  const said: SaidList = { standin: true, files: {} }
+  for (const [lang, text] of pageText) {
+    mkdirSync(at(`public/say/${lang}/`), { recursive: true })
+    said.files[lang] = Object.fromEntries(SAID.map((key) => {
+      const file = `/say/${lang}/${saidName(key, createHash('sha256').update(text[key]).digest('hex'), 'wav')}`
+      writeFileSync(at(`public${file}`), mumble(text[key], 'flat'))
+      return [key, file]
+    }))
+  }
+  writeFileSync(at('public/say/list.json'), JSON.stringify(said) + '\n')
+  writeFileSync(at('public/say/.gitignore'), '*\n')
+}
 console.log(`Stand-in sounds: ${Object.keys(files).length} for the pages, ${counted.length} for the ear game.`)

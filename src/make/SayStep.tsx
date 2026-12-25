@@ -4,6 +4,7 @@ import { LIMITS, type Lang } from '../../shared/types.ts'
 import { api, ApiFail, type Heard } from '../api.ts'
 import { loadClip, record, wake, type Loaded, type Recorder, type Recording } from '../sound.ts'
 import { sayFail, useText } from '../text/index.tsx'
+import { Ask } from '../ui/Ask.tsx'
 import { Icon } from '../ui/icons.tsx'
 import type { Box } from './draft.ts'
 
@@ -157,7 +158,7 @@ export function SayStep({ box, lang, adult = false, play, stop, onChange }: Prop
     const left = LIMITS.line - text.length
     return (
       <form onSubmit={(e) => { e.preventDefault(); if (text.trim()) use(text.trim(), !!heard && !!tape) }}>
-        <h1 id="step">{t.what}</h1>
+        <Ask of="what" />
         {say && <p className="hint" role="status">{say}</p>}
         <label className="field">
           <span>{t.words}</span>
@@ -176,7 +177,7 @@ export function SayStep({ box, lang, adult = false, play, stop, onChange }: Prop
   }
   return (
     <>
-      <h1 id="step">{t.what}</h1>
+      <Ask of="what" />
       {say && <p className="hint" role="status">{say}</p>}
       <div className="row">
         <button type="button" className="mic" aria-label={t.sayIt} onClick={() => void start()}><Icon name="mic" /></button>

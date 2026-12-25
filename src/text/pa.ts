@@ -116,6 +116,8 @@ export const pa: Text = {
   useCode: 'ਕੋਡ ਵਰਤੋ',
   otherTab: 'ਇਹ ਕਾਮਿਕ ਦੂਜੇ ਟੈਬ ਵਿੱਚ ਖੁੱਲ੍ਹੀ ਹੈ।',
   useHere: 'ਇੱਥੇ ਹੀ ਅੱਗੇ ਵਧੋ',
+  hearThis: 'ਇਹ ਸੁਣੋ',
+  aloud: 'ਪੰਨਾ ਪੜ੍ਹ ਕੇ ਸੁਣਾਓ',
   faces: { angry: 'ਗੁੱਸਾ', sad: 'ਉਦਾਸ', laugh: 'ਹਾਸਾ', whisper: 'ਕਾਨਾਫੂਸੀ' },
   voices: { raja: 'ਵੱਡੀ', billi: 'ਛੋਟੀ', dost: 'ਦੋਸਤ', daadi: 'ਦਾਦੀ' },
   colours: { c0: 'ਕਾਲਾ', c1: 'ਲਾਲ', c2: 'ਸੰਤਰੀ', c3: 'ਹਰਾ', c4: 'ਨੀਲਾ', c5: 'ਗੁਲਾਬੀ' },

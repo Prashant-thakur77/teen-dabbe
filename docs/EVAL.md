@@ -3,6 +3,13 @@
 Each method below was written before its run. Rows are saved as they come, in [evidence/](evidence), and are not edited afterwards. `npm run evidence` counts them again without a key.
 
 <!-- figures:measured -->
+| Question | Answer |
+|---|---|
+| Can adults hear the feeling? | Not measured yet. |
+| Does the voice keep her words? | Not measured yet. |
+| Does it stay quiet when nobody speaks? | Not measured yet. |
+| Does the guard catch a bad translation? | Not measured yet. |
+| Can pretend play go on stage? | Not measured yet. |
 <!-- end -->
 
 ## 1. Can adults hear the feeling?

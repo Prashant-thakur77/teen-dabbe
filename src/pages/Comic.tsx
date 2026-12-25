@@ -9,6 +9,7 @@ import { loadClip } from '../sound.ts'
 import { Performer } from '../stage/Performer.tsx'
 import { fill, InLanguage, sayFail, useText } from '../text/index.tsx'
 import { faceWord } from '../ui/faces.tsx'
+import { Aloud, Ask } from '../ui/Ask.tsx'
 import { Brand } from '../ui/Foot.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { SpokenLine } from '../ui/SpokenLine.tsx'
@@ -74,7 +75,7 @@ function His({ id, view, reload }: { id: string; view: View; reload(): Promise<v
       <main>
         {at === 'hello' && (
           <section className="plain hello">
-            <h1>{t.hello}</h1>
+            <Ask of="hello" />
             <ol className="tiles" aria-hidden="true">
               {hers.map((b) => <li key={b.n} className="done"><span className="tile"><Performer tiny drawing={b.drawing} face={null} playing={null} /></span></li>)}
               <li className="his"><span className="tile"><b>4</b></span></li>
@@ -95,20 +96,21 @@ function His({ id, view, reload }: { id: string; view: View; reload(): Promise<v
         {at === 'score' && (
           <section className="plain">
             {asked.length > 0 && <h1>{fill(t.score, { n: right, of: asked.length })}</h1>}
-            <p className="big">{t.yourTurn}</p>
+            <Ask of="yourTurn" as="p" />
             <button type="button" className="button" onClick={() => setAt('draw')}>{t.draw.replace(/[.।]$/, '')} <Icon name="next" /></button>
           </section>
         )}
         {at === 'draw' && <BoxFour id={id} view={view} onSent={() => { setAt('sent'); void reload() }} />}
         {at === 'sent' && (
           <section className="plain">
-            <h1>{t.sent}</h1>
+            <Ask of="sent" />
             {asked.length > 0 && <p className="big">{fill(t.score, { n: right, of: asked.length })}</p>}
           </section>
         )}
       </main>
       <footer className="foot">
         <p>{t.aiVoice} {unchecked && t.notChecked}</p>
+        <Aloud words />
       </footer>
     </div>
   )
@@ -151,7 +153,7 @@ function BoxFour({ id, view, onSent }: { id: string; view: View; onSent(): void 
       box={box}
       lang={view.elderLang}
       adult
-      title={t.draw}
+      title="draw"
       under={t.anyScribble}
       next={t.next}
       boardLabel={`${t.draw} ${box.strokes.length}`}

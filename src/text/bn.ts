@@ -116,6 +116,8 @@ export const bn: Text = {
   useCode: 'কোড ব্যবহার করুন',
   otherTab: 'এই কমিক অন্য ট্যাবে খোলা আছে।',
   useHere: 'এখানেই চালিয়ে যান',
+  hearThis: 'এটা শুনুন',
+  aloud: 'পাতাটা পড়ে শোনান',
   faces: { angry: 'রাগ', sad: 'মনখারাপ', laugh: 'হাসি', whisper: 'ফিসফিস' },
   voices: { raja: 'বড়', billi: 'ছোট', dost: 'বন্ধু', daadi: 'ঠাকুমা' },
   colours: { c0: 'কালো', c1: 'লাল', c2: 'কমলা', c3: 'সবুজ', c4: 'নীল', c5: 'গোলাপি' },

@@ -35,6 +35,12 @@ This needs no key. To use your own words with the real voices, copy `.env.exampl
 | `npm run check:release` | Refuses a build with a stand-in sound, a missing clip or a key in it |
 | `npm run kit` | A blind listening test for your own voice lines. See [kit/](kit/README.md) |
 
+## Nobody has to read
+
+A five-year-old cannot read yet, and many grandparents never learned. In the 2011 census, 28% of women and 59% of men aged 60 and over could read and write ([Ministry of Statistics](https://mospi.gov.in/sites/default/files/publication_reports/Elderly%20in%20India%202021.pdf), table 5.1).
+
+So each question on the page is read out loud, in the language of that page. A button turns this off. And when a box speaks, its words light up one by one, at the moment the voice says them. In a 2022 study in rural India, 70% of 136 weak readers read along with film subtitles in the language they heard, without being asked to ([eye-tracking study](https://doi.org/10.16910/jemr.15.5.4)). We have not tested if Teen Dabbe helps anybody read, so we do not say that it does.
+
 ## What happens to one line
 
 1. She draws, and touches who is talking. Only that figure will move.
@@ -52,7 +58,7 @@ This needs no key. To use your own words with the real voices, copy `.env.exampl
 |---|---|---|---|
 | Saaras v4 | Kaan | Writes down her line word for word, twice, to see if both agree. Later it listens to every performance, reports each word that was lost or added, and says when each word was spoken, so the words light up with the voice. | [worker/kaan.ts:10](worker/kaan.ts#L10) |
 | Sarvam's latest TTS model | Natak | Performs one line with one feeling: angry, sad, laughing or whispering. | [worker/natak.ts:25](worker/natak.ts#L25) |
-| Bulbul v4 Flash | Natak | Reads the same lines with no feeling, as the comparison in the listening test. Steps in when the latest voice is out of reach. | [worker/sarvam.ts:147](worker/sarvam.ts#L147) |
+| Bulbul v4 Flash | Natak | Reads the same lines with no feeling, as the comparison in the listening test. Reads out each question on the page, for a child or a grandparent who cannot read. Steps in when the latest voice is out of reach. | [worker/sarvam.ts:147](worker/sarvam.ts#L147) |
 | Mayura | Dubhashi | Carries her line into his language, in everyday speech. | [worker/dubhashi.ts:11](worker/dubhashi.ts#L11) |
 | Sarvam Translate | Dubhashi | Tries again when the guard turns the first translation down. | [worker/sarvam.ts:156](worker/sarvam.ts#L156) |
 | Sarvam Prism | Pehredaar | Answers three questions with a probability. Does this translation add something? Does it lose something? Is this line unfit for a small child? | [worker/pehredaar.ts:40](worker/pehredaar.ts#L40) |

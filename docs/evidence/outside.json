@@ -1,0 +1,19 @@
+{
+  "note": "Facts that others measured. Each was read at its source on the day given. None of them is about Teen Dabbe.",
+  "rows": [
+    {
+      "say": "In the 2011 census, 28% of women and 59% of men aged 60 and over could read and write.",
+      "figures": ["28%", "59%"],
+      "source": "Ministry of Statistics, Elderly in India 2021, table 5.1",
+      "link": "https://mospi.gov.in/sites/default/files/publication_reports/Elderly%20in%20India%202021.pdf",
+      "opened": "2026-12-25"
+    },
+    {
+      "say": "70% of 136 weak readers in a village in Rajasthan read along with film subtitles in the language they heard, without being asked to.",
+      "figures": ["70%"],
+      "source": "Eye-tracking study, Journal of Eye Movement Research 15(5), 2022",
+      "link": "https://doi.org/10.16910/jemr.15.5.4",
+      "opened": "2026-12-25"
+    }
+  ]
+}

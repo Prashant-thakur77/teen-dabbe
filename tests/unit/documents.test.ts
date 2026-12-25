@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { en } from '../../src/text/en.ts'
-import { claims, DOCUMENTS, fill, withoutFigures } from '../../shared/claims.ts'
+import { claims, DOCUMENTS, fill, OUTSIDE, withoutFigures } from '../../shared/claims.ts'
 
 const root = new URL('../../', import.meta.url)
 const read = (path: string) => readFileSync(new URL(path, root), 'utf8')
@@ -14,7 +14,13 @@ describe('figures in the documents', () => {
     expect(fill(read(file))).toBe(read(file))
   })
   it('nobody typed a result into the README by hand', () => {
-    expect(withoutFigures(read('README.md')).match(/\d+ (of|out of) \d+|\d+(\.\d+)? ?%/g)).toBeNull()
+    const text = withoutFigures(read('README.md'))
+    // A figure somebody else measured may stand there, with its link.
+    const theirs = new Set(OUTSIDE.filter((o) => text.includes(o.link)).flatMap((o) => o.figures))
+    expect((text.match(/\d+ (of|out of) \d+|\d+(\.\d+)? ?%/g) ?? []).filter((f) => !theirs.has(f))).toEqual([])
+  })
+  it('no table was left empty', () => {
+    for (const d of DOCUMENTS) expect(read(d), d).not.toMatch(/<!-- figures:\w+ -->\n+<!-- end -->/)
   })
   it('a test that has not run gives no figure', () => {
     for (const c of claims()) if (!c.ran) expect(c.say).toBe('Not measured yet.')

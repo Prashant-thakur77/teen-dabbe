@@ -9,6 +9,7 @@ import { useOnlyTab } from '../onlyTab.ts'
 import { hush, loadClip, type Loaded } from '../sound.ts'
 import { Performer } from '../stage/Performer.tsx'
 import { fill, InLanguage, useText } from '../text/index.tsx'
+import { Aloud, Ask } from '../ui/Ask.tsx'
 import { Brand, Foot } from '../ui/Foot.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { SpokenLine } from '../ui/SpokenLine.tsx'
@@ -40,6 +41,7 @@ function Speaks({ lang, hers, onLang, onHers }: SpeaksProps) {
   const t = useText()
   return (
     <div className="speaks">
+      <Aloud />
       {lang !== 'en-IN' && (
         <button type="button" className="quiet" lang={hers ? 'en' : webLang(lang)} onClick={() => onHers(!hers)}>
           <span className="unseen" lang="en">Show this page in </span>{hers ? 'English' : LANGUAGES[lang].own}
@@ -71,7 +73,6 @@ function Maker({ lang }: { lang: Lang }) {
   const [boxes, setBoxes] = useState<Box[]>(draft.boxes)
   const [at, setAt] = useState(draft.at)
   const box = boxes[at] ?? null
-  const titles = [t.first, t.then, t.last]
 
   useEffect(() => saveDraft({ lang, boxes, at }), [lang, boxes, at])
 
@@ -106,7 +107,7 @@ function Maker({ lang }: { lang: Lang }) {
           key={at}
           box={box}
           lang={lang}
-          title={titles[at]!}
+          title={TITLES[at]!}
           under={t.sheHolds}
           next={at === 2 ? t.seeComic : t.nextBox}
           boardLabel={`${fill(t.box, { n: at + 1 })}. ${t.crayons}: ${box.strokes.length}`}
@@ -171,7 +172,7 @@ function Whole({ boxes, lang, onChange, onOpen, onAgain }: WholeProps) {
 
   return (
     <section className="whole" aria-labelledby="whole">
-      <h1 id="whole">{t.threeBoxes}</h1>
+      <Ask of="threeBoxes" id="whole" />
       <div className="strip">
         {boxes.map((b, i) => (
           <figure key={i}>
@@ -196,6 +197,7 @@ function Whole({ boxes, lang, onChange, onOpen, onAgain }: WholeProps) {
   )
 }
 
+const TITLES = ['first', 'then', 'last'] as const
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 function soundOf(b: Box): Promise<Loaded> | null {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { langOf } from '../../shared/languages.ts'
+import { SAID } from '../../shared/page-voice.ts'
 import type { Lang } from '../../shared/types.ts'
 import { bn } from '../../src/text/bn.ts'
 import { en, type Text } from '../../src/text/en.ts'
@@ -64,5 +65,11 @@ describe('the language a line is in', () => {
     ['123!', 'te-IN', 'te-IN'],
   ] as const)('%s, picked %s, is %s', (line, picked, real) => {
     expect(langOf(line, picked)).toBe(real)
+  })
+})
+
+describe('the questions a page reads out', () => {
+  it('hold no name and no number, so one stored clip fits everybody', () => {
+    for (const [text] of [[en], ...Object.values(SCRIPT)] as [Text][]) for (const key of SAID) expect(slots(text[key]), key).toEqual([])
   })
 })

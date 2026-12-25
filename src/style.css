@@ -71,7 +71,14 @@ button:disabled { opacity: .45; cursor: default; }
 .hint { font-size: 1rem; color: var(--soft); }
 .line { padding-left: 16px; border-left: 6px solid var(--ink); border-radius: 4px; }
 .line p:first-child { font-size: 1.6rem; font-weight: 600; line-height: 1.3; }
-.said-now { background: var(--paper); border-radius: .28em .34em .24em .36em; box-shadow: 0 0 0 .14em var(--paper); }
+/* A question and the button that reads it out, right after its last word. */
+.ask > :first-child { display: inline; }
+.say { display: inline-grid; place-items: center; width: 48px; height: 48px; margin: 0 0 0 6px; padding: 0; vertical-align: middle; color: var(--ink); background: none; border: var(--line) solid var(--ink); border-radius: 52% 46% 50% 48%; cursor: pointer; }
+.say:hover, .say.on { background: var(--paper); }
+.say .icon { width: 26px; height: 26px; }
+.word { position: relative; display: inline-block; }
+.said-now::before { content: ''; position: absolute; z-index: -1; inset: .05em -.17em; background: var(--paper); border-radius: .28em .34em .24em .36em; }
+p:has(> .word) { isolation: isolate; }
 .strip figcaption { display: grid; gap: 4px; }
 .strip figcaption p { font-size: 1.22rem; font-weight: 600; line-height: 1.35; }
 
@@ -250,7 +257,7 @@ input[type='checkbox'], input[type='radio'] { flex: none; width: 26px; height: 2
 /* Making a comic */
 .speaks, .speaks label { display: flex; align-items: center; gap: 10px; font-weight: 600; }
 .speaks { gap: 14px; }
-.speaks .quiet { min-height: 48px; padding: 4px 16px; }
+.speaks .quiet { min-height: 48px; padding: 4px 16px; white-space: nowrap; flex: none; }
 .ready-made { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .ready-made .tile { opacity: 1; }
 .speaks select { min-height: 48px; padding: 4px 12px; font: inherit; font-weight: 700; color: var(--ink); background: var(--paper); border: var(--line) solid var(--ink); border-radius: 14px; }
@@ -336,7 +343,10 @@ input[type='checkbox'], input[type='radio'] { flex: none; width: 26px; height: 2
   .tiles .his span:last-child { font-size: .95rem; }
   .speaks label span, .speaks > span, .top:has(.speaks) .brand > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .speaks { gap: 8px; }
-  .speaks .quiet { padding-inline: 12px; }
+  .speaks .quiet { padding-inline: 10px; }
+  .speaks select { width: 100%; min-width: 0; padding-inline: 8px; }
+  .top:has(.speaks) { gap: 10px; }
+  .top:has(.speaks) .brand svg { width: 60px; }
 }
 @media (max-width: 400px) {
   .tiles .his span:last-child:not(.tile) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

@@ -4,7 +4,7 @@ import type { ApiFail } from '../api.ts'
 import { webLang } from '../../shared/languages.ts'
 import { en, type Text } from './en.ts'
 
-type Pack = { text: Text; font?: string }
+type Pack = { text: Text; font?: string; lang?: Lang }
 
 /** Words and letters for one language, fetched only when a page needs them. */
 const PACKS: Record<Lang, () => Promise<Pack>> = {
@@ -26,6 +26,9 @@ export const textIn = (lang: Lang): Promise<Text> => PACKS[lang]().then((p) => p
 
 const Words = createContext<Text>(en)
 export const useText = (): Text => useContext(Words)
+const Tongue = createContext<Lang>('en-IN')
+/** The language the page speaks. */
+export const useLang = (): Lang => useContext(Tongue)
 
 /** Puts numbers and names into a line. */
 export const fill = (line: string, parts: Record<string, string | number>): string =>
@@ -49,14 +52,14 @@ export function sayFail(e: Pick<ApiFail, 'code' | 'message'>, t: Text): string {
 
 /** Everything inside speaks this language. Until it has loaded, nothing is shown in a wrong one. */
 export function InLanguage({ lang, children }: { lang: Lang; children: ReactNode }) {
-  const [pack, setPack] = useState<Pack | null>(lang === 'en-IN' ? { text: en } : null)
+  const [pack, setPack] = useState<Pack | null>(lang === 'en-IN' ? { text: en, lang } : null)
   useEffect(() => {
     let gone = false
     PACKS[lang]()
       .catch((): Pack => ({ text: en }))
       .then((p) => {
         if (gone) return
-        setPack(p)
+        setPack({ ...p, lang: p.text === en ? 'en-IN' : lang })
         document.documentElement.lang = p.text === en ? 'en' : webLang(lang)
         document.documentElement.style.setProperty('--letters', p.font ? `'${p.font}'` : "'Baloo 2 Variable'")
       })
@@ -65,5 +68,5 @@ export function InLanguage({ lang, children }: { lang: Lang; children: ReactNode
     }
   }, [lang])
   if (!pack) return null
-  return <Words.Provider value={pack.text}>{children}</Words.Provider>
+  return <Words.Provider value={pack.text}><Tongue.Provider value={pack.lang ?? 'en-IN'}>{children}</Tongue.Provider></Words.Provider>
 }
