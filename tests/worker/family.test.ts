@@ -3,7 +3,7 @@ import { runDurableObjectAlarm, runInDurableObject } from 'cloudflare:test'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { reopen } from '../../worker/natak.ts'
 import type { Carried, StoredBox, Take } from '../../shared/types.ts'
-import type { View } from '../../worker/comic-room.ts'
+import type { View } from '../../shared/types.ts'
 import { fakeSarvam } from './fake-sarvam.ts'
 
 let address = 0

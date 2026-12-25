@@ -21,3 +21,6 @@ export const LANGUAGES: Record<Lang, Language> = {
   'ta-IN': { own: 'தமிழ்', english: 'Tamil', checkedOn: null },
   'te-IN': { own: 'తెలుగు', english: 'Telugu', checkedOn: null },
 }
+
+/** Sarvam writes Odia as `od`. Browsers and screen readers know it as `or`. */
+export const webLang = (l: Lang): string => (l === 'od-IN' ? 'or-IN' : l)

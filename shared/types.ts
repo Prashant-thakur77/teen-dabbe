@@ -72,6 +72,22 @@ export type StoredBox = {
   own: Sound | null
 }
 
+/** What a guesser may know before the guess. Fields are named one by one, so nothing can slip through. */
+export type HiddenBox = {
+  n: number
+  by: 'child' | 'elder'
+  drawing: Drawing
+  mouth?: Point
+  plays: Plays
+  label: 'none' | 'translated' | 'her-words' | 'own-voice' | 'plainer'
+  clip: Sound | null
+  original?: Sound
+  /** Only once the looker may know: her own boxes, or after the guess. */
+  truth?: { meant: Face; line: string }
+  guess?: { face: Face; right: boolean }
+}
+export type View = { mine: boolean; childLang: Lang; elderLang: Lang; expires: number; boxes: HiddenBox[]; four: boolean }
+
 /** One line of "Behind the curtain": who did what, with which product, how long, and the result. */
 export type Trace = {
   who: 'Kaan' | 'Natak' | 'Dubhashi' | 'Pehredaar'

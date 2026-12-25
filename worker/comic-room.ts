@@ -1,25 +1,9 @@
 import { DurableObject } from 'cloudflare:workers'
-import type { Drawing, Face, Lang, Plays, Point, Sound, StoredBox } from '../shared/types.ts'
+import type { Face, HiddenBox, Lang, StoredBox, View } from '../shared/types.ts'
 import type { Env } from './env.ts'
 
 export type Comic = { childLang: Lang; elderLang: Lang; shareCounts: boolean; expires: number; made: number }
 type Guess = { face: Face; right: boolean }
-
-/** What a guesser may know before the guess. Fields are named one by one, so nothing can slip through. */
-export type HiddenBox = {
-  n: number
-  by: 'child' | 'elder'
-  drawing: Drawing
-  mouth?: Point
-  plays: Plays
-  label: 'none' | 'translated' | 'her-words' | 'own-voice' | 'plainer'
-  clip: Sound | null
-  original?: Sound
-  /** Only once the looker may know: her own boxes, or after the guess. */
-  truth?: { meant: Face; line: string }
-  guess?: Guess
-}
-export type View = { mine: boolean; childLang: Lang; elderLang: Lang; expires: number; boxes: HiddenBox[]; four: boolean }
 
 /** One private comic. Deletes itself when its time is over and then remembers only that it ended. */
 export class ComicRoom extends DurableObject<Env> {
