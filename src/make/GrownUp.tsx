@@ -8,7 +8,7 @@ import { keepComic, myComics, setSharesCounts, sharesCounts, type Mine } from '.
 import { loadClip, type Loaded } from '../sound.ts'
 import { en } from '../text/en.ts'
 import { Icon } from '../ui/icons.tsx'
-import type { Box } from './draft.ts'
+import { drawingOf, type Box } from './draft.ts'
 import { differs } from './HearStep.tsx'
 
 const HOLD = 1200
@@ -66,7 +66,7 @@ function WordCheck({ boxes, lang, play, onChange, onFix }: Props) {
               <p>Plays the recording: <span lang={webLang(lang)}>{b.line}</span></p>
             ) : (
               <dl>
-                <dt>{b.spoken ? 'She said' : 'Typed'}</dt>
+                <dt>{b.spoken ? 'She said' : b.image ? 'On the paper' : 'Typed'}</dt>
                 <dd lang={webLang(lang)}><Marked line={b.line} words={b.take.check.missing} /></dd>
                 <dt>The voice said</dt>
                 <dd lang={webLang(lang)}><Marked line={b.take.check.heard || '(nothing we could hear)'} words={b.take.check.added} /></dd>
@@ -138,7 +138,7 @@ function LinkForm({ boxes, lang }: { boxes: Box[]; lang: Lang }) {
       const stored = boxes.map((b, i): StoredBox => ({
         n: (i + 1) as 1 | 2 | 3,
         by: 'child',
-        drawing: { strokes: b.strokes },
+        drawing: drawingOf(b),
         ...(b.mouth ? { mouth: b.mouth } : {}),
         plays: b.plays,
         lang,

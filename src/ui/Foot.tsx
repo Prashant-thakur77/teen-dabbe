@@ -6,6 +6,7 @@ export function Foot() {
       <p>The voices are AI voices. Mithi and her grandfather are a made-up family.{areStandins && ' These are stand-in sounds. The real voices are not in yet.'}</p>
       <nav aria-label="More">
         <a href="/make">Make a comic</a>
+        <a href="/paper">Draw on paper</a>
         <a href="/">Guess first</a>
         <a href="/results">What people heard</a>
       </nav>

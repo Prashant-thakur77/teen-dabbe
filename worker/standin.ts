@@ -26,4 +26,14 @@ export const standin: Transport = async (call) => {
         answers: Object.fromEntries(Object.keys(call.json!.questions as object).map((id) => [id, { type: 'noul', noul: 0.05 }])),
       })
   }
+  // The stand-in cannot read. It gives back three fixed lines, the first for the first box.
+  if (call.path.endsWith('/parse')) return ok({ job_id: `standin_${call.pages!.files.map((f) => /\d/.exec(f.name)![0]).join('')}`, status: 'pending' })
+  if (call.path.endsWith('/status')) return ok({ status: 'completed' })
+  const boxes = /standin_(\d+)/.exec(call.path)?.[1] ?? ''
+  return ok({
+    documents: [...boxes].map((n) => ({
+      filename: `line-${n}.png`,
+      pages: [{ blocks: [{ text: ['राजा आ गया', 'आम यहाँ है', 'सब लोग बाहर हैं'][Number(n) - 1], layout_tag: 'paragraph', reading_order: 1 }] }],
+    })),
+  })
 }

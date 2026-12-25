@@ -96,7 +96,7 @@ export async function bestOfTwo(
 export function explain(e: unknown): Say {
   if (e instanceof Say) return e
   if (e instanceof SarvamError) {
-    if (e.status === 402 || e.status === 403) return new Say('voice_off', 'Natak has lost his voice for now. The samples still play.')
+    if ([401, 402, 403].includes(e.status)) return new Say('voice_off', 'Natak has lost his voice for now. The samples still play.')
     if (e.status === 400 || e.status === 422) return new Say('bad_input', 'Natak could not perform that line. Try other words.')
     return new Say('voice_busy', 'Natak is busy. Try again in a moment.', true)
   }

@@ -4,7 +4,7 @@ import { en } from '../text/en.ts'
 import { useText } from '../text/index.tsx'
 
 /** On the English pages each face also carries its Hindi word. */
-const HINDI: Record<Face, string> = { angry: 'गुस्सा', sad: 'उदास', laugh: 'हँसी', whisper: 'चुपके से' }
+export const HINDI: Record<Face, string> = { angry: 'गुस्सा', sad: 'उदास', laugh: 'हँसी', whisper: 'चुपके से' }
 export const faceWord = (face: Face): string => en.faces[face].toLowerCase()
 
 const SKIN: Record<Face, string> = { angry: '#ff9c8a', sad: '#a9cdfb', laugh: '#ffd95e', whisper: '#eab4dc' }
@@ -47,9 +47,12 @@ function Features({ face }: { face: Face }) {
   }
 }
 
-export function FaceIcon({ face }: { face: Face }) {
+type Place = { x: number; y: number; width: number; height: number }
+
+/** `place` puts it inside another picture. */
+export function FaceIcon({ face, place }: { face: Face; place?: Place }) {
   return (
-    <svg viewBox="0 0 100 100" className="face-icon" aria-hidden="true">
+    <svg viewBox="0 0 100 100" className={place ? 'face-art' : 'face-icon'} aria-hidden="true" {...place}>
       <path className="skin" style={{ fill: SKIN[face] }} d="M50 7c25-2 43 17 43 42 1 26-17 44-43 44C24 94 6 75 7 49 8 24 25 8 50 7z" />
       <Features face={face} />
     </svg>

@@ -4,6 +4,8 @@ import { drawStroke } from './crayon.ts'
 
 type Props = {
   strokes: Stroke[]
+  /** The photographed drawing she goes on drawing over. */
+  image?: string | undefined
   colour: number
   width: number
   onStroke(s: Stroke): void
@@ -13,7 +15,7 @@ type Props = {
 const steady = () => 0.5
 
 /** The paper she draws on. One finger draws; the palm and other fingers do nothing. */
-export function Board({ strokes, colour, width, onStroke, label }: Props) {
+export function Board({ strokes, image, colour, width, onStroke, label }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const now = useRef<{ id: number; stroke: Stroke } | null>(null)
   const size = 1000
@@ -36,41 +38,44 @@ export function Board({ strokes, colour, width, onStroke, label }: Props) {
   }
 
   return (
-    <canvas
-      ref={canvas}
-      width={size}
-      height={size}
-      className="paper-canvas board"
-      role="img"
-      aria-label={label}
-      onPointerDown={(e) => {
-        if (now.current || strokes.length >= LIMITS.strokes) return
-        e.currentTarget.setPointerCapture(e.pointerId)
-        const [x, y] = at(e)
-        now.current = { id: e.pointerId, stroke: { c: colour, w: width, p: [Math.round(x), Math.round(y)] } }
-        redraw()
-      }}
-      onPointerMove={(e) => {
-        const n = now.current
-        if (!n || n.id !== e.pointerId) return
-        const steps = e.nativeEvent.getCoalescedEvents?.() ?? []
-        for (const step of steps.length ? steps : [e]) {
-          const [x, y] = at(step)
-          const p = n.stroke.p
-          if (Math.hypot(x - p.at(-2)!, y - p.at(-1)!) >= 6) p.push(Math.round(Math.max(0, Math.min(size, x))), Math.round(Math.max(0, Math.min(size, y))))
-        }
-        redraw()
-      }}
-      onPointerUp={(e) => {
-        const n = now.current
-        if (!n || n.id !== e.pointerId) return
-        now.current = null
-        onStroke(n.stroke)
-      }}
-      onPointerCancel={() => {
-        now.current = null
-        redraw()
-      }}
-    />
+    <>
+      {image && <img className="under" src={image} alt="" />}
+      <canvas
+        ref={canvas}
+        width={size}
+        height={size}
+        className="paper-canvas board"
+        role="img"
+        aria-label={label}
+        onPointerDown={(e) => {
+          if (now.current || strokes.length >= LIMITS.strokes) return
+          e.currentTarget.setPointerCapture(e.pointerId)
+          const [x, y] = at(e)
+          now.current = { id: e.pointerId, stroke: { c: colour, w: width, p: [Math.round(x), Math.round(y)] } }
+          redraw()
+        }}
+        onPointerMove={(e) => {
+          const n = now.current
+          if (!n || n.id !== e.pointerId) return
+          const steps = e.nativeEvent.getCoalescedEvents?.() ?? []
+          for (const step of steps.length ? steps : [e]) {
+            const [x, y] = at(step)
+            const p = n.stroke.p
+            if (Math.hypot(x - p.at(-2)!, y - p.at(-1)!) >= 6) p.push(Math.round(Math.max(0, Math.min(size, x))), Math.round(Math.max(0, Math.min(size, y))))
+          }
+          redraw()
+        }}
+        onPointerUp={(e) => {
+          const n = now.current
+          if (!n || n.id !== e.pointerId) return
+          now.current = null
+          onStroke(n.stroke)
+        }}
+        onPointerCancel={() => {
+          now.current = null
+          redraw()
+        }}
+      />
+    </>
   )
 }

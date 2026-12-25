@@ -4,7 +4,7 @@ import type { Carried, Face, StoredBox, View } from '../../shared/types.ts'
 import { api, ApiFail } from '../api.ts'
 import { forgetComic, keyOf } from '../keep.ts'
 import { Bench } from '../make/Bench.tsx'
-import { emptyBox, type Box } from '../make/draft.ts'
+import { drawingOf, emptyBox, type Box } from '../make/draft.ts'
 import { loadClip } from '../sound.ts'
 import { Performer } from '../stage/Performer.tsx'
 import { fill, InLanguage, sayFail, useText } from '../text/index.tsx'
@@ -133,7 +133,7 @@ function BoxFour({ id, view, onSent }: { id: string; view: View; onSent(): void 
         carried = (await api.carry({ line, lang: view.elderLang, face, voice }, view.childLang)).carried
       }
       const four: StoredBox = {
-        n: 4, by: 'elder', drawing: { strokes: box.strokes }, ...(box.mouth ? { mouth: box.mouth } : {}), plays: box.plays, lang: view.elderLang,
+        n: 4, by: 'elder', drawing: drawingOf(box), ...(box.mouth ? { mouth: box.mouth } : {}), plays: box.plays, lang: view.elderLang,
         ...(box.line ? { line: box.line } : {}), take: box.plays === 'performed' ? box.take : null, carried, own: own ? box.own : null,
       }
       await api.sendFour(id, four, allow)

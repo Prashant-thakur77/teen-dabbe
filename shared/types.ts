@@ -90,7 +90,7 @@ export type View = { mine: boolean; childLang: Lang; elderLang: Lang; expires: n
 
 /** One line of "Behind the curtain": who did what, with which product, how long, and the result. */
 export type Trace = {
-  who: 'Kaan' | 'Natak' | 'Dubhashi' | 'Pehredaar'
+  who: 'Kaan' | 'Natak' | 'Dubhashi' | 'Pehredaar' | 'Munshi'
   product: string
   did: string
   ms: number

@@ -54,6 +54,14 @@ export const api = {
   carry: (p: Part, to: Lang) => ask<{ carried: Carried; trace: Trace[] }>('POST', '/api/carry', { ...p, to }),
   letters: (line: string, lang: Lang) => ask<{ line: string }>('POST', '/api/letters', { line, lang }),
 
+  /** Only pictures of the written lines go out. The drawings stay here. */
+  paper(written: { name: string; png: Blob }[], lang: Lang): Promise<{ lines: string[]; trace: Trace[] }> {
+    const form = new FormData()
+    form.append('lang', lang)
+    for (const { name, png } of written) form.append(name, new File([png], name, { type: 'image/png' }))
+    return ask('POST', '/api/paper', form)
+  },
+
   makeComic: (b: { boxes: StoredBox[]; childLang: Lang; elderLang: Lang; days: 1 | 7 | 30; guardian: boolean; ownVoice: boolean; shareCounts: boolean }) =>
     ask<{ id: string; ownerKey: string; expires: number }>('POST', '/api/comic', b),
   comic: (id: string, key?: string) => ask<View>('GET', `/api/comic/${id}`, undefined, key ? { 'x-owner-key': key } : {}),

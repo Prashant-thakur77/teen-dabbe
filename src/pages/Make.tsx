@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { LANGUAGES, webLang } from '../../shared/languages.ts'
-import { LANGS, type Lang, type Stroke } from '../../shared/types.ts'
+import { LANGS, type Drawing, type Lang } from '../../shared/types.ts'
 import { Bench } from '../make/Bench.tsx'
-import { clearDraft, emptyBox, loadDraft, saveDraft, type Box } from '../make/draft.ts'
+import { clearDraft, drawingOf, emptyBox, hasInk, loadDraft, saveDraft, type Box } from '../make/draft.ts'
 import { GrownUp } from '../make/GrownUp.tsx'
 import { hush, loadClip, type Loaded } from '../sound.ts'
 import { Performer } from '../stage/Performer.tsx'
@@ -46,8 +46,8 @@ export function Make() {
         <ol className="tiles small" aria-label="Your three boxes">
           {boxes.map((b, i) => (
             <li key={i} className={i === at ? 'on' : b.step === 'done' ? 'done' : ''}>
-              <button type="button" className="tile" aria-label={`Box ${i + 1}`} aria-current={i === at} disabled={i > at && b.strokes.length === 0 && boxes[i - 1]?.step !== 'done'} onClick={() => goTo(i)}>
-                {b.strokes.length ? <Still strokes={b.strokes} /> : <b>{i + 1}</b>}
+              <button type="button" className="tile" aria-label={`Box ${i + 1}`} aria-current={i === at} disabled={i > at && !hasInk(b) && boxes[i - 1]?.step !== 'done'} onClick={() => goTo(i)}>
+                {hasInk(b) ? <Still {...drawingOf(b)} /> : <b>{i + 1}</b>}
               </button>
             </li>
           ))}
@@ -87,14 +87,15 @@ export function Make() {
             }}
           />
         )}
+        {boxes.every((b) => !hasInk(b)) && <p className="other-way">She likes real crayons better? <a href="/paper">Print a sheet and take a photo of it.</a></p>}
       </main>
       <Foot />
     </div>
   )
 }
 
-function Still({ strokes }: { strokes: Stroke[] }) {
-  const drawing = useMemo(() => ({ strokes }), [strokes])
+function Still({ strokes, image }: Drawing) {
+  const drawing = useMemo(() => ({ strokes, ...(image ? { image } : {}) }), [strokes, image])
   return <Performer tiny drawing={drawing} face={null} playing={null} />
 }
 
@@ -105,7 +106,7 @@ function Whole({ boxes, lang, onChange, onOpen, onAgain }: WholeProps) {
   const { playing, play, stop } = usePlayer()
   const [now, setNow] = useState<number | null>(null)
   const running = useRef(0)
-  const drawings = useMemo(() => boxes.map((b) => ({ strokes: b.strokes })), [boxes])
+  const drawings = useMemo(() => boxes.map(drawingOf), [boxes])
 
   const show = async (from = 0, only = false) => {
     const mine = ++running.current

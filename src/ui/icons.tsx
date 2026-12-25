@@ -6,6 +6,7 @@ const PATHS = {
   undo: 'M9 6L4.500 10.500 9 15M5 10.500h9a5 5 0 0 1 0 9.500h-3',
   bin: 'M5 7h14M9.500 7V4.500h5V7M7 7l1 13h8l1-13',
   stop: 'M7 7h10v10H7z',
+  photo: 'M4 8h3.500l1.500-2.500h6L16.500 8H20v11H4zM12 10.200a3 3 0 1 0 .1 0z',
   next: 'M5 12h13M12.500 6l6 6-6 6',
 } as const
 

@@ -1,8 +1,9 @@
 import { boundsOf } from '../../shared/figures.ts'
 import type { Pose } from '../../shared/motion.ts'
 import type { Drawing, Face, Point, Stroke } from '../../shared/types.ts'
+import { CRAYONS } from './colours.ts'
+import { figureInPicture } from './split.ts'
 
-export const CRAYONS = ['#25222e', '#e23a2e', '#f58a07', '#1f9d57', '#2467d6', '#c93f92'] as const
 const FRAMES = 3
 /** Room around the paper, so a loud figure can burst out of its box. */
 export const MARGIN = 0.18
@@ -68,36 +69,84 @@ function sheet(size: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   return [c, g]
 }
 
-function layer(strokes: Stroke[], size: number, frame: number, image?: HTMLImageElement): HTMLCanvasElement {
+function layer(strokes: Stroke[], size: number, frame: number, photo?: HTMLCanvasElement): HTMLCanvasElement {
   const [c, g] = sheet(size)
   g.scale(size / 1000, size / 1000)
-  if (image) g.drawImage(image, 0, 0, 1000, 1000)
   strokes.forEach((s, i) => drawStroke(g, s, dice(i * 31 + frame * 977 + 1), 5))
   g.globalCompositeOperation = 'destination-out'
   g.fillStyle = g.createPattern(grainTile(), 'repeat')!
   g.setTransform(1, 0, 0, 1, frame * 7, frame * 5)
   g.fillRect(-10, -10, size + 20, size + 20)
+  if (photo) {
+    // Real crayon has its own grain. It only shivers a little, like the drawn lines do.
+    const roll = dice(frame * 131 + 5)
+    const k = size / 1000
+    g.globalCompositeOperation = 'destination-over'
+    g.setTransform(1, 0, 0, 1, size / 2 + (roll() - 0.5) * 4 * k, size / 2 + (roll() - 0.5) * 4 * k)
+    g.rotate((roll() - 0.5) * 0.006)
+    g.drawImage(photo, -size / 2, -size / 2)
+  }
   return c
 }
+
+const SMALL = 200
+
+/** Cuts a photographed drawing into the figure that speaks and everything else. */
+function divide(image: HTMLImageElement, mouth: Point | undefined, size: number) {
+  const [, look] = sheet(SMALL)
+  look.drawImage(image, 0, 0, SMALL, SMALL)
+  const seen = look.getImageData(0, 0, SMALL, SMALL)
+  const ink = new Uint8Array(SMALL * SMALL).map((_, i) => (seen.data[i * 4 + 3]! > 60 ? 1 : 0))
+  const mine = mouth ? figureInPicture(ink, SMALL, mouth) : ink
+  const at = { x0: SMALL, y0: SMALL, x1: 0, y1: 0 }
+  mine.forEach((v, i) => {
+    seen.data[i * 4 + 3] = v ? 255 : 0
+    if (!v || !ink[i]) return
+    const x = i % SMALL
+    const y = Math.floor(i / SMALL)
+    at.x0 = Math.min(at.x0, x); at.x1 = Math.max(at.x1, x + 1); at.y0 = Math.min(at.y0, y); at.y1 = Math.max(at.y1, y + 1)
+  })
+  look.putImageData(seen, 0, 0)
+  const part = (keep: 'destination-in' | 'destination-out') => {
+    const [c, g] = sheet(size)
+    g.drawImage(image, 0, 0, size, size)
+    if (!mouth) return c
+    g.globalCompositeOperation = keep
+    g.drawImage(look.canvas, 0, 0, size, size)
+    return c
+  }
+  const k = 1000 / SMALL
+  const bounds = at.x1 > at.x0 ? { x: at.x0 * k, y: at.y0 * k, w: (at.x1 - at.x0) * k, h: (at.y1 - at.y0) * k } : null
+  return { figure: part('destination-in'), rest: mouth ? part('destination-out') : null, bounds }
+}
+
+const around = (a: Bounds, b: Bounds): Bounds => {
+  const x = Math.min(a.x, b.x)
+  const y = Math.min(a.y, b.y)
+  return { x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y }
+}
+type Bounds = ReturnType<typeof boundsOf>
 
 export type Scene = { figure: HTMLCanvasElement[]; rest: HTMLCanvasElement[]; foot: Point; mouth: Point }
 
 /** Paints the figure and everything else on separate sheets, three slightly different times each. */
 export async function prepare(drawing: Drawing, members: number[], mouth: Point | undefined, size: number): Promise<Scene> {
-  let image: HTMLImageElement | undefined
+  let photo: ReturnType<typeof divide> | undefined
   if (drawing.image) {
-    image = new Image()
+    const image = new Image()
     image.src = drawing.image
     await image.decode()
+    photo = divide(image, mouth, size)
   }
   const inFigure = new Set(members)
   const figureStrokes = drawing.strokes.filter((_, i) => inFigure.has(i))
   const restStrokes = drawing.strokes.filter((_, i) => !inFigure.has(i))
-  const b = boundsOf(figureStrokes)
+  const drawn = boundsOf(figureStrokes)
+  const b = !photo?.bounds ? drawn : figureStrokes.length ? around(drawn, photo.bounds) : photo.bounds
   const turns = Array.from({ length: FRAMES }, (_, i) => i)
   return {
-    figure: turns.map((f) => layer(figureStrokes, size, f, image)),
-    rest: restStrokes.length ? turns.map((f) => layer(restStrokes, size, f)) : [],
+    figure: turns.map((f) => layer(figureStrokes, size, f, photo?.figure)),
+    rest: restStrokes.length || photo?.rest ? turns.map((f) => layer(restStrokes, size, f, photo?.rest ?? undefined)) : [],
     foot: { x: b.x + b.w / 2, y: Math.min(980, b.y + b.h) },
     mouth: mouth ?? { x: b.x + b.w * 0.7, y: b.y + b.h * 0.3 },
   }

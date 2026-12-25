@@ -8,12 +8,16 @@ import { fromBase64, hex, sha256 } from './bytes.ts'
 const API = 'https://api.sarvam.ai'
 
 export type Call = {
-  path: '/speech-to-text' | '/text-to-speech' | '/translate' | '/transliterate' | '/v2/systemone'
+  path: '/speech-to-text' | '/text-to-speech' | '/translate' | '/transliterate' | '/v2/systemone' | `/doc-ai/v1/job/${string}`
+  /** A call without `json`, `sound` or `pages` is a GET. */
   json?: Record<string, unknown>
   /** Sound to be heard. Never used with a speech-making path. */
   sound?: { bytes: Uint8Array<ArrayBuffer>; mime: string; fields: Record<string, string> }
+  /** Pictures of handwriting to be read. */
+  pages?: { files: Page[]; fields: Record<string, string> }
   timeoutMs: number
 }
+export type Page = { name: string; bytes: Uint8Array<ArrayBuffer> }
 export type Reply = { status: number; body: unknown; retryAfter?: number }
 export type Transport = (call: Call) => Promise<Reply>
 
@@ -32,20 +36,25 @@ export class SarvamError extends Error {
 export function live(key: string): Transport {
   return async (call) => {
     const headers: Record<string, string> = { 'api-subscription-key': key }
-    let body: BodyInit
-    if (call.sound) {
+    let body: BodyInit | null = null
+    if (call.pages) {
+      const form = new FormData()
+      for (const { name, bytes } of call.pages.files) form.append('file', new Blob([bytes], { type: 'image/png' }), name)
+      for (const [k, v] of Object.entries(call.pages.fields)) form.append(k, v)
+      body = form
+    } else if (call.sound) {
       const form = new FormData()
       const ext = call.sound.mime.split(';')[0]!.split('/')[1]!.replace('mpeg', 'mp3')
       form.append('file', new Blob([call.sound.bytes], { type: call.sound.mime }), `line.${ext}`)
       for (const [k, v] of Object.entries(call.sound.fields)) form.append(k, v)
       body = form
-    } else {
+    } else if (call.json) {
       headers['content-type'] = 'application/json'
       body = JSON.stringify(call.json)
     }
     let res: Response
     try {
-      res = await fetch(API + call.path, { method: 'POST', headers, body, signal: AbortSignal.timeout(call.timeoutMs) })
+      res = await fetch(API + call.path, { method: body ? 'POST' : 'GET', headers, body, signal: AbortSignal.timeout(call.timeoutMs) })
     } catch (e) {
       const slow = e instanceof Error && e.name === 'TimeoutError'
       throw new SarvamError(slow ? 504 : 502, slow ? 'timeout' : 'network', slow ? 'Sarvam took too long' : 'Sarvam could not be reached')
@@ -66,7 +75,8 @@ export function live(key: string): Transport {
 export async function callKey(call: Call, latestModel?: string): Promise<string> {
   const json = call.json && { ...call.json, ...(latestModel && call.json.model === latestModel ? { model: 'latest' } : {}) }
   const sound = call.sound && { fields: call.sound.fields, sha: hex(await sha256(call.sound.bytes)) }
-  return hex(await sha256(JSON.stringify([call.path, json ?? null, sound ?? null]))).slice(0, 32)
+  const pages = call.pages && { fields: call.pages.fields, sha: await Promise.all(call.pages.files.map(async (f) => hex(await sha256(f.bytes)))) }
+  return hex(await sha256(JSON.stringify([call.path, json ?? null, sound ?? null, ...(pages ? [pages] : [])]))).slice(0, 32)
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -184,5 +194,48 @@ export async function decide(t: Transport, state: unknown, questions: Record<str
       const p = answers[id]?.noul
       return [id, typeof p === 'number' && p >= 0 && p <= 1 ? p : null]
     }),
+  )
+}
+
+const DONE = ['completed', 'partially_completed']
+const LOST = ['failed', 'rejected']
+/** These come back as a description of a picture, not as words somebody wrote. */
+const NOT_WORDS = /image|photo|chart|diagram|signature|logo|stamp|page-number/i
+
+/**
+ * Document AI reads handwriting. Each picture is its own document, so a line cannot land in the wrong box.
+ * Returns the words by file name. A picture it could not read is left out.
+ */
+export async function readHandwriting(t: Transport, files: Page[], lang: Lang, everyMs = 1200, mostMs = 40_000): Promise<Record<string, string>> {
+  const until = Date.now() + mostMs
+  const job = await send(t, {
+    path: '/doc-ai/v1/job/parse',
+    // The setting is called `language` here. `language_code` would be ignored without a word.
+    pages: { files, fields: { language: lang, content_type: 'handwritten', output_format: 'json' } },
+    timeoutMs: 30_000,
+  })
+  const id = String(job.job_id ?? '')
+  if (!/^[\w-]{1,80}$/.test(id)) throw new SarvamError(502, 'no_job', 'Sarvam gave the job no name')
+  for (;;) {
+    const { status } = await send(t, { path: `/doc-ai/v1/job/${id}/status`, timeoutMs: 15_000 })
+    if (DONE.includes(String(status))) break
+    if (LOST.includes(String(status))) throw new SarvamError(502, 'not_read', 'Sarvam could not read the page')
+    if (Date.now() + everyMs > until) throw new SarvamError(504, 'timeout', 'Sarvam took too long')
+    await wait(everyMs)
+  }
+  const done = await send(t, { path: `/doc-ai/v1/job/${id}/results`, timeoutMs: 15_000 })
+  type Block = { text?: unknown; layout_tag?: unknown; reading_order?: unknown }
+  const documents = (done.documents ?? []) as { filename?: unknown; pages?: { blocks?: Block[] }[] }[]
+  return Object.fromEntries(
+    documents.map((d) => [
+      String(d.filename),
+      (d.pages ?? [])
+        .flatMap((p) => p.blocks ?? [])
+        .filter((b) => !NOT_WORDS.test(String(b.layout_tag)))
+        .sort((a, b) => Number(a.reading_order) - Number(b.reading_order))
+        .map((b) => String(b.text ?? '').trim())
+        .filter(Boolean)
+        .join(' '),
+    ]),
   )
 }

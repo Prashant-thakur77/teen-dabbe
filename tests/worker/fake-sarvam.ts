@@ -13,7 +13,7 @@ export function fakeSarvam(rule: Rule = () => undefined) {
     const path = new URL(input).pathname
     const call: Seen = { path }
     if (init.body instanceof FormData) call.form = init.body
-    else call.json = JSON.parse(String(init.body))
+    else if (init.body) call.json = JSON.parse(String(init.body))
     calls.push(call)
     const reply = (a: Answer) => new Response(JSON.stringify(a.body), { status: a.status ?? 200, headers: a.headers })
     const special = rule(call)

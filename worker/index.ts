@@ -2,6 +2,7 @@ import { Hono, type Context } from 'hono'
 import { LISTENING, readControls, readPanel, whatPeopleHeard, type MissRow } from '../shared/evidence.ts'
 import { PAGE_HEADERS } from '../shared/headers.ts'
 import { cleanLine } from '../shared/line.ts'
+import { WRITTEN_BYTES, writtenName } from '../shared/sheet.ts'
 import { isFace, isLang, isVoice, LIMITS, type Carried, type Face, type Lang, type VoiceId } from '../shared/types.ts'
 import { checkBox, checkSound } from './box.ts'
 import { randomId, toBase64 } from './bytes.ts'
@@ -11,6 +12,7 @@ import { Say } from './errors.ts'
 import type { Action } from './gate.ts'
 import { kaanListens } from './kaan.ts'
 import { explain, latestIsOpen, natakPerforms, type Stage } from './natak.ts'
+import { munshiReads } from './munshi.ts'
 import { fitForChildren } from './pehredaar.ts'
 import { replay } from './replay.ts'
 import { asCsv, reportRows } from './report.ts'
@@ -28,6 +30,7 @@ const app = new Hono<{ Bindings: Env }>()
 
 const DAY = 86_400_000
 const ROUND_LIVES = 30 * 60_000
+const PNG = [0x89, 0x50, 0x4e, 0x47]
 
 // ---------- shared by all routes ----------
 
@@ -170,6 +173,23 @@ app.post('/api/letters', async (c) => {
   await allow(c, 'hear')
   const line = await transliterate(transportOf(c.env), cleanLine(b.line.slice(0, 500), 'en-IN').line, b.lang)
   return c.json({ line: cleanLine(line, b.lang).line })
+})
+
+/** Up to three pictures, each with one written line. The drawings never come here. */
+app.post('/api/paper', async (c) => {
+  const form = await c.req.parseBody()
+  if (!isLang(form.lang)) throw new Say('bad_input', 'Which language is it written in?')
+  const files = await Promise.all(
+    [0, 1, 2].map(writtenName).flatMap((name) => {
+      const file = form[name]
+      return file instanceof File ? [file.arrayBuffer().then((b) => ({ name, bytes: new Uint8Array(b) }))] : []
+    }),
+  )
+  if (files.length === 0) throw new Say('bad_input', 'Nothing is written on this sheet.')
+  if (files.some((f) => f.bytes.length > WRITTEN_BYTES)) throw new Say('too_big', 'That picture is too big.')
+  if (files.some((f) => PNG.some((v, i) => f.bytes[i] !== v))) throw new Say('bad_input', 'That picture cannot be used.')
+  await allow(c, 'paper')
+  return c.json(await munshiReads(transportOf(c.env), files, form.lang))
 })
 
 // ---------- family comics ----------

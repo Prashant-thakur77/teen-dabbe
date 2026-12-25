@@ -74,8 +74,8 @@ test('a listener hears twelve lines, never sees an answer, and can come back aft
   await page.getByRole('group', { name: /first time/ }).getByLabel('Yes').check()
   await page.getByRole('button', { name: 'Start' }).click()
   for (let i = 1; i <= 12; i++) {
-    if (i === 5) await page.reload()
     await expect(page.getByText(`Line ${i} of 12`)).toBeVisible()
+    if (i === 5) await page.reload()
     const sad = page.getByRole('button', { name: /Sad/ })
     await expect(sad).toBeDisabled()
     await page.getByRole('button', { name: 'Play the line' }).click()

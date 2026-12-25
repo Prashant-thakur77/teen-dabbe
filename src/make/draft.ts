@@ -1,9 +1,11 @@
-import { isFace, isLang, isVoice, type Face, type Lang, type Plays, type Point, type Sound, type Stroke, type Take, type Trace, type VoiceId } from '../../shared/types.ts'
+import { isFace, isLang, isVoice, type Drawing, type Face, type Lang, type Plays, type Point, type Sound, type Stroke, type Take, type Trace, type VoiceId } from '../../shared/types.ts'
 
 export type Step = 'draw' | 'touch' | 'say' | 'face' | 'hear' | 'done'
 export type Box = {
   step: Step
   strokes: Stroke[]
+  /** A cut-out from the paper sheet, under the strokes. */
+  image?: string | undefined
   mouth?: Point | undefined
   voice: VoiceId
   line: string
@@ -21,8 +23,11 @@ export type Draft = { lang: Lang; boxes: Box[]; at: number }
 
 const KEY = 'td.draft.v1'
 
+export const drawingOf = ({ strokes, image }: Box): Drawing => ({ strokes, ...(image ? { image } : {}) })
+export const hasInk = (b: Box): boolean => b.strokes.length > 0 || !!b.image
+
 export const emptyBox = (): Box => ({
-  step: 'draw', strokes: [], mouth: undefined, voice: 'raja', line: '', spoken: false, own: null, face: null, take: null, trace: [], plays: 'silent', tries: 0,
+  step: 'draw', strokes: [], image: undefined, mouth: undefined, voice: 'raja', line: '', spoken: false, own: null, face: null, take: null, trace: [], plays: 'silent', tries: 0,
 })
 
 export function loadDraft(): Draft {

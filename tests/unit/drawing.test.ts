@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { boundsOf, figureAt, groupStrokes } from '../../shared/figures.ts'
 import { pose } from '../../shared/motion.ts'
 import { FACES, type Stroke } from '../../shared/types.ts'
+import { figureInPicture } from '../../src/stage/split.ts'
 
 const line = (...p: number[]): Stroke => ({ c: 0, w: 10, p })
 const circle = (x: number, y: number, r: number): Stroke =>
@@ -78,5 +79,33 @@ describe('a touch on the face', () => {
   it('does not take the house along with the man who stands in it', () => {
     const house: Stroke = { c: 1, w: 13, p: [60, 60, 940, 60, 940, 940, 60, 940, 60, 60] }
     expect(figureAt([house, ...man(500)], { x: 500, y: 455 })).toEqual([1, 2, 3, 4, 5])
+  })
+})
+
+describe('a touch on a photographed drawing', () => {
+  const size = 100
+  /** Two outlined heads with eyes inside, and a sun. */
+  const ink = new Uint8Array(size * size)
+  const ringAt = (cx: number, cy: number, r: number) => {
+    for (let a = 0; a < 400; a++) ink[Math.round(cy + r * Math.sin(a / 60)) * size + Math.round(cx + r * Math.cos(a / 60))] = 1
+  }
+  const spot = (x: number, y: number) => (ink[y * size + x] = 1)
+  ringAt(25, 60, 18)
+  spot(20, 55); spot(30, 55)
+  ringAt(72, 60, 18)
+  spot(67, 55); spot(77, 55)
+  ringAt(50, 12, 8)
+  const has = (mask: Uint8Array, x: number, y: number) => mask[y * size + x] === 1
+
+  it('takes the whole head when an eye is touched, and leaves the others', () => {
+    const mine = figureInPicture(ink, size, { x: 200, y: 550 })
+    expect([has(mine, 20, 55), has(mine, 30, 55), has(mine, 7, 60)]).toEqual([true, true, true])
+    expect([has(mine, 72, 42), has(mine, 67, 55), has(mine, 50, 4)]).toEqual([false, false, false])
+  })
+  it('takes the nearest figure when bare paper is touched', () => {
+    expect(has(figureInPicture(ink, size, { x: 510, y: 130 }), 50, 4)).toBe(true)
+  })
+  it('is nothing on an empty sheet', () => {
+    expect(figureInPicture(new Uint8Array(size * size), size, { x: 5, y: 5 }).some(Boolean)).toBe(false)
   })
 })

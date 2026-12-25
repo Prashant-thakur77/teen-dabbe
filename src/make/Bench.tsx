@@ -2,12 +2,12 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { figureAt } from '../../shared/figures.ts'
 import { LIMITS, type Lang, type Stroke } from '../../shared/types.ts'
 import { Board } from '../stage/Board.tsx'
-import { CRAYONS } from '../stage/crayon.ts'
+import { CRAYONS } from '../stage/colours.ts'
 import { Performer } from '../stage/Performer.tsx'
 import { useText } from '../text/index.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { usePlayer } from '../usePlayer.ts'
-import { emptyBox, type Box } from './draft.ts'
+import { drawingOf, emptyBox, hasInk, type Box } from './draft.ts'
 import { FaceStep } from './FaceStep.tsx'
 import { HearStep } from './HearStep.tsx'
 import { SayStep } from './SayStep.tsx'
@@ -36,11 +36,13 @@ export function Bench({ box, lang, adult = false, title, under, next, boardLabel
   const [waiting, setWaiting] = useState(false)
   const [note, setNote] = useState('')
   const player = usePlayer()
-  const drawing = useMemo(() => ({ strokes: box.strokes }), [box.strokes])
+  const drawing = useMemo(() => drawingOf(box), [box.strokes, box.image])
   const { step } = box
+  /** On the paper sheet the words and the face may be there before anyone has spoken. */
+  const afterTouch = !box.image || !box.line || box.take ? 'say' : box.face ? 'hear' : 'face'
 
   const touch = (x: number, y: number) => {
-    if (figureAt(box.strokes, { x, y }).length === 0) return setNote(t.touchOne)
+    if (!box.image && figureAt(box.strokes, { x, y }).length === 0) return setNote(t.touchOne)
     setNote('')
     onChange({ mouth: { x: Math.round(x), y: Math.round(y) } })
   }
@@ -61,7 +63,7 @@ export function Bench({ box, lang, adult = false, title, under, next, boardLabel
       <div className="bench-paper">
         <div className="paper">
           {step === 'draw' ? (
-            <Board strokes={box.strokes} colour={colour} width={thick ? 26 : 13} onStroke={addStroke} label={boardLabel} />
+            <Board strokes={box.strokes} image={box.image} colour={colour} width={thick ? 26 : 13} onStroke={addStroke} label={boardLabel} />
           ) : (
             <Performer drawing={drawing} {...(box.mouth ? { mouth: box.mouth } : {})} face={box.face} playing={player.playing} waiting={waiting} />
           )}
@@ -92,7 +94,7 @@ export function Bench({ box, lang, adult = false, title, under, next, boardLabel
             <div className="row">
               <button type="button" className="tool" aria-pressed={thick} aria-label={t.thick} onClick={() => setThick(!thick)}><span className={thick ? 'nib thick' : 'nib'} /></button>
               <button type="button" className="tool" aria-label={t.undo} disabled={!box.strokes.length} onClick={() => { onChange({ strokes: box.strokes.slice(0, -1) }); setNote('') }}><Icon name="undo" /></button>
-              <button type="button" className="tool" aria-label={t.clear} disabled={!box.strokes.length} onClick={() => { onChange({ ...emptyBox() }); setNote('') }}><Icon name="bin" /></button>
+              <button type="button" className="tool" aria-label={t.clear} disabled={!hasInk(box)} onClick={() => { onChange({ ...emptyBox() }); setNote('') }}><Icon name="bin" /></button>
             </div>
           </div>
         )}
@@ -103,11 +105,11 @@ export function Bench({ box, lang, adult = false, title, under, next, boardLabel
           <>
             <h1 id="step">{title}</h1>
             <p className="big">{under}</p>
-            <button type="button" className="button" disabled={!box.strokes.length} onClick={() => { setNote(''); onChange({ step: 'touch', take: null, face: null, trace: [], tries: 0 }) }}>{t.doneDrawing} <Icon name="next" /></button>
+            <button type="button" className="button" disabled={!hasInk(box)} onClick={() => { setNote(''); onChange({ step: 'touch', take: null, face: box.image ? box.face : null, trace: [], tries: 0 }) }}>{t.doneDrawing} <Icon name="next" /></button>
           </>
         )}
         {step === 'touch' && (
-          <TouchStep box={box} onVoice={(voice) => onChange({ voice })} play={player.play} onBack={() => onChange({ step: 'draw', mouth: undefined })} onSilent={silent} onDone={() => { setNote(''); onChange({ step: 'say' }) }} />
+          <TouchStep box={box} onVoice={(voice) => onChange({ voice })} play={player.play} onBack={() => onChange({ step: 'draw', mouth: undefined })} onSilent={silent} onDone={() => { setNote(''); onChange({ step: afterTouch }) }} />
         )}
         {step === 'say' && <SayStep box={box} lang={lang} adult={adult} play={player.play} stop={player.stop} onChange={change} />}
         {step === 'face' && <FaceStep box={box} onBack={() => onChange({ step: 'say' })} onPick={(face) => onChange({ face, step: 'hear', take: null, tries: 0 })} />}
