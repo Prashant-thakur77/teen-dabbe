@@ -2,12 +2,14 @@ import { DurableObject } from 'cloudflare:workers'
 import { hex, sha256 } from './bytes.ts'
 import type { Env } from './env.ts'
 
-export type Action = 'hear' | 'perform' | 'link' | 'paper' | 'family' | 'miss' | 'guess'
+export type Action = 'hear' | 'perform' | 'link' | 'four' | 'paper' | 'family' | 'miss' | 'guess'
 
 export const ALLOWED: Record<Action, { you: number; everyone: number }> = {
   hear: { you: 40, everyone: 1500 },
   perform: { you: 40, everyone: 1500 },
-  link: { you: 6, everyone: 200 },
+  // Links cost nothing at Sarvam, and a whole school or office can share one address.
+  link: { you: 30, everyone: 1000 },
+  four: { you: 30, everyone: 1000 },
   paper: { you: 6, everyone: 100 },
   family: { you: 5, everyone: 500 },
   miss: { you: 60, everyone: 3000 },

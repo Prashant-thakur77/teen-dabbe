@@ -49,4 +49,13 @@ describe('the sample comic', () => {
     const res = await call('POST', '/api/comic/sample', { to: 'en-IN' }, undefined, none)
     expect(await res.json()).toMatchObject({ error: { code: 'voice_off' } })
   })
+  it('shows a chat app a line that gives nothing away', async () => {
+    const html = '<title>x</title><meta name="description" content="a"><meta property="og:title" content="Teen Dabbe: b" /><meta property="og:description" content="Mithi" />'
+    const page = { ASSETS: { fetch: async () => new Response(html, { headers: { 'content-type': 'text/html' } }) } }
+    const res = await call('GET', '/c/aaaaaaaaaaaaaaaaaaaaaa', undefined, undefined, page)
+    const sent = await res.text()
+    expect(sent).toContain('<meta property="og:title" content="A small comic for you" />')
+    expect(sent).not.toContain('Mithi')
+    expect(res.headers.get('x-robots-tag')).toBe('noindex')
+  })
 })

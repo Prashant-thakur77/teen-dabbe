@@ -4,7 +4,7 @@ import { PAGE_HEADERS } from '../shared/headers.ts'
 import { cleanLine } from '../shared/line.ts'
 import { READERS, type Reader } from '../shared/lines.ts'
 import { WRITTEN_BYTES, writtenName } from '../shared/sheet.ts'
-import { isFace, isLang, isVoice, LIMITS, type Carried, type Face, type Lang, type StoredBox, type VoiceId } from '../shared/types.ts'
+import { isFace, isLang, isVoice, LIMITS, type Carried, type Face, type Lang, type StoredBox, type Trace, type VoiceId } from '../shared/types.ts'
 import { checkBox, checkSound } from './box.ts'
 import { randomId, toBase64 } from './bytes.ts'
 import type { Comic } from './comic-room.ts'
@@ -48,7 +48,7 @@ app.use('*', async (c, next) => {
 app.use('/api/*', async (c, next) => {
   if (c.req.method === 'POST' || c.req.method === 'DELETE') {
     const from = c.req.header('origin')
-    if (from && new URL(from).host !== new URL(c.req.url).host) throw new Say('not_yours', 'Open Teen Dabbe itself to do that.')
+    if (from && URL.parse(from)?.host !== new URL(c.req.url).host) throw new Say('not_yours', 'Open Teen Dabbe itself to do that.')
     if (Number(c.req.header('content-length') ?? 0) > LIMITS.comicBytes * 1.4) throw new Say('too_big', 'That is too much at once.')
   }
   await next()
@@ -100,11 +100,9 @@ async function allow(c: C, action: Action): Promise<void> {
 }
 
 async function body<T>(c: C): Promise<Partial<T>> {
-  try {
-    return (await c.req.json()) as Partial<T>
-  } catch {
-    throw new Say('bad_input', 'That could not be read.')
-  }
+  const b: unknown = await c.req.json().catch(() => null)
+  if (typeof b !== 'object' || b === null) throw new Say('bad_input', 'That could not be read.')
+  return b as Partial<T>
 }
 
 function lineFrom(b: { line?: unknown; lang?: unknown; face?: unknown; voice?: unknown }): { line: string; lang: Lang; face: Face; voice: VoiceId } {
@@ -149,12 +147,18 @@ app.post('/api/perform', async (c) => {
   // The guard looks at the words while the performance is made. Nothing leaves before both are done.
   const show = natakPerforms(stage, { ...p, plain: b.engine === 'plain' })
   show.catch(() => {})
-  const { fit, trace } = await fitForChildren(stage.transport, p.line)
-  if (fit === null) throw new Say('voice_busy', 'Pehredaar is away. Try again in a minute.', true)
-  if (!fit) throw new Say('not_for_children', 'This line cannot go on this stage. Try another?')
+  const trace = await mayGoOn(stage.transport, p.line)
   const done = await show
   return c.json({ take: done.take, trace: [trace, ...done.trace] })
 })
+
+/** Stops a line that does not suit a small child's page. No answer from the guard is not a yes. */
+async function mayGoOn(t: Transport, line: string): Promise<Trace> {
+  const { fit, trace } = await fitForChildren(t, line)
+  if (fit === null) throw new Say('voice_busy', 'Pehredaar is away. Try again in a minute.', true)
+  if (!fit) throw new Say('not_for_children', 'This line cannot go on this stage. Try another?')
+  return trace
+}
 
 app.post('/api/carry', async (c) => {
   const b = await body<{ line: string; lang: Lang; face: Face; voice: VoiceId; to: Lang }>(c)
@@ -162,7 +166,7 @@ app.post('/api/carry', async (c) => {
   if (!isLang(b.to) || b.to === p.lang) throw new Say('bad_input', 'Pick another language for him.')
   await allow(c, 'perform')
   const stage = stageOf(c.env)
-  const across = await dubhashiCarries(stage.transport, p.line, p.lang, b.to, p.voice)
+  const [checked, across] = await Promise.all([mayGoOn(stage.transport, p.line), dubhashiCarries(stage.transport, p.line, p.lang, b.to, p.voice)])
   const done = across.guard.passed ? await natakPerforms(stage, { ...p, line: across.line, lang: b.to }) : null
   const carried: Carried = await sealCarried(stage.secret, p.line, {
     lang: b.to,
@@ -170,7 +174,7 @@ app.post('/api/carry', async (c) => {
     guard: across.guard,
     take: done?.take ?? null,
   })
-  return c.json({ carried, trace: [...across.trace, ...(done?.trace ?? [])] })
+  return c.json({ carried, trace: [checked, ...across.trace, ...(done?.trace ?? [])] })
 })
 
 app.post('/api/letters', async (c) => {
@@ -282,7 +286,7 @@ app.post('/api/comic/:id/four', async (c) => {
   const { r } = await openRoom(c)
   const b = await body<{ box: unknown; ownVoice: boolean }>(c)
   const box = await checkBox(secretOf(c.env), b.box, 4, 'elder', b.ownVoice === true)
-  await allow(c, 'link')
+  await allow(c, 'four')
   const [readable] = await captioned(c, [box], await r.childLang())
   if (!(await r.four(readable!))) throw new Say('bad_input', 'She has already guessed your box.')
   return c.body(null, 204)
@@ -407,7 +411,7 @@ app.all('/api/*', () => {
 
 app.get('/c/:id', async (c) => {
   const page = await c.env.ASSETS!.fetch(new URL('/', c.req.url).toString())
-  const html = await page.text()
+  const html = forHim(await page.text())
   const res = new Response(html, page)
   for (const [name, value] of Object.entries(PAGE_HEADERS)) res.headers.set(name, value)
   // The development server adds scripts of its own to the page, which the policy would block.
@@ -416,5 +420,11 @@ app.get('/c/:id', async (c) => {
   res.headers.set('Cache-Control', 'no-store')
   return res
 })
+
+/** What a chat app shows above a private link. It names nobody and gives nothing away. */
+const forHim = (html: string): string =>
+  html
+    .replace(/(<meta property="og:title" content=")[^"]*/, '$1A small comic for you')
+    .replace(/(<meta (?:property="og:description"|name="description") content=")[^"]*/g, '$1Three boxes that talk. The fourth one is yours to draw.')
 
 export default app

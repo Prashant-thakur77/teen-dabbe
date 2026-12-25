@@ -13,6 +13,8 @@ export type Stage = { transport: Transport; latestModel?: string; secret: string
 
 const CLOSED_FOR = 30 * 60_000
 let closedUntil = 0
+/** A line the latest voice can always take, if this account may use it at all. */
+const EASY = 'नमस्ते।'
 export const latestIsOpen = (model?: string): boolean => !!model && Date.now() >= closedUntil
 export const reopen = (): void => void (closedUntil = 0)
 
@@ -30,9 +32,10 @@ export async function natakPerforms(stage: Stage, p: Performance): Promise<{ tak
       try {
         return await speakLatest(stage.transport, stage.latestModel!, withFeeling(p.line, p.face), p.lang, speaker)
       } catch (e) {
-        // 422 means the early access is not open for this account.
+        // 422 comes back when the voice is not open for this account, and also when it refuses one line.
+        // One easy line tells them apart, so an odd line never takes the voice away from everybody.
         if (!(e instanceof SarvamError) || e.status !== 422) throw e
-        closedUntil = Date.now() + CLOSED_FOR
+        if (await isClosed(stage)) closedUntil = Date.now() + CLOSED_FOR
         arm = 'plain-mood'
       }
     }
@@ -56,6 +59,15 @@ export async function natakPerforms(stage: Stage, p: Performance): Promise<{ tak
     ms: Date.now() - begun,
   })
   return { take, trace }
+}
+
+async function isClosed(stage: Stage): Promise<boolean> {
+  try {
+    await speakLatest(stage.transport, stage.latestModel!, EASY, 'hi-IN', CAST.raja.speaker)
+    return false
+  } catch (e) {
+    return e instanceof SarvamError && e.status === 422
+  }
 }
 
 export type Try = { check: WordCheck; requestId?: string; kept: boolean }

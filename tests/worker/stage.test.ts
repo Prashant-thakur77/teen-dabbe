@@ -69,8 +69,31 @@ describe('performing', () => {
     expect(trace.some((t) => t.product === 'Bulbul v4 Flash')).toBe(true)
     const plain = s.to('/text-to-speech').at(-1)!.json!
     expect(plain).toMatchObject({ model: 'bulbul:v4-flash', text: 'मेरा आम कहाँ गया?', pace: 1.12 })
+    // The line itself, then one easy line to be sure. After that nobody asks for half an hour.
     await post('/api/perform', king)
-    expect(s.to('/text-to-speech').filter((c) => c.json!.model === 'test:expressive')).toHaveLength(1)
+    expect(s.to('/text-to-speech').filter((c) => c.json!.model === 'test:expressive')).toHaveLength(2)
+  })
+
+  it('keeps the latest voice for everyone else when it refuses one odd line', async () => {
+    fakeSarvam((c) =>
+      c.path === '/text-to-speech' && c.json!.model === 'test:expressive' && String(c.json!.text).includes('अजीब') ? { status: 422, body: { error: { code: 'x', message: 'no' } } } : undefined,
+    )
+    const arm = async (line: string) => ((await (await post('/api/perform', { ...king, line })).json()) as { take: Take }).take.arm
+    expect(await arm('अजीब शब्द।')).toBe('plain-mood')
+    expect(await arm('मेरा आम कहाँ गया?')).toBe('latest')
+  })
+
+  it('answers a broken request with a sentence, not with a crash', async () => {
+    fakeSarvam()
+    for (const path of ['/api/perform', '/api/comic', '/api/carry', '/api/sample/guess', '/api/miss']) expect((await post(path, null)).status, path).toBe(400)
+    const odd = await exports.default.fetch(new Request('https://td.test/api/perform', { method: 'POST', headers: { origin: 'null' }, body: '{}' }))
+    expect(odd.status).toBe(403)
+  })
+
+  it('checks a line for a child’s page on the way to another language too', async () => {
+    fakeSarvam((c) => (c.path === '/v2/systemone' && 'unfit' in (c.json!.questions as object) ? { body: { answers: { unfit: { noul: 0.93 } } } } : undefined))
+    const res = await post('/api/carry', { ...king, to: 'ta-IN' })
+    expect(await res.json()).toMatchObject({ error: { code: 'not_for_children' } })
   })
 
   it('never sends sound to a speech-making path, and never names the model', async () => {
