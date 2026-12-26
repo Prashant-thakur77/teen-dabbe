@@ -8,7 +8,7 @@ export function Command({ children }: { children: string }) {
   return (
     <div className="command">
       <pre tabIndex={0} aria-label="Lines for a terminal"><code>{children}</code></pre>
-      <button type="button" className="quiet" onClick={() => void copy()}><Icon name={copied ? 'yes' : 'next'} /> <span role="status">{copied ? 'Copied' : 'Copy'}</span></button>
+      <button type="button" className="quiet" onClick={() => void copy()}><Icon name={copied ? 'yes' : 'copy'} /> <span role="status">{copied ? 'Copied' : 'Copy'}</span></button>
     </div>
   )
 }
