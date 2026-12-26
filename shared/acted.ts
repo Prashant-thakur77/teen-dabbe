@@ -16,7 +16,7 @@ const change = (r: ActedRow, plain: ActedRow): Change => [
   (r.voiced - plain.voiced) * 100,
 ]
 
-type Clip = { lang: Lang; face: Face; by: Change }
+export type Clip = { lang: Lang; face: Face; by: number[] }
 /** The value that a share of the list lies under. */
 const at = (list: number[], share: number) => {
   const l = [...list].sort((a, b) => a - b)
@@ -26,7 +26,7 @@ const at = (list: number[], share: number) => {
 const mean = (list: number[]) => list.reduce((s, x) => s + x, 0) / Math.max(1, list.length)
 
 /** The feeling whose average change is nearest. Each thing is counted in steps of its own usual spread. */
-function nearest(clip: Clip, known: Clip[], faces: readonly Face[]): Face {
+export function nearest(clip: Clip, known: Clip[], faces: readonly Face[]): Face {
   const step = clip.by.map((_, k) => {
     const all = known.map((c) => c.by[k]!)
     const m = mean(all)
@@ -49,14 +49,19 @@ export type Acted = {
   instead: Record<Face, Record<Face, number>>
 }
 
-/** A rule learns from ten languages and names the feelings in the eleventh, for each language once. */
-export function readActed(rows = ACTED.rows): Acted | null {
-  if (!rows.length) return null
+/** Each performed clip against the plain reading of the same line. */
+export function changesOf(rows: ActedRow[]): Clip[] {
   const plain = new Map(rows.filter((r) => r.face === null).map((r) => [`${r.lang}/${r.n}`, r]))
-  const clips = rows.flatMap((r): Clip[] => {
+  return rows.flatMap((r): Clip[] => {
     const base = plain.get(`${r.lang}/${r.n}`)
     return r.face && base ? [{ lang: r.lang, face: r.face, by: change(r, base) }] : []
   })
+}
+
+/** A rule learns from ten languages and names the feelings in the eleventh, for each language once. */
+export function readActed(rows = ACTED.rows): Acted | null {
+  if (!rows.length) return null
+  const clips = changesOf(rows)
   const guess = (faces: readonly Face[]) => {
     const mine = clips.filter((c) => faces.includes(c.face))
     return mine.map((c) => ({ ...c, named: nearest(c, mine.filter((k) => k.lang !== c.lang), faces) }))

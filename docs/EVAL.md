@@ -98,6 +98,20 @@ Each change is the middle one of its clips, against the plain reading.
 | Telugu | 10 of 12 |
 <!-- end -->
 
+### Does it last to the end of a long line?
+
+**The question.** A child does not always stop after one sentence. We ask the voice for the feeling again in every sentence, because we were told that it fades. This checks whether it does, and whether asking again helps.
+
+**The clips.** Nine lines of three sentences, three each in Hindi, English and Tamil ([evidence/long-set.json](evidence/long-set.json)). They were written for this test and tell of something that could be said in any of the four ways. No native speaker has checked the Tamil ones yet. Each line is performed with every face twice, once with the feeling asked for only at the start and once with it asked for in each sentence, and read plainly as the control. One take each. The laugh that we otherwise put after the last word is left out both times, because it would give the end away.
+
+**The rule.** Each clip is cut into three parts of the same length. The rule of the test above learns from the short lines, without the length, and names the feeling in every part, always against the same part of the plain reading. We also count the clips in which every word came back.
+
+**What we do with it.** This was written before the first run. If the last part is named right more often when we ask in each sentence, that stays as it is. If it is not, asking again does nothing that we can measure, and we say so here. Nine lines are few, so a small difference is no difference.
+
+<!-- figures:lasting -->
+Not measured yet.
+<!-- end -->
+
 ## 5. Does it stay quiet when nobody speaks?
 
 Ten silent recordings and ten of noise, all made by us. The right result is no words and no performance. In the first run the listener heard a word in one recording that was completely silent, and in one of a whistle. Our own code now measures the loudness first and does not send an empty recording at all. The whistle still counts against us. These twenty recordings are not new to us any more, so the score only shows that this one mistake is gone.
