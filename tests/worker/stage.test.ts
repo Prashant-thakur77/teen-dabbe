@@ -37,6 +37,31 @@ describe('performing', () => {
     expect(trace.map((t) => t.who)).toEqual(['Pehredaar', 'Natak', 'Kaan'])
   })
 
+  const long = 'शेर अभी सो रहा है। हमें धीरे धीरे चलना होगा।'
+  it('whispers a long line part by part, in one clip that is listened to as a whole', async () => {
+    const s = fakeSarvam()
+    const { take } = (await (await post('/api/perform', { ...king, line: long, face: 'whisper' })).json()) as { take: Take }
+    expect(s.to('/text-to-speech').map((c) => c.json!.text)).toEqual(['<whisper>शेर अभी सो रहा है।', '<whisper>हमें धीरे धीरे चलना होगा।'])
+    expect(s.to('/speech-to-text')).toHaveLength(1)
+    expect(take).toMatchObject({ arm: 'latest', takes: 1, requestId: 'r1 r2', check: { clean: true, missing: [] } })
+  })
+
+  it('speaks every other long line in one piece, and a whisper too when its parts cannot be joined', async () => {
+    const s = fakeSarvam()
+    await post('/api/perform', { ...king, line: long, face: 'sad' })
+    expect(s.to('/text-to-speech')).toHaveLength(1)
+    const odd = fakeSarvam((c) => (c.path === '/text-to-speech' ? { body: { audios: ['QUFB'] } } : c.path === '/speech-to-text' ? { body: { transcript: long } } : undefined))
+    await post('/api/perform', { ...king, line: long, face: 'whisper' })
+    expect(odd.to('/text-to-speech').map((c) => c.json!.text)).toHaveLength(3)
+  })
+
+  it('gives a whisper to the plainer voice when one of its parts fails', async () => {
+    const s = fakeSarvam((c) => (c.path === '/text-to-speech' && c.json!.model === 'test:expressive' && String(c.json!.text).includes('धीरे') ? { status: 422, body: { error: { code: 'x', message: 'no' } } } : undefined))
+    const { take } = (await (await post('/api/perform', { ...king, line: long, face: 'whisper' })).json()) as { take: Take }
+    expect(take.arm).toBe('plain-mood')
+    expect(s.to('/text-to-speech').at(-1)!.json).toMatchObject({ text: long })
+  })
+
   it('tries once more when a word is lost, and keeps the better take', async () => {
     let heard = 0
     const s = fakeSarvam((c) =>

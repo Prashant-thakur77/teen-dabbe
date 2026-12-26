@@ -167,8 +167,22 @@ Named right by the rule. Luck gets 9 of 36.
 **One face, asked again.** Whispering is the one that faded clearly in both runs, and the one that the third way kept up in both. We saw that after the fact, so it needs lines of its own: eighteen new ones ([evidence/long-whisper-set.json](evidence/long-whisper-set.json)), whispered only, in Hindi, English and Tamil. Written before this run: whispered lines of more than one sentence are spoken part by part if that is named right in the last third at least 5 times of 18 more often than asking in each sentence, and if it does not lose words in more than 2 clips more. The other three faces stay as they are whatever comes out, and this is the last run of this test.
 
 <!-- figures:lastingWhisper -->
-Not measured yet.
+| The feeling was asked for | First third | Middle | Last third | Every word came back |
+|---|---|---|---|---|
+| once, at the start | 16 of 18 | 8 of 18 | 6 of 18 | 16 of 18 |
+| in each sentence | 17 of 18 | 13 of 18 | 9 of 18 | 16 of 18 |
+| part by part, each spoken by itself | 17 of 18 | 13 of 18 | 18 of 18 | 14 of 18 |
+
+| Picked face | Asked for | First third | Middle | Last third |
+|---|---|---|---|---|
+| whispering | once, at the start | 16 of 18 | 8 of 18 | 6 of 18 |
+| whispering | in each sentence | 17 of 18 | 13 of 18 | 9 of 18 |
+| whispering | part by part, each spoken by itself | 17 of 18 | 13 of 18 | 18 of 18 |
+
+Named right by the rule. Luck gets 4.5 of 18.
 <!-- end -->
+
+**What came of it.** It passed by its own rule, so since then the app speaks a whispered line of more than one sentence part by part (`worker/perform.ts`). It did cost words: two more clips came back with a word off, which is the most we had allowed. The app listens to every take and tries once more when that happens, which this test does not do. No person has judged yet how the joins sound.
 
 ## 5. Does it stay quiet when nobody speaks?
 

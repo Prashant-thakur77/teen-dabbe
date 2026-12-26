@@ -1,8 +1,8 @@
 import { CAST, PLAIN_MOOD } from '../shared/cast.ts'
-import { withFeeling } from '../shared/line.ts'
 import type { Beat, Face, Lang, Pair, Take, Trace, VoiceId, WordCheck } from '../shared/types.ts'
 import { beatsOf, compareWords, toWords } from '../shared/words.ts'
 import { Say } from './errors.ts'
+import { performLine } from './perform.ts'
 import { hear, SarvamError, speakLatest, speakPlain, type Spoken, type Transport } from './sarvam.ts'
 import { sealTake } from './seal.ts'
 
@@ -34,7 +34,7 @@ export async function natakPerforms(stage: Stage, p: Performance): Promise<{ tak
     if (arm === 'latest') {
       const t0 = Date.now()
       try {
-        return { ...(await speakLatest(stage.transport, stage.latestModel!, withFeeling(p.line, p.face), p.lang, speaker)), arm }
+        return { ...(await performLine(stage.transport, stage.latestModel!, p, speaker)), arm }
       } catch (e) {
         // Whatever the latest voice cannot do, the plainer one does, and the page says which of them she hears.
         // Only an empty account or a wrong key stops both.

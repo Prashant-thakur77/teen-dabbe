@@ -4,14 +4,14 @@ import { createHash } from 'node:crypto'
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { CAST } from '../shared/cast.ts'
 import type { WordRow } from '../shared/evidence.ts'
-import { withFeeling } from '../shared/line.ts'
 import { AND_THEN, andThenClip, FITTING, FOOT_ASKS, HOME, HOME_FOUR, NEUTRAL } from '../shared/lines.ts'
 import { THREES, threeClip } from '../shared/threes.ts'
 import { BOARD, MANGO_AS, NEW_IN_MANGO } from '../shared/voices.ts'
 import { FACES, VOICES, type Beat, type Face, type Lang, type VoiceId } from '../shared/types.ts'
 import { bestOfTwo } from '../worker/natak.ts'
 import type { SampleClip } from '../worker/samples.ts'
-import { speakLatest, speakPlain } from '../worker/sarvam.ts'
+import { performLine } from '../worker/perform.ts'
+import { speakPlain } from '../worker/sarvam.ts'
 import { at, latestModel, studio, why } from './studio.ts'
 
 type Job = { id: string; line: string; lang: Lang; face: Face; voice: VoiceId; arm: 'latest' | 'flat'; counted?: Pick<SampleClip, 'line' | 'set'> }
@@ -51,7 +51,7 @@ const wordsFile = JSON.parse(readFileSync(at('docs/evidence/words.json'), 'utf8'
 async function make(job: Job): Promise<string> {
   const speaker = CAST[job.voice].speaker
   const speak = () =>
-    job.arm === 'latest' ? speakLatest(t, latestModel, withFeeling(job.line, job.face), job.lang, speaker) : speakPlain(t, job.line, job.lang, speaker)
+    job.arm === 'latest' ? performLine(t, latestModel, job, speaker) : speakPlain(t, job.line, job.lang, speaker)
   const { spoken, check, beats, tries } = await bestOfTwo(t, job, speak)
   const sound = Buffer.from(spoken.b64, 'base64')
   const name = createHash('sha256').update(sound).digest('hex').slice(0, 16)

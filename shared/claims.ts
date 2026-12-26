@@ -24,6 +24,7 @@ export function claims(): Claim[] {
   const e = readEleven()
   const a = readActed()
   const l = readLasting()
+  const w = readLasting(LASTING_WHISPER.rows)
   const row = (id: string, name: string, file: string, ran: string | null, say: string | null): Claim => ({ id, name, file: `docs/evidence/${file}`, ran, say: (ran && say) || NOT_YET })
   return [
     row('heard', 'Can adults hear the feeling?', 'listening.json', LISTENING.ran,
@@ -35,7 +36,7 @@ export function claims(): Claim[] {
     row('acted', 'Does the sound change with the face?', 'acted.json', ACTED.ran,
       a && `The same clips, measured in plain code: pitch, loudness, length and breath, each against the plain reading of the same line. A rule that learned from ten languages named the feeling in the eleventh in ${of(a.all)} clips, where luck gets ${a.all.total / FACES.length}. Without the laughing face: ${of(a.noLaugh)}, luck ${a.noLaugh.total / (FACES.length - 1)}. This is a ruler and not a listener.`),
     row('lasting', 'Does the feeling last to the end of a long line?', 'lasting-held.json', LASTING_HELD.ran,
-      l && `Nine lines kept back for this test, three sentences each, four faces, cut into thirds. The same rule named the feeling in the last third of ${of(l[0]!.named[2]!)} clips when it was asked for once, in ${of(l[1]!.named[2]!)} when it was asked for in each sentence, and in ${of(l[2]!.named[2]!)} when each part was spoken by itself. Luck gets ${l[0]!.named[2]!.total / FACES.length}.`),
+      l && `Nine lines kept back for this test, three sentences each, four faces, cut into thirds. The same rule named the feeling in the last third of ${of(l[0]!.named[2]!)} clips when it was asked for once, in ${of(l[1]!.named[2]!)} when it was asked for in each sentence, and in ${of(l[2]!.named[2]!)} when each part was spoken by itself. Luck gets ${l[0]!.named[2]!.total / FACES.length}.${w ? ` On ${w[1]!.named[2]!.total} more lines, whispered only: ${w[1]!.named[2]!.right} in one piece and ${w[2]!.named[2]!.right} part by part, so the app whispers part by part.` : ''}`),
     row('silent', 'Does it stay quiet when nobody speaks?', 'silent.json', SILENT.ran, c.silent && `${c.silent.silent} of ${c.silent.clips} recordings with no speech gave no words.`),
     row('guard', 'Does the guard catch a bad translation?', 'guard.json', GUARD.ran,
       c.guard && `On pairs kept back for this test: ${with_(c.guard.spoiled)} spoiled translations stopped, ${with_(c.guard.good)} good ones let through.`),

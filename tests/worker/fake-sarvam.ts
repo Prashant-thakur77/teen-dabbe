@@ -4,10 +4,17 @@ export type Seen = { path: string; json?: Record<string, unknown>; form?: FormDa
 type Answer = { status?: number; body: unknown; headers?: Record<string, string> }
 type Rule = (call: Seen) => Answer | undefined
 
+/** The first four bytes of a real clip. Its words come after them. */
+const HEAD = [0xff, 0xf3, 0xc4, 0xc4]
+const toClip = (text: string) => btoa(String.fromCharCode(...HEAD, ...new TextEncoder().encode(text)))
+const wordsOf = (clip: Uint8Array): string => {
+  const starts = [...clip.keys()].filter((i) => HEAD.every((b, k) => clip[i + k] === b))
+  return starts.map((from, i) => new TextDecoder().decode(clip.subarray(from + HEAD.length, starts[i + 1]))).join(' ')
+}
+
 /** Stands in for api.sarvam.ai. Every clip it makes carries its words, and the ear reads them back. */
 export function fakeSarvam(rule: Rule = () => undefined) {
   const calls: Seen[] = []
-  const clips = new Map<string, string>()
   let n = 0
   vi.stubGlobal('fetch', async (input: string, init: RequestInit) => {
     const path = new URL(input).pathname
@@ -19,14 +26,11 @@ export function fakeSarvam(rule: Rule = () => undefined) {
     const special = rule(call)
     if (special) return reply(special)
     if (path === '/text-to-speech') {
-      const id = btoa(`clip-${++n}`).replace(/=/g, '')
-      const b64 = id.padEnd(Math.ceil(id.length / 4) * 4, 'A')
-      clips.set(b64, String(call.json!.text).replace(/<[^>]*>|\[[^\]]*\]/g, '').trim())
-      return reply({ body: { request_id: `r${n}`, audios: [b64] } })
+      return reply({ body: { request_id: `r${++n}`, audios: [toClip(String(call.json!.text).replace(/<[^>]*>|\[[^\]]*\]/g, '').trim())] } })
     }
     if (path === '/speech-to-text') {
       const bytes = new Uint8Array(await (call.form!.get('file') as File).arrayBuffer())
-      const text = clips.get(btoa(String.fromCharCode(...bytes))) ?? 'राजा आ गया'
+      const text = wordsOf(bytes) || 'राजा आ गया'
       // Half a second for each word, as Sarvam answers when times are asked for.
       const words = call.form!.get('timestamp_granularity') === 'word' ? { words: text.split(/\s+/).map((t, i) => ({ text: t, start: i / 2, end: i / 2 + 0.4 })) } : {}
       return reply({ body: { transcript: text, language_code: 'hi-IN', language_probability: 0.97, ...words } })
