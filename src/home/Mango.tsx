@@ -6,6 +6,8 @@ import { Performer } from '../stage/Performer.tsx'
 import { useSeen } from '../ui/useSeen.ts'
 import { usePlayer } from '../usePlayer.ts'
 
+const IN_THE_HAT = { strokes: HAT_MANGO }
+
 /** The mango the king asks for in box one. It rolls over the heads of four kings as the page is scrolled, and none of them looks up. */
 export function RollingMango() {
   const { playing, play } = usePlayer()
@@ -24,7 +26,7 @@ export function KingUnderMango() {
   return (
     <>
       <Performer drawing={DRAWINGS.king} mouth={MOUTHS.king} face={null} playing={null} />
-      <span ref={box} className={`falls${seen ? ' seen' : ''}`}><span><Performer drawing={{ strokes: HAT_MANGO }} face={null} playing={null} /></span></span>
+      <span ref={box} className={`falls${seen ? ' seen' : ''}`}><span><Performer drawing={IN_THE_HAT} face={null} playing={null} /></span></span>
     </>
   )
 }
