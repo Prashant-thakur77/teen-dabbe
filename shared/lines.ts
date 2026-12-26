@@ -25,6 +25,14 @@ export const HOME_FOUR: HomeLine = {
 /** What the drawing in the last box of a page asks. It has no feeling of its own, so the face alone decides. */
 export const AND_THEN = { voice: 'billi' as VoiceId, line: 'फिर क्या हुआ?', english: 'And then what happened?' }
 export const andThenClip = (face: Face): string => `then-${face}`
+/** Who stands in the grass at the end of each inner page, and how they ask it. */
+export const FOOT_ASKS: Record<'guard' | 'nani' | 'nana' | 'elephant' | 'king', { voice: VoiceId; face: Face; lang: 'hi-IN' | 'ta-IN'; line: string }> = {
+  guard: { voice: 'raja', face: 'whisper', lang: 'hi-IN', line: AND_THEN.line },
+  nani: { voice: 'daadi', face: 'laugh', lang: 'hi-IN', line: AND_THEN.line },
+  nana: { voice: 'dost', face: 'laugh', lang: 'ta-IN', line: 'அப்புறம் என்ன ஆச்சு?' },
+  elephant: { voice: 'dost', face: 'sad', lang: 'hi-IN', line: AND_THEN.line },
+  king: { voice: 'raja', face: 'angry', lang: 'hi-IN', line: AND_THEN.line },
+}
 
 /** The listening test. Each voice says each face once, so a voice gives no hint of the face. */
 export const FITTING: TestLine[] = [

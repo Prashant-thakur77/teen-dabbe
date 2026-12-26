@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { areStandins } from '../clips.ts'
 import { Icon } from '../ui/icons.tsx'
 import { FootMark } from './FootMark.tsx'
@@ -5,9 +6,10 @@ import { LINKS } from './links.ts'
 import { Scribble } from './Scribble.tsx'
 
 /** The end of every public page: an empty box, and the question every story ends with. */
-export function SiteFoot({ bare = false, short = false }: { /** The page above has an empty box of its own. */ bare?: boolean; /** Only the question stands here. The box to draw in is on the first page. */ short?: boolean }) {
+export function SiteFoot({ bare = false, short = false, asks }: { /** The page above has an empty box of its own. */ bare?: boolean; /** Only the question stands here. The box to draw in is on the first page. */ short?: boolean; /** Who stands in the grass. */ asks?: ReactNode }) {
   return (
     <footer className="site-foot">
+      {asks}
       {!bare && (
         <div className={`and-then${short ? ' short' : ''}`}>
           <div>

@@ -1,8 +1,11 @@
 import { PAPER_KEEPS_DAYS, SARVAM_KEEPS_DAYS } from '../../shared/keeping.ts'
+import { NANA, NANA_MOUTH } from '../../shared/nana.ts'
+import { Performer } from '../stage/Performer.tsx'
 import { Asked } from '../families/Asked.tsx'
 import { FirstEvening } from '../families/FirstEvening.tsx'
 import { Letter } from '../families/Letter.tsx'
 import { StampKey, WhoGets } from '../families/WhoGets.tsx'
+import { Asks } from '../site/Asks.tsx'
 import { SiteFoot } from '../site/Foot.tsx'
 import { Header } from '../site/Header.tsx'
 import { Year } from '../weekly/Year.tsx'
@@ -48,7 +51,7 @@ export function Families() {
 
         <Asked />
       </main>
-      <SiteFoot short />
+      <SiteFoot short asks={<Asks who="nana" name="Her grandfather" ground="var(--pink-pale)">{(p) => <Performer drawing={NANA} mouth={NANA_MOUTH} face={null} playing={p} />}</Asks>} />
     </div>
   )
 }

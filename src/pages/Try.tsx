@@ -17,6 +17,7 @@ import { Signs } from '../try/Signs.tsx'
 import { Alert } from '../ui/Alert.tsx'
 import { Command } from '../builders/Command.tsx'
 import { Drawer } from '../site/Drawer.tsx'
+import { Asks } from '../site/Asks.tsx'
 import { SiteFoot } from '../site/Foot.tsx'
 import { Header } from '../site/Header.tsx'
 import { FaceIcon } from '../ui/faces.tsx'
@@ -82,7 +83,7 @@ export function Try() {
           <Count />
         </section>
       </main>
-      <SiteFoot short />
+      <SiteFoot short asks={<Asks who="king" name="The king" ground="var(--pink-pale)">{(p) => <Performer drawing={DRAWINGS.king} mouth={MOUTHS.king} face={null} playing={p} />}</Asks>} />
     </div>
   )
 }

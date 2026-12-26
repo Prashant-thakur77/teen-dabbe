@@ -36,6 +36,20 @@
 .cast-desk .face .second { font-size: 1rem; }
 .cast-desk .face-icon { width: min(100%, 104px); --edge: var(--navy); }
 
+/* A short laptop: everybody, their faces and the words fit on it without scrolling. */
+@media (min-width: 1000px) and (max-height: 760px) {
+  .cast h1 { padding: 94px clamp(24px, 4.6vw, 88px) 22px; font-size: 3.5rem; }
+  .cast-row li { --s: calc(min(25vw - 14px, 100svh - 398px)); min-height: max(250px, 100svh - 378px); }
+  .cast-row button { padding-top: 10px; }
+  .cast-row .figure { margin-bottom: 26px; }
+  .cast-desk { grid-template-columns: minmax(0, 1fr) minmax(0, 480px); padding-block: 8px 12px; }
+  .cast-desk .acts { min-height: 5.4rem; }
+  .cast-desk .acts > .lead { max-width: none; font-size: 1.2rem; }
+  .cast-desk .acts > p:not(.second, .lead) { font-size: 2.4rem; }
+  .cast-desk .face-icon { width: 72px; }
+  .cast-desk .face .second { display: none; }
+}
+
 /* An old radio: names of stations on glass, and one red needle */
 .radio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); gap: clamp(18px, 3vh, 34px) clamp(24px, 6vw, 110px); padding: var(--air) clamp(24px, 6vw, 110px); background: var(--mango); overflow: clip; }
 .radio-words { display: grid; gap: 18px; align-content: start; }

@@ -1,5 +1,8 @@
 import { ELEVEN, readControls, readEleven, WORDS } from '../../shared/evidence.ts'
+import { STANDS } from '../../shared/voices.ts'
+import { Asks } from '../site/Asks.tsx'
 import { SiteFoot } from '../site/Foot.tsx'
+import { Performer } from '../stage/Performer.tsx'
 import { Header } from '../site/Header.tsx'
 import { Dial } from '../voices/Dial.tsx'
 import { Roads } from '../voices/Roads.tsx'
@@ -49,7 +52,7 @@ export function Voices() {
           </dl>
         </section>}
       </main>
-      <SiteFoot short />
+      <SiteFoot short asks={<Asks who="nani" name="Nani">{(p) => <Performer drawing={STANDS.daadi.drawing} mouth={STANDS.daadi.mouth} face={null} playing={p} />}</Asks>} />
     </div>
   )
 }

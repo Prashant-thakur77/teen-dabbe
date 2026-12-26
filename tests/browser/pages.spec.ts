@@ -64,8 +64,13 @@ test('how it works: every check on the page is the real one, and can be tried', 
   await expect(king.getByRole('status')).not.toContainText('Four of four words')
 
   const locked = page.locator('#locked')
+  // The box is shut: neither the picture nor the reply has the face in it before a guess.
+  await expect(locked.locator('.lock-box .face-icon')).toHaveCount(0)
   await expect(locked.locator('pre')).not.toContainText('angry')
   await locked.getByRole('button', { name: /Sad/ }).click()
+  await expect(locked.locator('.lock-box .face-icon')).toHaveCount(1)
+  await expect(locked.getByRole('status')).toContainText('He heard sad. She picked angry.')
+  await locked.getByText('See the reply his phone gets').click()
   await expect(locked.locator('pre')).toContainText('angry')
   await pageIsFine(page)
 })
@@ -159,12 +164,12 @@ test('for families: the letter ends on the day that was picked, and at once when
   await page.getByRole('button', { name: 'Back to today' }).click()
   await expect(says).toContainText('Today.')
 
-  await page.getByRole('button', { name: 'And then?' }).click()
+  await page.getByRole('button', { name: 'And then?', exact: true }).click()
   await expect(page.locator('.evening-so')).toContainText('She picks up a crayon.')
   await page.getByRole('button', { name: 'What do we learn from this?' }).click()
   await expect(page.locator('.evening-so')).toContainText('nobody gets a score')
 
-  // Three closed boxes. The lid slides up, the answers lie inside, and a box stays open until its lid is pushed down.
+  // Three closed boxes. The lid slides up, the answers lie inside, and on a phone a box stays open until its lid is pushed down. Side by side, the open one takes the room of the others.
   await expect(page.locator('.asked details')).toHaveCount(3)
   await expect(page.locator('.asked details[open]')).toHaveCount(0)
   await expect(page.getByText('What does it cost?')).toBeHidden()
@@ -172,7 +177,7 @@ test('for families: the letter ends on the day that was picked, and at once when
   await expect(page.getByText('What does it cost?')).toBeVisible()
   await page.locator('.asked summary', { hasText: 'About her' }).click()
   await expect(page.getByText('Does she have to read?')).toBeVisible()
-  await expect(page.locator('.asked details[open]')).toHaveCount(2)
+  await expect(page.locator('.asked details[open]')).toHaveCount(page.viewportSize()!.width > 900 ? 1 : 2)
   await pageIsFine(page)
 })
 
@@ -260,4 +265,14 @@ test('an address with nothing behind it is a box to draw in', async ({ page }) =
   await page.mouse.up()
   await expect(page.getByText('Draw here')).toBeHidden()
   await pageIsFine(page)
+})
+
+test('at the foot of every page somebody asks what came next', async ({ page }) => {
+  for (const [path, ground] of [['/how', 'hi'], ['/voices', 'hi'], ['/families', 'ta'], ['/results', 'hi'], ['/builders', 'hi'], ['/try', 'hi']] as const) {
+    const { sounds } = await open(page, path)
+    const who = page.getByRole('button', { name: /asks: And then\?/ })
+    await who.click()
+    await expect.poll(sounds, path).toBeGreaterThan(0)
+    await expect(page.locator('.foot-asks'), path).toContainText(ground === 'ta' ? 'அப்புறம்' : 'फिर')
+  }
 })

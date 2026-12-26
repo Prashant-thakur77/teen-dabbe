@@ -65,7 +65,7 @@
 .stamp-key > span { display: inline-flex; align-items: center; gap: 12px; }
 .stamp-key .ink-stamp { width: 34px; height: 34px; }
 .stamp-key .icon { width: 20px; }
-.inside-note { max-width: 44em; padding: 20px 24px; background: var(--pink-pale); border-left: 12px solid var(--pink); border-radius: 0 7px 5px 0; }
+.inside-note { max-width: 44em; padding: 20px 24px; background: #fffdf6; border: 3px solid var(--navy); rotate: -.6deg; }
 
 .evening { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(26px, 4vh, 40px); padding: clamp(64px, 10vh, 96px) max(clamp(24px, 6vw, 110px), (100% - 1268px) / 2); color: var(--cream); background: var(--navy); --soft: #c9c7e4; }
 .evening-words { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 40px; }

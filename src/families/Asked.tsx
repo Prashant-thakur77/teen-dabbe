@@ -41,6 +41,9 @@ const BOXES: Box[] = [
 ]
 const COUNT = ['no', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten']
 
+/** Side by side the open box needs the room of the others, so only one is open. */
+const SIDE_BY_SIDE = () => matchMedia('(min-width: 901px)').matches
+
 /** Three closed boxes with somebody on the lid. The lid slides up, and the answers lie inside. */
 export const Asked = () => (
   <section className="asked" aria-labelledby="asked">
@@ -50,7 +53,7 @@ export const Asked = () => (
     </div>
     <div className="asked-boxes">
       {BOXES.map((b) => (
-        <details key={b.name}>
+        <details key={b.name} {...(SIDE_BY_SIDE() ? { name: 'asked' } : {})}>
           <summary data-ink={b.ink}>
             <span className="figure"><Performer drawing={b.drawing} mouth={b.mouth} face={null} playing={null} drawIn /></span>
             <h3>{b.name}</h3>

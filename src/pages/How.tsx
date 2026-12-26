@@ -5,13 +5,14 @@ import { Cover } from '../how/Cover.tsx'
 import { Crossing } from '../how/Crossing.tsx'
 import { Forget } from '../how/Forget.tsx'
 import { HALF_KING } from '../how/half.ts'
-import { FIGURES } from '../how/helpers.ts'
+import { FIGURES, GUARD } from '../how/helpers.ts'
 import { Locked } from '../how/Locked.tsx'
 import { HELPERS, STAGES } from '../how/trip.ts'
 import { TripLine } from '../how/TripLine.tsx'
 import { TwoEars } from '../how/TwoEars.tsx'
 import { Watchman, type Case } from '../how/Watchman.tsx'
 import { Sun } from '../print/Label.tsx'
+import { Asks } from '../site/Asks.tsx'
 import { SiteFoot } from '../site/Foot.tsx'
 import { Header } from '../site/Header.tsx'
 import { Crayon } from '../stage/Crayon.tsx'
@@ -82,7 +83,7 @@ export function How() {
           <div className="row"><a className="button big" href="/try">Do it yourself in three steps</a><a className="second-way" href="/results">See what was measured</a></div>
         </section>
       </main>
-      <SiteFoot short />
+      <SiteFoot short asks={<Asks who="guard" name="The watchman">{() => <Crayon picture={GUARD} share={0.2} />}</Asks>} />
     </div>
   )
 }

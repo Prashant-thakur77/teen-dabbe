@@ -2,7 +2,7 @@
 // Each list is marked `standin: true`, and a release refuses to go out with one.
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { AND_THEN, andThenClip, FITTING, HOME, HOME_FOUR, NEUTRAL } from '../shared/lines.ts'
+import { AND_THEN, andThenClip, FITTING, FOOT_ASKS, HOME, HOME_FOUR, NEUTRAL } from '../shared/lines.ts'
 import { mumble, readMumble } from '../shared/mumble.ts'
 import { SAID, saidName, type SaidList } from '../shared/page-voice.ts'
 import { THREES, threeClip } from '../shared/threes.ts'
@@ -50,6 +50,7 @@ for (const b of BOARD.slice(1)) for (const face of FACES) home(`${b.id}-${face}`
 for (const m of NEW_IN_MANGO) home(m.id, m.line, MANGO_AS.face)
 for (const t of THREES) home(threeClip(t.id), t.word, 'flat')
 for (const face of FACES) home(andThenClip(face), AND_THEN.line, face)
+for (const [who, a] of Object.entries(FOOT_ASKS)) home(`foot-${who}`, a.line, a.face)
 for (const v of VOICES) home(`v-${v}`, 'एक दो तीन', 'flat')
 writeFileSync(at('shared/home-clips.json'), JSON.stringify({ standin: true, files, beats }) + '\n')
 

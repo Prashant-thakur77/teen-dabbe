@@ -30,17 +30,24 @@
 .asked dt { color: var(--navy); font-size: 1.24rem; font-weight: 780; line-height: 1.2; }
 .asked dd { margin: 0; font-size: 1rem; font-weight: 450; line-height: 1.56; }
 @media (min-width: 901px) {
-  .asked details[open] { flex-grow: 2.4; }
+  .asked details { min-width: 240px; container-type: inline-size; }
+  .asked details[open] { flex-grow: 2.2; }
+  /* The whole figure, with air on both sides of it. */
+  .asked summary { --s: min(var(--lid) * .84, 100cqi - 32px); }
   .asked details:not([open]) { position: sticky; top: 96px; }
-  .asked dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
-  .asked dl > div { align-content: start; }
-  .asked dl > div:nth-child(2) { border-top: 0; }
-  .asked dl > div:nth-child(odd):last-child { grid-column: 1 / -1; }
-  .asked-boxes:has([open]) h3 { font-size: 1.5rem; }
+  /* Two columns only where both are wide enough to read. */
+  @container (min-width: 600px) {
+    .asked dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
+    .asked dl > div { align-content: start; }
+    .asked dl > div:nth-child(2) { border-top: 0; }
+    .asked dl > div:nth-child(odd):last-child { grid-column: 1 / -1; }
+  }
+  .asked h3 { padding-right: 84px; font-size: clamp(1.2rem, 1.9vw, 2.2rem); white-space: nowrap; }
+  .asked-boxes:has([open]) h3 { font-size: clamp(1.1rem, 1.55vw, 1.6rem); }
 }
 @media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
   .asked details { transition: flex-grow .42s var(--tray); }
-  .asked [open] dl { animation: told-now .3s .22s backwards; }
+  .asked [open] dl { animation: told-now .3s .12s backwards; }
   @keyframes told-now { from { opacity: 0; } }
 }
 @media (max-width: 900px) {
