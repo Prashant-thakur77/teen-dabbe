@@ -7,6 +7,7 @@ import '../voices/voices.css'
 
 const CONTROLS = readControls()
 const ALL = readEleven()
+const MEASURED = WORDS.ran || ELEVEN.ran
 
 export function Voices() {
   return (
@@ -20,9 +21,11 @@ export function Voices() {
           <div className="nobody-text">
             <p className="lead">All four are ready-made voices by Sarvam. A recording of your child, of you or of a grandparent is never given to a model that makes speech.</p>
             <p>So the king does not sound like her father, and nobody can make her father say something he did not say. If a family wants a real voice in a box, the box plays that recording as it is.</p>
+            {!MEASURED && <p><a href="/results">Can you tell a performed line from a plain one?</a></p>}
           </div>
         </section>
-        <section className="kept-words" aria-labelledby="kept-words">
+        {/* Not before there is a count: a heading over "not measured yet" helps nobody. */}
+        {MEASURED && <section className="kept-words" aria-labelledby="kept-words">
           <h2 id="kept-words">Do they keep her words?</h2>
           <dl>
             <div>
@@ -42,7 +45,7 @@ export function Voices() {
               <dd>That is the harder question. <a href="/results">See what people heard</a>, or <a href="/results#ears">let your own ears try six lines</a>.</dd>
             </div>
           </dl>
-        </section>
+        </section>}
       </main>
       <SiteFoot />
     </div>
