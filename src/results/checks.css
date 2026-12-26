@@ -7,14 +7,19 @@
 .knows-who .crayon-picture { width: min(100%, 300px); }
 .knows-who h3 { font-size: clamp(1.5rem, 2.3vw, 2.2rem); line-height: 1.05; text-align: center; }
 .knows dl { display: grid; }
-.knows dl > div { display: grid; gap: 6px; padding: 22px 0 26px; }
+.knows dl > div { display: grid; gap: 14px; padding: 22px 0 26px; }
 .knows dl > div:first-child { padding-top: 0; } .knows dl > div + div { border-top: 4px solid var(--navy); }
-.knows dt { font-size: 1.24rem; font-weight: 720; line-height: 1.25; }
-.knows dd { display: grid; grid-template-columns: 3.7em minmax(0, 1fr); gap: 10px 28px; align-items: center; margin: 0; }
-.knows dd b { grid-column: 1; font-size: 4rem; font-weight: 800; font-stretch: 78%; line-height: .9; white-space: nowrap; }
-.knows dd { grid-template-columns: auto minmax(0, 1fr); }
-.knows dd b { min-width: 2.7em; } .knows dd b span { font-size: 1.3rem; font-stretch: 95%; font-weight: 700; }
-.knows dd p { grid-column: 2; margin: 0; font-size: 1.05rem; font-weight: 550; line-height: 1.4; }
+.knows dt { display: flex; align-items: baseline; gap: 6px 16px; font-size: 1.375rem; font-weight: 700; line-height: 1.25; color: var(--navy); }
+.knows dt b { flex: none; font-size: 4rem; font-weight: 800; font-stretch: 78%; line-height: .9; white-space: nowrap; }
+.knows dt b span { font-size: 1.375rem; font-stretch: 95%; font-weight: 700; }
+.knows dd { display: grid; gap: 14px; margin: 0; }
+.knows dd p { margin: 0; font-size: 1.125rem; font-weight: 550; line-height: 1.4; }
+/* One line for each clip that lost a word: how it was said, then what was said. */
+.slips { display: grid; gap: 8px; }
+.site .slips h4 { margin: 0; font: inherit; font-size: 1.125rem; font-weight: 750; }
+.slips ul { display: flex; flex-wrap: wrap; gap: 8px 26px; margin: 0; padding: 0; list-style: none; }
+.slips li { display: flex; align-items: center; gap: 9px; font-size: 1.125rem; font-weight: 550; line-height: 1.3; }
+.slips .face-icon { flex: none; width: 24px; }
 .cases { display: grid; grid-template-columns: repeat(auto-fill, 22px); gap: 6px; width: min(100%, 554px); }
 .cases i { width: 22px; height: 22px; background: var(--navy); border: 3px solid var(--navy); border-radius: 4px 3px 5px 4px; }
 .cases .off { background: var(--paper); }
@@ -32,8 +37,8 @@
   .knows-band { grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 26px 22px 30px; }
   .knows-who { position: static; grid-template-columns: 178px minmax(0, 1fr); align-items: center; justify-items: start; gap: 16px; }
   .knows-who h3 { text-align: left; }
-  .knows dd { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .knows dd b { font-size: 3.2rem; } .knows dd p { grid-column: 1; }
+  .knows dt { font-size: 1.25rem; } .knows dt b { font-size: 3.2rem; } .knows dt b span { font-size: 1.25rem; }
+  .slips ul { display: grid; }
   /* Twenty to a line, so that a case is small and the count is what one reads. */
   .cases { grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 3px; width: 100%; }
   .cases i { width: auto; height: auto; aspect-ratio: 1; border-width: 2px; border-radius: 2px 3px 2px 3px; }

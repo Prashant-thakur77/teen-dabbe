@@ -139,7 +139,7 @@ test('on a phone one ruler lies out at a time, and each helper opens its other r
   await open(page, '/results')
   const ear = page.locator('.knows-band').filter({ hasText: 'The ear' })
   await expect(ear.locator('dt:visible')).toHaveCount(phone ? 1 : 3)
-  if (phone) await ear.getByRole('button', { name: '2 more for the ear' }).click()
+  if (phone) await ear.getByRole('button', { name: 'Two more tests of the ear' }).click()
   await expect(ear.locator('dt:visible')).toHaveCount(3)
   await pageIsFine(page)
 })
@@ -396,5 +396,46 @@ test('the line about the voices keeps its width at the foot, on every screen in 
   for (const width of [821, 901, 1040, 1200]) {
     await page.setViewportSize({ width, height: 900 })
     expect(await page.locator('.foot-last > .fine').evaluate((e) => e.clientWidth), `${width}`).toBeGreaterThan(180)
+  }
+})
+
+test('on a phone lying on its side the crayons and the first button are in the first screen', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 })
+  await open(page, '/make')
+  await expect(page.locator('.stick')).toHaveCount(6)
+  for (const one of await page.locator('.stick, .bench .crayons .tool').all()) {
+    const b = (await one.boundingBox())!
+    expect(b.y + b.height).toBeLessThanOrEqual(390)
+  }
+  await open(page, '/how')
+  const hear = (await page.getByRole('button', { name: 'Hear the four words' }).boundingBox())!
+  expect(hear.y + hear.height).toBeLessThanOrEqual(390)
+})
+
+test('what somebody says at the end of a page stays on the page, on every screen in between', async ({ page }) => {
+  for (const at of ['/families', '/builders', '/how']) {
+    await open(page, at)
+    for (const width of [821, 1024, 1180, 1280]) {
+      await page.setViewportSize({ width, height: 800 })
+      await page.locator('.foot-meadow').scrollIntoViewIfNeeded()
+      const b = (await page.locator('.foot-asks').boundingBox())!
+      expect(b.x, `${at} ${width}`).toBeGreaterThanOrEqual(0)
+      expect(b.x + b.width, `${at} ${width}`).toBeLessThanOrEqual(width)
+    }
+  }
+})
+
+test('at the foot every link stands inside the page, one row for each group on a wide screen', async ({ page }) => {
+  for (const at of ['/', '/how', '/builders', '/nope']) {
+    await open(page, at)
+    for (const width of [1280, 1366, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 800 })
+      const room = (await page.locator('.foot-ways').boundingBox())!
+      for (const group of await page.locator('.foot-ways > div:not(.foot-make)').all()) {
+        const links = await group.locator('a').evaluateAll((all) => all.map((a) => a.getBoundingClientRect()).map((r) => ({ y: Math.round(r.y), right: r.right })))
+        expect(new Set(links.map((l) => l.y)).size, `${at} ${width}`).toBe(1)
+        expect(Math.max(...links.map((l) => l.right)), `${at} ${width}`).toBeLessThanOrEqual(room.x + room.width + 1)
+      }
+    }
   }
 })

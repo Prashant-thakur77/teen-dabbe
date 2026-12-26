@@ -4,7 +4,7 @@ import MISSES from '../../shared/misses.json' with { type: 'json' }
 import type { Face } from '../../shared/types.ts'
 import { FIGURES } from '../how/helpers.ts'
 import { Crayon } from '../stage/Crayon.tsx'
-import { faceWord } from '../ui/faces.tsx'
+import { FaceIcon, faceWord } from '../ui/faces.tsx'
 import './checks.css'
 
 const { words, silent, guard, fit } = readControls()
@@ -12,29 +12,35 @@ const { words, silent, guard, fit } = readControls()
 type Row = { what: string; n: number; of: number; missed: ReactNode }
 
 const lines = (list: { line: string; face: string }[]) =>
-  list.length === 0 ? null : <>Off by a word: {list.map((m, i) => <span key={i}>{i > 0 && ', '}“{m.line}” {faceWord(m.face as Face)}</span>)}.</>
+  list.length === 0 ? null : (
+    <div className="slips">
+      <h4>Where a word slipped</h4>
+      <ul>{list.map((m) => <li key={m.line}><FaceIcon face={m.face as Face} /> <span>“{m.line}”<span className="unseen"> {faceWord(m.face as Face)}</span></span></li>)}</ul>
+    </div>
+  )
 const pairs = (list: { original: string; translation: string; note: string }[]) =>
-  list.length === 0 ? null : list.map((m) => <span key={m.original}><span lang="hi">{m.original}</span> became “{m.translation}”{m.note && ` ${m.note[0]!.toUpperCase()}${m.note.slice(1)}.`} </span>)
-const some = (n: number, what: string) => (n === 0 ? null : `${n} ${what}`)
+  list.length === 0 ? null : <p>{list.map((m) => <span key={m.original}><span lang="hi">{m.original}</span> became “{m.translation}”{m.note && ` ${m.note[0]!.toUpperCase()}${m.note.slice(1)}.`} </span>)}</p>
+const COUNT = ['', 'One more test', 'Two more tests', 'Three more tests']
+const some = (n: number, what: string) => (n === 0 ? null : <p>{n} {what}</p>)
 
 const EAR: Row[] = [
   ...(words ? [
-    { what: 'Sample clips with every word right at the first take', n: words.clips - words.firstTake, of: words.clips, missed: lines(MISSES.first) },
-    { what: 'After it listened to itself and tried once more', n: words.clips - words.kept, of: words.clips, missed: lines(MISSES.kept) },
+    { what: 'clips kept every word the first time.', n: words.clips - words.firstTake, of: words.clips, missed: lines(MISSES.first) },
+    { what: 'clips kept every word after one more try.', n: words.clips - words.kept, of: words.clips, missed: lines(MISSES.kept) },
   ] : []),
   ...(silent ? [{
-    what: 'Recordings with no speech that stayed silent', n: silent.silent, of: silent.clips,
-    missed: MISSES.silent.length === 0 ? null : MISSES.silent.map((m) => <span key={m.clip}>A {m.clip} was written down as <span lang="hi">{m.heard}</span> </span>),
+    what: 'recordings with no speech stayed silent.', n: silent.silent, of: silent.clips,
+    missed: MISSES.silent.length === 0 ? null : <p>{MISSES.silent.map((m) => <span key={m.clip}>A {m.clip} was written down as <span lang="hi">{m.heard}</span> </span>)}</p>,
   }] : []),
 ]
 const WATCH: Row[] = [
-  ...(guard ? [{ what: 'Spoiled translations it stopped', n: guard.spoiled.right, of: guard.spoiled.total, missed: pairs(MISSES.spoiled) }] : []),
+  ...(guard ? [{ what: 'spoiled translations were stopped.', n: guard.spoiled.right, of: guard.spoiled.total, missed: pairs(MISSES.spoiled) }] : []),
   ...(fit ? [
-    { what: 'Lines unfit for a child that it stopped', n: fit.stop.right, of: fit.stop.total, missed: some(MISSES.unfit, 'got through.') },
-    { what: 'Tigers, ghosts and ordinary talk it let through', n: fit.play.right, of: fit.play.total, missed: some(MISSES.ordinary, 'were stopped for nothing.') },
+    { what: 'lines unfit for a child were stopped.', n: fit.stop.right, of: fit.stop.total, missed: some(MISSES.unfit, 'got through.') },
+    { what: 'harmless lines, tigers and ghosts among them, went through.', n: fit.play.right, of: fit.play.total, missed: some(MISSES.ordinary, 'were stopped for nothing.') },
   ] : []),
 ]
-const CARRIED: Row[] = guard ? [{ what: 'Good translations that reached him', n: guard.good.right, of: guard.good.total, missed: pairs(MISSES.good) }] : []
+const CARRIED: Row[] = guard ? [{ what: 'good translations reached him.', n: guard.good.right, of: guard.good.total, missed: pairs(MISSES.good) }] : []
 
 /** Three helpers, each beside the cases it was tried on. A case it got wrong stays an empty box with a cross in it. */
 export const Checks = () => {
@@ -62,16 +68,15 @@ function Helper({ who, name, rows }: { who: 'Kaan' | 'Pehredaar' | 'Dubhashi'; n
       <dl>
         {rows.map(({ what, n, of, missed }) => (
           <div key={what}>
-            <dt>{what}</dt>
+            <dt><b>{n} <span>of {of}</span></b> <span>{what}</span></dt>
             <dd>
-              <b>{n} <span>of {of}</span></b>
               <Cases n={n} of={of} />
-              {missed && <p>{missed}</p>}
+              {missed}
             </dd>
           </div>
         ))}
       </dl>
-      {rows.length > 1 && !all && <button type="button" className="knows-more quiet" onClick={() => setAll(true)}>{rows.length - 1} more<span className="unseen"> for {name.toLowerCase()}</span></button>}
+      {rows.length > 1 && !all && <button type="button" className="knows-more quiet" onClick={() => setAll(true)}>{COUNT[rows.length - 1]} of {name.toLowerCase()}</button>}
     </div>
   )
 }
