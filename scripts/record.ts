@@ -11,24 +11,12 @@ import { at, clean, latestModel, secret, studio, why } from './studio.ts'
 
 const live = studio()
 const dir = at('public/replay/')
-rmSync(dir, { recursive: true, force: true })
-mkdirSync(dir, { recursive: true })
-let files = 0
-let bytes = 0
-/** The first reply to each call is saved. Replay gives the same one every time. */
+/** The first reply to each call is kept. Replay gives the same one every time. */
+const replies = new Map<string, string>()
 const saving: Transport = async (call) => {
   const reply = await live(call)
-  const file = new URL(`${await callKey(call, latestModel)}.json`, dir)
-  if (reply.status === 200) {
-    try {
-      const text = clean(JSON.stringify({ status: 200, body: reply.body }))
-      writeFileSync(file, text, { flag: 'wx' })
-      files++
-      bytes += text.length
-    } catch {
-      // Saved already.
-    }
-  }
+  const name = `${await callKey(call, latestModel)}.json`
+  if (reply.status === 200 && !replies.has(name)) replies.set(name, clean(JSON.stringify({ status: 200, body: reply.body })))
   return reply
 }
 const stage = { transport: saving, latestModel, secret }
@@ -49,7 +37,12 @@ async function path(line: string, lang: Lang, voice: VoiceId, to: Lang) {
 try {
   for (const b of HOME) await path(b.line, 'hi-IN', b.voice, 'ta-IN')
   await path(HOME_FOUR.tamil, 'ta-IN', HOME_FOUR.voice, 'hi-IN')
-  console.log(`\nSaved ${files} replies, ${(bytes / 1e6).toFixed(1)} MB, in public/replay.`)
+  // Only when all of it went well: half a recording would leave the app without some of its lines.
+  rmSync(dir, { recursive: true, force: true })
+  mkdirSync(dir, { recursive: true })
+  for (const [name, text] of replies) writeFileSync(new URL(name, dir), text)
+  const bytes = [...replies.values()].reduce((sum, text) => sum + text.length, 0)
+  console.log(`\nSaved ${replies.size} replies, ${(bytes / 1e6).toFixed(1)} MB, in public/replay.`)
 } catch (e) {
   console.log(`FAILED ${why(e)}`)
   process.exit(1)

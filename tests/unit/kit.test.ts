@@ -82,6 +82,20 @@ describe('making the clips', () => {
     expect(a!.model).toBe(b!.model)
     expect(a!.pace).not.toBe(b!.pace)
   })
+  it('makes the clips of a changed line again, and never touches clips somebody brought along', async () => {
+    const f = folder()
+    const [one, two] = [LINES[0]!, LINES[1]!]
+    writeFileSync(join(f.dir, `${two.id}.a.wav`), 'their own')
+    const { calls, t } = recorder()
+    await make(t, 'test:latest', [one, two], f, () => {})
+    expect(calls).toHaveLength(3)
+    // Another feeling changes the performed clip only. Other words change both.
+    await make(t, 'test:latest', [{ ...one, feeling: 'whisper' }, { ...two, feeling: 'whisper' }], f, () => {})
+    expect(calls).toHaveLength(4)
+    await make(t, 'test:latest', [{ ...one, feeling: 'whisper', text: 'और कुछ' }], f, () => {})
+    expect(calls).toHaveLength(6)
+    expect(readFileSync(join(f.dir, `${two.id}.a.wav`), 'utf8')).toBe('their own')
+  })
   it('lists a clip that failed instead of hiding it', async () => {
     const said: string[] = []
     const { t } = recorder((c) => (c.json as { model: string }).model === 'test:latest')
@@ -142,6 +156,18 @@ describe('the blind page', () => {
     expect(f.seats()).toHaveLength(1)
   })
 
+  it('gives a phone the part of a sound it asks for', async () => {
+    const port = await start(pages(LINES, filled(LINES)))
+    const { rounds } = (await (await post(port, '/start', { person: person(1), understands: true })).json()) as { rounds: string[] }
+    const ask = (range: string) => fetch(`http://localhost:${port}/clip/${rounds[0]}`, { headers: { range } })
+    const whole = await (await fetch(`http://localhost:${port}/clip/${rounds[0]}`)).text()
+    for (const [range, text, says] of [['bytes=0-1', whole.slice(0, 2), 'bytes 0-1/4'], ['bytes=1-', whole.slice(1), 'bytes 1-3/4'], ['bytes=-2', whole.slice(-2), 'bytes 2-3/4'], ['bytes=0-999', whole, 'bytes 0-3/4']]) {
+      const part = await ask(range!)
+      expect([part.status, part.headers.get('content-range'), await part.text()]).toEqual([206, says, text])
+    }
+    expect((await ask('bytes=9-')).status).toBe(416)
+  })
+
   it('takes nothing it does not know and shows no file it should not', async () => {
     const port = await start(pages(LINES, filled(LINES)))
     expect((await post(port, '/guess', { round: 'made-up', heard: 'sad' })).status).toBe(400)
@@ -166,6 +192,13 @@ describe('the report', () => {
     expect([r.listeners, r.leftOut]).toEqual([2, 2])
     expect(r.a.total + r.b.total).toBe(16)
     expect(r.byFeeling.find((x) => x.feeling === 'angry')!.insteadA).toEqual([['laugh', 1]])
+  })
+  it('does not count answers to a line that was taken out or given another feeling', () => {
+    const answers = [...all(0, (l) => l.feeling), ...all(1, (l) => l.feeling)]
+    const fewer = LINES.slice(0, -1)
+    expect(report(fewer, seats.slice(0, 2), answers).a.total + report(fewer, seats.slice(0, 2), answers).b.total).toBe(14)
+    const other = LINES.map((l, i) => (i ? l : { ...l, feeling: l.feeling === 'sad' ? 'angry' : 'sad' }))
+    expect(report(other, seats.slice(0, 2), answers).listeners).toBe(0)
   })
   it('gives a verdict at the mark that was set before the test', () => {
     const many = Array.from({ length: 16 }, (_, seat): Seat => ({ seat, person: `p${seat}`, understands: true }))

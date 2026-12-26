@@ -4,7 +4,7 @@ import { createServer, type IncomingMessage, type Server } from 'node:http'
 import { networkInterfaces } from 'node:os'
 import { join } from 'node:path'
 import { FEATURES, HEAD, SKIN } from '../src/ui/faceArt.ts'
-import { feelingsOf, sideFor, ticket, type Answer, type Line, type Seat, type Side } from './listening.ts'
+import { feelingsOf, fits, sideFor, ticket, type Answer, type Line, type Seat, type Side } from './listening.ts'
 
 /** Where one test keeps its clips, its listeners and their answers. */
 export class Folder {
@@ -28,6 +28,14 @@ export class Folder {
   add(name: 'listeners' | 'answers', row: Seat | Answer): void {
     appendFileSync(join(this.dir, `${name}.jsonl`), `${JSON.stringify({ at: new Date().toISOString(), ...row })}\n`)
   }
+  /** What each clip that `make` made was made from. */
+  made(): Record<string, string> {
+    const file = join(this.dir, 'made.json')
+    return existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as Record<string, string>) : {}
+  }
+  note(name: string, from: string): void {
+    writeFileSync(join(this.dir, 'made.json'), JSON.stringify({ ...this.made(), [name]: from }, null, 1))
+  }
   secret(): string {
     const file = join(this.dir, 'secret.txt')
     if (!existsSync(file)) writeFileSync(file, randomBytes(24).toString('hex'))
@@ -47,6 +55,15 @@ function faceSvg(name: string): string | null {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="#0b1457" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path fill="${SKIN[face]}" d="${HEAD}"/>${lines}</svg>`
 }
 
+/** The part of a file a phone asked for, first and last byte. Some phones play no sound that they cannot ask for in parts. */
+function partOf(size: number, asked: string | undefined): [number, number] | 'whole' | 'none' {
+  const [, from, to] = /^bytes=(\d*)-(\d*)$/.exec(asked ?? '') ?? []
+  if (!from && !to) return 'whole'
+  const first = from ? Number(from) : Math.max(0, size - Number(to))
+  const last = from && to ? Math.min(Number(to), size - 1) : size - 1
+  return first > last ? 'none' : [first, last]
+}
+
 async function json(req: IncomingMessage): Promise<Record<string, unknown>> {
   let text = ''
   for await (const part of req) {
@@ -60,14 +77,14 @@ async function json(req: IncomingMessage): Promise<Record<string, unknown>> {
 export function pages(lines: Line[], folder: Folder): Server {
   const secret = folder.secret()
   const seats = new Map(folder.seats().map((s) => [s.person, s]))
-  const done = new Set(folder.answers().map((a) => `${a.person}|${a.id}`))
+  const done = new Set(folder.answers().filter((a) => fits(lines, a)).map((a) => `${a.person}|${a.id}`))
   const clips = new Map<string, { line: Line; seat: Seat }>()
   const learn = (seat: Seat) => lines.forEach((line) => clips.set(ticket(secret, seat.person, line.id), { line, seat }))
   seats.forEach(learn)
 
   return createServer(async (req, res) => {
-    const send = (status: number, body: string | Buffer, type = 'application/json') =>
-      res.writeHead(status, { 'content-type': type, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'self'" }).end(body)
+    const send = (status: number, body: string | Buffer, type = 'application/json', more: Record<string, string> = {}) =>
+      res.writeHead(status, { ...more, 'content-type': type, ...(status !== 204 && { 'content-length': Buffer.byteLength(body) }), 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'self'" }).end(body)
     try {
       const path = new URL(req.url ?? '/', 'http://kit').pathname
       if (req.method === 'GET' && PAGE[path]) {
@@ -80,7 +97,12 @@ export function pages(lines: Line[], folder: Folder): Server {
       if (req.method === 'GET' && path.startsWith('/clip/')) {
         const hit = clips.get(path.slice(6))
         const file = hit && folder.clip(hit.line.id, sideFor(lines, hit.seat.seat, hit.line.id))
-        return file ? send(200, readFileSync(file), TYPES[file.split('.').at(-1)!]) : send(404, '{}')
+        if (!file) return send(404, '{}')
+        const [sound, type] = [readFileSync(file), TYPES[file.split('.').at(-1)!]]
+        const part = partOf(sound.length, req.headers.range)
+        if (part === 'whole') return send(200, sound, type, { 'accept-ranges': 'bytes' })
+        if (part === 'none') return send(416, '', type, { 'content-range': `bytes */${sound.length}` })
+        return send(206, sound.subarray(part[0], part[1] + 1), type, { 'accept-ranges': 'bytes', 'content-range': `bytes ${part[0]}-${part[1]}/${sound.length}` })
       }
       if (req.method === 'POST' && path === '/start') {
         const b = await json(req)

@@ -15,6 +15,7 @@ let total = 0
 const player = new Audio()
 let heardMs = 0
 let began = 0
+let opening = 0
 
 async function start(understands) {
   const person = localStorage.getItem(PERSON) ?? newPerson()
@@ -42,10 +43,15 @@ function next() {
   $('count').textContent = `Line ${total - rounds.length + 1} of ${total}`
   $('play').textContent = 'Play the line'
   heardMs = 0
+  $('play').disabled = false
   lock(true)
 }
 
-const lock = (on) => $('feelings').querySelectorAll('button').forEach((b) => (b.disabled = on))
+/** The feelings open only after their own line has started. */
+const lock = (on) => {
+  clearTimeout(opening)
+  $('feelings').querySelectorAll('button').forEach((b) => (b.disabled = on))
+}
 
 $('play').onclick = async () => {
   player.src = `/clip/${rounds[0]}`
@@ -54,14 +60,18 @@ $('play').onclick = async () => {
     began = Date.now()
     $('note').textContent = ''
     $('play').textContent = 'Play it again'
-    setTimeout(() => lock(false), LISTEN_FIRST)
-  } catch {
+    clearTimeout(opening)
+    opening = setTimeout(() => lock(false), LISTEN_FIRST)
+  } catch (e) {
+    // An answer that was given while the line was starting again.
+    if (e.name === 'AbortError') return
     $('note').textContent = 'The sound did not start. Turn the volume up and tap again.'
   }
 }
 
 async function guess(heard) {
   lock(true)
+  $('play').disabled = true
   heardMs = Date.now() - began
   player.pause()
   try {
@@ -70,6 +80,7 @@ async function guess(heard) {
     next()
   } catch {
     $('note').textContent = 'That answer did not arrive. Tap it again.'
+    $('play').disabled = false
     lock(false)
   }
 }

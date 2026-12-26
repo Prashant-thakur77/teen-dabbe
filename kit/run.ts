@@ -13,10 +13,10 @@ const stop = (say: string): never => {
   console.error(say)
   process.exit(1)
 }
-const option = (name: string, or: number): number => {
+const option = (name: string, or: number, most: number): number => {
   const i = process.argv.indexOf(`--${name}`)
   const v = i < 0 ? or : Number(process.argv[i + 1])
-  return Number.isFinite(v) ? v : stop(`--${name} needs a number.`)
+  return v > 0 && v <= most ? v : stop(`--${name} needs a number up to ${most}, such as ${or}.`)
 }
 
 if (!csv || !['make', 'serve', 'report'].includes(command ?? '')) stop(HELP)
@@ -36,10 +36,10 @@ try {
   } else if (command === 'serve') {
     const missing = folder.missing(lines)
     if (missing.length) stop(`These clips are missing in ${folder.dir}: ${missing.join(', ')}.\nMake them with "make", or put your own there, named like a1.a.mp3 (with the feeling) and a1.b.mp3 (without).`)
-    const { addresses } = await open(pages(lines, folder), option('port', 4180))
+    const { addresses } = await open(pages(lines, folder), option('port', 4180, 65_500))
     console.log(`The test is open. On this computer: ${addresses[0]}\nOn phones in the same Wi-Fi:       ${addresses.slice(1).join('  ') || 'no network found'}\n\nStop with Ctrl+C. Answers are saved as they come in.`)
   } else {
-    const mark = option('mark', 0.6)
+    const mark = option('mark', 0.6, 1)
     console.log(asText(report(lines, folder.seats(), folder.answers(), mark), mark))
   }
 } catch (e) {

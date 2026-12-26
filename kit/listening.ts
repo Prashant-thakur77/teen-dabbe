@@ -59,6 +59,9 @@ export function sideFor(lines: Line[], seat: number, id: string): Side {
 /** A name for a clip that gives away neither the line, the feeling nor the side. */
 export const ticket = (secret: string, person: string, id: string): string => createHash('sha256').update(`${secret}|${person}|${id}`).digest('hex').slice(0, 20)
 
+/** An answer counts while its line is in the file with the same feeling. A line that was taken out or changed is asked again. */
+export const fits = (lines: Line[], a: Answer): boolean => lines.some((l) => l.id === a.id && l.feeling === a.feeling)
+
 export type Report = {
   listeners: number
   /** Started and never finished, or do not understand the language. */
@@ -72,7 +75,7 @@ export type Report = {
 
 export function report(lines: Line[], seats: Seat[], answers: Answer[], mark = 0.6): Report {
   const first = new Map<string, Answer>()
-  for (const x of answers) if (!first.has(`${x.person}|${x.id}`)) first.set(`${x.person}|${x.id}`, x)
+  for (const x of answers.filter((a) => fits(lines, a))) if (!first.has(`${x.person}|${x.id}`)) first.set(`${x.person}|${x.id}`, x)
   const byPerson = Map.groupBy(first.values(), (x) => x.person)
   const full = seats.filter((s) => s.understands && (byPerson.get(s.person)?.length ?? 0) >= lines.length)
   const rows = full.flatMap((s) => byPerson.get(s.person)!)

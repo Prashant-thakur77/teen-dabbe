@@ -23,6 +23,8 @@ You need Node 22.18 or newer, and `npm install` once in this repository.
    ```
    Decide the mark before the first person listens, not after you see the table.
 
+**Changing a line:** run `make` again, and its clips are made again. If people have already heard the line, give it a new id, so that their answers are not counted for the new words.
+
 **Your own voice, or another company's:** skip step 1. Put your files in `lines.test/`, named `a1.a.mp3` (with the feeling) and `a1.b.mp3` (without). Any words can be feelings then. mp3, wav, m4a and ogg work.
 
 **The feeling in step 1** comes from Sarvam's latest TTS model if `EXPRESSIVE_TTS_MODEL` is set in `.env`. If it is not set, it comes from Bulbul v4 Flash with its speed, pitch and loudness changed. That works with any key.
