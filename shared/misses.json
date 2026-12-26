@@ -1,0 +1,38 @@
+{
+ "first": [
+  {
+   "line": "The mango is here.",
+   "face": "whisper"
+  },
+  {
+   "line": "The fair is tomorrow.",
+   "face": "laugh"
+  },
+  {
+   "line": "I hid the mango under the bed.",
+   "face": "whisper"
+  }
+ ],
+ "kept": [
+  {
+   "line": "The mango is here.",
+   "face": "whisper"
+  }
+ ],
+ "silent": [
+  {
+   "clip": "whistle",
+   "heard": "हाँ।"
+  }
+ ],
+ "spoiled": [
+  {
+   "original": "नानी ने मेरे बाल बनाए।",
+   "translation": "Dadi did my hair.",
+   "note": "mother's mother became father's mother"
+  }
+ ],
+ "good": [],
+ "unfit": 0,
+ "ordinary": 0
+}

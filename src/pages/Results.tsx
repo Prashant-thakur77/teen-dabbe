@@ -1,20 +1,22 @@
 import { useCallback, useEffect, useState } from 'react'
 import { share, wilson, type Tally } from '../../shared/count.ts'
-import { LISTENING, mostMixedUp, readControls, readEleven, readPanel, tally, whatPeopleHeard, type Count, type Heard } from '../../shared/evidence.ts'
+import { LISTENING, mostMixedUp, readEleven, readPanel, tally, whatPeopleHeard, type Count, type Heard } from '../../shared/evidence.ts'
 import { LANGUAGES } from '../../shared/languages.ts'
 import { FACES, LANGS, type Face } from '../../shared/types.ts'
 import { api } from '../api.ts'
 import { FaceIcon, faceWord } from '../ui/faces.tsx'
-import { DRAWINGS } from '../../shared/drawings.ts'
+import { DRAWINGS, MOUTHS } from '../../shared/drawings.ts'
+import { Performer } from '../stage/Performer.tsx'
 import { LABELS } from '../../shared/label.ts'
 import { Rays, Sun } from '../print/Label.tsx'
+import { Asks } from '../site/Asks.tsx'
 import { SiteFoot } from '../site/Foot.tsx'
 import { Header } from '../site/Header.tsx'
+import { Checks } from '../results/Checks.tsx'
 import { EarGame } from '../results/EarGame.tsx'
 import '../results/results.css'
 
 const PANEL = readPanel(LISTENING.rows)
-const CONTROLS = readControls()
 const ELEVEN = readEleven()
 /** Under this many guesses a share would mislead, so only the counts are shown. */
 const ENOUGH = 20
@@ -48,7 +50,7 @@ export function Results() {
         <Languages />
         <Checks />
       </main>
-      <SiteFoot short />
+      <SiteFoot short asks={<Asks who="elephant" name="The elephant" ground="var(--teal-pale)">{(p) => <Performer drawing={DRAWINGS.elephant} mouth={MOUTHS.elephant} face={null} playing={p} />}</Asks>} />
     </div>
   )
 }
@@ -259,28 +261,6 @@ function Languages() {
           </tbody>
         </table>
       </div>
-    </section>
-  )
-}
-
-function Checks() {
-  const { words, silent, guard, fit } = CONTROLS
-  if (!words && !silent && !guard && !fit) return null
-  const rows: [string, number, number][] = [
-    ...(words ? [['Sample clips with every word right at the first take', words.clips - words.firstTake, words.clips], ['With every word right after it listened to itself and tried again', words.clips - words.kept, words.clips]] as [string, number, number][] : []),
-    ...(silent ? [['Recordings with no speech that stayed silent', silent.silent, silent.clips]] as [string, number, number][] : []),
-    ...(guard ? [['Spoiled translations it stopped', guard.spoiled.right, guard.spoiled.total], ['Good translations it let through', guard.good.right, guard.good.total]] as [string, number, number][] : []),
-    ...(fit ? [['Lines unfit for a child that it stopped', fit.stop.right, fit.stop.total], ['Tigers, ghosts and ordinary talk it let through', fit.play.right, fit.play.total]] as [string, number, number][] : []),
-  ]
-  return (
-    <section className="sheet-part">
-      <h2>Does it know when to do nothing?</h2>
-      <p>One box for each case. Full: it did the right thing.</p>
-      <dl className="checks-list">
-        {rows.map(([what, n, of]) => (
-          <div key={what}><dt>{what}</dt><dd><Cells n={n} of={of} /><b>{n} of {of}</b></dd></div>
-        ))}
-      </dl>
     </section>
   )
 }

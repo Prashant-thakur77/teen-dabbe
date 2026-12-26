@@ -119,13 +119,6 @@
 .by-lang caption { caption-side: top; padding: 0 0 12px; text-align: left; font-weight: 650; }
 .by-lang .cells { flex-wrap: nowrap; justify-content: center; gap: 4px; }
 .by-lang td, .by-lang tbody th { padding-block: 8px; }
-.checks-list { width: 100%; }
-.checks-list > div { display: grid; grid-template-columns: minmax(0, 21em) minmax(0, 1fr); gap: 8px clamp(24px, 4vw, 64px); align-items: center; padding: 18px 0; border-top: 3px solid var(--navy); }
-.checks-list dt { font-size: 1.1rem; color: var(--ink); }
-.checks-list dd { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: center; }
-/* Rows of twenty, so that they can be counted */
-.checks-list .cells { max-width: 455px; }
-.checks-list b { font-size: 1.5rem; font-weight: 800; text-align: right; white-space: nowrap; }
 
 @media (max-width: 820px) {
   /* The drawing first, right under the menu, so that the answer is seen the moment it is printed. */
@@ -157,7 +150,6 @@
   .by-face thead { display: none; }
   .by-face tbody th { padding-bottom: 0; border: 0; }
   .bar-row { grid-template-columns: 1fr; gap: 2px; }
-  .checks-list > div { grid-template-columns: minmax(0, 1fr); }
   .instead { table-layout: fixed; border-width: 3px; }
   .instead th, .instead td { min-width: 0; padding: 8px 2px; }
   .instead .face-icon { width: 40px; margin: 0; }
@@ -166,7 +158,6 @@
   .instead tbody th span { display: block; }
   .by-lang tbody th { padding-left: 8px; font-size: .9rem; text-align: left; }
   .by-lang thead th span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .checks-list .cells { max-width: 226px; }
   .by-lang tr > :first-child { width: 25%; }
   .by-lang .cells { gap: 2px; }
   .by-lang .cells i { width: 13px; height: 13px; border-width: 2px; border-radius: 2px; }

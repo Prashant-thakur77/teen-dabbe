@@ -3,6 +3,8 @@ import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { PAGE_HEADERS } from '../../shared/headers.ts'
 import { PRODUCTS } from '../../shared/products.ts'
+import { misses } from '../../scripts/misses.ts'
+import MISSES from '../../shared/misses.json' with { type: 'json' }
 import { where } from '../../scripts/where.ts'
 
 const root = new URL('../../', import.meta.url)
@@ -44,6 +46,12 @@ describe('the products named on the pages', () => {
     const calls = new Set(read('worker/sarvam.ts').match(/'(saaras|bulbul|mayura|sarvam-translate|sarvam-prism|sarvam-105b)(:[^']+)?'|\/transliterate'|\/doc-ai\/v1\/job\/parse'/g)!.map((m) => m.replace(/[':]|v\d.*/g, '')))
     // The latest voice is the one more, because its name is not in the code.
     expect(PRODUCTS).toHaveLength(calls.size + 1)
+  })
+})
+
+describe('the misses named on the results page', () => {
+  it('are the ones in the saved runs. If not, run: npm run evidence', () => {
+    expect(MISSES).toEqual(misses())
   })
 })
 

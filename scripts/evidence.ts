@@ -2,8 +2,10 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { goOrNoGo, share, wilson, type Tally } from '../shared/count.ts'
 import { ASK, ELEVEN, FIT, GUARD, LISTENING, readControls, readEleven, readPanel, SILENT, WORDS } from '../shared/evidence.ts'
+import { saveMisses } from './misses.ts'
 import { at, saveWhere } from './where.ts'
 
+saveMisses()
 saveWhere()
 // The line numbers above are read by this file, so it is loaded after them.
 const { DOCUMENTS, fill } = await import('../shared/claims.ts')
