@@ -65,9 +65,14 @@ async function make(job: Job): Promise<string> {
     writeFileSync(at(`public/sample/c/${name}.${ext}`), sound)
     counted = counted.filter((c) => !(c.line === job.counted!.line && c.face === job.face && c.arm === job.arm))
     counted.push({ ...job.counted, face: job.face, voice: job.voice, arm: job.arm, file: `${name}.${ext}`, standin: false })
-    wordsFile.rows = wordsFile.rows.filter((r) => !(r.line === job.counted!.line && r.face === job.face && r.arm === job.arm))
-    wordsFile.rows.push(...tries.map((x, i) => ({
-      line: job.counted!.line, lang: job.lang, face: job.face, voice: job.voice, arm: job.arm, take: i + 1, kept: x.kept,
+    const mine = (r: WordRow) => r.line === job.counted!.line && r.face === job.face && r.arm === job.arm
+    // A clip made again keeps its earlier takes in the count. Only a saved reply, which has the same request id, is not counted twice.
+    const again = new Set(tries.map((x) => x.requestId))
+    const before = wordsFile.rows.filter((r) => mine(r) && r.voice === job.voice && r.request_id && !again.has(r.request_id)).map((r) => ({ ...r, kept: false }))
+    wordsFile.rows = wordsFile.rows.filter((r) => !mine(r))
+    before.forEach((r, i) => (r.take = i + 1))
+    wordsFile.rows.push(...before, ...tries.map((x, i) => ({
+      line: job.counted!.line, lang: job.lang, face: job.face, voice: job.voice, arm: job.arm, take: before.length + i + 1, kept: x.kept,
       missing: x.check.missing.length, added: x.check.added.length, changed: x.check.changed?.length ?? 0, ...(x.requestId ? { request_id: x.requestId } : {}),
     })))
   }

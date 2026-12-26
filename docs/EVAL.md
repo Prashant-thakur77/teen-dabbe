@@ -6,8 +6,8 @@ Each method below was written before its run. Rows are saved as they come, in [e
 | Question | Answer |
 |---|---|
 | Can adults hear the feeling? | Not measured yet. |
-| Does the voice keep her words? | Not measured yet. |
-| Does it keep them in every language? | Not measured yet. |
+| Does the voice keep her words? | In the stored clips a word was lost, added or perhaps changed in 3 of 56 first takes, and in 1 of 56 after it listened to itself and tried again. |
+| Does it keep them in every language? | Three short lines in 11 languages, first take, no retry. Performed in four feelings, every word came back in 123 of 132. Read plainly, in 32 of 33. |
 | Does it stay quiet when nobody speaks? | Not measured yet. |
 | Does the guard catch a bad translation? | Not measured yet. |
 | Can pretend play go on stage? | Not measured yet. |
@@ -34,6 +34,8 @@ Each method below was written before its run. Rows are saved as they come, in [e
 
 Every stored clip is transcribed by Saaras v4 and compared with its line, word by word. We print how many had a word lost, added or perhaps changed in the first take, and how many still did after one retry. Two words count as the same only if they are spelt alike or are known spellings of one word. खाया (ate) and खोया (lost) are not. A mistake by the transcriber counts against the voice, so the true number can be lower.
 
+A clip that is made again keeps its earlier takes in the count. Four takes are missing from it: the first two of each of two whispered lines, "The mango is here" and "I hid the mango under the bed". They were replaced on 26 December, before that rule was in place. All four lost or changed a word.
+
 ## 3. Does it keep them in every language?
 
 Three short lines, written for this test in each of the eleven languages: "The mango is here", "Grandma has come home", "Look, it is raining". Sarvam's latest TTS model performs each one angry, sad, laughing and whispering. Bulbul v4 Flash reads the same line plainly, with the same speaker. That makes 132 performed clips and 33 plain ones, one take each. Saaras v4 writes down what it hears and the words are compared as above.
@@ -41,7 +43,23 @@ Three short lines, written for this test in each of the eleven languages: "The m
 The plain clips are the control. A word that is lost there too was probably lost by the listener, or by our spelling, and not by the feeling. The lines are in [evidence/eleven-set.json](evidence/eleven-set.json). What was heard for each clip will stand in [evidence/eleven.json](evidence/eleven.json), so a speaker of the language can check it. No native speaker has read the lines yet.
 
 <!-- figures:eleven -->
-Not measured yet.
+| Every word came back | Performed | Plain |
+|---|---|---|
+| Hindi | 12 of 12 | 3 of 3 |
+| English | 12 of 12 | 3 of 3 |
+| Bengali | 12 of 12 | 3 of 3 |
+| Gujarati | 8 of 12 | 2 of 3 |
+| Kannada | 12 of 12 | 3 of 3 |
+| Malayalam | 12 of 12 | 3 of 3 |
+| Marathi | 12 of 12 | 3 of 3 |
+| Odia | 10 of 12 | 3 of 3 |
+| Punjabi | 12 of 12 | 3 of 3 |
+| Tamil | 11 of 12 | 3 of 3 |
+| Telugu | 10 of 12 | 3 of 3 |
+| angry, all languages | 31 of 33 | |
+| sad, all languages | 30 of 33 | |
+| laughing, all languages | 32 of 33 | |
+| whispering, all languages | 30 of 33 | |
 <!-- end -->
 
 ## 4. Does it stay quiet when nobody speaks?

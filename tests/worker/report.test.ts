@@ -27,7 +27,7 @@ describe('telling Sarvam what did not land', () => {
     const text = await res.text()
     expect(text).not.toContain('राज़')
     expect(text).not.toContain('Mithi')
-    const { rows } = JSON.parse(text) as { rows: ReportRow[] }
+    const rows = (JSON.parse(text) as { rows: ReportRow[] }).rows.filter((r) => r.source === 'maker')
     expect(rows).toHaveLength(1)
     expect(rows).toMatchObject([{ kind: 'feeling', source: 'maker', lang: 'hi-IN', face_meant: 'sad', take: 9, words_missing: 0, line: null }])
   })

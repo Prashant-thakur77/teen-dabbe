@@ -6,8 +6,8 @@ Every figure we state, the rows it comes from, and the command that counts it. T
 | Claim | Figure | Raw rows | Counted by |
 |---|---|---|---|
 | Can adults hear the feeling? | Not measured yet. | `docs/evidence/listening.json` | `npm run evidence` |
-| Does the voice keep her words? | Not measured yet. | `docs/evidence/words.json` | `npm run evidence` |
-| Does it keep them in every language? | Not measured yet. | `docs/evidence/eleven.json` | `npm run evidence` |
+| Does the voice keep her words? | In the stored clips a word was lost, added or perhaps changed in 3 of 56 first takes, and in 1 of 56 after it listened to itself and tried again. | `docs/evidence/words.json` | `npm run evidence` |
+| Does it keep them in every language? | Three short lines in 11 languages, first take, no retry. Performed in four feelings, every word came back in 123 of 132. Read plainly, in 32 of 33. | `docs/evidence/eleven.json` | `npm run evidence` |
 | Does it stay quiet when nobody speaks? | Not measured yet. | `docs/evidence/silent.json` | `npm run evidence` |
 | Does the guard catch a bad translation? | Not measured yet. | `docs/evidence/guard.json` | `npm run evidence` |
 | Can pretend play go on stage? | Not measured yet. | `docs/evidence/fit.json` | `npm run evidence` |
