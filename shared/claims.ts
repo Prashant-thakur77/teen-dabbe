@@ -53,6 +53,7 @@ export function claims(): Claim[] {
 export const OUTSIDE = outside.rows
 
 const NAMES: Record<Face, string> = { angry: 'angry', sad: 'sad', laugh: 'laughing', whisper: 'whispering' }
+const Named = (f: Face) => NAMES[f][0]!.toUpperCase() + NAMES[f].slice(1)
 const signed = (n: number, digits = 0) => `${n > 0 ? '+' : ''}${n.toFixed(digits)}`.replace(/^[+-](0(\.0)?)$/, '$1')
 
 const actedTable = (): string => {
@@ -100,6 +101,25 @@ const elevenTable = (): string => {
   ].join('\n')
 }
 
+/** What the counts say about the voice itself, for whoever builds with it or trains it. */
+const voiceLessons = (): string => {
+  const [a, e, l, w] = [readActed(), readEleven(), readLasting(), readLasting(LASTING_WHISPER.rows)]
+  if (!a || !e || !l || !w) return NOT_YET
+  const [best, ...rest] = [...a.byFace].sort((x, y) => y.named.right - x.named.right)
+  const worst = rest.at(-1)!
+  const mixed = FACES.filter((f) => f !== worst.face).sort((x, y) => a.instead[worst.face][y] - a.instead[worst.face][x])[0]!
+  const hard = [...e.byLang].sort((x, y) => x.latest.right - y.latest.right)[0]!
+  const whole = e.byLang.filter((x) => x.latest.right === x.latest.total).length
+  const last = (x: typeof w, k: number) => x[k]!.named[2]!
+  return [
+    `- **The sound changes with the feeling in every language we tried.** Our ruler learned each feeling from ten languages and still named it in the eleventh in ${of(a.all)} clips.`,
+    `- **${Named(best!.face)} is the clearest** (${of(best!.named)}). **${Named(worst.face)} is the least clear** (${of(worst.named)}), and is most often taken for ${NAMES[mixed]}.`,
+    `- **A long whisper wears off.** By the last third only ${of(last(w, 1))} were still a whisper. Each sentence spoken by itself, it was ${of(last(w, 2))}. The app does that now. The price: ${w[1]!.whole.right - w[2]!.whole.right} more clips with a word off.`,
+    `- **Asking again does not help.** Naming the feeling in every sentence gave ${of(last(l, 1))} in the last third. Naming it once gave ${of(last(l, 0))}.`,
+    `- **Acting hardly costs words in a short line.** ${whole} of ${e.byLang.length} languages lost none. ${LANGUAGES[hard.lang].english} was the hardest, with every word back in ${of(hard.latest)}.`,
+  ].join('\n')
+}
+
 /** Text that `npm run evidence` writes into a document between two marks. */
 export function blocks(): Record<string, string> {
   const all = claims()
@@ -109,6 +129,7 @@ export function blocks(): Record<string, string> {
   const measured = all.filter((c) => c.file.startsWith('docs/')).map((c) => (c.id === 'lasting' && short ? { ...c, say: short } : c))
   return {
     measured: ['| Question | Answer |', '|---|---|', ...measured.map((c) => `| ${c.name} | ${c.say} |`)].join('\n'),
+    voice: voiceLessons(),
     eleven: elevenTable(),
     acted: actedTable(),
     lasting: lastingTable(LASTING.rows),

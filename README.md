@@ -57,11 +57,25 @@ So the child's page and the grandparent's page both come in eleven languages, an
 
 ## It asks. It never tells
 
-Many small children stop after the first box. In storytelling at home there is a listener who says "hmm, and then?", and in Hindi that is called giving *hunkara*. Here Sarvam 105B is that listener. When box one has been performed, it asks one question about it. In our test it was told about a goat that ate the homework, and asked why the goat did it. She answers with a drawing.
+Many small children stop after the first box. In storytelling at home there is a listener who says "hmm, and then?", and in Hindi that is called giving *hunkara*. Here Sarvam 105B is that listener. When box one has been performed, it asks one question about it. In our test it was told that Grandpa snores like a lion, and asked why he does. She answers with a drawing.
 
 It may do nothing else. Plain code lets through one short question in her language and no other text. Then Sarvam Prism is asked if the question tells her something she has not said, or if she could answer it with only yes or no. If so, it is thrown away. This stops most of them, not all: the count is under [What we measured](#what-we-measured). After two tries the page uses its own question, "And then what happened?", which was there from the start.
 
 A review of five studies with over 300 preschool children found that open questions while sharing a picture book had positive effects on spoken language ([What Works Clearinghouse](https://ies.ed.gov/ncee/wwc/Docs/InterventionReports/WWC_Dialogic_Reading_020807.pdf)). Those were books and trained adults. We have not tested ours with children.
+
+## What we learned about the voice
+
+A ruler in plain code measured the clips of Sarvam's latest TTS model. It is no listener, so these are hints for whoever builds with the voice. The feedback file for each missed feeling comes from `/results`.
+
+<!-- figures:voice -->
+- **The sound changes with the feeling in every language we tried.** Our ruler learned each feeling from ten languages and still named it in the eleventh in 101 of 132 clips.
+- **Whispering is the clearest** (30 of 33). **Laughing is the least clear** (21 of 33), and is most often taken for sad.
+- **A long whisper wears off.** By the last third only 9 of 18 were still a whisper. Each sentence spoken by itself, it was 18 of 18. The app does that now. The price: 2 more clips with a word off.
+- **Asking again does not help.** Naming the feeling in every sentence gave 19 of 36 in the last third. Naming it once gave 20 of 36.
+- **Acting hardly costs words in a short line.** 7 of 11 languages lost none. Gujarati was the hardest, with every word back in 8 of 12.
+<!-- end -->
+
+The method, all runs and what they cannot show: [docs/EVAL.md](docs/EVAL.md), parts 3 and 4.
 
 ## What we measured
 
