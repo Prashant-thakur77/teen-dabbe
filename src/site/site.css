@@ -562,9 +562,9 @@ button.scene { cursor: pointer; }
 .missing .scribble .paper { border-color: var(--navy); outline: 0; }
 .missing .scribble .paper::before { content: ''; position: absolute; inset: -20px; border: 6px dashed var(--navy); border-radius: var(--cut); pointer-events: none; mask: conic-gradient(#000 var(--drawn), transparent 0); }
 @media (prefers-reduced-motion: no-preference) { .missing .scribble .paper::before { animation: drawn-round .7s ease-in-out .15s backwards; } }
-@media (max-width: 900px) { .missing .scribble .faces-room { width: min(100vw - 24px, 100% + 110px); margin-left: 50%; translate: -50%; } .missing .scribble a { white-space: nowrap; padding-inline: 22px; }
+.missing .scribble .faces-room { width: min(100vw - 24px, max(100% + 110px, 370px)); margin-left: 50%; translate: -50%; } .missing .scribble a { white-space: nowrap; padding-inline: 22px; }
+@media (max-width: 900px) {
  .missing { grid-template-columns: minmax(0, 1fr); gap: 34px; padding: 92px 22px 64px; } .missing > div:first-child { gap: 10px; } .missing .scribble { width: clamp(200px, 100svh - 560px, 100%); gap: 12px; } }
-@media (min-width: 901px) { .missing .scribble .faces-room { width: calc(100% + 110px); margin-inline: -55px; } }
 .same-wait { min-height: 1000px; }
 @media (min-width: 1001px) and (max-height: 800px) {
   .journey-stay { gap: 22px; padding-block: 32px 24px; }

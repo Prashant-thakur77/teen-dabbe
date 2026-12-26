@@ -8,6 +8,10 @@ Her grandfather lives in another city and speaks another language. He opens a pr
 
 ![Four phone screens. She picks a face for the king's line in Hindi. Her grandfather opens the comic in Tamil, chooses between four faces, and sees that it was angry.](docs/images/family.png)
 
+Her own drawing does the acting. The page finds the head and the mouth in her crayon lines, and when a face is picked it lends them the brows, eyes and mouth of that feeling. What she drew is kept as it is.
+
+<img src="docs/images/drawing.gif" width="380" alt="A stick figure in a green dress and an orange crown is drawn with a crayon. A tap on the angry face, and it swells, bares its teeth and shouts. A tap on the laughing face, and it laughs.">
+
 The voices come from Sarvam's latest TTS model. Take the feeling out of the voice and he has only the words to go on. How much the voice adds is what [our listening test](docs/EVAL.md) counts.
 
 ## Try it in three steps
