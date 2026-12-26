@@ -1,3 +1,4 @@
+import { ABOVE_TEN, inTwoWords, isCounting } from './numbers.ts'
 import type { Beat, Face, Pair, WordCheck } from './types.ts'
 
 /** First code point of each Indic block that runs parallel to Devanagari. */
@@ -50,6 +51,7 @@ const COUNT = [
   'பூஜ்யம் ஒண்ணு ரெண்டு மூணு நாலு அஞ்சு ஆறு ஏழு எட்டு ஒம்பது பத்து',
 ]
 const NUMBERS = new Map(COUNT.flatMap((row) => row.split(' ').map((w, n) => [normalise(w), String(n)] as const)))
+for (const [word, n] of ABOVE_TEN) NUMBERS.set(normalise(word), n)
 // "দুটো": Bengali shortens its two before the word that counts.
 NUMBERS.set('দু', '2')
 const isNumber = (w: string): boolean => /^\p{N}+$/u.test(w)
@@ -57,16 +59,23 @@ const isNumber = (w: string): boolean => /^\p{N}+$/u.test(w)
 const asNumber = (w: string): string | undefined =>
   NUMBERS.get(w) ?? (isNumber(w) ? [...w].map((c) => (/[0-9]/.test(c) ? c : String((c.codePointAt(0)! - 0x66) % 0x80))).join('') : undefined)
 
-/** Seven or more digits in a row, said or written, in any of the eleven languages. Counting up or down is not a phone number. */
+const TWICE = new Map([['double', 2], ['triple', 3], ['डबल', 2], ['ट्रिपल', 3]])
+/** Seven or more digits in a row, said or written, in any of the eleven languages. Counting is not a phone number. */
 export function hasLongNumber(line: string): boolean {
   let run: string[] = []
-  const long = () => run.join('').length >= 7 && !(run.length > 2 && [1, -1].some((step) => run.every((n, i) => i === 0 || Number(n) - Number(run[i - 1]) === step)))
+  let times = 1
+  const long = () => run.join('').length >= 7 && !isCounting(run)
   // A number in brackets is a number too.
   for (const w of toWords(line.replace(/[()[\]]/g, ' '))) {
+    if (TWICE.has(w)) {
+      times = TWICE.get(w)!
+      continue
+    }
     const n = asNumber(w)
-    if (n !== undefined) run.push(n)
+    if (n !== undefined) run.push(...Array<string>(times).fill(n))
     else if (long()) return true
     else run = []
+    times = 1
   }
   return long()
 }
@@ -107,16 +116,36 @@ function spelling(word: string): string {
 }
 function respell(word: string): string {
   if (/^[a-z]+$/.test(word)) return word.replace(/our(?=$|s$|ed$|ful$)/, 'or').replace(/is(?=e$|es$|ed$|ing$)/, 'iz').replace(/ll/g, 'l').replace(/^gray$/, 'grey')
-  return toDevanagari(word)
+  return toDevanagari(/[\u0B80-\u0BFF]/.test(word) ? inSpokenTamil(word) : word)
     .replace(/[\u097A-\u097F]/g, (c) => ({ '\u097A': 'ण्', '\u097B': 'न्', '\u097C': 'र्', '\u097D': 'ल्', '\u097E': 'ळ्', '\u097F': 'क्' })[c]!)
     .replace(/[ङञणनम]्(?=[क-ह])/g, 'ं')
     .replace(/ः/g, '')
     .replace(/ष/g, 'श')
-    .replace(/ये$/, 'ए').replace(/य[िी]$/, 'ई').replace(/ि$/, 'ी').replace(/ु$/, 'ू').replace(/इ$/, 'ई').replace(/उ$/, 'ऊ')
+    .replace(/([ौुोू])वा$/, '$1आ').replace(/ये$/, 'ए').replace(/य[िी]$/, 'ई').replace(/ि$/, 'ी').replace(/ु$/, 'ू').replace(/इ$/, 'ई').replace(/उ$/, 'ऊ')
 }
 
-/** Hindi writes "यह" and "वह" but mostly says "ये" and "वो", and the ear writes down what was said. */
-const SPOKEN = new Map([['ये', 'यह'], ['वो', 'वह']])
+/**
+ * Tamil writes a joining letter at the end of a word, "அந்தச் சிங்கம்", which belongs to the next one, and it is spoken
+ * quite unlike it is written. Both sides are brought to the spoken form, so either counts as the same word.
+ */
+function inSpokenTamil(word: string): string {
+  return word
+    .replace(/(?<=...)[கசதப]்$/, '')
+    .replace(/^வேண்டும்$/, 'வேணும்').replace(/^இருக்கு$/, 'இருக்குது').replace(/^வெ(?=ச்ச)/, 'வ')
+    .replace(/ற்ற/g, 'த்த').replace(/ார்ந்/g, 'ாந்').replace(/ந்தது$/, 'ந்துச்சு')
+    .replace(/க்கிறது$/, 'க்குது').replace(/கிறது$/, 'து')
+    .replace(/ார்கள்$/, 'ாங்க').replace(/ங்கள்$/, 'ங்க').replace(/(?<=..)ாக$/, 'ா')
+    .replace(/ுல$/, 'ில்').replace(/ில$/, 'ில்')
+}
+
+/**
+ * Hindi writes "यह" and "वह" but mostly says "ये" and "वो", and the ear writes down what was said.
+ * Whether "है" ends through the nose nobody can hear for sure.
+ */
+const SPOKEN = new Map([['ये', 'यह'], ['वो', 'वह'], ['हैं', 'है'], ['okay', 'ok'], ['cannot', 'cant'], ['ନାହିଁ', 'ନାହି']].map(([a, b]) => [normalise(a!), normalise(b!)]))
+const SHORT: Record<string, string> = { im: 'i am', ive: 'i have', ill: 'i will', id: 'i would', youre: 'you are', youll: 'you will', youve: 'you have', hes: 'he is', shes: 'she is', its: 'it is', thats: 'that is', whats: 'what is', wheres: 'where is', theres: 'there is', were: 'we are', well: 'we will', weve: 'we have', theyre: 'they are', theyll: 'they will', lets: 'let us', wont: 'will not', cant: 'can not', shant: 'shall not' }
+/** "I'm" and "I am", "don't" and "do not". */
+const isShortFor = (whole: string, two: string): boolean => SHORT[whole] === two || (NOT.test(whole) && `${whole.slice(0, -2)} not` === two)
 const inWriting = (w: string): string => SPOKEN.get(w) ?? w
 
 /** One letter in three may differ. Short words must also start with the same letter. */
@@ -139,6 +168,10 @@ export function matchWord(a: string, b: string): Match {
 
 /** "मुझसे" against "मुझ से". Both parts have to be there: if the longer word fits one part as well, the other part was lost. */
 function matchJoined(whole: string, first: string, second: string): Match {
+  if (isShortFor(whole, `${first} ${second}`)) return 'spelt'
+  const n = asNumber(whole)
+  const two = inTwoWords(first, second)
+  if (n !== undefined && two !== undefined) return n === two ? 'same' : null
   const x = [...whole]
   const both = [...(first + second)]
   // Most pairs end here, long before any counting.
@@ -236,14 +269,15 @@ function lineUp(said: string[], heard: string[]): Op[] {
       if (s && h) from(1, 1, matchWord(s, h))
       if (s && h && h1) from(1, 2, matchJoined(s, h1, h))
       if (s && h && s1) from(2, 1, matchJoined(h, s1, s))
-      // "25" may be heard as one word or as two. Nobody here can say which, so a person looks.
+      // "25" may be heard as one word or as two. Where the words are not known here, it may be another number, so it counts as changed.
       if (s && h && isNumber(s) !== isNumber(h)) {
-        // Up to ten the words are known, and "3" against any other word means that the number was lost.
+        // Up to ten the words are known in every language, and "3" against any other word means that the number was lost.
         const digits = isNumber(s) ? s : h
         const word = isNumber(s) ? h : s
-        if (Number(asNumber(digits)) > 10 && asNumber(word) === undefined && !saysNot(word)) from(1, 1, 'spelt')
-        if (isNumber(s) && Number(asNumber(s)) > 10 && h1 && !isNumber(h1)) from(1, 2, 'spelt')
-        if (isNumber(h) && Number(asNumber(h)) > 10 && s1 && !isNumber(s1)) from(2, 1, 'spelt')
+        const open = (a: string, b: string) => inTwoWords(a, b) === undefined && !isNumber(a) && !saysNot(a) && !saysNot(b)
+        if (Number(asNumber(digits)) > 10 && asNumber(word) === undefined && !saysNot(word)) from(1, 1, 'near')
+        if (isNumber(s) && Number(asNumber(s)) > 10 && h1 && open(h1, h)) from(1, 2, 'near')
+        if (isNumber(h) && Number(asNumber(h)) > 10 && s1 && open(s1, s)) from(2, 1, 'near')
       }
       from(1, 0, 'alone')
       from(0, 1, 'alone')
@@ -283,7 +317,9 @@ export function compareWords(said: string, heard: string, face?: Face): WordChec
       else added.push(w)
     }
   }
-  return { said, heard, missing, added, near, changed, clean: missing.length + added.length + changed.length === 0, laughSounds }
+  // A laugh she typed counts as heard when there was a laugh, however it was written down.
+  const lost = face === 'laugh' && laughSounds ? missing.filter((w) => !laughs(w, toWords(said))) : missing
+  return { said, heard, missing: lost, added, near, changed, clean: lost.length + added.length + changed.length === 0, laughSounds }
 }
 
 /** Where two hearings of one recording differ: a word lost, added, or perhaps another one. The first hearing's words are on the left. */

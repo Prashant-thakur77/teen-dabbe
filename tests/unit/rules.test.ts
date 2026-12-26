@@ -12,7 +12,7 @@ describe('cleanLine', () => {
     expect(cleanLine('go [LAUGH', 'en-IN').line).toBe('go LAUGH.')
   })
   it('takes away a sign and never her words', () => {
-    expect(cleanLine('I love you <3 Nani, come home', 'en-IN').line).toBe('I love you 3 Nani, come home.')
+    expect(cleanLine('I love you <3 Nani, come home', 'en-IN').line).toBe('I love you Nani, come home.')
     expect(cleanLine('मेरे पास 2 < 5 आम हैं और राजा रोया', 'hi-IN').line).toBe('मेरे पास 2 5 आम हैं और राजा रोया।')
     expect(cleanLine('मेरा (बड़ा) आम [खो] गया', 'hi-IN').line).toBe('मेरा बड़ा आम खो गया।')
     expect(cleanLine('Call me (9811054321)', 'en-IN').line).toBe('Call me 9811054321.')

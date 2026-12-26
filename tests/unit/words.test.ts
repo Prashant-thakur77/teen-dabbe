@@ -60,8 +60,9 @@ describe('compareWords', () => {
     for (const [a, b] of [['৩টা আম', 'তিনটা আম'], ['দুটো আম', '২টো আম'], ['৫জন এল', 'পাঁচজন এল']]) expect(compareWords(a!, b!), a).toMatchObject({ clean: true, near: [] })
     expect(compareWords('৩টা আম', 'চারটা আম').clean).toBe(false)
     expect(compareWords('3 आम लाओ', 'चार आम लाओ')).toMatchObject({ clean: false, missing: ['3'], added: ['चार'] })
-    expect(compareWords('25 आम लाओ', 'पच्चीस आम लाओ')).toMatchObject({ clean: true, near: [[['25'], ['पच्चीस']]] })
-    expect(compareWords('100 आम लाओ', 'एक सौ आम लाओ')).toMatchObject({ clean: true, near: [[['100'], ['एक', 'सौ']]] })
+    expect(compareWords('25 आम लाओ', 'पच्चीस आम लाओ')).toMatchObject({ clean: true, near: [] })
+    expect(compareWords('100 आम लाओ', 'एक सौ आम लाओ')).toMatchObject({ clean: true, near: [] })
+    expect(compareWords('I have 25 cats', 'I have twenty five cats')).toMatchObject({ clean: true, near: [] })
   })
   it.each([
     ['मेरी cycle कहाँ है', 'मेरी साइकिल कहाँ है'], ['school चलो', 'स्कूल चलो'], ['मेरा doctor', 'मेरा डॉक्टर'], ['happy birthday', 'हैप्पी बर्थडे'],
