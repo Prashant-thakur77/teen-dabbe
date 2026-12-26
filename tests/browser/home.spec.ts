@@ -287,6 +287,21 @@ test('one line runs through three boxes, and every word of it stays inside its b
   }
 })
 
+test('on a phone the line joins the three boxes on its way down', async ({ page }) => {
+  await open(page, '/')
+  const phone = page.viewportSize()!.width < 640
+  const road = page.locator('.thread.road path')
+  if (!phone) return expect(road).toHaveCount(0)
+  await page.locator('.journey').scrollIntoViewIfNeeded()
+  await expect.poll(() => road.count()).toBeGreaterThan(3)
+  // It starts above the first box's foot and ends in the last box.
+  const reach = await page.evaluate(() => {
+    const line = document.querySelector('.thread.road')!.getBoundingClientRect(), boxes = [...document.querySelectorAll('.journey .open-box')].map((b) => b.getBoundingClientRect())
+    return { top: line.top <= boxes[0]!.bottom, end: line.bottom >= boxes.at(-1)!.top }
+  })
+  expect(reach).toEqual({ top: true, end: true })
+})
+
 test('the lost mango rolls over the kings and is found in his hat', async ({ page }) => {
   const { sounds } = await open(page, '/')
   const mango = page.locator('.rolls-on')

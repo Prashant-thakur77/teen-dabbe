@@ -15,6 +15,7 @@ import { SpokenLine } from '../ui/SpokenLine.tsx'
 import { usePlayer } from '../usePlayer.ts'
 import { HERS, HIS, PLACES, SHEET, STANDS, STRIP, type Place } from './thread.ts'
 import { usePoses } from './usePoses.ts'
+import { Road } from './Road.tsx'
 
 const KING = HOME[0]!
 const SUN = rays(50, 62, 120, 20, 11)
@@ -77,16 +78,17 @@ export function Journey() {
         <div className="sheet3">
           <ol>
             <Box n={1} lid="en" title="She says it" who={{ drawing: MITHI, mouth: MITHI_MOUTH }} line={<SpokenLine line={KING.line} lang="hi-IN" playing={null} />} strip={<>Two ears agree <Icon name="yes" /><Icon name="yes" /></>}>
-              Her own words, written down twice. If the two do not agree, the page asks. It never guesses for her.
+              Her own words are written down twice, and if the two do not agree, the page asks her.
             </Box>
             <Box n={2} lid="hi" title="The king says it her way" who={king} face={KING.face} playing={hindi.playing} onPlay={() => void hindi.play(clip(KING.id)).catch(() => {})} line={<SpokenLine line={KING.line} lang="hi-IN" beats={beatsIn(KING.id)} playing={hindi.playing} />} strip={<span className="hear"><Icon name="play" /> Hear it</span>}>
-              Sarvam's latest TTS model performs the face she picked. Then every word is checked against hers.
+              Sarvam's latest TTS model performs the face she picked, and every word is checked against hers.
             </Box>
             <Box n={3} lid="ta" title="He hears the feeling" who={{ drawing: NANA, mouth: NANA_MOUTH }} onPlay={() => void tamil.play(clip('h1-ta')).catch(() => {})} line={<SpokenLine line={KING.tamil} lang="ta-IN" beats={beatsIn('h1-ta')} playing={tamil.playing} />} strip={<span className="hear"><Icon name="play" /> Hear it in Tamil</span>}>
-              In another language, on a private link. He guesses the face before anybody tells him.
+              In another language, on a private link, he guesses the face before anybody tells him.
             </Box>
           </ol>
           <Thread className="thread all" />
+          <Road />
         </div>
       </div>
     </section>
