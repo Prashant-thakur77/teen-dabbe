@@ -30,7 +30,7 @@ export function Locked() {
         </div>
       </div>
       <p className="lock-says" role="status">{guess
-        ? <><b>{guess === 'angry' ? 'He was right.' : `He heard ${faceWord(guess)}. She picked angry.`}</b> Only now has the word "angry" left the server.</>
+        ? <><b>{guess === 'angry' ? 'He was right.' : `He heard ${faceWord(guess)}. She picked the angry face.`}</b> Only now has the word "angry" left the server.</>
         : <><b>Three things reach him:</b> her drawing, the voice, and a label. The face is not one of them. Guess for him.</>}</p>
       <FacePicker label="Guess for him" chosen={guess} keys={false} onPick={setGuess} />
       <details className="lock-reply">

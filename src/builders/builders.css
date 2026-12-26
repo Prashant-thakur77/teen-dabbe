@@ -156,7 +156,7 @@
   @keyframes come-apart { from { --apart: 0; } }
   /* Each box slides open when its turn comes, and the line runs on to the next. */
   .matchbox b { animation: lid-slides .34s var(--tray) calc(var(--turn) * .16s) backwards; }
-  @keyframes lid-slides { from { right: 0; } }
+  @keyframes lid-slides { from { transform: translateX(var(--out)); } }
   .busy .matchbox canvas { animation: box-hop .24s var(--out); }
   .kit-screens img { animation: slides-in .34s var(--tray); }
   @keyframes slides-in { from { transform: translateX(104%); } }
