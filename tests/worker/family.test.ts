@@ -96,9 +96,10 @@ describe('the link', () => {
     fakeSarvam()
     const { id, ownerKey } = await comic([await performed()])
     const his = { ...(await performed('sad', 'अब मैं क्या खाऊँ?')), n: 4, by: 'elder' }
-    const sent = await call('POST', `/api/comic/${id}/four`, { box: his, ownVoice: false })
+    const fourKey = crypto.randomUUID()
+    const sent = await call('POST', `/api/comic/${id}/four`, { box: his, ownVoice: false, fourKey })
     expect(sent.status).toBe(201)
-    const { fourKey } = (await sent.json()) as { fourKey: string }
+    expect(await sent.json()).toEqual({ yours: true })
     expect(await (await call('GET', `/api/comic/${id}/state`)).json()).toMatchObject({ four: true, guesses: 0 })
 
     const hers = (await (await call('GET', `/api/comic/${id}`, undefined, ownerKey)).json()) as View
@@ -112,6 +113,35 @@ describe('the link', () => {
     expect((await call('POST', `/api/comic/${id}/guess`, { n: 1, face: 'sad' }, ownerKey)).status).toBe(403)
     expect(await (await call('POST', `/api/comic/${id}/guess`, { n: 4, face: 'sad' }, ownerKey)).json()).toEqual({ meant: 'sad', right: true, first: true })
     expect((await call('POST', `/api/comic/${id}/four`, { box: his })).status).toBe(400)
+  })
+
+  it('takes box four once: the same phone may send it again, another one comes too late', async () => {
+    fakeSarvam()
+    const { id, ownerKey } = await comic([await performed()])
+    const his = { ...(await performed('sad', 'अब मैं क्या खाऊँ?')), n: 4, by: 'elder' }
+    const hers = { ...(await performed('laugh', 'सब लोग बाहर हैं।')), n: 4, by: 'elder' }
+    const [first, second] = [crypto.randomUUID(), crypto.randomUUID()]
+    const send = async (box: object, fourKey: string) => (await call('POST', `/api/comic/${id}/four`, { box, ownVoice: false, fourKey })).json()
+    expect(await send(his, first)).toEqual({ yours: true })
+    expect(await send(hers, second)).toEqual({ yours: false })
+    // The answer to his first try was lost on the way, so he taps again.
+    expect(await send(his, first)).toEqual({ yours: true })
+    expect(await (await call('POST', `/api/comic/${id}/guess`, { n: 4, face: 'sad' }, ownerKey)).json()).toMatchObject({ meant: 'sad' })
+    expect(await send(his, first)).toEqual({ yours: true })
+    expect(((await (await call('GET', `/api/comic/${id}`, undefined, ownerKey)).json()) as View).boxes[1]).toHaveProperty('guess')
+  })
+
+  it('keeps nothing of a box that arrives after the comic was deleted', async () => {
+    fakeSarvam()
+    const { id, ownerKey } = await comic([await performed()])
+    const room = env.COMICS.get(env.COMICS.idFromName(id))
+    // His page was let in. While his recording travels, her mother deletes the comic.
+    expect((await call('DELETE', `/api/comic/${id}`, undefined, ownerKey)).status).toBe(204)
+    const own: StoredBox = { n: 4, by: 'elder', drawing, plays: 'own', lang: 'ta-IN', take: null, carried: null, own: { mime: 'audio/wav', b64: 'AAAA' } }
+    expect(await room.four(own, crypto.randomUUID())).toBe('ended')
+    expect(await room.childLang()).toBeNull()
+    expect(await room.view(null)).toBeNull()
+    await runInDurableObject(room, async (_, state) => expect([...(await state.storage.list()).keys()]).toEqual(['ended']))
   })
 })
 

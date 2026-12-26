@@ -1,5 +1,6 @@
 import type { ApiError, Asked, Carried, ErrorCode, Face, Lang, Pair, StoredBox, Take, Trace, View, VoiceId } from '../shared/types.ts'
 import type { Count, MissRow } from '../shared/evidence.ts'
+import { passOf } from './keep.ts'
 import type { Recording } from './sound.ts'
 
 export class ApiFail extends Error {
@@ -36,9 +37,9 @@ async function ask<T>(method: string, path: string, body?: unknown, { headers = 
 }
 
 async function askOnce<T>(method: string, path: string, body: unknown, headers: Record<string, string>, signal: AbortSignal): Promise<T> {
+  const judge = passOf()
   let res: Response
   try {
-    const judge = localStorage.getItem('td.judge')
     res = await fetch(path, {
       method,
       headers: {
@@ -98,7 +99,7 @@ export const api = {
   comicState: (id: string) => ask<{ guesses: number; four: boolean; version: number }>('GET', `/api/comic/${id}/state`),
   guessComic: (id: string, n: number, face: Face, key?: string) =>
     ask<{ meant: Face; right: boolean; first: boolean }>('POST', `/api/comic/${id}/guess`, { n, face }, { headers: owner(key) }),
-  sendFour: (id: string, box: StoredBox, ownVoice: boolean) => ask<{ fourKey: string }>('POST', `/api/comic/${id}/four`, { box, ownVoice }, { wait: LONG }),
+  sendFour: (id: string, box: StoredBox, ownVoice: boolean, fourKey: string) => ask<{ yours: boolean }>('POST', `/api/comic/${id}/four`, { box, ownVoice, fourKey }, { wait: LONG }),
   endComic: (id: string, key: string) => ask<void>('DELETE', `/api/comic/${id}`, undefined, { headers: owner(key) }),
 
   deal: (seen: string[]) => ask<{ round: string; clip: string; figure: string; standin: boolean }>('POST', '/api/sample/deal', { seen }),

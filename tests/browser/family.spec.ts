@@ -87,6 +87,12 @@ test('she sends it, he guesses in Tamil and draws box four, she guesses his face
       await expect(his.getByRole('alert')).toContainText(ta.offline)
       await his.context().setOffline(false)
     }
+    if (face === ta.faces.sad) {
+      // The guess arrives, its answer does not. When he taps again it is still his own guess.
+      await his.route('**/guess', async (r) => { await r.fetch(); await r.abort() }, { times: 1 })
+      await his.getByRole('button', { name: face }).click()
+      await expect(his.getByRole('alert')).toContainText(ta.offline)
+    }
     await his.getByRole('button', { name: face }).click()
     await expect(his.locator('#step')).toContainText(ta.faces.angry === face || ta.faces.laugh === face ? 'ஆமாம்' : ta.faces.whisper)
     await expect(his.locator('.burst')).toHaveCount(1)

@@ -36,6 +36,8 @@ const app = new Hono<{ Bindings: Env }>()
 
 const DAY = 86_400_000
 const ROUND_LIVES = 30 * 60_000
+/** Somebody may do half of the listening test tonight and the rest next week. Each line still counts once. */
+const PANEL_LIVES = 30 * DAY
 const CAPTION_WAITS = 12_000
 const PNG = [0x89, 0x50, 0x4e, 0x47]
 
@@ -64,9 +66,13 @@ app.onError((e, c) => {
   return c.json(say.toJSON(), say.status as 400)
 })
 
+/** On one's own computer a fixed word will do, so `npm run dev` needs no more than a key. Online there is no such word. */
+const AT_HOME = (import.meta as { env?: { DEV?: boolean } }).env?.DEV ? 'only on this computer' : ''
+
 function secretOf(env: Env): string {
-  if (!env.ROUND_SECRET) throw new Say('server', 'ROUND_SECRET is not set.')
-  return env.ROUND_SECRET
+  const secret = env.ROUND_SECRET || AT_HOME
+  if (!secret) throw new Say('server', 'ROUND_SECRET is not set.')
+  return secret
 }
 
 /** Saved replies were made with the latest voice, whatever the model setting says here. */
@@ -92,16 +98,17 @@ const told = (env: Env, trace: Trace[]): Trace[] =>
 const ledger = (env: Env) => env.LEDGER.get(env.LEDGER.idFromName('main'))
 const room = (env: Env, id: string) => env.COMICS.get(env.COMICS.idFromName(id))
 
-async function gate(c: C, action: Action): Promise<'ok' | 'you' | 'everyone'> {
+/** Without `count` it only asks if there is any left. */
+async function gate(c: C, action: Action, count = true): Promise<'ok' | 'you' | 'everyone'> {
   const today = new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10)
   const judge = !!c.env.JUDGE_CODE && c.req.header('x-judge-code') === c.env.JUDGE_CODE
   // Stand-in answers cost nothing, and every browser test comes from one address.
   const more = c.env.STANDIN === '1' ? 100 : judge ? 5 : 1
-  return c.env.GATE.get(c.env.GATE.idFromName(today)).use(c.req.header('cf-connecting-ip') ?? 'local', action, more, judge)
+  return c.env.GATE.get(c.env.GATE.idFromName(today)).use(c.req.header('cf-connecting-ip') ?? 'local', action, more, judge, count)
 }
 
-async function allow(c: C, action: Action): Promise<void> {
-  const answer = await gate(c, action)
+async function allow(c: C, action: Action, count = true): Promise<void> {
+  const answer = await gate(c, action, count)
   if (answer === 'you') throw new Say('limit_you', 'That is all for you today. The samples still play.')
   if (answer === 'everyone') throw new Say('limit_all', 'The stage is full for today. The samples still play.')
 }
@@ -136,8 +143,10 @@ app.post('/api/hear', async (c) => {
   if (!(file instanceof File) || !isLang(lang)) throw new Say('bad_input', 'That recording could not be read.')
   if (file.size > LIMITS.clipBytes) throw new Say('too_big', 'That was too long. Fifteen seconds is the most.')
   if (form.whose !== 'grown-up') {
-    await allow(c, 'family')
+    // Only wrong codes are counted. A family that has the right one may record as often as anybody else.
+    await allow(c, 'family', false)
     if (!c.env.FAMILY_CODE || form.familyCode !== c.env.FAMILY_CODE) {
+      await allow(c, 'family')
       throw new Say('consent_needed', "Say the child's line yourself, just as the child said it. A child's own voice needs a family code.")
     }
   }
@@ -297,11 +306,13 @@ async function captioned(c: C, boxes: StoredBox[], to: Lang): Promise<StoredBox[
   )
 }
 
+const ended = () => new Say('gone', 'This comic has ended and was deleted.')
+
 async function openRoom(c: C) {
   const id = c.req.param('id') ?? ''
   const r = room(c.env, id)
   const status = /^[\w-]{22}$/.test(id) ? await r.status() : 'unknown'
-  if (status === 'ended') throw new Say('gone', 'This comic has ended and was deleted.')
+  if (status === 'ended') throw ended()
   if (status === 'unknown') throw new Say('not_found', 'There is no comic here.')
   return { id, r, key: c.req.header('x-owner-key') ?? null }
 }
@@ -309,7 +320,9 @@ async function openRoom(c: C) {
 app.get('/api/comic/:id', async (c) => {
   const { r, key } = await openRoom(c)
   c.header('X-Robots-Tag', 'noindex')
-  return c.json(await r.view(key, c.req.query('look') === '1', c.req.header('x-four-key') ?? null))
+  const view = await r.view(key, c.req.query('look') === '1', c.req.header('x-four-key') ?? null)
+  if (!view) throw ended()
+  return c.json(view)
 })
 
 app.get('/api/comic/:id/state', async (c) => c.json(await (await openRoom(c)).r.state()))
@@ -325,19 +338,26 @@ app.post('/api/comic/:id/guess', async (c) => {
   if ('error' in g) throw new Say(g.error ?? 'not_found', g.error === 'not_yours' ? 'This box is for someone else to guess.' : 'There is nothing to guess here.')
   if (g.counted) {
     await ledger(c.env).guess({ source: 'family', set: 'family', ...g.counted, meant: g.meant, heard: g.heard, heardMs: 1000, player: 'family', round: `${await markOf(c.env, id)}:${b.n}` })
+    // Deleted in this very moment? Then this count goes too.
+    if ((await r.status()) !== 'open') await ledger(c.env).forget(await markOf(c.env, id))
   }
   return c.json({ meant: g.meant, right: g.right, first: g.first })
 })
 
 app.post('/api/comic/:id/four', async (c) => {
   const { r } = await openRoom(c)
-  const b = await body<{ box: unknown; ownVoice: boolean }>(c)
+  const b = await body<{ box: unknown; ownVoice: boolean; fourKey: string }>(c)
+  // His phone makes the key before it sends, so a box whose answer was lost on the way can be sent again.
+  const fourKey = String(b.fourKey ?? '')
+  if (!/^[\w-]{22,40}$/.test(fourKey)) throw new Say('bad_input', 'Please reload the page.')
   const box = await checkBox(secretOf(c.env), b.box, 4, 'elder', b.ownVoice === true)
   await allow(c, 'four')
-  const [readable] = await captioned(c, [box], await r.childLang())
-  const fourKey = randomId()
-  if (!(await r.four(readable!, fourKey))) throw new Say('bad_input', 'She has already guessed your box.')
-  return c.json({ fourKey }, 201)
+  const childLang = await r.childLang()
+  if (!childLang) throw ended()
+  const [readable] = await captioned(c, [box], childLang)
+  const answer = await r.four(readable!, fourKey)
+  if (answer === 'ended') throw ended()
+  return c.json({ yours: answer === 'yours' }, 201)
 })
 
 app.delete('/api/comic/:id', async (c) => {
@@ -392,7 +412,7 @@ app.post('/api/listen/:panel/start', async (c) => {
   const seat = await ledger(c.env).sit(panel, person, b.hindi === true, b.first === true)
   const rounds = await Promise.all(
     panelClips(seat, dice).map(async (clip) => ({
-      round: await hide(secretOf(c.env), { id: `${panel}:${person}:${clip.line}`, clip, until: Date.now() + ROUND_LIVES * 4, seat, panel } satisfies Round),
+      round: await hide(secretOf(c.env), { id: `${panel}:${person}:${clip.line}`, clip, until: Date.now() + PANEL_LIVES, seat, panel } satisfies Round),
       clip: `/sample/c/${clip.file}`,
     })),
   )

@@ -25,8 +25,8 @@ export class Gate extends DurableObject<Env> {
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS used (who TEXT, action TEXT, n INTEGER, PRIMARY KEY (who, action))')
   }
 
-  /** `always`: a judge is not turned away because others have used up the day. */
-  async use(address: string, action: Action, more = 1, always = false): Promise<'ok' | 'you' | 'everyone'> {
+  /** `always`: a judge is not turned away because others have used up the day. Without `count` nothing is used, it only answers. */
+  async use(address: string, action: Action, more = 1, always = false, count = true): Promise<'ok' | 'you' | 'everyone'> {
     let salt = await this.ctx.storage.get<string>('salt')
     if (!salt) {
       salt = crypto.randomUUID()
@@ -36,6 +36,7 @@ export class Gate extends DurableObject<Env> {
     const who = hex(await sha256(salt + address)).slice(0, 16)
     if (!always && this.count('*', action) >= ALLOWED[action].everyone) return 'everyone'
     if (this.count(who, action) >= ALLOWED[action].you * more) return 'you'
+    if (!count) return 'ok'
     for (const w of [who, '*']) {
       this.ctx.storage.sql.exec(
         'INSERT INTO used VALUES (?, ?, 1) ON CONFLICT (who, action) DO UPDATE SET n = n + 1', w, action,

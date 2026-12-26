@@ -26,10 +26,11 @@ export class ComicRoom extends DurableObject<Env> {
    * Whoever drew box four holds a key to its answer. Anyone else with the link waits for her guess.
    * With `look` the owner sees his page before it is sent: her three boxes in his language with their answers, and no guess.
    */
-  async view(key: string | null, look = false, fourKey: string | null = null): Promise<View> {
+  async view(key: string | null, look = false, fourKey: string | null = null): Promise<View | null> {
     const owner = await this.isOwner(key)
     const mine = owner && !look
-    const comic = (await this.ctx.storage.get<Comic>('comic'))!
+    const comic = await this.ctx.storage.get<Comic>('comic')
+    if (!comic) return null
     const boxes: HiddenBox[] = []
     for (const n of owner && look ? [1, 2, 3] : [1, 2, 3, 4]) {
       const box = await this.ctx.storage.get<StoredBox>(`box:${n}`)
@@ -59,8 +60,8 @@ export class ComicRoom extends DurableObject<Env> {
     }
   }
 
-  async childLang(): Promise<Lang> {
-    return (await this.ctx.storage.get<Comic>('comic'))!.childLang
+  async childLang(): Promise<Lang | null> {
+    return (await this.ctx.storage.get<Comic>('comic'))?.childLang ?? null
   }
 
   /** For the picture and words above the link. Nothing once the comic has ended. */
@@ -91,12 +92,19 @@ export class ComicRoom extends DurableObject<Env> {
     }
   }
 
-  /** His box. He may send it again until she has guessed. The key opens its answer on the phone that drew it. */
-  async four(box: StoredBox, fourKey: string): Promise<boolean> {
-    if (await this.ctx.storage.get('guess:4')) return false
+  /**
+   * His box. The first one stands, as with the guesses. The key opens its answer on the phone that drew it,
+   * and with the same key it may come again until she has guessed.
+   * His box takes a while to get here. If the comic was deleted meanwhile, nothing of it is kept.
+   */
+  async four(box: StoredBox, fourKey: string): Promise<'yours' | 'taken' | 'ended'> {
+    if (!(await this.ctx.storage.get('comic'))) return 'ended'
+    const kept = await this.ctx.storage.get<string>('fourKey')
+    if (kept && kept !== fourKey) return 'taken'
+    if (await this.ctx.storage.get('guess:4')) return 'yours'
     await this.ctx.storage.put({ 'box:4': box, fourKey })
     await this.bump()
-    return true
+    return 'yours'
   }
 
   async end(key: string | null): Promise<boolean> {

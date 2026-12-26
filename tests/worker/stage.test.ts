@@ -233,4 +233,11 @@ describe('hearing', () => {
     expect(s.calls).toHaveLength(0)
     expect((await say({ whose: 'child', familyCode: 'aam-raja' })).status).toBe(200)
   })
+  it('counts wrong family codes and nothing else', async () => {
+    fakeSarvam()
+    for (let i = 0; i < 8; i++) expect((await say({ whose: 'child', familyCode: 'aam-raja' })).status).toBe(200)
+    for (let i = 0; i < 5; i++) expect((await say({ whose: 'child', familyCode: `guess ${i}` })).status).toBe(403)
+    // Whoever tries one word after another is stopped, and does not learn that the last one was right.
+    expect((await say({ whose: 'child', familyCode: 'aam-raja' })).status).toBe(429)
+  })
 })

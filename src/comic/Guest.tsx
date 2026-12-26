@@ -4,7 +4,7 @@ import { bothNames, type Names } from '../../shared/names.ts'
 import type { Face, HiddenBox, Lang, View } from '../../shared/types.ts'
 import { api } from '../api.ts'
 import { KeepFilm } from '../film/KeepFilm.tsx'
-import { doneHere, keepDone, showHers } from '../keep.ts'
+import { doneHere, dropDone, keepDone, showHers } from '../keep.ts'
 import { startNext, type Question } from '../make/draft.ts'
 import { useQuestion } from '../make/useAsked.ts'
 import { GuessBox } from '../pages/GuessBox.tsx'
@@ -66,8 +66,11 @@ export function Guest({ id, view, names, look, reload }: Props) {
 
   const guess = async (n: number, face: Face) => {
     if (look) return setTried((all) => ({ ...all, [n]: face }))
+    // The server may have got an earlier try whose answer was lost. Then the guess that stands is ours.
+    const again = doneHere(id, n)
+    keepDone(id, n)
     const { first } = await api.guessComic(id, n, face)
-    if (first) keepDone(id, n)
+    if (!first && !again) dropDone(id, n)
     await reload()
   }
   /** The same two people, the other way round, and the story goes on. */
@@ -111,7 +114,7 @@ export function Guest({ id, view, names, look, reload }: Props) {
               : <button type="button" className="button" onClick={() => setAt('draw')}>{t.draw.replace(/[.।]$/, '')} <Icon name="next" /></button>}
           </section>
         )}
-        {at === 'draw' && <BoxFour id={id} view={view} question={question} onSent={() => { keepDone(id, 'four'); setAt('sent'); void reload() }} />}
+        {at === 'draw' && <BoxFour id={id} view={view} question={question} onSent={(mine) => { if (mine) keepDone(id, 'four'); setAt('sent'); void reload() }} />}
         {at === 'sent' && (
           whole ? (
             <Ending boxes={boxes} names={names} show={show} count={count} keep={<>{film}{!look && <Weekly names={names} />}</>}>

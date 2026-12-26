@@ -52,7 +52,9 @@ export async function checkBox(secret: string, raw: unknown, n: 1 | 2 | 3 | 4, b
     return { ...base, plays: 'own', take: null, carried: null, own: checkSound(b.own), ...(line ? { line } : {}) }
   }
 
-  if (b.plays !== 'performed' || !b.take || !(await isOurTake(secret, b.take))) throw bad('That box was not performed here.')
+  if (b.plays !== 'performed' || !b.take || !(await isOurTake(secret, b.take))) {
+    throw bad(`Box ${n} has to be performed once more before it can go on a link. Open it and pick its face again.`)
+  }
   const carried = b.carried ?? null
   if (carried && !(await isOurCarried(secret, b.take.line, carried))) throw bad('That translation was not made here.')
   return { ...base, lang: b.take.lang, plays: 'performed', take: bare(b.take), carried: carried && bareCarried(carried), own: null }

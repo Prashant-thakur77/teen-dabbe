@@ -3,7 +3,7 @@ import { actorsIn } from '../../shared/figures.ts'
 import { webLang } from '../../shared/languages.ts'
 import type { Carried, StoredBox, View } from '../../shared/types.ts'
 import { api, ApiFail } from '../api.ts'
-import { keepFourKey } from '../keep.ts'
+import { makeFourKey } from '../keep.ts'
 import { Bench } from '../make/Bench.tsx'
 import { clearFour, drawingOf, emptyBox, hasInk, loadFour, saveFour, type Box, type Question } from '../make/draft.ts'
 import { nameOf } from '../make/TouchStep.tsx'
@@ -11,8 +11,8 @@ import { fill, sayFail, useText } from '../text/index.tsx'
 import { Alert } from '../ui/Alert.tsx'
 import { Icon } from '../ui/icons.tsx'
 
-/** The last box, drawn by the one who has just guessed the other three. */
-export function BoxFour({ id, view, question, onSent }: { id: string; view: View; question: Question | undefined; onSent(): void }) {
+/** The last box, drawn by the one who has just guessed the other three. `onSent` hears if it is really there, or if somebody with the same link was first. */
+export function BoxFour({ id, view, question, onSent }: { id: string; view: View; question: Question | undefined; onSent(mine: boolean): void }) {
   const t = useText()
   const [box, setBox] = useState<Box>(() => loadFour(id, view.elderLang) ?? { ...emptyBox(), voice: 'dost' })
   const [allow, setAllow] = useState(false)
@@ -40,9 +40,9 @@ export function BoxFour({ id, view, question, onSent }: { id: string; view: View
         n: 4, by: 'elder', drawing: drawingOf(box), ...(box.mouth ? { mouth: box.mouth } : {}), plays: box.plays, lang: box.lang ?? view.elderLang,
         ...(box.line ? { line: box.line } : {}), take: box.plays === 'performed' ? box.take : null, carried, own: own ? box.own : null,
       }
-      keepFourKey(id, (await api.sendFour(id, four, allow)).fourKey)
-      clearFour()
-      onSent()
+      const { yours } = await api.sendFour(id, four, allow, makeFourKey(id))
+      if (yours) clearFour()
+      onSent(yours)
     } catch (e) {
       setSay(sayFail(e instanceof ApiFail ? e : { code: 'server', message: t.broke }, t))
       setBusy(false)
