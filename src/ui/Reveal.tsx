@@ -15,7 +15,12 @@ export function Mood({ face, mouth = MIDDLE }: { face: Face | null; mouth?: Poin
     const box = at.current?.parentElement?.querySelector('.paper')?.getBoundingClientRect()
     if (box) at.current?.style.setProperty('--from', `${box.left + (box.width * x) / 1000}px ${box.top + (box.height * y) / 1000}px`)
   }, [face, x, y])
-  return face && <span key={face} ref={at} className={`mood mood-${face}`} style={{ '--dusk': DUSK[face] } as React.CSSProperties} aria-hidden="true" />
+  useLayoutEffect(() => {
+    if (!face) return
+    document.documentElement.style.setProperty('--dusk', DUSK[face])
+    return () => void document.documentElement.style.removeProperty('--dusk')
+  }, [face])
+  return face && <span key={face} ref={at} className={`mood mood-${face}`} aria-hidden="true" />
 }
 
 /** The face she picked, pressed onto the drawing like a stamp. The words beside it say the same. */

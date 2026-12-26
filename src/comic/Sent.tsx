@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react'
 import type { HiddenBox } from '../../shared/types.ts'
 import { Felt } from '../stage/Felt.tsx'
+import { Performer } from '../stage/Performer.tsx'
+import { useBody } from '../stage/useBody.ts'
 import { useText } from '../text/index.tsx'
 import { Ask } from '../ui/Ask.tsx'
 import { SKIN } from '../ui/faceArt.ts'
+import { fitted } from '../ui/Postage.tsx'
 import { Burst, Mood, Stamp } from '../ui/Reveal.tsx'
 import './sent.css'
 
@@ -35,15 +38,22 @@ export function Sent({ boxes, four, mine, count, children }: Props) {
       )}
       {four && (
         <div className="all-four" aria-hidden="true">
-          {boxes.map((b) => (
-            <span key={b.n} style={b.truth?.meant ? { '--skin': SKIN[b.truth.meant] } as React.CSSProperties : undefined}>
-              <Felt tiny atOnce drawing={b.drawing} mouth={b.mouth} face={b.truth?.meant ?? null} playing={null} />
-            </span>
-          ))}
+          {boxes.map((b) => <Small key={b.n} box={b} />)}
         </div>
       )}
       {count && <p>{count}</p>}
       <div className="sent-ways">{children}</div>
     </section>
+  )
+}
+
+/** One box of the four, with all that is drawn in it, tears too. */
+function Small({ box }: { box: HiddenBox }) {
+  const face = box.truth?.meant ?? null
+  const body = useBody(box.drawing, box.mouth, face)
+  return (
+    <span style={face ? { '--skin': SKIN[face] } as React.CSSProperties : undefined}>
+      <i style={fitted(body.drawing)}><Performer {...body} tiny atOnce face={face} playing={null} /></i>
+    </span>
   )
 }

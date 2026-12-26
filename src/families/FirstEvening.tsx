@@ -1,6 +1,8 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { DRAWINGS, MOUTHS } from '../../shared/drawings.ts'
+import { MITHI, MITHI_MOUTH } from '../../shared/mithi.ts'
 import { KINGS } from '../../shared/poses.ts'
+import { Felt } from '../stage/Felt.tsx'
 import { Performer } from '../stage/Performer.tsx'
 
 const ANSWERS = [
@@ -10,24 +12,34 @@ const ANSWERS = [
   { say: 'What do we learn from this?', on: false, so: 'That a mango is gone. It is a story, so nobody has to learn anything, and nobody gets a score.' },
 ] as const
 
-/** Her first box is done and she looks up. The visitor picks what the grown-up says. */
-export function FirstEvening() {
+/** Her first box is done and she looks up. The visitor picks what the grown-up says, and sees it in her face. */
+export function FirstEvening({ children }: { children: ReactNode }) {
   const [at, setAt] = useState<number | null>(null)
   const said = at === null ? null : ANSWERS[at]!
   return (
-    <div className="evening-play">
-      <ol className="evening-boxes" aria-hidden="true">
-        <li><Performer {...KINGS.angry} face={null} playing={null} /></li>
-        <li className={said?.on ? 'on' : said ? 'empty lost' : 'empty'}>{said?.on ? <Performer key={at} drawing={DRAWINGS.cat} mouth={MOUTHS.cat} face={null} playing={null} drawIn /> : 2}</li>
-        <li className={said && !said.on ? 'empty lost' : 'empty'}>3</li>
-      </ol>
-      <div className="evening-talk">
-        <p className="lead" id="you-say">She has drawn a king who lost his mango. Now she looks at you. You say:</p>
-        <div className="replies" role="group" aria-labelledby="you-say">
-          {ANSWERS.map((a, i) => <button key={a.say} type="button" aria-pressed={at === i} data-ends={a.on ? undefined : ''} onClick={() => setAt(i)}>{a.say}</button>)}
-        </div>
-        <p className="evening-so" role="status">{said?.so ?? 'Two of these keep the story going. Two of them end it.'}</p>
+    <section className="evening" aria-labelledby="evening">
+      <div className={`evening-her${said ? (said.on ? ' glad' : ' hurt') : ''}`} aria-hidden="true">
+        <div><Felt printed drawing={MITHI} mouth={MITHI_MOUTH} face={said ? (said.on ? 'laugh' : 'sad') : null} playing={null} /></div>
       </div>
-    </div>
+      <div className="evening-play">
+        <div className="evening-words">
+          <h2 id="evening">The first evening</h2>
+          <p className="lead">You need a phone, a finger and one question.</p>
+        </div>
+        <ol className="evening-boxes" aria-hidden="true">
+          <li><Performer {...KINGS.angry} face={null} playing={null} /></li>
+          <li className={said?.on ? 'on' : said ? 'empty lost' : 'empty'}>{said?.on ? <Performer key={at} drawing={DRAWINGS.cat} mouth={MOUTHS.cat} face={null} playing={null} drawIn /> : 2}</li>
+          <li className={said && !said.on ? 'empty lost' : 'empty'}>3</li>
+        </ol>
+        <div className="evening-talk">
+          <p className="lead" id="you-say">She has drawn a king who lost his mango. Now she looks at you. You say:</p>
+          <div className="replies" role="group" aria-labelledby="you-say">
+            {ANSWERS.map((a, i) => <button key={a.say} type="button" aria-pressed={at === i} data-ends={a.on ? undefined : ''} onClick={() => setAt(i)}>{a.say}</button>)}
+          </div>
+          <p className="evening-so" role="status">{said?.so ?? 'Two of these keep the story going. Two of them end it.'}</p>
+        </div>
+        {children}
+      </div>
+    </section>
   )
 }

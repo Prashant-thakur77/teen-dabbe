@@ -38,14 +38,9 @@ export function Families() {
           </p>
         </section>
 
-        <section className="evening" aria-labelledby="evening">
-          <div className="evening-words">
-            <h2 id="evening">The first evening</h2>
-            <p className="lead">You need a phone, a finger and one question.</p>
-          </div>
-          <FirstEvening />
+        <FirstEvening>
           <p className="evening-note">Asking what comes next has been studied, though not with this page. In <a href="https://ies.ed.gov/ncee/wwc/Docs/InterventionReports/WWC_Dialogic_Reading_020807.pdf">five studies with over 300 children</a> of preschool age, adults looked at picture books with them, asked questions and let the child become the teller. The children's spoken language grew. That was in English, in the United States.</p>
-        </section>
+        </FirstEvening>
 
         <Year />
 

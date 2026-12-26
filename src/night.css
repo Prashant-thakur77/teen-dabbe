@@ -26,6 +26,8 @@
   [data-night] .film video { background: var(--navy); }
   /* The feeling still fills the page, but nobody is woken by it. */
   [data-night] .mood { background: var(--dusk); }
+  [data-night]:has(.mood) { --ground: var(--dusk); animation: dusk-in .45s; }
+  @keyframes dusk-in { from, to { background-color: #0b1243; } }
 }
 .lamp { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 4px 14px 4px 10px; font: inherit; font-weight: 600; color: var(--ink); background: none; border: var(--line) solid var(--ink); border-radius: var(--cut); cursor: pointer; }
 .lamp[aria-pressed='true'] { color: var(--navy); background: #ffcf5c; }

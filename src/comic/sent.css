@@ -11,7 +11,7 @@
 .all-four { display: flex; gap: 8px; margin-top: 4px; }
 .all-four > span { position: relative; width: 84px; aspect-ratio: 1; overflow: clip; background: color-mix(in oklab, var(--skin, #fffdf6) 38%, #fffdf6); border: 3px solid var(--navy); border-radius: var(--cut); }
 .all-four > span:nth-child(4) { box-shadow: 0 0 0 4px var(--cream), 0 0 0 7px var(--navy); margin-left: 8px; }
-.all-four canvas { display: block; width: 100%; }
+.all-four i { position: absolute; left: 50%; top: 50%; aspect-ratio: 1; }
 .sent > p { max-width: 30em; }
 .sent-ways { display: grid; gap: 12px; width: min(100%, 460px); }
 .sent-ways :is(.button, .quiet) { width: 100%; justify-content: center; }
