@@ -3,6 +3,7 @@ import { webLang } from '../../shared/languages.ts'
 import type { Face, HiddenBox } from '../../shared/types.ts'
 import { loadClip } from '../sound.ts'
 import { Performer } from '../stage/Performer.tsx'
+import { useBody } from '../stage/useBody.ts'
 import { ApiFail } from '../api.ts'
 import { TwoFaces } from '../comic/Strip.tsx'
 import { fill, sayFail, useText } from '../text/index.tsx'
@@ -10,7 +11,7 @@ import { Alert } from '../ui/Alert.tsx'
 import { Ask } from '../ui/Ask.tsx'
 import { FacePicker } from '../ui/faces.tsx'
 import { Icon } from '../ui/icons.tsx'
-import { Mood, Stamp } from '../ui/Reveal.tsx'
+import { asSaid, Burst, Mood, Stamp } from '../ui/Reveal.tsx'
 import { SpokenLine } from '../ui/SpokenLine.tsx'
 import { usePlayer } from '../usePlayer.ts'
 
@@ -40,6 +41,7 @@ export function GuessBox({ box, onGuess, onNext, next, elsewhere = false }: Prop
   const sound = useMemo(() => (box.clip ? loadClip(box.clip) : null), [box.clip])
   const guess = box.guess ?? null
   const meant = guess && box.truth ? box.truth.meant : null
+  const body = useBody(box.drawing, box.mouth, meant)
   const canGuess = box.plays === 'performed'
 
   useEffect(() => () => clearTimeout(timer.current), [])
@@ -75,7 +77,8 @@ export function GuessBox({ box, onGuess, onNext, next, elsewhere = false }: Prop
       <div className="bench-paper">
         <button type="button" className={`paper tap${started || !sound ? '' : ' waiting'}`} disabled={!sound} onClick={listen}>
           <span className="unseen">{fill(t.box, { n: box.n })}. </span>
-          <Performer drawing={box.drawing} {...(box.mouth ? { mouth: box.mouth } : {})} face={meant} playing={playing} drawIn />
+          <Burst face={meant} mouth={box.mouth} />
+          <Performer {...body} face={meant} playing={playing} drawIn />
           <Stamp face={meant} />
           {sound && !started && !guess && <span className="tap-him">{t.tap}</span>}
         </button>
@@ -101,7 +104,7 @@ export function GuessBox({ box, onGuess, onNext, next, elsewhere = false }: Prop
                 ? fill(t.yes, { face: t.faces[meant] })
                 : fill(t.no, { face: t.faces[meant], heard: t.faces[guess.face] })}
             </h1>}
-            {box.truth && <blockquote className="line"><SpokenLine line={box.truth.line} beats={box.truth.beats} playing={other ? null : playing} />{(note || plainer) && <p className="second">{note} {plainer}</p>}</blockquote>}
+            {box.truth && <blockquote className={asSaid(meant, box.truth.line)}><SpokenLine line={box.truth.line} beats={box.truth.beats} playing={other ? null : playing} />{(note || plainer) && <p className="second">{note} {plainer}</p>}</blockquote>}
             <button type="button" className="button go" onClick={onNext}>{next} <Icon name="next" /></button>
             <div className="row">
               <button type="button" className="quiet" onClick={listen}><Icon name="again" /> {t.again}</button>

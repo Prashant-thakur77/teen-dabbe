@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { actorsIn } from '../../shared/figures.ts'
 import { LANGUAGES, webLang } from '../../shared/languages.ts'
-import { LANGS, type Drawing, type Lang } from '../../shared/types.ts'
+import { LANGS, type Drawing, type Face, type Lang } from '../../shared/types.ts'
 import { Bench } from '../make/Bench.tsx'
-import { clearDraft, drawingOf, emptyBox, hasInk, loadDraft, saveDraft, type About, type Box } from '../make/draft.ts'
+import { clearDraft, drawingOf, emptyBox, feltIn, hasInk, loadDraft, saveDraft, type About, type Box } from '../make/draft.ts'
 import { GrownUp } from '../make/GrownUp.tsx'
 import { useAsked } from '../make/useAsked.ts'
 import { hersIsShown, showHers } from '../keep.ts'
 import { useOnlyTab } from '../onlyTab.ts'
 import { hush, loadClip, type Loaded } from '../sound.ts'
-import { Performer } from '../stage/Performer.tsx'
+import { Felt } from '../stage/Felt.tsx'
 import { fill, InLanguage, useText } from '../text/index.tsx'
 import { Aloud, Ask } from '../ui/Ask.tsx'
 import { Brand } from '../ui/Brand.tsx'
@@ -18,6 +18,7 @@ import { Icon } from '../ui/icons.tsx'
 import { PageLang } from '../ui/PageLang.tsx'
 import { SpokenLine } from '../ui/SpokenLine.tsx'
 import { PlayAll } from '../ui/PlayAll.tsx'
+import { Burst, Stamp } from '../ui/Reveal.tsx'
 import { useShow } from '../useShow.ts'
 import { useTop } from '../useTop.ts'
 
@@ -163,7 +164,9 @@ function Boxes({ boxes, at, was, onOpen }: { boxes: Box[]; at: number; was: Draw
       {boxes.map((b, i) => (
         <li key={i} className={i === at ? 'on' : b.step === 'done' ? 'done' : ''}>
           <button type="button" className="tile" aria-label={fill(t.box, { n: i + 1 })} aria-current={i === at} disabled={i > at && !hasInk(b) && boxes[i - 1]?.step !== 'done'} onClick={() => onOpen(i)}>
-            {hasInk(b) && <Still {...drawingOf(b)} />}
+            <Burst face={feltIn(b)} mouth={b.mouth} />
+            {hasInk(b) && <Still {...drawingOf(b)} face={feltIn(b)} />}
+            <Stamp face={feltIn(b)} />
             <span className="shut" aria-hidden="true"><b>{i + 1}</b></span>
           </button>
         </li>
@@ -172,9 +175,9 @@ function Boxes({ boxes, at, was, onOpen }: { boxes: Box[]; at: number; was: Draw
   )
 }
 
-function Still({ strokes, image }: Drawing) {
+function Still({ strokes, image, face = null }: Drawing & { face?: Face | null }) {
   const drawing = useMemo(() => ({ strokes, ...(image ? { image } : {}) }), [strokes, image])
-  return <Performer tiny={!matchMedia('(min-width: 901px)').matches} drawing={drawing} face={null} playing={null} />
+  return <Felt tiny={!matchMedia('(min-width: 901px)').matches} drawing={drawing} face={face} playing={null} />
 }
 
 type WholeProps = { boxes: Box[]; lang: Lang; about: About; onAbout(a: About): void; onChange(p: Partial<Box>, n: number): void; onOpen(n: number): void; onAgain(): void }
@@ -193,9 +196,11 @@ function Whole({ boxes, lang, about, onAbout, onChange, onOpen, onAgain }: Whole
         {boxes.map((b, i) => (
           <figure key={i}>
             <button type="button" className={`paper${now === i ? ' speaking' : ''}`} aria-label={`${t.again}: ${fill(t.box, { n: i + 1 })}`} onClick={() => void show(i, true)}>
-              <Performer atOnce drawing={drawings[i]!} {...(b.mouth ? { mouth: b.mouth } : {})} face={b.face} playing={now === i ? playing : null} />
+              <Burst face={feltIn(b)} mouth={b.mouth} />
+              <Felt atOnce drawing={drawings[i]!} mouth={b.mouth} face={feltIn(b)} playing={now === i ? playing : null} />
+              <Stamp face={feltIn(b)} />
             </button>
-            {b.plays === 'performed' && b.take && <figcaption><SpokenLine line={b.take.line} lang={b.take.lang} beats={b.take.beats} playing={now === i ? playing : null} /></figcaption>}
+            {b.plays === 'performed' && b.take && <figcaption {...(b.face ? { className: `as-${b.face}` } : {})}><SpokenLine line={b.take.line} lang={b.take.lang} beats={b.take.beats} playing={now === i ? playing : null} /></figcaption>}
           </figure>
         ))}
       </div>

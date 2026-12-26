@@ -9,7 +9,11 @@ test('draw, touch, type, pick a face, hear it, and make a comic', async ({ page 
   const story = [['राजा आ गया', 'Angry'], ['आम यहाँ है', 'Whispering'], ['सब लोग बाहर हैं', 'Laughing']] as const
   for (const [line, face] of story) {
     const before = await sounds()
+    // While she draws and picks, the paper is hers alone. The feeling comes with the voice.
+    await expect(page.locator('.bench-paper .burst, .bench-paper .stamp')).toHaveCount(0)
     await makeBox(page, line, face)
+    await expect(page.locator('.bench-paper .burst')).toHaveCount(1)
+    await expect(page.locator('.bench-paper .stamp')).toHaveCount(1)
     await expect.poll(sounds).toBeGreaterThan(before)
     await pageIsFine(page)
     await page.getByRole('button', { name: /Next box|See the comic/ }).click()

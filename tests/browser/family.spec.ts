@@ -69,8 +69,12 @@ test('she sends it, he guesses in Tamil and draws box four, she guesses his face
   await look.close()
 
   await his.getByRole('button', { name: ta.open }).click()
+  const payoff = his.locator('.burst, .stamp, .mood, [class*="as-"]')
   for (const face of [ta.faces.angry, ta.faces.sad, ta.faces.laugh]) {
+    // No colour, no badge and no lettering gives the face away before he answers.
+    await expect(payoff).toHaveCount(0)
     await his.locator('.paper').click()
+    await expect(payoff).toHaveCount(0)
     if (face === ta.faces.angry) {
       await his.context().setOffline(true)
       await his.getByRole('button', { name: face }).click()
@@ -79,6 +83,9 @@ test('she sends it, he guesses in Tamil and draws box four, she guesses his face
     }
     await his.getByRole('button', { name: face }).click()
     await expect(his.locator('#step')).toContainText(ta.faces.angry === face || ta.faces.laugh === face ? 'ஆமாம்' : ta.faces.whisper)
+    await expect(his.locator('.burst')).toHaveCount(1)
+    await expect(his.locator('.stamp')).toHaveCount(1)
+    await pageIsFine(his)
     await his.getByRole('button', { name: ta.next }).click()
   }
   await expect(his.getByRole('heading', { name: ta.score.replace('{n}', '2').replace('{of}', '3') })).toBeVisible()

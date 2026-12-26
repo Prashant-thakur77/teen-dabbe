@@ -49,6 +49,8 @@ export type Draft = { lang: Lang; boxes: Box[]; at: number; about: About }
 const KEY = 'td.draft.v1'
 
 export const drawingOf = ({ strokes, image }: Box): Drawing => ({ strokes, ...(image ? { image } : {}) })
+/** The feeling of a box that has been performed. Until then there is none to show. */
+export const feltIn = (b: Box): Face | null => ((b.step === 'hear' || b.step === 'done') && b.plays === 'performed' && b.take ? b.face : null)
 export const hasInk = (b: Box): boolean => b.strokes.length > 0 || !!b.image
 
 export const emptyBox = (): Box => ({

@@ -8,6 +8,7 @@ import type { Text } from '../text/en.ts'
 import { fill, sayFail, useText } from '../text/index.tsx'
 import { Curtain } from '../ui/Curtain.tsx'
 import { Icon } from '../ui/icons.tsx'
+import { asSaid } from '../ui/Reveal.tsx'
 import { SpokenLine } from '../ui/SpokenLine.tsx'
 import type { usePlayer } from '../usePlayer.ts'
 import type { Box } from './draft.ts'
@@ -133,7 +134,7 @@ export function HearStep({ box, next, lang, player, onWaiting, onChange, onNext 
   return (
     <>
       <h1 id="step">{fill(t.saidIt, { name })}</h1>
-      <blockquote className="line">
+      <blockquote className={asSaid(box.face, box.take.line)}>
         <SpokenLine line={box.take.line} lang={lang} beats={box.take.beats} playing={player.playing} />
         <p className="second">{t.faces[box.face!]}{box.take.arm === 'plain-mood' ? `. ${t.plainToday}` : ''}</p>
       </blockquote>

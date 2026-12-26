@@ -35,8 +35,21 @@ button.paper { cursor: pointer; }
 /* The answer: the page fills with the colour of the feeling, and its face is pressed onto the paper. */
 .mood { background: color-mix(in oklab, var(--skin) 82%, white); position: fixed; z-index: -1; inset: 0; pointer-events: none; animation: flood .7s cubic-bezier(.3, .7, .3, 1) both; }
 @keyframes flood { from { clip-path: circle(0 at var(--from, 32% 46%)); } to { clip-path: circle(150% at var(--from, 32% 46%)); } }
+/* Pale rays of one feeling, from the mouth to the edge of the box. */
+.burst { --pale: color-mix(in oklab, var(--skin) 30%, var(--paper)); position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at var(--x) var(--y), var(--pale) 0 27%, transparent 27.3%), repeating-conic-gradient(from 4deg at var(--x) var(--y), color-mix(in oklab, var(--skin) 66%, var(--paper)) 0 9deg, var(--pale) 0 18deg); animation: burst .45s cubic-bezier(.2, .7, .3, 1) backwards; }
+@keyframes burst { from { clip-path: circle(0 at var(--x) var(--y)); } to { clip-path: circle(142% at var(--x) var(--y)); } }
 .stamp { position: absolute; right: -2%; top: -6%; width: 34%; pointer-events: none; transform: rotate(9deg); transform-origin: 100% 0; animation: press .34s cubic-bezier(.2, .8, .3, 1) .12s backwards; }
 .stamp .face-icon { display: block; width: 100%; }
+.guess .stamp { width: 26%; }
+.make .bench .paper > .stamp { right: -3%; top: -5%; width: clamp(64px, 22%, 104px); }
+.tile .stamp { right: -4px; top: -4px; width: 26px; rotate: 0deg; animation: none; }
+.tile .burst { animation: none; }
+.strip .stamp { width: 25%; right: -2%; top: -5%; }
+.strip figcaption[class] > p { font-size: 1.4rem; line-height: 1.3; }
+/* The line, printed the way it was said. */
+.said-so > p:first-child { max-width: none; font-size: clamp(2.1rem, 5vw, 4.4rem); line-height: 1.18; }
+.said-so.long > p:first-child { font-size: clamp(1.8rem, 3.1vw, 2.75rem); }
+.said-so.longest > p:first-child { font-size: clamp(1.4rem, 2.1vw, 1.9rem); line-height: 1.3; }
 @keyframes press { from { opacity: 0; transform: rotate(1deg) scale(1.9); } 62% { opacity: 1; transform: rotate(10deg) scale(.93); } }
 .performer { position: absolute; inset: -18%; width: 136%; height: 136%; pointer-events: none; }
 .under { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; }
@@ -357,6 +370,7 @@ input[type='checkbox'], input[type='radio'] { flex: none; width: 26px; height: 2
   .make .bench { grid-template-columns: var(--board) minmax(0, 1fr); column-gap: clamp(32px, 4.6vw, 64px); padding-top: 8px; }
   .make .bench-paper { max-width: none; }
   .make .three { --box: 84px; }
+  .make [data-step='hear'] .bench-panel { align-content: center; }
   .make [data-step='draw'] { grid-template: 'paper head' auto 'paper boxes' auto 'paper panel' 1fr / var(--board) minmax(0, 1fr); }
   .make [data-step='draw'] .three { --box: min(176px, 19svh, 13vw); gap: 18px; margin-bottom: 22px; }
   .make .bench-head h1 { font-size: clamp(2.2rem, 3.9vw, 3.5rem); }
@@ -448,6 +462,7 @@ input[type='checkbox'], input[type='radio'] { flex: none; width: 26px; height: 2
 @media print {
   @page { size: A4; margin: 0; }
   :root, body { background: #fff; }
+  .burst, .stamp { display: none; }
   .paper-page > :not(main), .paper-words { display: none; }
   .paper-page main { width: 100%; }
   .paper-page .paper-start { display: block; padding: 0; }

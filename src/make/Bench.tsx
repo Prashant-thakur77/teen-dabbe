@@ -6,13 +6,15 @@ import { LIMITS, type Lang, type Stroke } from '../../shared/types.ts'
 import { Board } from '../stage/Board.tsx'
 import { Performer } from '../stage/Performer.tsx'
 import { Sticks } from '../stage/Sticks.tsx'
+import { useBody } from '../stage/useBody.ts'
 import { useText } from '../text/index.tsx'
 import { Ask } from '../ui/Ask.tsx'
 import { Hunkara, Nods } from '../ui/Hunkara.tsx'
 import { Icon } from '../ui/icons.tsx'
+import { Burst, Mood, Stamp } from '../ui/Reveal.tsx'
 import { usePlayer } from '../usePlayer.ts'
 import { useTop } from '../useTop.ts'
-import { drawingOf, emptyBox, hasInk, type Box } from './draft.ts'
+import { drawingOf, emptyBox, feltIn, hasInk, type Box } from './draft.ts'
 import { FaceStep } from './FaceStep.tsx'
 import { HearStep } from './HearStep.tsx'
 import { SayStep } from './SayStep.tsx'
@@ -53,6 +55,8 @@ export function Bench({ box, lang, adult = false, title, under, speaks, cast = [
   const player = usePlayer()
   const drawing = useMemo(() => drawingOf(box), [box.strokes, box.image])
   const { step } = box
+  const felt = waiting ? null : feltIn(box)
+  const body = useBody(drawing, box.mouth, felt)
   useTop(step)
   /** On the paper sheet the words and the face may be there before anyone has spoken. */
   const afterTouch = !box.image || !box.line || box.take ? 'say' : box.face ? 'hear' : 'face'
@@ -77,15 +81,18 @@ export function Bench({ box, lang, adult = false, title, under, speaks, cast = [
 
   return (
     <section className={`bench${step === 'draw' || (step === 'touch' && !box.mouth) ? '' : ' talks'}`} aria-labelledby="step" data-step={step}>
+      <Mood face={felt} />
       {boxes}
       {step === 'draw' && <div className="bench-head">{box.asked ? <Hunkara asked={box.asked} aloud={!hasInk(box)} /> : <Ask of={title} />}</div>}
       <div className="bench-paper">
         <div className="paper">
+          <Burst face={felt} mouth={box.mouth} />
           {step === 'draw' ? (
             <Board strokes={box.strokes} image={box.image} colour={colour} width={thick ? 26 : 13} onStroke={addStroke} label={boardLabel} />
           ) : (
-            <Performer drawing={drawing} {...(box.mouth ? { mouth: box.mouth } : {})} face={box.face} playing={player.playing} waiting={waiting} />
+            <Performer {...body} face={box.face} playing={player.playing} waiting={waiting} />
           )}
+          <Stamp face={felt} />
           {step === 'touch' && ring && box.mouth && (
             <span key={`${box.mouth.x},${box.mouth.y}`} className="mouth-mark" style={{ left: `${box.mouth.x / 10}%`, top: `${box.mouth.y / 10}%` }} />
           )}

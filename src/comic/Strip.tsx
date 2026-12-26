@@ -1,8 +1,9 @@
 import type { Names } from '../../shared/names.ts'
 import type { HiddenBox } from '../../shared/types.ts'
-import { Performer } from '../stage/Performer.tsx'
 import { fill, useText } from '../text/index.tsx'
+import { Felt } from '../stage/Felt.tsx'
 import { FaceIcon } from '../ui/faces.tsx'
+import { Burst } from '../ui/Reveal.tsx'
 import { SpokenLine } from '../ui/SpokenLine.tsx'
 import type { useShow } from '../useShow.ts'
 
@@ -16,9 +17,10 @@ export function Strip({ boxes, names, show: { now, ends, playing, show } }: Prop
       {boxes.map((b, i) => (
         <figure key={b.n}>
           <button type="button" className={`paper${now === i ? ' speaking' : ''}`} aria-label={`${t.again}: ${fill(t.box, { n: b.n })}`} onClick={() => void show(i, true)}>
-            <Performer atOnce drawing={b.drawing} {...(b.mouth ? { mouth: b.mouth } : {})} face={b.truth?.meant ?? null} playing={now === i ? playing : null} />
+            <Burst face={b.truth?.meant ?? null} mouth={b.mouth} />
+            <Felt atOnce drawing={b.drawing} mouth={b.mouth} face={b.truth?.meant ?? null} playing={now === i ? playing : null} />
           </button>
-          <figcaption>
+          <figcaption {...(b.truth?.meant ? { className: `as-${b.truth.meant}` } : {})}>
             {b.truth && <SpokenLine line={b.truth.line} beats={b.truth.beats} playing={now === i ? playing : null} />}
             {b.plays === 'performed' ? <TwoFaces box={b} names={names && (b.by === 'child' ? names : { from: names.to, to: names.from })} /> : b.plays === 'own' ? t.ownVoice : t.silent}
           </figcaption>
