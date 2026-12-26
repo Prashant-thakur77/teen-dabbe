@@ -4,9 +4,9 @@
 .letter-sheet .envelope { --w: 100%; rotate: 1.5deg; }
 .letter-desk > :not(.letter-sheet) { grid-column: 1; }
 .letter-desk form > .button { width: 100%; min-height: 60px; font-size: 1.25rem; }
-.env-tongue { position: absolute; left: 26%; bottom: 23%; font-size: 5cqi; font-weight: 700; line-height: 1.1; animation: written .3s var(--out); }
+.env-tongue { position: absolute; left: 26%; bottom: 23%; font-size: 5cqi; font-weight: 700; line-height: 1.1; animation: name-written .3s var(--out); }
 .env-ends { position: absolute; z-index: 1; right: 6%; bottom: 7%; max-width: 46%; padding: 1.1cqi 2.4cqi .8cqi; font-size: max(.875rem, 3.3cqi); font-weight: 750; line-height: 1.15; text-align: center; text-wrap: balance; color: var(--red); background: var(--blue); outline: 2px solid var(--red); outline-offset: -6px; border: 3px solid var(--red); border-radius: var(--cut); rotate: -5deg; animation: stamped-on .22s var(--out) backwards; }
-@keyframes written { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -5% 0 0); } }
+@keyframes name-written { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -5% 0 0); } }
 /* What few people need, folded under a line. */
 .fold-more > summary { display: flex; align-items: center; gap: 12px; min-height: 64px; font-size: 1.3rem; font-weight: 700; cursor: pointer; list-style: none; }
 .fold-more > summary::-webkit-details-marker { display: none; }

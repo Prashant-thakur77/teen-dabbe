@@ -47,7 +47,7 @@ export function FourLabels() {
             <li key={b.id}>
               <button type="button" className={at === i ? 'on' : ''} onClick={() => hear(i)}>
                 <span className="unseen">Hear {NAME[b.figure]}.</span>
-                <Card who={b.figure} ink={INKS[i]!} no={(i + 1) as 1 | 2 | 3 | 4} his={i === HERS} line={
+                <Card who={b.figure} ink={INKS[i]!} face={b.face} no={(i + 1) as 1 | 2 | 3 | 4} his={i === HERS} line={
                   <div className={`acts print as-${b.face}${line.length > 40 ? ' longest' : line.length > 21 ? ' long' : ''}`}>
                     <SpokenLine line={line} lang={tongue === 'ta' ? 'ta-IN' : 'hi-IN'} beats={beatsIn(id(i))} playing={now} />
                     <p className="second">{b.english}</p>

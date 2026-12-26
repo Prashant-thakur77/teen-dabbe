@@ -59,9 +59,9 @@ test('how it works: every check on the page is the real one, and can be tried', 
   const king = page.locator('#king')
   await king.getByRole('button', { name: 'Hear him' }).click()
   await expect.poll(sounds).toBe(2)
-  await expect(king.getByRole('status')).toContainText('Four of four words')
+  await expect(king.getByRole('status')).toContainText('All four words are there')
   await king.getByRole('button', { name: 'आम' }).click()
-  await expect(king.getByRole('status')).not.toContainText('Four of four words')
+  await expect(king.getByRole('status')).not.toContainText('All four words are there')
 
   const locked = page.locator('#locked')
   // The box is shut: neither the picture nor the reply has the face in it before a guess.

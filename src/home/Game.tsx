@@ -137,7 +137,7 @@ export function Game() {
     <section aria-labelledby="hero">
       <Label
         ink={INKS[at]!}
-        face={told}
+        face={over ? box.face : told}
         step={at === 0 ? step : `${step} later`}
         figure={figure}
         band={<Band at={at} over={over} heard={BOXES.map((_, i) => (i < at || told || over ? guesses[i] ?? null : null))} />}

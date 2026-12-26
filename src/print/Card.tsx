@@ -1,4 +1,5 @@
 import type { Figure } from '../../shared/drawings.ts'
+import type { Face } from '../../shared/types.ts'
 import type { ReactNode } from 'react'
 import { box, disc, grass, rays } from './ink.ts'
 import type { Ink } from './Label.tsx'
@@ -21,15 +22,15 @@ function Word({ word, x, y, w, h, to = 'middle' }: { word: keyof typeof NAMES; x
 }
 
 /** A printed box label: the name in two scripts above, the figure on its sun, and what it says in the band below. */
-export function Card({ who, ink, no, his = false, line, children }: { who: Figure; ink: Ink; no: 1 | 2 | 3 | 4; his?: boolean; line: ReactNode; children: ReactNode }) {
+export function Card({ who, ink, face, no, his = false, line, children }: { who: Figure; ink: Ink; face: Face; no: 1 | 2 | 3 | 4; his?: boolean; line: ReactNode; children: ReactNode }) {
   const scripts = his ? (['ta', 'hi'] as const) : (['hi', 'ta'] as const)
   return (
-    <div className="card-label" data-ink={ink}>
+    <div className="card-label" data-ink={ink} data-face={face}>
       <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
         <path className="stock" d={OUTER} />
         <clipPath id={`in-${no}`}><path d={INNER} /></clipPath>
         <g clipPath={`url(#in-${no})`}>
-          <rect className="field" width={W} height={H} />
+          <rect className="ground-ink" width={W} height={H} />
           <path className="ray" d={RAYS} />
           <path className="sun" d={SUN} />
           <rect className="head" width={W} height={TOP} />

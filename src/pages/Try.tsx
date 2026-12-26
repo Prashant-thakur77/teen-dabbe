@@ -92,7 +92,7 @@ export function Try() {
 const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })
 const CHECKED = LANGS.filter((l) => LANGUAGES[l].checkedOn).length
 
-const Stands = ({ who }: { who: Drawing }) => <div className="step-who"><Performer drawing={who} face={null} playing={null} /></div>
+const Stands = ({ who }: { who: Drawing }) => <div className="step-who"><Performer printed drawing={who} face={null} playing={null} /></div>
 const LETTER = [{ n: 1, drawing: DRAWINGS.king, mouth: MOUTHS.king }]
 
 function Step({ n, title, art, children }: { n: number; title: string; art: ReactNode; children: ReactNode }) {
@@ -128,7 +128,7 @@ function Both() {
   }
   const url = made ? `${location.origin}/c/${made.id}` : ''
   return (
-    <Step n={2} title="Be the grandfather" art={made ? <Qr url={url} label="His link as a code" /> : <><Stands who={NANA} /><div className="his-phone" aria-hidden="true"><Envelope boxes={LETTER} names={{ from: 'Mithi', to: 'Nana' }} /></div></>}>
+    <Step n={2} title="Be the grandfather" art={made ? <Qr url={url} label="His link as a code" /> : <><Stands who={NANA} /><div className="his-phone" aria-hidden="true"><Envelope boxes={LETTER} names={{ from: 'Mithi', to: 'Thatha' }} /></div></>}>
       {made ? (
         <div className="stack" role="status">
           <p>Scan the code with a phone, or open his page here. Guess her three faces and draw box four. Then look at her page: your box has arrived, and she has to guess.</p>

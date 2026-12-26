@@ -28,7 +28,7 @@ type Props = {
 
 /** A postage stamp with one of her figures on it. What stands in the round mark is up to the page. */
 export function Postage({ drawing, mouth, whole = false, first = false, mark = 0, children }: Props) {
-  const figure = <Performer drawing={drawing} mouth={mouth} face={null} playing={null} />
+  const figure = <Performer printed drawing={drawing} mouth={mouth} face={null} playing={null} />
   return (
     <div className="postage" aria-hidden="true">
       <div className="postage-paper"><div className="postage-sun">{whole ? <div className="postage-fit" style={fitted(drawing, TALL, 0.86)}>{figure}</div> : figure}</div></div>

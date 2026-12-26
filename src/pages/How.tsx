@@ -39,7 +39,7 @@ export function How() {
       <main>
         <Cover />
         <div className="trip">
-          <Station n={0} title="She says it, and she draws who says it" play={<div className="figure"><Sun /><Performer drawing={HALF_KING} face={null} playing={null} drawIn /></div>}>
+          <Station n={0} title="She says it, and she draws who says it" play={<div className="figure"><Sun /><Performer printed drawing={HALF_KING} face={null} playing={null} drawIn /></div>}>
             <p>The drawing stays a set of crayon strokes, so the king can move his arms and his mouth when he speaks.</p>
             <p>She drew on paper? The phone cuts the photo into three pictures by itself. Only the strip with the written line is sent away to be read.</p>
           </Station>

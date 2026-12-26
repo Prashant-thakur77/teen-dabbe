@@ -25,13 +25,13 @@ export function Forget() {
         ])}
       </div>
       <button type="button" className="shouts-king" onClick={() => void play(clip('h1')).catch(() => {})}>
-        <span><Performer {...KINGS.angry} face="angry" playing={playing} /></span>
+        <span><Performer printed {...KINGS.angry} face="angry" playing={playing} /></span>
         <span className="hear"><Icon name="play" /> Hear him</span>
       </button>
       <div className="shouts-check">
         <p className="lead">Tap a word, and the king forgets it.</p>
         <p className={`verdict ${check.clean ? 'yes' : 'no'}`} role="status">
-          {check.clean ? 'Four of four words. This take may be heard.'
+          {check.clean ? 'All four words are there. Play it.'
             : <>Lost: <b lang="hi">{check.missing.join(' ')}</b>. Nobody hears this take. He says it once more, and the better take is kept. If a word is still off, the box says which one.</>}
         </p>
       </div>

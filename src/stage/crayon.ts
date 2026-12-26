@@ -172,8 +172,15 @@ export function paperUnder(figure: HTMLCanvasElement, size: number): HTMLCanvasE
   return c
 }
 
-/** All strokes at once, on one sheet. */
-export const flat = (strokes: Stroke[], size: number): HTMLCanvasElement => layer(strokes, size, 0)
+/** The paper under a figure that is still being drawn. Each step lays down half of what is closed by now, so a body comes in softly after its line. */
+export function paperGrows(figure: HTMLCanvasElement, size: number) {
+  const [body, g] = sheet(size)
+  const more = () => {
+    g.globalAlpha = 0.5
+    g.drawImage(paperUnder(figure, size), 0, 0)
+  }
+  return { body, more }
+}
 
 /** A sheet while it is being drawn on. Each stroke is painted once, on top of the ones before it, so a slow phone keeps up. */
 export function growing(strokes: Stroke[], width: number, height: number, k: number, turn = 0, fills: string[] = []) {

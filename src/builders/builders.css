@@ -157,10 +157,10 @@
   /* Each box slides open when its turn comes, and the line runs on to the next. */
   .matchbox b { animation: lid-slides .34s var(--tray) calc(var(--turn) * .16s) backwards; }
   @keyframes lid-slides { from { right: 0; } }
-  .busy .matchbox canvas { animation: hop .24s var(--out); }
+  .busy .matchbox canvas { animation: box-hop .24s var(--out); }
   .kit-screens img { animation: slides-in .34s var(--tray); }
   @keyframes slides-in { from { transform: translateX(104%); } }
-  @keyframes hop { 40% { transform: translateY(-9px) scale(1.05, .97); } }
+  @keyframes box-hop { 40% { transform: translateY(-9px) scale(1.05, .97); } }
   .wire { animation: wire-runs .18s linear calc(var(--turn) * .16s) backwards; }
   @keyframes wire-runs { from { clip-path: inset(-9px 100% -9px 0); } to { clip-path: inset(-9px -9px -9px 0); } }
 }

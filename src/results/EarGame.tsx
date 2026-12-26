@@ -38,7 +38,9 @@ export function EarGame({ title, foot, onCounted }: { title: ReactNode; foot: Re
   const began = useRef(0)
   const main = useRef<HTMLButtonElement>(null)
   const last = answers.at(-1)
-  const told = step === 'answer' ? last!.meant : null
+  /** The plain voice had no feeling in it, so its answer puts none on the page. */
+  const plain = step === 'answer' && last!.arm === 'flat'
+  const told = step === 'answer' && !plain ? last!.meant : null
   const rounds = Math.min(ROUNDS, answers.length + left)
   const more = answers.length < ROUNDS && left > 0
 
@@ -119,12 +121,13 @@ export function EarGame({ title, foot, onCounted }: { title: ReactNode; foot: Re
           {listening && <h2>Line {nth}. Which face?</h2>}
           {step === 'answer' && last && (
             <>
-              <h2>{last.right ? `Yes, ${faceWord(last.meant)}.` : `It was ${faceWord(last.meant)}. You heard ${faceWord(last.heard)}.`}</h2>
+              <h2>{plain ? 'That was the plain voice.' : last.right ? `Yes, ${faceWord(last.meant)}.` : `It was ${faceWord(last.meant)}. You heard ${faceWord(last.heard)}.`}</h2>
+              {plain && <p className="plain-so">The line was written to be {faceWord(last.meant)}. You heard {faceWord(last.heard)}{last.right && ' too'}.</p>}
               <blockquote className={`acts ${last.arm === 'latest' ? `as-${last.meant}` : 'as-read'}`}>
                 <SpokenLine line={last.line} lang="hi-IN" playing={null} />
                 <p className="second">{last.english}</p>
               </blockquote>
-              <p className={`arm ${last.arm}`}>{last.arm === 'latest' ? 'This one was performed.' : 'This was the plain voice. Nobody gave it a feeling.'}</p>
+              {!plain && <p className="arm">This one was performed.</p>}
             </>
           )}
           {step === 'end' && (
@@ -164,9 +167,9 @@ export function EarGame({ title, foot, onCounted }: { title: ReactNode; foot: Re
         )}
         {say && <Alert>{say}</Alert>}
       </div>
-      <div className="results-figure" data-face={told ?? undefined}>
+      <div className="results-figure" data-face={told ?? (plain ? 'plain' : undefined)}>
         <Rays />
-        {told && <div key={answers.length} className="reprint" aria-hidden="true"><Rays /></div>}
+        {(told || plain) && <div key={answers.length} className="reprint" aria-hidden="true"><Rays /></div>}
         <Sun />
         <div className="figure">
           <Shout playing={playing} />
@@ -180,8 +183,8 @@ export function EarGame({ title, foot, onCounted }: { title: ReactNode; foot: Re
           {Array.from({ length: ROUNDS }, (_, i) => {
             const a = answers[i]
             return (
-              <li key={i} className={a ? (a.right ? 'right' : 'wrong') : i === answers.length && step !== 'end' ? 'on' : ''}>
-                {a ? (<><FaceIcon face={a.meant} /><Icon name={a.right ? 'yes' : 'no'} /><span className="unseen">Line {i + 1} was {faceWord(a.meant)}. {a.right ? 'You heard it.' : `You heard ${faceWord(a.heard)}.`}</span></>) : <b>{i + 1}</b>}
+              <li key={i} className={a ? (a.arm === 'flat' ? 'hollow' : a.right ? 'right' : 'wrong') : i === answers.length && step !== 'end' ? 'on' : ''}>
+                {a ? (<>{a.arm === 'latest' && <><FaceIcon face={a.meant} /><Icon name={a.right ? 'yes' : 'no'} /></>}<span className="unseen">Line {i + 1} was {a.arm === 'flat' && 'the plain voice. It was written to be '}{faceWord(a.meant)}. {a.right ? 'You heard it.' : `You heard ${faceWord(a.heard)}.`}</span></>) : <b>{i + 1}</b>}
               </li>
             )
           })}

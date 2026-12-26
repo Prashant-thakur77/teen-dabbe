@@ -73,9 +73,9 @@ test('the ear game deals six lines and says which voice it was only after the gu
   await expect(ears.getByRole('alert')).toBeVisible()
   for (let i = 1; i <= 6; i++) {
     await expect(ears.getByRole('heading', { name: `Line ${i}. Which face?` })).toBeVisible()
-    await expect(ears.getByText(/This one was performed|This was the plain voice/)).toHaveCount(0)
+    await expect(ears.getByText(/This one was performed|That was the plain voice/)).toHaveCount(0)
     await ears.getByRole('group', { name: 'Which face do you hear?' }).getByRole('button', { name: /Sad/ }).click()
-    await expect(ears.getByText(/This one was performed|This was the plain voice/)).toBeVisible()
+    await expect(ears.getByText(/This one was performed|That was the plain voice/)).toBeVisible()
     await expect(ears.getByRole('alert')).toHaveCount(0)
     await ears.getByRole('button', { name: /Play line \d of 6|How did I do/ }).click()
   }
@@ -107,7 +107,7 @@ test('a round that lay open too long is over, and the next one can be played', a
   await page.getByRole('button', { name: 'Play line 1 of 6' }).click()
   await expect(page.getByRole('alert')).toHaveCount(0)
   await faces.getByRole('button', { name: /Sad/ }).click()
-  await expect(page.getByText(/This one was performed|This was the plain voice/)).toBeVisible()
+  await expect(page.getByText(/This one was performed|That was the plain voice/)).toBeVisible()
 })
 
 test('an answer that never comes is given up on, and the page says so', async ({ page }) => {

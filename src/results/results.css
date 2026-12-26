@@ -11,7 +11,8 @@
 .results-say .as-laugh { --part: .92; } .results-say .as-sad { --part: .86; } .results-say .as-whisper { --part: .72; }
 .results-say .as-read { --part: .72; } .results-say .as-read > p:first-child { font-weight: 440; }
 .results-say .arm { justify-self: start; margin-top: 4px; padding: 5px 14px; font-weight: 700; color: var(--cream); background: var(--navy); border: 3px solid var(--navy); rotate: -1.2deg; animation: stamped-on .24s var(--out) .1s backwards; }
-.results-say .arm.flat { color: var(--navy); background: var(--paper); border-style: dashed; }
+.results-say .plain-so { font-size: 1.15rem; }
+.results-figure[data-face='plain'] { --told: #f4efdc; --told-ray: #e6dfc6; --disc: #ffeebb; }
 .results-say .row { gap: 14px 22px; }
 .results-say .hint { max-width: 14em; }
 .results-say .faces-room { max-width: 600px; }
@@ -29,6 +30,7 @@
 .six li { position: relative; display: grid; place-items: center; width: clamp(46px, 6.7vw, 96px); aspect-ratio: 1; font-size: clamp(1.3rem, 2.6vw, 2.3rem); font-weight: 800; border: 4px dashed #8d93c4; border-radius: var(--cut); }
 .six .on { color: var(--navy); background: var(--sun); border: 4px solid var(--sun); }
 .six :is(.right, .wrong) { background: var(--cream); border: 0; }
+.six .hollow::before { content: ''; width: 58%; height: 58%; border: 4px dashed #8d93c4; border-radius: 50%; }
 .six .face-icon { width: 84%; --ink: var(--navy); animation: stamped-on .22s var(--out) backwards; }
 .six .icon { position: absolute; right: -8px; bottom: -8px; box-sizing: border-box; width: 38%; height: auto; aspect-ratio: 1; padding: 3px; color: var(--cream); background: var(--leaf); border: 3px solid var(--navy); border-radius: var(--cut); }
 .six .wrong .icon { background: var(--red); }

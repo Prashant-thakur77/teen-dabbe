@@ -3,9 +3,8 @@ import { figureAt } from '../../shared/figures.ts'
 import { pose, standing } from '../../shared/motion.ts'
 import type { Drawing, Face, Point } from '../../shared/types.ts'
 import type { Playing } from '../sound.ts'
-import { flat, growing, MARGIN, paint, paperUnder, prepare, type Scene } from './crayon.ts'
+import { growing, MARGIN, paint, paperGrows, prepare, type Scene } from './crayon.ts'
 import { lessMotion } from '../ui/motion.ts'
-
 
 type Props = {
   drawing: Drawing
@@ -88,11 +87,14 @@ export function Performer({ drawing: whole, mouth, marks = 0, face, playing, wai
     // Only on first sight. Fresh data for the same box must not draw it all over again.
     if (drawIn && !drawnOnce.current && !lessMotion() && !drawing.image && drawing.strokes.length > 1) {
       const { whole, add } = growing(drawing.strokes, size, size, size / 1000)
-      const scene: Scene = { ...(printed ? { body: paperUnder(flat(drawing.strokes, size), size) } : {}), figure: [whole], rest: [], foot: { x: 500, y: 980 }, mouth: { x: 500, y: 500 } }
+      // The paper comes in behind a line only when that line has closed something in.
+      const paper = printed ? paperGrows(whole, size) : null
+      const scene: Scene = { ...(paper ? { body: paper.body } : {}), figure: [whole], rest: [], foot: { x: 500, y: 980 }, mouth: { x: 500, y: 500 } }
       const next = (i: number) => {
         if (i === drawing.strokes.length) return void all()
         add(i)
-        setDone({ scene, size })
+        paper?.more()
+        setDone({ scene: { ...scene }, size })
         timer = setTimeout(() => next(i + 1), 900 / drawing.strokes.length)
       }
       next(0)

@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
+import { boundsOf } from '../../shared/figures.ts'
 import type { Stroke } from '../../shared/types.ts'
 import { lessMotion } from '../ui/motion.ts'
 import { useSeen } from '../ui/useSeen.ts'
+import { CRAYONS } from './colours.ts'
 import { growing } from './crayon.ts'
 
 /** A picture in crayon on a printed ground. Colour 6 is a sheet of paper, colour 7 is the ground again, in front of what lies behind. */
@@ -9,6 +11,16 @@ export type Picture = { w: number; h: number; ground: string; floor: [colour: st
 
 const TURNS = 3
 const PAPER = '#fffdf6'
+
+/** Where the edge of the shape at `i` is drawn: the next line that covers the same ground. A shape is never on show without it. */
+function edgeOf(strokes: Stroke[], i: number): number {
+  const a = boundsOf([strokes[i]!])
+  const off = strokes.slice(i + 1, i + 9).map((s) => {
+    const b = boundsOf([s])
+    return s.c < CRAYONS.length ? Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y), Math.abs(a.x + a.w - b.x - b.w), Math.abs(a.y + a.h - b.y - b.h)) : Infinity
+  })
+  return i + 1 + off.indexOf(Math.min(...off))
+}
 
 /** Draws itself, line by line, once enough of it is in sight. Its lines shiver when a pointer comes near. */
 export function Crayon({ picture, wait = 0, share = 0.4 }: { picture: Picture; wait?: number; share?: number }) {
@@ -55,7 +67,10 @@ export function Crayon({ picture, wait = 0, share = 0.4 }: { picture: Picture; w
       const began = performance.now() + wait
       const step = (now: number) => {
         const upTo = Math.min(1, Math.max(0, (now - began) / 1100)) * picture.strokes.length
-        while (i < upTo) first.add(i++)
+        while (i < upTo) {
+          const last = picture.strokes[i]!.c < CRAYONS.length ? i : edgeOf(picture.strokes, i)
+          while (i <= last && i < picture.strokes.length) first.add(i++)
+        }
         show(first.whole)
         if (i < picture.strokes.length) id = requestAnimationFrame(step)
         else finish()

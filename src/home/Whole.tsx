@@ -116,7 +116,7 @@ export function Whole({ poses, onAgain, children }: { poses: Record<string, Pose
                   <span className="whole-scene" aria-hidden="true">
                     <Rays />
                     <Sun />
-                    <Performer drawing={drawing} mouth={mouth} face={glad ? 'laugh' : b.face} playing={on === i ? playing : null} />
+                    <Performer printed drawing={drawing} mouth={mouth} face={glad ? 'laugh' : b.face} playing={on === i ? playing : null} />
                   </span>
                   <FaceIcon face={b.face} />
                 </button>
