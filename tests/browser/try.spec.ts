@@ -34,3 +34,18 @@ test('every step leads where it says', async ({ page }) => {
   await page.getByRole('link', { name: 'Meet the king' }).click()
   await expect(page.getByRole('heading', { name: /Mithi is five/ })).toBeVisible()
 })
+
+test('a matchbox opens to its answer, and shuts the one before', async ({ page }) => {
+  await open(page, '/try')
+  const boxes = page.locator('.drawers details')
+  await expect(boxes).toHaveCount(5)
+  await boxes.nth(0).locator('summary').click()
+  await expect(page.getByText('Code compares the performance with her line')).toBeVisible()
+  await boxes.nth(4).locator('summary').click()
+  await expect(page.locator('.drawers details[open]')).toHaveCount(1)
+  // The lid has slid clear of the words.
+  await expect.poll(() => boxes.nth(4).evaluate((b) => b.querySelector('summary')!.getBoundingClientRect().bottom <= b.querySelector('p')!.getBoundingClientRect().top + 90)).toBe(true)
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.drawers details[open]')).toHaveCount(0)
+  await pageIsFine(page)
+})

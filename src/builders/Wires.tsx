@@ -18,18 +18,20 @@ const ON_BOX: Record<string, Picture> = Object.fromEntries(Object.entries(FIGURE
 export function Wires() {
   const [at, setAt] = useState(2)
   const [run, setRun] = useState(0)
-  const [ref, seen] = useSeen<HTMLDivElement>(0.35)
+  const [boxes, seen] = useSeen<HTMLDivElement>(0.3)
+  /** Who picks a moment wants to see it, wherever the boxes stand on the screen. */
+  const [asked, setAsked] = useState(false)
   const now = MOMENTS[at]!
   const of = (id: string) => PRODUCTS.find((p) => p.id === id)!
   const resting = PRODUCTS.filter((p) => !now.calls.some((c) => c.to === p.id))
-  const { step, slip } = useTrip(now.id, now.calls.length, run, seen)
+  const { step, slip } = useTrip(now.id, now.calls.length, run, seen || asked)
   const inside = step % 2 === 1 ? (step - 1) / 2 : -1
   return (
-    <div className="wires" ref={ref}>
+    <div className="wires">
       <div className="wires-when" role="group" aria-label="What happens">
-        {MOMENTS.map((m, i) => <button key={m.id} type="button" aria-pressed={i === at} onClick={() => setAt(i)}>{m.when}</button>)}
+        {MOMENTS.map((m, i) => <button key={m.id} type="button" aria-pressed={i === at} onClick={() => { setAt(i); setAsked(true) }}>{m.when}</button>)}
       </div>
-      <div className="wires-now" role="status">
+      <div className="wires-now" ref={boxes} role="status">
         <div key={now.id} className="wires-stage">
           <Strip box={Math.min(step >> 1, now.calls.length - 1)} inside={inside >= 0} slip={slip} />
           <ol className="wires-run">

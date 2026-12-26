@@ -95,14 +95,28 @@
 .thought dd { margin: 0; max-width: 36em; font-size: 1.12rem; font-weight: 480; line-height: var(--rule); }
 .thought code { line-height: 1; }
 
-.read { display: grid; grid-template-columns: minmax(0, .62fr) minmax(0, 1fr); gap: 30px clamp(28px, 6vw, 110px); padding: var(--air) clamp(24px, 6vw, 110px) var(--air); }
-.read ol { display: grid; }
-.read li { display: grid; gap: 4px; padding: 16px 0 18px; border-top: 4px solid var(--navy); }
+/* Five sheets stand in an open box, one behind the other. The one under the pointer comes up a little. */
+.read { display: grid; gap: clamp(30px, 5vh, 54px); padding: var(--air) clamp(24px, 6vw, 110px) var(--air); }
+.read ol { position: relative; display: grid; width: min(100%, 1120px); margin-inline: auto; padding: 0 34px 76px; list-style: none; isolation: isolate; }
+.read ol::before, .read ol::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; border: 4px solid var(--navy); }
+.read ol::before { z-index: -1; height: 170px; background: #a81210; border-radius: 5px 8px 0 0 / 7px 5px 0 0; }
+.read ol::after { z-index: 1; height: 82px; background: var(--red); border-radius: 0 0 4px 7px / 0 0 8px 4px; box-shadow: 10px 10px 0 var(--navy); }
+.read li { margin-inline: calc((5 - var(--n)) * 9px); }
+.read li:nth-child(1) { --n: 1; } .read li:nth-child(2) { --n: 2; } .read li:nth-child(3) { --n: 3; } .read li:nth-child(4) { --n: 4; } .read li:nth-child(5) { --n: 5; }
+.read li > div { display: grid; grid-template-columns: 290px minmax(0, 1fr); align-items: baseline; gap: 4px 24px; margin-bottom: -46px; padding: 17px 26px 64px; background: var(--paper); border: 4px solid var(--navy); border-radius: var(--cut); transition: translate .25s var(--out); }
+.read li:nth-child(even) > div { background: #fbf3d3; rotate: .3deg; } .read li:nth-child(odd) > div { rotate: -.25deg; }
+.read li > div:is(:hover, :focus-within) { translate: 0 -12px; }
 .read li a { justify-self: start; }
-.read code { font-size: 1.12rem; font-weight: 700; }
+.read li p { max-width: none; }
+.read > .quiet { z-index: 2; place-self: start center; margin-top: calc(-66px - clamp(30px, 5vh, 54px)); background: var(--paper); }
+.read code { font-size: 1.3rem; font-weight: 700; }
 
 @media (max-width: 900px) {
-  .builders-open, .kit, .read { grid-template-columns: minmax(0, 1fr); }
+  .builders-open, .kit { grid-template-columns: minmax(0, 1fr); }
+  .read ol { padding-inline: 12px; }
+  .read li { margin-inline: calc((5 - var(--n)) * 3px); }
+  .read code { font-size: 1.14rem; }
+  .read li > div { grid-template-columns: minmax(0, 1fr); padding: 14px 16px 62px; }
   /* One under the other: each thought on its slip, and the answer pinned over its lower edge. */
   .thought { padding-inline: 18px; }
   .thought dl { grid-template-columns: minmax(0, 1fr); gap: 26px; }
@@ -112,8 +126,8 @@
   .thought dl > div:is(*, :last-child) > dd { margin: -12px 0 0 20px; padding: 13px 16px 15px; line-height: 1.42; background: var(--paper); border: 4px solid var(--navy); border-radius: var(--cut); }
   .builders-open { padding: 112px 22px 56px; }
   .plates { --s: min(54vw, 340px); }
-  .wires-when { gap: 8px; }
-  .wires-when button { padding: 9px 13px; font-size: 1rem; }
+  .wires-when { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .wires-when button { padding: 7px 10px; font-size: .96rem; }
   /* The chain hangs down the left side, and the words stand beside it. */
   .wires-now { min-height: 0; }
   .wires-run:is(*, :has(li:nth-child(4)), :has(li:nth-child(5)), :not(:has(li:nth-child(3))):has(li:nth-child(2))) { --gap: 72px; --tall: 132px; grid-template-columns: minmax(0, 1fr); }

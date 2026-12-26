@@ -32,7 +32,6 @@
 .try-part { display: grid; gap: clamp(24px, 4vh, 44px); padding: var(--air) clamp(24px, 6vw, 110px); }
 .try-part h2 { font-size: clamp(2rem, 4.2vw, 3.9rem); max-width: 14em; }
 .try-part.decides { color: var(--cream); background: var(--teal); --soft: var(--cream); }
-.try-part.decides, .try-part.not { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); column-gap: clamp(30px, 6vw, 110px); align-items: start; }
 .try-part.not { grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr); column-gap: clamp(30px, 4.6vw, 80px); align-items: end; }
 .try-part.decides .drawers { color: var(--navy); --soft: #4a4a6a; }
 .try-part.decides .lead { margin-top: 18px; }
@@ -70,14 +69,17 @@
   .try-part.not { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 900px) {
-  .try-words, .try-part.decides { grid-template-columns: minmax(0, 1fr); }
-  .crew > li { grid-template-columns: 112px minmax(0, 1fr); gap: 0 18px; padding: 14px 20px 16px; background: var(--on); }
-  .crew > li > :not(canvas) { grid-column: 2; padding-block: 0; }
-  .crew canvas { grid-row: 1 / 4; align-self: start; width: 112px; border: 4px solid var(--navy); border-radius: var(--cut); }
-  .crew h3 { gap: 4px; font-size: .96rem; } .crew h3 [lang] { font-size: 2.3rem; line-height: 1.2; }
-  .crew > li > p { padding-block: 5px 8px; line-height: 1.3; }
-  .crew ul { display: flex; flex-wrap: wrap; gap: 2px 18px; }
-  .crew b { font-size: 1.14rem; } .crew code { display: none; }
+  .try-words { grid-template-columns: minmax(0, 1fr); }
+  /* Two across: who it is, and which model does the work. The long story of each is on /how. */
+  .crew { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(160px, 26%), 1fr)); gap: 6px; background: var(--navy); }
+  .crew > li { display: block; padding: 0 0 14px; background: var(--on); }
+  .crew > li + li { border-top: 0; }
+  .crew > li > :not(canvas) { padding: 0 14px; }
+  .crew canvas { margin-bottom: 4px; }
+  .crew h3 { gap: 0; margin-bottom: 8px; font-size: .94rem; } .crew h3 [lang] { font-size: 2.1rem; line-height: 1.2; }
+  .crew > li > p { display: none; }
+  .crew ul { gap: 2px; }
+  .crew b { font-size: 1.06rem; } .crew code { display: none; }
   /* The post stands at the left edge here, so he turns round to hold it. */
   .signs { --w: 168px; padding: 0 0 calc(var(--w) * 1.31) 0; margin-top: 48px; }
   .signs :is(.signs-man, .signs-hand) { transform: scaleX(-1); }

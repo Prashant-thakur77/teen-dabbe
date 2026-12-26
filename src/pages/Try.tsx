@@ -12,6 +12,7 @@ import { keepComic, type Mine } from '../keep.ts'
 import { Crayon } from '../stage/Crayon.tsx'
 import { Performer } from '../stage/Performer.tsx'
 import { Crew } from '../try/Crew.tsx'
+import { CLOCK, CUP, EARS, HORN, TWO_SLIPS } from '../try/lids.tsx'
 import { HALF } from '../try/half.ts'
 import { Signs } from '../try/Signs.tsx'
 import { Alert } from '../ui/Alert.tsx'
@@ -62,11 +63,11 @@ export function Try() {
             <p className="lead">Plain code does. Open one to see how.</p>
           </div>
           <div className="drawers">
-            <Drawer group="decides" q="If a clip plays">Code compares the performance with her line, word by word. A lost, added or changed word means one more take. If it is still off, the box says which word.</Drawer>
-            <Drawer group="decides" q="If a heard line is used">Two hearings have to agree on every word. If they do not, the page marks the words, and a grown-up says yes to what it heard, types the line, or lets her own recording play.</Drawer>
-            <Drawer group="decides" q="If a translation is used">Both of the guard's answers have to pass a fixed mark. Otherwise he hears her own language, with a label.</Drawer>
-            <Drawer group="decides" q="Who sees a face">In a family's comic and in the counted ear game, the server keeps it until the guess is in, so looking at the page's source does not help. The sample story on the first page is not counted and holds its own answers.</Drawer>
-            <Drawer group="decides" q="When a comic is deleted">After 1, 7 or 30 days, by an alarm set when the link is made. Or at once, by the person who made it.</Drawer>
+            <Drawer group="decides" lid={HORN} q="If a clip plays">Code compares the performance with her line, word by word. A lost, added or changed word means one more take. If it is still off, the box says which word.</Drawer>
+            <Drawer group="decides" lid={EARS} q="If a heard line is used">Two hearings have to agree on every word. If not, the page marks the words, and a grown-up says yes, types the line, or lets her own recording play.</Drawer>
+            <Drawer group="decides" lid={TWO_SLIPS} q="If a translation is used">Both of the guard's answers have to pass a fixed mark. Otherwise he hears her own language, with a label.</Drawer>
+            <Drawer group="decides" lid={CUP} q="Who sees a face">The server keeps it until the guess is in, so the page's source does not have it. Only the sample story, which is not counted, holds its own answers.</Drawer>
+            <Drawer group="decides" lid={CLOCK} q="When a comic is deleted">After 1, 7 or 30 days, by an alarm set when the link is made. Or at once, by the person who made it.</Drawer>
           </div>
         </section>
 
@@ -88,6 +89,7 @@ export function Try() {
   )
 }
 
+const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })
 const CHECKED = LANGS.filter((l) => LANGUAGES[l].checkedOn).length
 
 const Stands = ({ who }: { who: Drawing }) => <div className="step-who"><Performer drawing={who} face={null} playing={null} /></div>
@@ -154,15 +156,7 @@ function Both() {
 }
 
 function Count() {
-  const runs = [
-    ['whether adults hear the feeling', LISTENING.ran],
-    ['words lost in the sample clips', WORDS.ran],
-    ['recordings with no speech', SILENT.ran],
-    ['spoiled translations', GUARD.ran],
-    ['lines unfit for a child', FIT.ran],
-    ['questions that would tell the story', ASK.ran],
-  ] as const
-  const ran = runs.filter(([, on]) => on)
+  const ran = [WORDS, SILENT, GUARD, FIT, ASK, LISTENING].map((test) => test.ran).filter((on) => on !== null).sort()
   return (
     <div className="count">
       <h2>Count the figures yourself</h2>
@@ -170,7 +164,7 @@ function Count() {
       <Command>{'npm install\nnpm run evidence'}</Command>
       <p>{ran.length === 0
         ? 'None of the six tests has run on the real voice yet, so the site shows no figure for them.'
-        : `Run so far: ${ran.map(([name, on]) => `${name} (${on})`).join(', ')}.`} <a href="/results">See the results</a>.</p>
+        : `${['', 'One of the six tests has', 'Two of the six tests have', 'Three of the six tests have', 'Four of the six tests have', 'Five of the six tests have', 'All six tests have'][ran.length]} run, the last one on ${DAY.format(new Date(ran.at(-1)!))}.${LISTENING.ran ? '' : ' Listening by adults is still to come.'}`} <a href="/results">See the results</a>.</p>
     </div>
   )
 }

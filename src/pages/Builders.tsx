@@ -72,8 +72,9 @@ export function Builders() {
         <section className="read" aria-labelledby="read">
           <h2 id="read">Five files to read first</h2>
           <ol>
-            {READ.map(([file, what]) => <li key={file}><a href={`${REPO}/blob/main/${file}`}><code>{file}</code></a><p>{what}</p></li>)}
+            {READ.map(([file, what]) => <li key={file}><div><a href={`${REPO}/blob/main/${file}`}><code>{file}</code></a><p>{what}</p></div></li>)}
           </ol>
+          <a className="quiet" href={REPO}>All the code</a>
         </section>
       </main>
       <SiteFoot short asks={<Asks who="ear" name="The ear">{() => <Crayon picture={EAR} share={0.2} />}</Asks>} />
