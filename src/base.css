@@ -71,9 +71,21 @@ h1[tabindex='-1']:focus-visible { outline: none; }
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
 }
+/* A page that is not there yet slides in as a whole once it is. Until then the old one is held. */
+html[data-whole]::view-transition { background: var(--ground, var(--navy)); }
+html[data-whole] #app { min-height: 100svh; view-transition-name: tray; }
+html[data-whole] #app * { view-transition-name: none !important; }
+html[data-past] :is(main > *, .label) { view-transition-name: none !important; }
 ::view-transition-group(*) { animation-duration: .45s; animation-timing-function: var(--tray, cubic-bezier(.6, 0, .2, 1.06)); }
 ::view-transition-old(tray) { animation: tray-out .45s cubic-bezier(.6, 0, .2, 1.06) both; }
 ::view-transition-new(tray) { animation: tray-in .45s cubic-bezier(.6, 0, .2, 1.06) both; }
+html[data-whole]::view-transition-group(tray) { animation: none; }
+html[data-whole]::view-transition-old(root) { animation: tray-out .45s cubic-bezier(.6, 0, .2, 1.06) both; }
+html[data-whole]::view-transition-new(root) { display: none; }
+/* Back is the same way in the other direction. */
+html[data-back]::view-transition-old(tray), html[data-back][data-whole]::view-transition-old(root) { animation-name: tray-in; animation-direction: reverse; }
+html[data-back]::view-transition-new(tray) { animation-name: tray-out; animation-direction: reverse; }
+html[data-wait]:root::view-transition-group(*), html[data-wait]:root::view-transition-old(*), html[data-wait]:root::view-transition-new(*) { animation-play-state: paused !important; }
 /* A dashed box is drawn round once. */
 @property --drawn { syntax: '<angle>'; inherits: false; initial-value: 361deg; }
 @keyframes drawn-round { from { --drawn: 0deg; } }

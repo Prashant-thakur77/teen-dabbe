@@ -198,6 +198,27 @@ test('for builders: a moment opens the boxes of the models it needs, in their or
   await pageIsFine(page)
 })
 
+test('the old page is held until the new one is there, and nothing of it is left behind', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  // Every state the way from page to page went through, kept across the change of page.
+  await page.addInitScript(() => {
+    const seen = () => sessionStorage.setItem('way', `${sessionStorage.getItem('way') ?? ''}${location.pathname} ${Object.keys(document.documentElement.dataset).sort().join('+') || 'none'};`)
+    new MutationObserver(seen).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-wait', 'data-whole', 'data-back', 'data-past'] })
+  })
+  await page.goto('/how')
+  await page.getByRole('contentinfo').getByRole('link', { name: 'The voices' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: /Four voices/ })).toBeVisible()
+  await expect(page.locator('html')).not.toHaveAttribute('data-wait')
+  await expect(page.locator('html')).not.toHaveAttribute('data-whole')
+  const way = await page.evaluate(() => sessionStorage.getItem('way'))
+  expect(way).toContain('/how past;')
+  expect(way).toContain('/voices wait+whole;')
+  await page.goBack()
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await expect(page.locator('html')).not.toHaveAttribute('data-back')
+  await expect(page.locator('html')).not.toHaveAttribute('data-past')
+})
+
 test('an address with nothing behind it is a box to draw in', async ({ page }) => {
   const reply = await page.goto('/nothing-here')
   expect(reply?.status()).toBe(404)
