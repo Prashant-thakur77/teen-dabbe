@@ -308,14 +308,24 @@ test('an address with nothing behind it is a box to draw in', async ({ page }) =
   await pageIsFine(page)
 })
 
-test('at the foot of every page somebody asks what came next', async ({ page }) => {
-  for (const [path, ground] of [['/how', 'hi'], ['/voices', 'hi'], ['/families', 'ta'], ['/results', 'hi'], ['/builders', 'hi'], ['/try', 'hi']] as const) {
+test('at the foot of a page somebody from it says a line of their own', async ({ page }) => {
+  for (const [path, name, line] of [['/how', /Stay awake!/, 'जागते रहो!'], ['/families', /And then\?/, 'அப்புறம்'], ['/results', /Who else will listen\?/, 'और कौन सुनेगा?'], ['/try', /And then\?/, 'फिर']] as const) {
     const { sounds } = await open(page, path)
-    const who = page.getByRole('button', { name: /asks: And then\?/ })
-    await who.click()
+    await page.locator('.foot-meadow').getByRole('button', { name }).click()
     await expect.poll(sounds, path).toBeGreaterThan(0)
-    await expect(page.locator('.foot-asks'), path).toContainText(ground === 'ta' ? 'அப்புறம்' : 'फिर')
+    await expect(page.locator('.foot-asks'), path).toContainText(line)
   }
+})
+
+test('Nani goes home the way the visitor picks, and the ear writes down what they type', async ({ page }) => {
+  const { sounds } = await open(page, '/voices')
+  await page.getByRole('group', { name: 'How Nani says it' }).getByRole('button', { name: /Sad/ }).click()
+  await expect.poll(sounds).toBeGreaterThan(0)
+  await expect(page.locator('.w-nani .foot-asks')).toHaveClass(/as-sad/)
+  await open(page, '/builders')
+  await page.getByLabel('Type two words of Hindi in English letters').fill('raja aa gaya')
+  await page.getByRole('button', { name: 'Write it' }).click()
+  await expect(page.locator('.ear-wrote b')).toHaveText(/^[\u0900-\u097f ]+$/)
 })
 
 test('a box opens under a link of the top menu, with somebody from that page in it', async ({ page }, { project }) => {

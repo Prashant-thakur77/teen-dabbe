@@ -1,8 +1,6 @@
 import { ELEVEN, readEleven } from '../../shared/evidence.ts'
-import { STANDS } from '../../shared/voices.ts'
-import { Asks } from '../site/Asks.tsx'
+import { NaniGoes } from '../site/NaniGoes.tsx'
 import { SiteFoot } from '../site/Foot.tsx'
-import { Performer } from '../stage/Performer.tsx'
 import { Header } from '../site/Header.tsx'
 import { Dial } from '../voices/Dial.tsx'
 import { NoCopies } from '../voices/NoCopies.tsx'
@@ -34,7 +32,7 @@ export function Voices() {
             : <a href="/results">Can you tell a performed line from a plain one?</a>}</p>
         </section>
       </main>
-      <SiteFoot short asks={<Asks who="nani" name="Nani" ground="var(--teal)">{(p) => <Performer printed drawing={STANDS.daadi.drawing} mouth={STANDS.daadi.mouth} face={null} playing={p} />}</Asks>} />
+      <SiteFoot short asks={<NaniGoes />} />
     </div>
   )
 }

@@ -40,6 +40,7 @@ export function Results() {
     api.results().then(setLive, () => setLive('away'))
   }, [])
   const tested = PANEL.listeners > 0
+  const counted = live && live !== 'away' ? tally(live.visitors).total + mine : mine
   return (
     <div className="site">
       <Header here="/results" />
@@ -52,7 +53,7 @@ export function Results() {
         <Languages />
         <Checks />
       </main>
-      <SiteFoot short asks={<Asks who="elephant" name="The elephant" ground="var(--teal-pale)">{(p) => <Performer printed drawing={DRAWINGS.elephant} mouth={MOUTHS.elephant} face={null} playing={p} />}</Asks>} />
+      <SiteFoot short asks={<Asks who="elephant" name="The elephant" means="Who else will listen?" note={<><span className="second foot-means">Who else will listen?</span><Strokes n={counted} /></>} ground="var(--teal-pale)">{(p) => <Performer printed drawing={DRAWINGS.elephant} mouth={MOUTHS.elephant} face={null} playing={p} />}</Asks>} />
     </div>
   )
 }
@@ -69,7 +70,13 @@ function Tested() {
   )
 }
 
-const OUTLINE = DRAWINGS.elephant.strokes.filter((s) => s.c !== 4 && s.c !== 5).map((s) => `M${s.p.join(' ')}`).join('')
+/** One bend from point to point, the way her hand went. */
+const bend = (p: number[]) => p.reduce((d, x, i) => i % 2 || i === 0 ? d : `${d}Q${p[i - 2]} ${p[i - 1]} ${(p[i - 2]! + x) / 2} ${(p[i - 1]! + p[i + 1]!) / 2}`, `M${p[0]} ${p[1]}`) + `L${p.at(-2)} ${p.at(-1)}`
+const her = DRAWINGS.elephant.strokes.map((s) => s.p)
+const back = (p: number[]) => p.map((_, i) => p[p.length - 2 - i + (i % 2) * 2]!)
+/** Far to near, each shape on paper, so nothing shows through that she drew something over. */
+const SHAPES = [her[9]!, her[10]!, her[1]!, [...her[5]!, ...her[7]!, ...back(her[6]!)], her[2]!, her[20]!].map(bend)
+const LINES = [15, 16, 17, 18, 8, 19].map((i) => bend(her[i]!)).join('')
 
 /** Before the test: its label as a printer pulls it first, all lines and no ink. */
 function Proof() {
@@ -86,10 +93,27 @@ function Proof() {
       <div className="proof-label" aria-hidden="true">
         <Rays />
         <Sun />
-        <svg className="proof-figure" viewBox="0 0 1000 1000"><path d={OUTLINE} /></svg>
-        <p lang="hi" className="print">{LABELS.elephant.hi}</p>
+        <svg className="proof-figure" viewBox="0 0 1000 1000">{SHAPES.map((d) => <path className="covers" key={d} d={d} />)}<path d={LINES} /><circle cx={her[4]![0]} cy={her[4]![1]} r="13" /></svg>
+        <p lang="hi" className="print" data-word={LABELS.elephant.hi}>{LABELS.elephant.hi}</p>
       </div>
     </section>
+  )
+}
+
+/** The elephant counts the guesses the way it can: a stroke for each, and every fifth one across. */
+function Strokes({ n }: { n: number }) {
+  if (n === 0) return null
+  const shown = Math.min(n, 25)
+  return (
+    <span className="strokes">
+      <svg viewBox={`0 0 ${Math.ceil(shown / 5) * 66} 48`} aria-hidden="true">
+        {Array.from({ length: shown }, (_, i) => {
+          const x = Math.floor(i / 5) * 66 + 8
+          return <path key={i} d={i % 5 === 4 ? `M${x - 5} 37l55-26` : `M${x + (i % 5) * 13} ${6 + ((i * 7) % 4)}l${(i % 3) - 1} 34`} />
+        })}
+      </svg>
+      <span>{n} {n === 1 ? 'guess' : 'guesses'} so far</span>
+    </span>
   )
 }
 

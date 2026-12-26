@@ -1,6 +1,7 @@
 import { DRAWINGS } from '../../shared/drawings.ts'
 import { MITHI } from '../../shared/mithi.ts'
 import { NANA } from '../../shared/nana.ts'
+import { NANI } from '../../shared/nani.ts'
 import type { Drawing } from '../../shared/types.ts'
 import { Performer } from '../stage/Performer.tsx'
 import { MANGO } from './mango.ts'
@@ -8,7 +9,7 @@ import { MANGO } from './mango.ts'
 /** Her red smile would not show on the red tray. */
 const ON_RED: Drawing = { strokes: MITHI.strokes.map((s) => (s.c === 1 ? { ...s, c: 0 } : s)) }
 
-const WHO: Record<string, Drawing> = { '/': DRAWINGS.king, '/how': MANGO, '/voices': DRAWINGS.cat, '/families': NANA, '/results': DRAWINGS.elephant, '/make': ON_RED }
+const WHO: Record<string, Drawing> = { '/': DRAWINGS.king, '/how': MANGO, '/voices': DRAWINGS.cat, '/families': NANA, '/results': DRAWINGS.elephant, '/make': ON_RED, '/try': NANI }
 
 /** Somebody looks over the edge of a tray in the menu. Fetched when the menu is first opened. */
 export default function TrayFigure({ of }: { of: string }) {

@@ -40,7 +40,7 @@
 .who-gets { width: 100%; border-collapse: collapse; }
 .who-gets thead th { width: clamp(74px, 13vw, 168px); padding: 0 6px 14px; vertical-align: bottom; font-size: 1.02rem; font-weight: 700; line-height: 1.15; text-align: center; color: var(--navy); }
 .who-gets thead canvas { display: block; width: min(100%, 124px); margin: 0 auto 6px; }
-.who-gets tbody tr:not(.who-then) > * { height: 84px; padding: 0; border-top: 4px solid var(--navy); }
+.who-gets tbody tr:not(.who-then) > * { height: 96px; padding: 0; border-top: 4px solid var(--navy); }
 .who-gets tbody th { text-align: left; }
 .who-gets button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 62px; padding: 6px 18px 6px 0; font: inherit; font-size: clamp(1.15rem, 2vw, 1.75rem); font-weight: 800; font-stretch: 86%; line-height: 1.08; text-align: left; color: var(--navy); background: none; border: 0; cursor: pointer; }
 .who-gets button .icon { flex: none; width: 24px; transition: transform .2s var(--out); }
@@ -51,24 +51,23 @@
 .who-then td { padding: 2px 0 22px; max-width: 0; text-align: left; font-size: 1.1rem; background: none !important; }
 .who-then b { color: var(--pink-ink, #9c2a5c); }
 /* The thing itself lies in the column of whoever holds it: open, or closed in an envelope until he has guessed. */
-.thing { display: inline-block; width: 60px; vertical-align: middle; rotate: var(--turn, 0deg); overflow: visible; stroke: var(--navy); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
-.thing .t-paper { fill: #fffdf6; } .thing .t-red { fill: var(--red); } .thing .t-sun { fill: var(--sun); } .thing .t-letter { fill: #d3e5f2; } .thing .t-bin { fill: var(--orange); }
-.thing .t-line { fill: none; stroke-width: 3.6; } .thing .t-thick { stroke-width: 5; } .thing .t-blue { fill: none; stroke: #2a62c4; stroke-width: 5; }
-.thing.h-later .t-it { transform: translate(5px, -7px) scale(.84); }
-.thing.h-ask .t-it { transform: translate(-6px, -6px) scale(.86); }
-.thing.h-gone { margin-block: 6px; }
-.thing.h-gone .t-it { transform: translate(6px, 8px) rotate(14deg) scale(.8); }
+.thing { position: relative; display: inline-block; width: 72px; vertical-align: middle; rotate: var(--turn, 0deg); }
+.thing canvas { position: relative; display: block; width: 100%; }
+.thing .t-face { display: block; width: 100%; overflow: visible; }
+.thing.h-later .t-face { position: absolute; left: 17%; top: -6%; width: 66%; }
+.t-words { position: absolute; inset: 20% 0 auto; font-size: 20px; font-weight: 800; line-height: 1.12; text-align: center; color: #25222e; }
+.h-later .t-words { inset: 4% 0 auto; font-size: 18px; }
+.thing.h-gone { margin-block: 8px; }
+.who-gets .short { display: none; }
 @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) {
   .evening-boxes .empty { transition: opacity .3s; }
   .replies button { transition: translate .16s var(--out); }
   .replies button:active { translate: 0 2px; }
   .who-gets .thing { animation: stamped-on linear both; animation-timeline: view(); animation-range: entry 60% cover 26%; }
-  .who-gets .h-gone .t-it { animation: thrown linear both; animation-timeline: view(); animation-range: cover 26% cover 52%; }
-  @keyframes thrown { from { transform: translate(6px, -62px) rotate(-30deg) scale(.8); } to { transform: translate(6px, 8px) rotate(14deg) scale(.8); } }
 } }
 .stamp-key { display: flex; flex-wrap: wrap; gap: 10px 34px; font-weight: 650; }
 .stamp-key > span { display: inline-flex; align-items: center; gap: 12px; }
-.stamp-key .thing { width: 46px; margin-top: 8px; }
+.stamp-key .thing { width: 60px; margin-top: 8px; }
 .inside-note { max-width: 44em; padding: 20px 24px; background: #fffdf6; border: 3px solid var(--navy); rotate: -.6deg; }
 
 /* She stands at the left and looks at you. What you say goes to her face, and the wall behind her takes it too. */
@@ -122,7 +121,8 @@
   .who-gets button { padding-right: 6px; font-size: 1.08rem; font-stretch: 80%; }
   .who-gets button .icon { display: none; }
   .who-gets button { text-decoration: underline dotted 2px; text-underline-offset: 4px; }
-  .who-gets .thing { width: 38px; }
+  .who-gets .thing { width: 44px; } .who-gets .t-words { font-size: 12.5px; } .who-gets .h-later .t-words { font-size: 12px; }
+  .who-gets .long { display: none; } .who-gets .short { display: inline; }
   .stamp-key { gap: 14px; }
 }
 @media (max-width: 1000px) {

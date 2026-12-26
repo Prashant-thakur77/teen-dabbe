@@ -41,6 +41,7 @@ export function Rulers() {
           </button>
         ))}
       </div>
+      <p className="rulers-note">The face stands at the middle clip, and half of all clips lie on its bar.</p>
       {/* On a phone one ruler lies on the desk at a time. */}
       <div className="rulers-tabs" role="group" aria-label="Which ruler">
         {SCALES.map((s, i) => <button key={s.tab} type="button" aria-pressed={at === i} onClick={() => setAt(i)}>{s.tab}</button>)}
@@ -48,7 +49,7 @@ export function Rulers() {
       <div ref={ref} className={`rulers-all${seen ? ' laid' : ''}`} data-only={only ?? undefined}>
         {SCALES.map((s, i) => <Ruler key={s.name} scale={s} faces={byFace} only={only} away={at !== i} />)}
       </div>
-      <p className="rulers-note">The face stands at the middle clip, and half of all clips lie on its bar. A ruler does not feel anything. For that you need people: <a href="/results">see what people heard</a>.</p>
+      <p className="rulers-note">A ruler does not feel anything. For that you need people: <a href="/results">see what people heard</a>.</p>
     </section>
   )
 }

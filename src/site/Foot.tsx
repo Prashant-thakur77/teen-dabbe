@@ -5,7 +5,7 @@ import { FootMark } from './FootMark.tsx'
 import { LINKS } from './links.ts'
 import { Scribble } from './Scribble.tsx'
 
-const more = LINKS.filter((l) => l.href !== '/results')
+const more = LINKS.filter((l) => l.href !== '/results' && l.href !== '/try')
 
 /** The end of every public page. The first page has an empty box and the question every story ends with. On the others somebody in the grass asks it. */
 export function SiteFoot({ bare = false, short = false, asks }: { /** The page above has an empty box of its own. */ bare?: boolean; /** The box to draw in is on the first page only. */ short?: boolean; /** Who stands in the grass. */ asks?: ReactNode }) {

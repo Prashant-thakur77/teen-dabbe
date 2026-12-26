@@ -29,11 +29,10 @@ export const IN_ENGLISH_LETTERS = ['mera aam kahan gaya', 'aam to raja ki topi m
 export const AND_THEN = { voice: 'billi' as VoiceId, line: 'फिर क्या हुआ?', english: 'And then what happened?' }
 export const andThenClip = (face: Face): string => `then-${face}`
 /** Who stands in the grass at the end of each inner page, and how they ask it. */
-export const FOOT_ASKS: Record<'guard' | 'nani' | 'nana' | 'elephant' | 'king', { voice: VoiceId; face: Face; lang: 'hi-IN' | 'ta-IN'; line: string }> = {
-  guard: { voice: 'raja', face: 'whisper', lang: 'hi-IN', line: AND_THEN.line },
-  nani: { voice: 'daadi', face: 'laugh', lang: 'hi-IN', line: AND_THEN.line },
+export const FOOT_ASKS: Record<'guard' | 'nana' | 'elephant' | 'king', { voice: VoiceId; face: Face; lang: 'hi-IN' | 'ta-IN'; line: string }> = {
+  guard: { voice: 'raja', face: 'angry', lang: 'hi-IN', line: 'जागते रहो!' },
   nana: { voice: 'dost', face: 'laugh', lang: 'ta-IN', line: 'அப்புறம் என்ன ஆச்சு?' },
-  elephant: { voice: 'dost', face: 'sad', lang: 'hi-IN', line: AND_THEN.line },
+  elephant: { voice: 'dost', face: 'sad', lang: 'hi-IN', line: 'और कौन सुनेगा?' },
   king: { voice: 'raja', face: 'angry', lang: 'hi-IN', line: AND_THEN.line },
 }
 

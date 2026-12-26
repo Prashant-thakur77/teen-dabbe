@@ -14,6 +14,7 @@ export const TRAYS = {
   '/families': 'घरवालों के लिए',
   '/results': 'लोगों ने क्या सुना',
   '/make': 'अपनी बनाओ',
+  '/try': 'तीन क़दम',
 } as const
 /** Single words on the public pages. The label typeface holds these, the names above and the lines in `lines.ts`, and nothing else. */
 export const WORDS_HI = ['तीन डब्बे', 'छुओ', 'फिर?', 'गुस्सा', 'उदास', 'हँसी', 'फुसफुसाहट', 'नाना', 'नानी', 'दादी', 'मीठी', '०१२३४५६७८९', 'कान', 'नाटक', 'हुंकारा', 'दुभाषी', 'पहरेदार', 'मुंशी', 'हिन्दी', 'मराठी']

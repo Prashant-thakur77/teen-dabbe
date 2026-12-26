@@ -3,7 +3,9 @@ import { TRAYS } from '../../shared/label.ts'
 import { Brand } from '../ui/Brand.tsx'
 import { LINKS } from './links.ts'
 
-const MENU = [{ href: '/', name: 'Guess the feeling', ink: 'paper' }, ...LINKS, { href: '/make', name: 'Make yours', ink: 'red' }] as const
+const MENU = [{ href: '/', name: 'Guess the feeling', ink: 'paper' }, ...LINKS.filter((l) => l.href !== '/try'), { href: '/make', name: 'Make yours', ink: 'red' }] as const
+/** The short way for whoever has three minutes. It stands under the six trays on a phone. */
+const QUICK = LINKS.find((l) => l.href === '/try')!
 const fetchFigures = () => import('./TrayFigure.tsx')
 const TrayFigure = lazy(fetchFigures)
 
@@ -68,6 +70,7 @@ export function Header({ here }: { here?: string }) {
               {seen && <Suspense><TrayFigure of={l.href} /></Suspense>}
             </a>
           ))}
+          <a href={QUICK.href} className="band slim" aria-current={here === QUICK.href ? 'page' : undefined}><span className="band-words"><span>{QUICK.name}</span></span></a>
         </nav>
       </dialog>
     </header>

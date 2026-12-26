@@ -3,9 +3,7 @@ import { Command } from '../builders/Command.tsx'
 import { KitScreens } from '../builders/KitScreens.tsx'
 import { Plates } from '../builders/Plates.tsx'
 import { Wires } from '../builders/Wires.tsx'
-import { FIGURES } from '../how/helpers.ts'
-import { Crayon } from '../stage/Crayon.tsx'
-import { Asks } from '../site/Asks.tsx'
+import { EarWrites } from '../site/EarWrites.tsx'
 import { SiteFoot } from '../site/Foot.tsx'
 import { Header } from '../site/Header.tsx'
 import '../builders/builders.css'
@@ -26,9 +24,6 @@ const READ = [
   ['shared/motion.ts', 'Turns the loudness of a voice into the way a crayon figure moves.'],
   ['docs/EVAL.md', 'How each figure is measured, written down before the first run.'],
 ] as const
-
-/** The ear, without the ground it stands on elsewhere. */
-const EAR = { ...FIGURES.Kaan!, ground: 'transparent', floor: ['transparent', 720] as [string, number] }
 
 export function Builders() {
   return (
@@ -77,7 +72,7 @@ export function Builders() {
           <a className="quiet" href={REPO}>All the code</a>
         </section>
       </main>
-      <SiteFoot short asks={<Asks who="ear" name="The ear">{() => <Crayon picture={EAR} share={0.2} />}</Asks>} />
+      <SiteFoot short asks={<EarWrites />} />
     </div>
   )
 }

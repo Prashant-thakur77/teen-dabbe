@@ -5,7 +5,7 @@ import { Cover } from '../how/Cover.tsx'
 import { Crossing } from '../how/Crossing.tsx'
 import { Forget } from '../how/Forget.tsx'
 import { HALF_KING } from '../how/half.ts'
-import { FIGURES, GUARD } from '../how/helpers.ts'
+import { FIGURES, GUARD, STICK } from '../how/helpers.ts'
 import { Locked } from '../how/Locked.tsx'
 import { HELPERS, STAGES } from '../how/trip.ts'
 import { TripLine } from '../how/TripLine.tsx'
@@ -45,7 +45,7 @@ export function How() {
           </Station>
           <Station wide n={1} title="Two ears have to agree" play={<TwoEars />}>
             <p>Sarvam's Saaras hears her recording twice. Once it is told the language, and once it is not. If the two come back with different words, somebody misheard.</p>
-            <p>After this step the recording is gone. From here on, only words travel.</p>
+            <p>After this step we have no recording. From here on, only words travel.</p>
           </Station>
           <Station n={2} title="A watchman asks five questions" play={(
             <Watchman cases={FIT} pass="Let it through" stop="Stop it">
@@ -91,7 +91,7 @@ export function How() {
           <div className="row"><a className="button big" href="/try">Do it yourself in three steps</a><a className="second-way" href="/results">See what was measured</a></div>
         </section>
       </main>
-      <SiteFoot short asks={<Asks who="guard" name="The watchman">{() => <Crayon picture={GUARD} share={0.2} />}</Asks>} />
+      <SiteFoot short asks={<Asks who="guard" name="The watchman" means="Stay awake!" note={<span className="second foot-means">Stay awake!</span>}>{(p) => <span className="guard at-end" data-stick={p ? 'thump' : 'still'}><Crayon picture={GUARD} share={0.2} /><Crayon picture={STICK} share={0.2} /></span>}</Asks>} />
     </div>
   )
 }

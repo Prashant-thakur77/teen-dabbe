@@ -2,18 +2,19 @@ import { Fragment, useState } from 'react'
 import { Crayon } from '../stage/Crayon.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { HEADS } from './heads.ts'
-import { Thing, type How, type What } from './Thing.tsx'
+import { Thing } from './Thing.tsx'
+import type { How, What } from './things.ts'
 
 type Has = How | 'no'
 /** What there is in a comic, who gets it, and what happens to it. Every line is checked against the server's code. */
 const ROWS: [of: What, what: string, has: [you: Has, him: Has, us: Has, nobody: Has], when: string, then: string][] = [
   ['drawing', 'Her drawing', ['yes', 'yes', 'yes', 'no'], '', 'It is in the comic and goes when the comic goes.'],
-  ['tape', 'The recording of her line', ['no', 'no', 'no', 'gone'], '', 'Two hearings turn it into words, and we keep no copy. Only if you let a real recording play in a box does it stay in the comic.'],
+  ['tape', 'The recording of her line', ['no', 'no', 'no', 'gone'], 'unless you let it play in a box', 'Two hearings turn it into words, and we keep no copy. Only if you let a real recording play in a box does it stay in the comic.'],
   ['words', 'The words', ['yes', 'later', 'yes', 'no'], 'after his guess', 'Before that, they stay on the server. A label tells him if the line is a translation.'],
   ['face', 'The face she picked', ['yes', 'later', 'yes', 'no'], 'after his guess', 'Reading the source of the page does not help him.'],
   ['guesses', 'His guesses and his box', ['yes', 'yes', 'yes', 'no'], '', 'She has to guess his face too, before she sees it.'],
   ['names', 'Your names', ['yes', 'yes', 'no', 'no'], '', 'They travel inside the link itself. We never get them.'],
-  ['count', 'The count', ['ask', 'ask', 'ask', 'no'], 'if you tick the box', 'Then everybody can see it: which feeling was meant, which was heard, in which language and voice, and how many words were off. Never the words, the drawing or a name. Delete the comic yourself and the count forgets it too.'],
+  ['count', 'The count', ['ask', 'ask', 'ask', 'no'], 'if you tick the box', 'Then everybody can see it: which feeling was meant, which was heard, in which language and voice, when, and how many words were off. Never the words, the drawing or a name. Delete the comic yourself and the count forgets it too.'],
 ]
 const WHO = [['you', 'You'], ['nana', 'Her grandfather'], ['us', 'Our server'], ['nobody', 'Nobody']] as const
 
@@ -25,7 +26,7 @@ export function WhoGets() {
       <thead>
         <tr>
           <td />
-          {WHO.map(([id, name]) => <th scope="col" key={id}><Crayon picture={HEADS[id]} /><span>{name}</span></th>)}
+          {WHO.map(([id, name]) => <th scope="col" key={id}><Crayon picture={HEADS[id]} /><span>{id === 'nana' ? <><span className="long">{name}</span><span className="short">Him</span></> : name}</span></th>)}
         </tr>
       </thead>
       <tbody>
