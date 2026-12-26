@@ -1,5 +1,4 @@
 /* The comic is whole: one poster across the page, with the two names at its foot. */
-.page:has(.ending) { overflow-x: clip; }
 .page:has(.ending) .top { position: relative; z-index: 3; }
 .ending { --bleed: calc(50% - 50vw); display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; }
 .poster { position: relative; display: grid; justify-items: center; gap: 16px; margin: -90px var(--bleed) 0; padding: 104px max(20px, 50vw - 580px) 112px; text-align: center; isolation: isolate; overflow: clip; background: var(--poster, var(--sun)); }

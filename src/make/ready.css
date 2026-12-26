@@ -7,6 +7,11 @@
 .ready > :is(.fold-more, .curtain) { grid-column: 1 / -1; }
 .ready > .fold-more { border-top: var(--line) solid var(--ink); }
 .ready > .fold-more[open] { padding-bottom: 20px; }
+@media (min-width: 1100px) {
+  .ready { align-content: center; min-height: calc(100svh - 190px); padding-bottom: 36px; }
+  .ready { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+  .ready > .fold-more { align-self: end; border-top: 0; }
+}
 .ready-ways { display: flex; flex-wrap: wrap; gap: 16px; align-items: start; margin-top: 26px; }
 .ready-ways > * { flex: 1 1 232px; }
 .ready-ways .film > .quiet { width: 100%; }

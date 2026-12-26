@@ -16,6 +16,7 @@
 .finished > .strip figcaption { display: contents; }
 .finished > .strip .two-faces { margin-bottom: 14px; }
 .in-row.two-faces { display: flex; gap: 16px; }
+.finished > .strip .in-row dt { font-size: 1.125rem; font-weight: 650; }
 .in-row > div { display: grid; justify-items: center; gap: 4px; min-width: 36px; max-width: calc(50% - 8px); }
 .in-row dt { order: 1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .875rem; font-weight: 600; line-height: 1.2; color: var(--ink); }
 .in-row dd { min-height: 36px; }
