@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { DRAWINGS, MOUTHS } from '../../shared/drawings.ts'
+import { KINGS } from '../../shared/poses.ts'
 import { compareWords } from '../../shared/words.ts'
 import { beatsIn, clip } from '../clips.ts'
 import { Sun } from '../print/Label.tsx'
@@ -20,7 +20,7 @@ export function Forget() {
       <button type="button" className="figure" onClick={() => void play(clip('h1')).catch(() => {})}>
         <Sun />
         <Shout playing={playing} />
-        <Performer drawing={DRAWINGS.king} mouth={MOUTHS.king} face="angry" playing={playing} />
+        <Performer drawing={KINGS.angry.drawing} mouth={KINGS.angry.mouth} face="angry" playing={playing} />
         <span className="hear"><Icon name="play" /> Hear him</span>
       </button>
       <div className="acts print as-angry"><SpokenLine line={LINE} lang="hi-IN" beats={beatsIn('h1')} playing={playing} /></div>

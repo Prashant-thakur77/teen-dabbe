@@ -10,6 +10,7 @@ import { Performer } from '../stage/Performer.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { SpokenLine } from '../ui/SpokenLine.tsx'
 import { usePlayer } from '../usePlayer.ts'
+import { usePoses } from './usePoses.ts'
 
 const KING = HOME[0]!
 const SUN = rays(50, 62, 120, 20, 11)
@@ -43,6 +44,8 @@ export function Journey() {
   const tamil = usePlayer()
   /** The feeling shows only once somebody has asked to hear it, so the guess at the top of the page is not given away. */
   const [heard, setHeard] = useState(false)
+  const angry = usePoses()[KING.id]
+  const king = heard && angry ? angry : { drawing: DRAWINGS.king, mouth: MOUTHS.king }
   const how = `acts print as-${heard ? KING.face : 'none'}`
   return (
     <section className="journey" aria-labelledby="journey">
@@ -62,7 +65,7 @@ export function Journey() {
           </Box>
           <Box n={2} lid="hi" title="The king says it her way" scene={
             <button type="button" className="scene" onClick={() => { setHeard(true); void hindi.play(clip(KING.id)).catch(() => {}) }}>
-              <Performer drawing={DRAWINGS.king} mouth={MOUTHS.king} face={heard ? KING.face : null} playing={hindi.playing} />
+              <Performer {...king} face={heard ? KING.face : null} playing={hindi.playing} />
               <span className={how}><SpokenLine line={KING.line} lang="hi-IN" beats={beatsIn(KING.id)} playing={hindi.playing} /></span>
               <span className="hear"><Icon name="play" /> Hear it</span>
             </button>

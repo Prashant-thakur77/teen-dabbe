@@ -14,7 +14,8 @@ import { SpokenLine } from '../ui/SpokenLine.tsx'
 import { usePlayer } from '../usePlayer.ts'
 import { Band } from './Band.tsx'
 import { whenCalm } from './calm.ts'
-import { BOXES, FIRST_ASK, HERO, HERS, INKS, NAME } from './words.ts'
+import { usePoses } from './usePoses.ts'
+import { BOXES, FIRST_ASK, FIRST_TOLD, HERO, HERS, INKS, NAME } from './words.ts'
 
 /** Faces open a moment after the voice starts, so a guess is always about something heard. */
 const LISTEN_FIRST = 700
@@ -43,10 +44,14 @@ export function Game() {
   const [inTamil, setInTamil] = useState(false)
   const { playing, play, stop } = usePlayer()
   const next = useRef<HTMLButtonElement>(null)
+  const poses = usePoses()
   const box = BOXES[at]!
   const guess = guesses[at] ?? null
   /** Known to the guesser by now. */
   const told = step === 'answer' ? box.face : null
+  const known = step === 'answer' || step === 'end' || step === 'last'
+  /** The answer shows in the whole body, so the figure stands still until there is a guess. */
+  const shown = (known && poses[box.id]) || { drawing: box.drawing, mouth: MOUTHS[box.figure] }
   const right = BOXES.filter((b, i) => i < HERS && guesses[i] === b.face).length
   const his = at === HERS
   const who = his ? 'he' : 'she'
@@ -92,13 +97,13 @@ export function Game() {
   const go = () => (at === HERS - 1 ? setStep('end') : his ? setStep('last') : openBox(at + 1))
   const over = step === 'end' || step === 'last'
 
+  const tap = <button type="button" className="button big tap-too" onClick={() => void listen()}>Tap {NAME[box.figure]} <span lang="hi" className="print">छुओ</span></button>
   const figure = (
     <button type="button" className={`figure tap${step === 'ready' ? ' waiting' : ''}`} onClick={() => void listen()}>
       <span className="unseen">Play {NAME[box.figure]}'s line. </span>
       <Shout playing={playing} />
-      <Performer key={box.id} drawing={box.drawing} mouth={MOUTHS[box.figure]} face={step === 'guess' || step === 'ready' ? null : box.face} playing={playing} drawIn={at > 0 || !WAS_THERE} />
+      <Performer key={box.id} drawing={shown.drawing} mouth={shown.mouth} face={known ? box.face : null} playing={playing} drawIn={at > 0 || !WAS_THERE} />
       <Stamp face={told} />
-      {step === 'ready' && <span className="tap-him">Tap {NAME[box.figure]} <span lang="hi" className="print">छुओ</span></span>}
     </button>
   )
 
@@ -115,9 +120,10 @@ export function Game() {
         <div className="panel" aria-live="polite">
           {step === 'ready' && (at === 0 ? (
             <>
-              <p className="lead">{FIRST_ASK}</p>
+              <p className="lead told-first">{FIRST_TOLD}</p>
+              <p className="lead ask-first">{FIRST_ASK}</p>
               <div className="row">
-                <button type="button" className="button big tap-too" onClick={() => void listen()}>Tap the king <span lang="hi" className="print">छुओ</span></button>
+                {tap}
                 <a className="second-way" href="/make">Make one with your child</a>
               </div>
             </>
@@ -125,6 +131,7 @@ export function Game() {
             <>
               <h2>{his ? 'Then her grandfather drew this.' : box.figure === 'cat' ? 'Box two. The cat knows something.' : 'Box three. The king again.'}</h2>
               <p className="lead">{his ? 'He spoke Tamil, and she hears it in Hindi. Which face did he pick?' : box.figure === 'cat' ? 'How does she say it?' : 'How does he say it this time?'}</p>
+              <div className="row">{tap}</div>
             </>
           ))}
           {step === 'guess' && (

@@ -3,7 +3,8 @@ import type { Figure } from '../../shared/drawings.ts'
 import type { Ink } from '../print/Label.tsx'
 
 export const HERO = 'Mithi is five and cannot write yet. Her drawing tells her story out loud.'
-export const FIRST_ASK = 'She drew three boxes and said what happens in each. Is he angry, sad, laughing or whispering?'
+export const FIRST_ASK = 'Is he angry, sad, laughing or whispering?'
+export const FIRST_TOLD = 'She drew three boxes and said what happens in each.'
 
 /** Her three boxes come first. The fourth is her grandfather's. */
 export const BOXES = [...HOME, HOME_FOUR]

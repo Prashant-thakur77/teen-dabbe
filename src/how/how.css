@@ -9,7 +9,7 @@
 .station:nth-of-type(even) .station-words { order: 1; }
 .station-words { display: grid; gap: 18px; justify-items: start; font-size: 1.12rem; }
 .station h2 { max-width: 9em; font-size: clamp(2.1rem, 4.6vw, 4.3rem); }
-.num { display: grid; place-items: center; min-width: 2.1em; height: 2.1em; font-size: 1.5rem; font-weight: 800; color: var(--cream); background: var(--navy); border-radius: var(--cut); }
+.station .num { display: grid; place-items: center; min-width: 2.1em; height: 2.1em; font-size: 1.5rem; font-weight: 800; color: var(--cream); background: var(--navy); border-radius: var(--cut); }
 .s0 { background: var(--paper-ground); --disc: var(--sun); }
 .s1 { color: var(--cream); background: var(--teal); --soft: var(--cream); --ink: var(--cream); }
 .s2 { background: var(--pink-pale); }
@@ -72,9 +72,9 @@
 @media (prefers-reduced-motion: no-preference) {
   .trip-words { animation: next-line .4s var(--press); }
   @keyframes next-line { from { transform: translateX(-.7em); } }
-  .num { animation: stamped .32s var(--press) both; }
+  .station .num { animation: stamped .32s var(--press) both; }
   @supports (animation-timeline: view()) {
-    .num { animation: stamped linear both; animation-timeline: view(); animation-range: entry 10% cover 30%; }
+    .station .num { animation: stamped linear both; animation-timeline: view(); animation-range: entry 10% cover 30%; }
   }
   @keyframes stamped { from { transform: scale(2.2) rotate(-14deg); } }
 }

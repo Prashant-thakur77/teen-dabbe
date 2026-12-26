@@ -8,7 +8,7 @@ export function Band({ at, heard, over = false }: { at: number; heard: (Face | n
   const who = LABELS[BOXES[at]!.figure]
   return (
     <>
-      <p className="who"><b>{who.en}</b> <span className="print"><span lang="hi">{who.hi}</span> <i aria-hidden="true">·</i> <span lang="ta">{who.ta}</span></span></p>
+      <p className="who print"><b>{who.en}</b> <b lang="hi">{who.hi}</b> <b lang="ta">{who.ta}</b></p>
       <ol className="progress" aria-label="Her three boxes, and one from her grandfather">
         {BOXES.map((b, i) => {
           const done = over || i < at || !!heard[i]

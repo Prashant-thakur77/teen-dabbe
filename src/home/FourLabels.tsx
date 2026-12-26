@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { MOUTHS } from '../../shared/drawings.ts'
 import { beatsIn, clip } from '../clips.ts'
 import { Card } from '../print/Card.tsx'
+import { POSED } from '../../shared/poses.ts'
 import { Performer } from '../stage/Performer.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { SpokenLine } from '../ui/SpokenLine.tsx'
@@ -33,7 +34,7 @@ export function FourLabels() {
           <li key={b.id}>
             <button type="button" className={at === i ? 'on' : ''} onClick={() => hear(i)} aria-label={`Box ${i + 1}: hear ${NAME[b.figure]}`}>
               <Card who={b.figure} ink={INKS[i]!} no={(i + 1) as 1 | 2 | 3 | 4} his={i === HERS}>
-                <Performer drawing={b.drawing} mouth={MOUTHS[b.figure]} face={at === i ? b.face : null} playing={at === i ? playing : null} />
+                <Performer {...(at === i ? POSED[b.id]! : { drawing: b.drawing, mouth: MOUTHS[b.figure] })} face={at === i ? b.face : null} playing={at === i ? playing : null} />
               </Card>
             </button>
           </li>

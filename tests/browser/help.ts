@@ -61,6 +61,8 @@ export async function pageIsFine(page: Page): Promise<void> {
   const cut = await page.evaluate(() =>
     [...document.querySelectorAll('main *, header *, footer *')]
       .filter((e) => !e.closest('.performer, .unseen, .wide-table, pre, svg, [aria-hidden=true]') && e.getClientRects().length > 0)
+      // The four kings lie over each other like trays. Their own test looks for cut words.
+      .filter((e) => !e.closest('.king'))
       // A row made to be swiped sideways may be wider than the screen.
       .filter((e) => { for (let p = e.parentElement; p; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowX) && p !== document.body && p !== document.documentElement) return false; return true })
       .filter((e) => { const r = e.getBoundingClientRect(); return r.right > innerWidth + 1 || r.left < -1 })

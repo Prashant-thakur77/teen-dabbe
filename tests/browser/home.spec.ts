@@ -12,7 +12,7 @@ test('one tap plays the king, and the guess is answered', async ({ page }) => {
   await expect(faces.getByRole('button')).toHaveCount(4)
   // Nothing on the page gives the answer away before the guess.
   await expect(page.locator('.label').getByText('मेरा आम कहाँ गया?')).toHaveCount(0)
-  await expect(page.locator('.as-angry')).toHaveCount(0)
+  await expect(page.locator('.label .as-angry')).toHaveCount(0)
 
   await faces.getByRole('button', { name: /Sad/ }).click()
   await expect(page.getByRole('heading', { name: 'She picked angry. You heard sad.' })).toBeVisible()
@@ -76,10 +76,16 @@ test('keys 1 to 4 pick a face', async ({ page }) => {
 test('same three words: a new tap takes over at once', async ({ page }) => {
   const { sounds, playing } = await open(page, '/')
   const faces = page.getByRole('group', { name: 'Say it with this face' })
+  /** Words that lie outside the part of the label one can see. */
+  const cut = () => faces.getByRole('button').evaluateAll((all) => all.flatMap((b) => {
+    const at = b.getBoundingClientRect()
+    return [...b.querySelectorAll('.word, .king-name b')].filter((w) => { const r = w.getBoundingClientRect(); return r.left < at.left - 1 || r.right > at.right + 1 }).map((w) => w.textContent)
+  }))
   let n = 0
   for (const f of ['Angry', 'Sad', 'Laughing', 'Whispering']) {
     await faces.getByRole('button', { name: new RegExp(f) }).click()
     await expect.poll(sounds).toBe(++n)
+    await expect.poll(cut).toEqual([])
   }
   await expect.poll(playing).toBe(1)
   await expect(faces.getByRole('button', { name: /Whispering/ })).toHaveAttribute('aria-pressed', 'true')

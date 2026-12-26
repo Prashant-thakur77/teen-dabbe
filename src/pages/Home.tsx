@@ -2,11 +2,11 @@ import { lazy, Suspense } from 'react'
 import { Game } from '../home/Game.tsx'
 import { Journey } from '../home/Journey.tsx'
 import { Kept } from '../home/Kept.tsx'
-import { SameWords } from '../home/SameWords.tsx'
 import { Tonight } from '../home/Tonight.tsx'
 import { SiteFoot } from '../site/Foot.tsx'
 import { Header } from '../site/Header.tsx'
 
+const SameWords = lazy(() => import('../home/SameWords.tsx').then((m) => ({ default: m.SameWords })))
 /** The four labels carry their drawn words with them, so they come after the first screen. */
 const FourLabels = lazy(() => import('../home/FourLabels.tsx').then((m) => ({ default: m.FourLabels })))
 
@@ -16,7 +16,7 @@ export function Home() {
       <Header here="/" />
       <main>
         <Game />
-        <SameWords />
+        <Suspense fallback={<div className="same-wait" />}><SameWords /></Suspense>
         <Journey />
         <section className="his-box" aria-labelledby="his">
           <div className="his-words">

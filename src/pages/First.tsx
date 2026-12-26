@@ -1,6 +1,6 @@
 import { STROKES } from '../../shared/drawings.ts'
 import { Band } from '../home/Band.tsx'
-import { FIRST_ASK, HERO } from '../home/words.ts'
+import { FIRST_ASK, FIRST_TOLD, HERO } from '../home/words.ts'
 import { Label } from '../print/Label.tsx'
 import { QUIET } from '../print/Shout.tsx'
 import { Header } from '../site/Header.tsx'
@@ -14,7 +14,6 @@ export function First() {
       <svg id="first" className="under first" viewBox="0 0 1000 1000" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         {STROKES.king.map((s, i) => <path key={i} stroke={CRAYONS[s.c]} strokeWidth={s.w} d={`M${s.p.join(' ')}`} />)}
       </svg>
-      <span className="tap-him">Tap the king <span lang="hi" className="print">छुओ</span></span>
     </div>
   )
   return (
@@ -25,7 +24,8 @@ export function First() {
           <Label ink="king" step="ready" figure={king} band={<Band at={0} heard={[]} />}>
             <h1>{HERO}</h1>
             <div className="panel">
-              <p className="lead">{FIRST_ASK}</p>
+              <p className="lead told-first">{FIRST_TOLD}</p>
+              <p className="lead ask-first">{FIRST_ASK}</p>
               <div className="row">
                 <span className="button big tap-too">Tap the king <span lang="hi" className="print">छुओ</span></span>
                 <a className="second-way" href="/make">Make one with your child</a>
