@@ -6,6 +6,15 @@ for (const when of ['pageswap', 'pagereveal']) {
   })
 }
 
+// Each public page has a ground of its own. It is there before the page is, so the way from one to the next shows no other colour.
+const GROUND = { how: '#f7dc1b', voices: '#0b1457', families: '#f0a0bd', builders: '#f4efdc', results: '#f58a07', try: '#0b1457', judges: '#0b1457' }
+const first = location.pathname.split('/')[1]
+if (!/^(make|paper|c|listen)$/.test(first)) {
+  const ground = GROUND[first] ?? '#f7dc1b'
+  document.documentElement.style.setProperty('--ground', ground)
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', ground)
+}
+
 // The family's screens have a night lamp. It has to be known before the first picture too, or a dark room would flash white.
 const ownRooms = /^\/(make|paper|c\/)/
 const wants = (() => { try { return localStorage.getItem('lamp') } catch { return null } })()

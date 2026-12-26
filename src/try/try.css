@@ -38,3 +38,8 @@
   .steps { grid-template-columns: minmax(0, 1fr); }
   .steps li { --s: min(72vw, 360px); }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .step-art .num { animation: stamped-on .26s var(--press) .2s backwards; }
+  .steps li:nth-child(2) .num { animation-delay: .32s; } .steps li:nth-child(3) .num { animation-delay: .44s; }
+}

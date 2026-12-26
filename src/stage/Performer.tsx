@@ -4,8 +4,8 @@ import { pose } from '../../shared/motion.ts'
 import type { Drawing, Face, Point } from '../../shared/types.ts'
 import type { Playing } from '../sound.ts'
 import { growing, MARGIN, paint, prepare, type Scene } from './crayon.ts'
+import { lessMotion } from '../ui/motion.ts'
 
-const lessMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 type Props = {
   drawing: Drawing
@@ -76,7 +76,8 @@ export function Performer({ drawing: whole, mouth, face, playing, waiting = fals
     }
     // Only on first sight. Fresh data for the same box must not draw it all over again.
     if (drawIn && !drawnOnce.current && !lessMotion() && !drawing.image && drawing.strokes.length > 1) {
-      const { scene, add } = growing(drawing, size)
+      const { whole, add } = growing(drawing.strokes, size, size, size / 1000)
+      const scene: Scene = { figure: [whole], rest: [], foot: { x: 500, y: 980 }, mouth: { x: 500, y: 500 } }
       const next = (i: number) => {
         if (i === drawing.strokes.length) return void all()
         add(i)

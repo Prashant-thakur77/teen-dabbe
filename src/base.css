@@ -65,5 +65,9 @@ h1[tabindex='-1']:focus-visible { outline: none; }
 ::view-transition-group(*) { animation-duration: .45s; animation-timing-function: var(--tray, cubic-bezier(.6, 0, .2, 1.06)); }
 ::view-transition-old(tray) { animation: tray-out .45s cubic-bezier(.6, 0, .2, 1.06) both; }
 ::view-transition-new(tray) { animation: tray-in .45s cubic-bezier(.6, 0, .2, 1.06) both; }
+/* A dashed box is drawn round once. */
+@property --drawn { syntax: '<angle>'; inherits: false; initial-value: 361deg; }
+@keyframes drawn-round { from { --drawn: 0deg; } }
+@keyframes stamped-on { from { opacity: 0; transform: scale(1.9) rotate(-9deg); } 55% { opacity: 1; } }
 @keyframes tray-out { to { transform: translateX(-101%); } }
 @keyframes tray-in { from { transform: translateX(101%); } }

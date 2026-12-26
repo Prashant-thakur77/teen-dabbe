@@ -24,11 +24,13 @@ export function SiteFoot({ bare = false }: { /** The page above has an empty box
         <a href="/try">Three steps for judges</a>
         <a href="/builders">For builders</a>
       </nav>
-      <p className="fine">
-        The voices are made by AI, by Sarvam. Mithi and her grandfather are a made-up family.
-        {areStandins && ' These are stand-in sounds. The real voices are not in yet.'}
-      </p>
-      <FootMark />
+      <div className="foot-last">
+        <FootMark />
+        <p className="fine">
+          The voices are made by AI, by Sarvam. Mithi and her grandfather are a made-up family.
+          {areStandins && ' These are stand-in sounds. The real voices are not in yet.'}
+        </p>
+      </div>
     </footer>
   )
 }

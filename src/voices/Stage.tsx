@@ -28,17 +28,17 @@ export function Stage() {
     <section className="cast" aria-labelledby="cast">
       <h1 id="cast">Four voices. Four faces each.</h1>
       <ul className="cast-row">
-        {VOICES.map((v) => {
+        {VOICES.map((v, i) => {
           const on = spoke && who === v
           return (
-            <li key={v} data-ink={INK[v]} data-face={on ? face : undefined}>
+            <li key={v} data-ink={INK[v]} data-face={on ? face : undefined} style={{ '--i': i } as React.CSSProperties}>
               <button type="button" aria-pressed={on} onClick={() => say(v, face)}>
                 <Rays />
                 {on && <span key={face} className="reprint" aria-hidden="true"><Rays /></span>}
                 <span className="figure">
                   <Sun />
                   <Shout playing={on ? playing : null} />
-                  <Performer drawing={STANDS[v].drawing} mouth={STANDS[v].mouth} face={on ? face : null} playing={on ? playing : null} />
+                  <Performer drawing={STANDS[v].drawing} mouth={STANDS[v].mouth} face={on ? face : null} playing={on ? playing : null} drawIn />
                 </span>
                 <span className="cast-name">{STANDS[v].name}</span>
               </button>

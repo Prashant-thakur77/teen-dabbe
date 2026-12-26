@@ -6,6 +6,7 @@
 .letter-desk { display: grid; gap: 30px; }
 .letter { --blue: #23508e; position: relative; display: grid; gap: 20px; align-content: start; min-height: clamp(330px, 31vw, 480px); padding: clamp(18px, 2.4vw, 34px); color: var(--blue); background: linear-gradient(#a9c6de, #a9c6de) 0 50% / 100% 2px no-repeat, #d3e5f2; border-radius: 3px; box-shadow: 12px 14px 0 var(--navy); rotate: -1.6deg; transition: background-color .4s, box-shadow .4s; }
 .letter::before { content: ''; position: absolute; inset: 9px; border: 2px solid var(--blue); pointer-events: none; }
+.letter-flap { position: absolute; z-index: 3; left: 0; right: 0; top: 50%; height: 50%; opacity: 0; background: #bdd5e6; border-top: 2px solid #a9c6de; transform-origin: 50% 0; pointer-events: none; }
 .letter-top { display: flex; justify-content: space-between; gap: 18px; }
 .letter dl { flex: 1; display: grid; gap: 14px; align-content: start; padding: 10px 0 0 12px; }
 .letter dl > div { display: grid; grid-template-columns: 3.2em minmax(0, 1fr); align-items: baseline; max-width: 19em; border-bottom: 2px solid var(--blue); }
@@ -80,6 +81,13 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .postmark { animation: franked .3s var(--press) both; }
+  /* It comes folded in half. The lower half falls open, and then the date is stamped on it. */
+  .letter { animation: unfold-top .32s var(--out) backwards, unfold-rest .32s cubic-bezier(.61, 1, .88, 1) .4s backwards; transform-origin: 50% 0; }
+  .letter-flap { animation: flap .5s linear .22s both; }
+  .letter .postmark.first { animation-delay: .75s; }
+  @keyframes unfold-top { from { transform: perspective(1100px) rotateX(-72deg); } }
+  @keyframes unfold-rest { from { clip-path: inset(-30px -30px 50% -30px); } to { clip-path: inset(-30px -30px -30px -30px); } }
+  @keyframes flap { 0% { opacity: 1; transform: perspective(1100px) rotateX(180deg); } 99% { opacity: 1; transform: perspective(1100px) rotateX(0deg); } 100% { opacity: 0; } }
   @keyframes franked { from { transform: scale(1.7); opacity: 0; } }
 }
 @media (max-width: 900px) {

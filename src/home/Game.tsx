@@ -16,6 +16,7 @@ import { Band } from './Band.tsx'
 import { whenCalm } from './calm.ts'
 import { usePoses } from './usePoses.ts'
 import { BOXES, FIRST_ASK, FIRST_TOLD, HERO, HERS, INKS, NAME } from './words.ts'
+import { lessMotion } from '../ui/motion.ts'
 
 /** Faces open a moment after the voice starts, so a guess is always about something heard. */
 const LISTEN_FIRST = 700
@@ -30,7 +31,7 @@ const BackToSteps = () => FROM_TRY && <a className="quiet" href="/try#step-2">Go
 
 /** The next label slides in like a tray. Where the browser cannot do that, it is simply there. */
 function slide(change: () => void) {
-  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return change()
+  if (!document.startViewTransition || lessMotion()) return change()
   document.startViewTransition(() => flushSync(change))
 }
 

@@ -1,31 +1,45 @@
-import { STROKES } from '../../shared/drawings.ts'
-import { FACES } from '../../shared/types.ts'
-import { CRAYONS } from '../stage/colours.ts'
-import { FaceIcon } from '../ui/faces.tsx'
+import { useEffect, useState } from 'react'
+import { Crayon, type Picture } from '../stage/Crayon.tsx'
 import { Icon } from '../ui/icons.tsx'
+import { whenCalm } from './calm.ts'
 
-/** The cat, stroke after stroke, as far as the page has been scrolled. */
-const Drawn = () => (
-  <svg className="drawn" viewBox="150 90 760 890" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    {STROKES.cat.map((s, i) => <path key={i} pathLength={1} style={{ '--n': i / STROKES.cat.length } as React.CSSProperties} stroke={CRAYONS[s.c]} strokeWidth={s.w * 1.25} d={`M${s.p.join(' ')}`} />)}
-  </svg>
-)
+type Scene = 'draws' | 'says' | 'picks' | 'hears'
 
-/** What a family does, in the order they do it. */
+/** Width, height and ground of each picture, so its box stands before the drawing has come. */
+const EMPTY: Record<Scene, [w: number, h: number, ground: string]> = {
+  draws: [1300, 860, '#8fd9cd'], says: [1000, 860, '#fbd3dc'], picks: [1000, 860, '#f7dc1b'], hears: [1000, 860, '#f58a07'],
+}
+
+const STEPS: [Scene, string, string][] = [
+  ['draws', 'She draws a box.', 'With a finger, or on paper. Then she touches who is talking.'],
+  ['says', 'She says what happens.', 'One line, in her language. If she stops, the page asks one question about her story. It never tells it for her.'],
+  ['picks', 'She picks a face.', 'The figure says her line that way. Not like that? She asks for another go.'],
+  ['hears', 'You send one link.', 'He opens it in his language, guesses her three faces and draws box four.'],
+]
+
+/** What a family does, in the order they do it, on a comic page whose last box is still empty. */
 export function Tonight() {
+  const [pictures, setPictures] = useState<Record<Scene, Picture>>()
+  useEffect(() => whenCalm(() => void import('./evening.ts').then((m) => setPictures(m.EVENING)).catch(() => {})), [])
   return (
     <section className="tonight" aria-labelledby="tonight">
       <h2 id="tonight">Tonight, instead of one more video</h2>
       <ol>
-        <li className="t-draw"><Drawn /><h3>She draws a box.</h3><p>With a finger, or on paper. Then she touches who is talking.</p></li>
-        <li className="t-say"><div className="t-mic" aria-hidden="true"><Icon name="mic" /></div><h3>She says what happens.</h3><p>One line, in her language. If she stops, the page asks one question about her story. It never tells it for her.</p></li>
-        <li className="t-face"><div className="t-faces" aria-hidden="true">{FACES.map((f) => <FaceIcon key={f} face={f} />)}</div><h3>She picks a face.</h3><p>The figure says her line that way. Not like that? She asks for another go.</p></li>
-        <li className="t-send"><div className="t-letter" aria-hidden="true"><b>4</b></div><h3>You send one link.</h3><p>He opens it in his language, guesses her three faces and draws box four.</p></li>
+        {STEPS.map(([scene, what, how], i) => {
+          const [w, h, ground] = EMPTY[scene]
+          return (
+            <li key={scene}>
+              <div className="t-box" style={{ aspectRatio: `${w} / ${h}`, background: ground }}>{pictures && <Crayon picture={pictures[scene]} wait={(i % 2) * 700} />}</div>
+              <h3>{what}</h3>
+              <p>{how}</p>
+            </li>
+          )
+        })}
+        <li>
+          <a className="t-yours" href="/make"><b aria-hidden="true">1</b>Draw box one <Icon name="next" /></a>
+          <p><a href="/paper">No phone for her? Use paper</a></p>
+        </li>
       </ol>
-      <div className="row">
-        <a className="button big" href="/make">Draw box one <Icon name="next" /></a>
-        <a className="second-way" href="/paper">No phone for her? Use paper</a>
-      </div>
     </section>
   )
 }

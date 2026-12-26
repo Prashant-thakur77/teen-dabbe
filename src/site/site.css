@@ -1,6 +1,8 @@
 /* The public pages: labels, bands and big words */
 .site { --ground: var(--paper-ground); --quiet-ink: #4a4a6a; --soft: var(--quiet-ink); min-height: 100dvh; background: var(--paper-ground); }
 .site main { width: auto; }
+/* The first part of every page is the tray that slides. On the first page it is the label itself. */
+.site main > :is(.how-open, .cast, .families-open, .builders-open, .results-open, .try-open, .missing) { view-transition-name: tray; }
 .lead { font-size: clamp(1.15rem, 1.6vw, 1.45rem); font-weight: 480; line-height: 1.38; }
 .site h2 { font-size: clamp(2.1rem, 5vw, 4.6rem); font-stretch: 82%; line-height: .96; letter-spacing: -.015em; }
 
@@ -216,22 +218,29 @@ button.figure { cursor: pointer; }
 .card-label[data-ink='elephant'] .head { fill: var(--leaf); }
 .card-figure { position: absolute; left: 12%; top: 17%; width: 76%; aspect-ratio: 1; }
 
-/* Tonight */
-.tonight { display: grid; gap: clamp(40px, 7vh, 80px); padding: clamp(80px, 13vh, 150px) clamp(24px, 6vw, 110px); }
+/* Tonight: one evening on a comic page. The last box is still empty. */
+.tonight { display: grid; gap: clamp(34px, 6vh, 64px); padding: clamp(80px, 13vh, 150px) clamp(24px, 6vw, 110px); }
 .tonight h2 { max-width: 10em; }
-.tonight ol { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(28px, 4vw, 64px) clamp(20px, 3vw, 52px); }
-.tonight li { display: grid; gap: 12px; align-content: end; }
-.tonight li:nth-child(1) { grid-column: 1 / 6; } .tonight li:nth-child(2) { grid-column: 7 / 13; }
-.tonight li:nth-child(3) { grid-column: 1 / 8; } .tonight li:nth-child(4) { grid-column: 9 / 13; }
-.tonight h3 { font-size: clamp(1.7rem, 3vw, 2.8rem); }
-.drawn { width: min(100%, 400px); }
-.t-mic { display: grid; place-items: center; width: clamp(150px, 19vw, 250px); aspect-ratio: 1; color: var(--cream); background: var(--red); border: 6px solid var(--navy); border-radius: 50% 47% 52% 48%; box-shadow: 0 0 0 16px var(--paper-ground), 0 0 0 21px var(--navy); margin: 0 0 30px 21px; }
-.t-mic .icon { width: 52%; height: 52%; }
-.t-faces { display: flex; gap: 0; }
-.t-faces .face-icon { width: 27%; margin-right: -3%; }
-.t-faces .face-icon:nth-child(odd) { rotate: -6deg; } .t-faces .face-icon:nth-child(even) { rotate: 5deg; translate: 0 6%; }
-.t-letter { position: relative; display: grid; place-items: center; width: min(100%, 300px); aspect-ratio: 1.5; background: #a9cbe6; border: 6px solid var(--navy); border-radius: var(--cut); background-image: linear-gradient(to right, transparent calc(33.3% - 2px), var(--navy) 0 calc(33.3% + 1px), transparent 0 calc(66.6% - 1px), var(--navy) 0 calc(66.6% + 2px), transparent 0); }
-.t-letter b { position: absolute; right: 7%; top: 10%; display: grid; place-items: center; width: 19%; aspect-ratio: .82; font-size: 1.6rem; background: var(--orange); border: 4px solid var(--navy); rotate: 5deg; }
+.tonight ol { display: grid; grid-template-columns: 38.5fr 18fr 20.5fr 23fr; grid-template-rows: auto auto auto; gap: 0 clamp(14px, 1.6vw, 24px); }
+.tonight li { display: grid; grid-row: span 3; grid-template-rows: subgrid; margin-bottom: clamp(34px, 5vh, 56px); }
+.tonight li:nth-child(1) { grid-column: 1 / 3; } .tonight li:nth-child(2) { grid-column: 3 / 5; }
+.tonight li:nth-child(3) { grid-column: 1; } .tonight li:nth-child(4) { grid-column: 2 / 4; } .tonight li:nth-child(5) { grid-column: 4; }
+.t-box { position: relative; overflow: hidden; border: 6px solid var(--navy); border-radius: var(--cut); }
+.t-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* The first picture of a row sets its height. */
+.tonight li:nth-child(even) .t-box { aspect-ratio: auto !important; }
+.tonight li:last-child p { grid-row: 2 / 4; }
+.tonight h3 { justify-self: start; align-self: start; position: relative; margin: -25px 0 0 18px; padding: 7px 16px 3px; font-size: clamp(1.5rem, 2.1vw, 2rem); color: var(--navy); background: var(--paper); border: 5px solid var(--navy); border-radius: var(--cut); rotate: -.7deg; }
+.tonight li:nth-child(even) h3 { rotate: .6deg; }
+.tonight li:nth-child(4) h3 { justify-self: end; margin-right: 18px; }
+.tonight li p { max-width: 31em; padding: 13px 6px 0; }
+.t-yours { position: relative; display: grid; align-content: end; gap: 14px; padding: 20px; font-size: clamp(2.5rem, 4.4vw, 4.3rem); font-weight: 800; font-stretch: 85%; line-height: .92; color: var(--navy); text-decoration: none; border: 6px solid transparent; border-radius: var(--cut); transition: background-color .16s; }
+.t-yours::before { content: ''; position: absolute; inset: -6px; border: 6px dashed var(--navy); border-radius: inherit; mask: conic-gradient(#000 var(--drawn), transparent 0); }
+.t-yours b { position: absolute; left: 16px; top: 16px; display: grid; place-items: center; min-width: 46px; padding: 9px 8px 4px; font-size: 1.7rem; line-height: 1; color: var(--navy); background: var(--orange); border: 5px solid var(--navy); border-radius: var(--cut); }
+.t-yours .icon { width: 62px; height: 62px; transition: translate .2s var(--out); }
+.t-yours:hover, .t-yours:focus-visible { background: var(--mango); }
+:is(.t-yours:hover, .t-yours:focus-visible)::before { border-style: solid; }
+.t-yours:hover .icon { translate: 10px 0; }
 
 /* What stays hers */
 .kept { display: grid; gap: clamp(30px, 5vh, 60px); padding: clamp(80px, 12vh, 140px) clamp(24px, 6vw, 110px); background: var(--pink-pale); }
@@ -240,15 +249,17 @@ button.figure { cursor: pointer; }
 .kept dd { margin: 0; max-width: 34em; font-size: 1.15rem; font-weight: 480; }
 
 /* The foot: an empty box, and the question every story ends with */
-.site-foot { display: grid; gap: clamp(36px, 6vh, 70px); padding: clamp(70px, 11vh, 130px) clamp(24px, 6vw, 110px) clamp(18px, 2.4vw, 36px); color: var(--cream); background: var(--navy); --soft: #c9c7e4; --ink: var(--cream); overflow: clip; }
-.and-then { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(280px, 1fr); gap: clamp(30px, 6vw, 110px); align-items: center; }
+.site-foot { display: grid; gap: clamp(28px, 4.4vh, 44px); padding: clamp(54px, 8vh, 84px) clamp(24px, 6vw, 110px) clamp(20px, 2.4vw, 34px); position: relative; color: var(--cream); background: var(--navy); --soft: #c9c7e4; --ink: var(--cream); overflow-x: clip; }
+/* It grows out of the page above it, like the grass under the king. */
+.site-foot::before { content: ''; position: absolute; left: 0; right: 0; bottom: calc(100% - 2px); height: 54px; background: var(--navy); mask: url('../print/grass.svg') left bottom / auto 100% repeat-x; pointer-events: none; }
+.and-then { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(30px, 5vw, 90px); align-items: center; }
 .and-then > div:first-child { display: grid; gap: 24px; }
-.site-foot h2 { display: grid; font-size: clamp(2.8rem, 9vw, 8.6rem); line-height: 1.04; }
+.site-foot h2 { display: grid; font-size: clamp(3.2rem, 6.6vw, 6.4rem); line-height: 1.08; }
 .site-foot h2 [lang='hi'] { color: var(--sun); }
-.site-foot h2 [lang='ta'] { color: var(--teal-pale); font-size: .62em; line-height: 1.3; }
+.site-foot h2 [lang='ta'] { color: var(--teal-pale); font-size: .86em; line-height: 1.26; }
 .scribble { display: grid; gap: 16px; justify-items: start; width: min(100%, 460px); justify-self: end; --edge: var(--cream); }
 .scribble .paper { border-color: var(--cream); outline: 6px dashed #8d93c4; outline-offset: 8px; }
-.scribble-hint { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.6rem; font-weight: 750; color: #6a6f9c; pointer-events: none; }
+.scribble-hint { position: absolute; inset: 0; display: grid; place-items: end center; padding-bottom: 5%; font-size: 1.6rem; font-weight: 750; color: #6a6f9c; pointer-events: none; }
 .scribble .paper { transition: background-color .3s, outline-color .3s; }
 /* It talks: the crayon drawing takes the place of the wet lines, and the box takes the ink of the feeling. */
 .scribble .talks { background: color-mix(in oklab, var(--told) 26%, #fffdf6); outline-color: var(--told); }
@@ -269,13 +280,41 @@ button.figure { cursor: pointer; }
 .site-foot nav a { padding: 10px 0; font-weight: 700; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .site-foot nav a:hover { color: var(--sun); }
 .fine { color: #c9c7e4; }
-.foot-end { display: grid; gap: 14px; }
-.foot-say { max-width: none; font-size: clamp(1.05rem, 1.8vw, 1.5rem); }
-.foot-mark { display: grid; margin-inline: -1%; grid-template-columns: repeat(3, 126fr) 315fr; --edge: var(--navy); }
+.foot-last { display: grid; grid-template-columns: auto minmax(0, 25em); align-items: end; justify-content: space-between; gap: 20px clamp(24px, 5vw, 90px); }
+.foot-end { display: grid; gap: 12px; }
+.foot-say { max-width: none; }
+.foot-mark { display: grid; grid-template-columns: repeat(3, 126fr) 315fr; width: min(630px, 100%); --edge: var(--navy); }
 .foot-mark .mark { width: 100%; }
 .foot-mark button { padding: 0; font: inherit; background: none; border: 0; cursor: pointer; transition: transform .3s var(--press); }
 .foot-mark button:hover { transform: translateY(-4%); }
 .foot-mark button:active { transform: scale(.95); transition-duration: .1s; }
+
+/* At the foot of a page the crayons and the faces stand beside the box. */
+@media (min-width: 901px) {
+  .site-foot .scribble { grid-template: 'box row' auto 'box ask' auto 'box faces' auto 'box go' 1fr / min(380px, 27vw) 300px; gap: 14px 40px; width: auto; }
+  .site-foot .scribble > .paper { grid-area: box; align-self: center; }
+  .site-foot .scribble-row { grid-area: row; padding-top: 0; }
+  .site-foot .scribble-crayons { display: grid; grid-template-columns: repeat(3, 44px); gap: 14px; }
+  .site-foot .scribble-ask { grid-area: ask; min-height: 3em; }
+  .site-foot .scribble .faces-room { grid-area: faces; width: 100%; }
+  .site-foot .faces { gap: 0; }
+  .site-foot .face { font-size: .82rem; }
+  .site-foot .face [lang] { display: none; }
+  .site-foot .scribble > .button { grid-area: go; align-self: end; }
+  .site-foot .scribble > .hint { grid-column: 1 / -1; }
+}
+.peek { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #6a6f9c; stroke-width: 30; stroke-linecap: round; opacity: .3; pointer-events: none; }
+.peek .eye { stroke-width: 44; transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .peek:not(.seen) { opacity: 0; }
+  .peek.seen { animation: peek-fade .8s 2.1s backwards; }
+  .peek.seen path { stroke-dasharray: 1 1.3; animation: peek-draw .32s ease-out .36s backwards; }
+  .peek.seen .eye { animation: peek-draw .12s ease-out .1s backwards, peek-blink .22s 1.25s, peek-blink .22s 1.6s; }
+  .peek.seen .eye + .eye { animation-delay: .22s, 1.25s, 1.6s; }
+  @keyframes peek-draw { from { stroke-dashoffset: 1.15; } }
+  @keyframes peek-blink { 50% { transform: scaleY(.12); } }
+  @keyframes peek-fade { from { opacity: 1; stroke: var(--navy); } }
+}
 
 /* Moves that follow the scroll. Without this, everything already stands where it ends. */
 @media (prefers-reduced-motion: no-preference) {
@@ -288,8 +327,7 @@ button.figure { cursor: pointer; }
     .scene:focus-visible + .lid, .open-box:focus-within .lid { animation: none; }
     .four-cards li { animation: land linear backwards; animation-timeline: view(); animation-range: entry 0% entry 90%; }
     @keyframes land { from { transform: translateY(46%) rotate(9deg); } }
-    .drawn path { stroke-dasharray: 1 1.2; animation: draw linear both; animation-timeline: view(); animation-range: entry calc(20% + var(--n) * 90%) entry calc(48% + var(--n) * 90%); }
-    @keyframes draw { from { stroke-dashoffset: 1.1; } to { stroke-dashoffset: 0; } }
+    .t-yours::before { animation: drawn-round linear backwards; animation-timeline: view(); animation-range: entry 30% cover 45%; }
     .foot-mark { animation: rise linear backwards; animation-timeline: view(); animation-range: entry 0% entry 100%; }
     @keyframes rise { from { transform: translateY(55%); } }
     @media (min-width: 821px) and (min-height: 620px) {
@@ -358,11 +396,12 @@ button.figure { cursor: pointer; }
   .four-cards { display: flex; gap: 6px; padding: 24px 24px 30px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .four-cards li { flex: 0 0 72%; margin: 0; scroll-snap-align: center; }
   .four-cards li:nth-child(n) { translate: none; }
-  .tonight ol { grid-template-columns: minmax(0, 1fr); gap: 60px; }
+  .tonight ol { grid-template-columns: minmax(0, 1fr); }
   .tonight li:nth-child(n) { grid-column: auto; }
-  .drawn { width: 74%; }
+  .tonight li:nth-child(even) .t-box { aspect-ratio: 1000 / 860 !important; }
+  .t-yours { min-height: 250px; font-size: min(13.4vw, 3.6rem); }
   .kept dl > div { grid-template-columns: minmax(0, 1fr); }
-  .and-then { grid-template-columns: minmax(0, 1fr); }
+  .and-then, .foot-last { grid-template-columns: minmax(0, 1fr); }
   .scribble { position: relative; justify-self: stretch; width: 100%; }
   /* Six crayons fill the row, so the way back lies on the paper. */
   .scribble .tool { position: absolute; z-index: 2; top: 12px; right: 12px; }
@@ -371,6 +410,8 @@ button.figure { cursor: pointer; }
   .topbar, .reprint, .band, .king, .king *, .kings { animation: none; transition: none; }
 }
 .missing .scribble { width: min(100%, 72svh); justify-self: center; --edge: var(--navy); }
-.missing .scribble .paper { border-color: var(--navy); outline-color: var(--navy); }
+.missing .scribble .paper { border-color: var(--navy); outline: 0; }
+.missing .scribble .paper::before { content: ''; position: absolute; inset: -20px; border: 6px dashed var(--navy); border-radius: var(--cut); pointer-events: none; mask: conic-gradient(#000 var(--drawn), transparent 0); }
+@media (prefers-reduced-motion: no-preference) { .missing .scribble .paper::before { animation: drawn-round .7s ease-in-out .15s backwards; } }
 @media (max-width: 900px) { .missing { grid-template-columns: minmax(0, 1fr); padding: 112px 22px 64px; } }
 .same-wait { min-height: 1000px; }

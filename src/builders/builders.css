@@ -83,3 +83,10 @@
   .command .quiet { justify-self: start; }
   .command pre { font-size: .9rem; }
 }
+
+/* The plates lie on each other, wait a moment, and slide apart. */
+@property --apart { syntax: '<number>'; inherits: true; initial-value: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .plates { animation: come-apart .6s var(--out) .45s backwards; }
+  @keyframes come-apart { from { --apart: 0; } }
+}

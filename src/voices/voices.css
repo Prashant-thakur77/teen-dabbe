@@ -87,3 +87,10 @@
   .dial li span { display: none; }
   .nobody, .kept-words dl { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* The four come up behind their labels, one after another. */
+@media (prefers-reduced-motion: no-preference) {
+  .cast-row { overflow: clip; }
+  .cast-row li { animation: pushed-up .45s var(--tray) calc(var(--i) * 80ms) backwards; }
+  @keyframes pushed-up { from { transform: translateY(102%); } }
+}

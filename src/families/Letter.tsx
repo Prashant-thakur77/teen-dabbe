@@ -15,12 +15,14 @@ export function Letter() {
   const [days, setDays] = useState<(typeof LIVES)[number]>(7)
   const [ahead, setAhead] = useState(0)
   const [torn, setTorn] = useState(false)
+  const [fresh, setFresh] = useState(true)
   const look = useId()
   const gone = torn || ahead >= days
   const ends = later(days)
   return (
     <div className="letter-desk">
       <article className={`letter${gone ? ' gone' : ''}`} aria-label="An example of a private comic">
+        <i className="letter-flap" aria-hidden="true" />
         <div className="letter-top">
           <dl>
             <div><dt>From</dt><dd>Mithi</dd></div>
@@ -28,7 +30,7 @@ export function Letter() {
           </dl>
           <div className="postage" aria-hidden="true">
             <div className="postage-paper"><div className="postage-sun"><Performer drawing={DRAWINGS.king} mouth={MOUTHS.king} face={null} playing={null} /></div></div>
-            <svg key={days} viewBox="0 0 300 160" className="postmark">
+            <svg key={days} viewBox="0 0 300 160" className={`postmark${fresh ? ' first' : ''}`}>
               <circle cx="80" cy="80" r="72" /><circle cx="80" cy="80" r="56" />
               <path d="M150 48q18-14 36 0t36 0 36 0 36 0M154 80q18-14 36 0t36 0 36 0 36 0M150 112q18-14 36 0t36 0 36 0 36 0" />
               <text x="80" y="58">ends</text><text x="80" y="92" className="day">{ends.getDate()}</text><text x="80" y="116">{month.format(ends)}</text>
@@ -48,7 +50,7 @@ export function Letter() {
         <fieldset className="letter-days">
           <legend>The link lives</legend>
           {LIVES.map((d) => (
-            <label key={d}><input type="radio" name="lives" checked={days === d} onChange={() => { setDays(d); setTorn(false) }} /><span>{d === 1 ? '1 day' : `${d} days`}</span></label>
+            <label key={d}><input type="radio" name="lives" checked={days === d} onChange={() => { setDays(d); setFresh(false); setTorn(false) }} /><span>{d === 1 ? '1 day' : `${d} days`}</span></label>
           ))}
         </fieldset>
         <div className="letter-ahead">

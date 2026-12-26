@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { Playing } from '../sound.ts'
 import { shout } from './ink.ts'
+import { lessMotion } from '../ui/motion.ts'
 
 export const QUIET = shout(0, 0)
 
@@ -9,7 +10,7 @@ export function Shout({ playing }: { playing: Playing | null }) {
   const path = useRef<SVGPathElement>(null)
   useEffect(() => {
     const ink = path.current
-    if (!ink || !playing || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!ink || !playing || lessMotion()) return
     let id = 0
     let loud = 0
     const frame = () => {

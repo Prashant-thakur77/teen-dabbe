@@ -9,8 +9,21 @@ import { CRAYONS } from '../stage/colours.ts'
 import { Performer } from '../stage/Performer.tsx'
 import { FacePicker } from '../ui/faces.tsx'
 import { Icon } from '../ui/icons.tsx'
+import { useSeen } from '../ui/useSeen.ts'
 import { SpokenLine } from '../ui/SpokenLine.tsx'
 import { usePlayer } from '../usePlayer.ts'
+
+/** Somebody looks out of the empty box, blinks, and leaves two eyes and a mouth to draw round. */
+function Peek() {
+  const [ref, seen] = useSeen<SVGSVGElement>(0.6)
+  return (
+    <svg ref={ref} className={`peek${seen ? ' seen' : ''}`} viewBox="0 0 1000 1000" aria-hidden="true">
+      <path pathLength={1} className="eye" d="M352 392q-6 26 2 54" />
+      <path pathLength={1} className="eye" d="M618 386q8 28 0 56" />
+      <path pathLength={1} d="M330 610q74 96 176 92 104-6 166-104" />
+    </svg>
+  )
+}
 
 /** An empty box at the end of every public page. Whatever is drawn in it can talk, and it is box one when /make opens. */
 export function Scribble() {
@@ -40,7 +53,7 @@ export function Scribble() {
       <div className={`paper${face ? ' talks' : ''}`} data-face={face ?? undefined} onPointerDownCapture={draw}>
         <Board strokes={strokes} colour={colour} width={26} onStroke={(s) => setStrokes((all) => [...all, s])} label="An empty box. Draw in it." />
         {face && <Performer drawing={drawing} {...(mine ? {} : { mouth: MOUTHS.cat })} face={face} playing={playing} atOnce />}
-        {!mine && !face && <span className="scribble-hint">Draw here</span>}
+        {!mine && !face && <><Peek /><span className="scribble-hint">Draw here</span></>}
         {face && <div className={`scribble-says acts print as-${face}`}><SpokenLine line={AND_THEN.line} lang="hi-IN" beats={beatsIn(andThenClip(face))} playing={playing} /></div>}
       </div>
       <div className="scribble-row">

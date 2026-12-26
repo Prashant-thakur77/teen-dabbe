@@ -62,9 +62,10 @@ export function drawStroke(g: CanvasRenderingContext2D, s: Stroke, wobble: () =>
   g.stroke()
 }
 
-function sheet(size: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
+function sheet(width: number, height = width): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const c = document.createElement('canvas')
-  c.width = c.height = size
+  c.width = width
+  c.height = height
   const g = c.getContext('2d')!
   return [c, g]
 }
@@ -152,33 +153,41 @@ export async function prepare(drawing: Drawing, members: number[], mouth: Point 
   }
 }
 
-/** The figure while it draws itself. Each stroke is painted once, on top of the ones before it, so a slow phone keeps up. */
-export function growing(drawing: Drawing, size: number): { scene: Scene; add(i: number): void } {
-  const [whole, g] = sheet(size)
-  const [one, h] = sheet(size)
-  const k = size / 1000
+/** A sheet while it is being drawn on. Each stroke is painted once, on top of the ones before it, so a slow phone keeps up. */
+export function growing(strokes: Stroke[], width: number, height: number, k: number, turn = 0, fills: string[] = []) {
+  const [whole, g] = sheet(width, height)
+  const [one, h] = sheet(width, height)
   const pattern = h.createPattern(grainTile(), 'repeat')!
   const add = (i: number) => {
-    const s = drawing.strokes[i]!
+    const s = strokes[i]!
+    if (s.c >= CRAYONS.length) {
+      g.setTransform(k, 0, 0, k, 0, 0)
+      g.fillStyle = fills[s.c - CRAYONS.length] ?? 'transparent'
+      g.beginPath()
+      for (let n = 0; n + 1 < s.p.length; n += 2) g.lineTo(s.p[n]!, s.p[n + 1]!)
+      g.fill()
+      g.setTransform(1, 0, 0, 1, 0, 0)
+      return
+    }
     const b = boundsOf([s])
     const room = s.w / 2 + 8
     const x = Math.max(0, Math.floor((b.x - room) * k))
     const y = Math.max(0, Math.floor((b.y - room) * k))
-    const w = Math.min(size - x, Math.ceil((b.w + room * 2) * k) + 1)
-    const tall = Math.min(size - y, Math.ceil((b.h + room * 2) * k) + 1)
+    const w = Math.min(width - x, Math.ceil((b.w + room * 2) * k) + 1)
+    const tall = Math.min(height - y, Math.ceil((b.h + room * 2) * k) + 1)
     if (w <= 0 || tall <= 0) return
     h.setTransform(1, 0, 0, 1, 0, 0)
     h.globalCompositeOperation = 'source-over'
     h.clearRect(x, y, w, tall)
     h.setTransform(k, 0, 0, k, 0, 0)
-    drawStroke(h, s, dice(i * 31 + 1), 5)
+    drawStroke(h, s, dice(i * 31 + turn * 977 + 1), 5)
     h.setTransform(1, 0, 0, 1, 0, 0)
     h.globalCompositeOperation = 'destination-out'
     h.fillStyle = pattern
     h.fillRect(x, y, w, tall)
     g.drawImage(one, x, y, w, tall, x, y, w, tall)
   }
-  return { scene: { figure: [whole], rest: [], foot: { x: 500, y: 980 }, mouth: { x: 500, y: 500 } }, add }
+  return { whole, add }
 }
 
 /** One frame of the performance. */
