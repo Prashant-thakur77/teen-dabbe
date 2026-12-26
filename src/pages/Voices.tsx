@@ -2,6 +2,7 @@ import { ELEVEN, readControls, readEleven, WORDS } from '../../shared/evidence.t
 import { SiteFoot } from '../site/Foot.tsx'
 import { Header } from '../site/Header.tsx'
 import { Dial } from '../voices/Dial.tsx'
+import { Roads } from '../voices/Roads.tsx'
 import { Stage } from '../voices/Stage.tsx'
 import '../voices/voices.css'
 
@@ -15,6 +16,7 @@ export function Voices() {
       <Header here="/voices" />
       <main>
         <Stage />
+        <Roads />
         <Dial />
         <section className="nobody" aria-labelledby="nobody">
           <h2 id="nobody">None of them is a copy of somebody</h2>

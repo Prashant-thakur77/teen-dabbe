@@ -81,6 +81,28 @@ test('the voices: tap somebody, change the face, turn the dial', async ({ page }
   await pageIsFine(page)
 })
 
+test('the voices: every feeling has its own road, and he walks the one that is played', async ({ page }) => {
+  const { sounds } = await open(page, '/voices')
+  const lands = page.getByRole('group', { name: 'Hear it and see its road' }).getByRole('button')
+  await lands.first().scrollIntoViewIfNeeded()
+  await expect(lands).toHaveCount(5)
+  // One milestone at the end of each road, with the seconds that the clip itself takes.
+  await expect(page.locator('.stone')).toHaveText(Array(5).fill(/^\d\.\d sec$/))
+  const sad = lands.filter({ hasText: 'Sad' })
+  const far = () => sad.locator('.walker').evaluate((e) => Number(e.style.getPropertyValue('--far')))
+  expect(await far()).toBe(0)
+  await sad.click()
+  await expect.poll(sounds).toBe(1)
+  await expect.poll(far).toBeGreaterThan(0.2)
+  await expect(sad.locator('.now')).toHaveCount(1)
+  // He gets to the end, and goes home when another king speaks.
+  await expect.poll(far).toBe(1)
+  await expect(sad.locator('.walker')).toHaveAttribute('data-out', '')
+  await lands.filter({ hasText: 'Angry' }).click()
+  await expect(sad.locator('.walker')).not.toHaveAttribute('data-out', '')
+  await pageIsFine(page)
+})
+
 test('for families: the letter ends on the day that was picked, and at once when asked', async ({ page }) => {
   await open(page, '/families')
   await pageIsFine(page)

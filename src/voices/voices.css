@@ -51,6 +51,28 @@
 .dial input:focus-visible { outline: none; }
 .dial:has(input:focus-visible) { outline: 4px solid var(--navy); outline-offset: 8px; }
 
+/* Four feelings as four pieces of country, one over the other. Every road has the same scale. */
+.roads { display: grid; gap: clamp(60px, 9vh, 96px); padding-top: clamp(80px, 12vh, 140px); background: var(--paper-ground); }
+.roads-top { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: end; gap: 18px clamp(28px, 6vw, 110px); margin-inline: clamp(24px, 6vw, 110px); }
+.lands { display: grid; container-type: inline-size; border-top: 7px solid var(--navy); --start: 27cqi; --most: 56cqi; --deep: 58px; --tall: 112px; --tallest: 200px; --him: 150px; }
+.land { position: relative; height: var(--tallest); padding: 0; font: inherit; color: var(--on); background: var(--disc); border: 0; border-bottom: 7px solid var(--navy); cursor: pointer; --run: calc(var(--share) * var(--most)); }
+.land:not([data-face]) { --disc: #fffdf6; --told: #d5ccb0; --on: var(--navy); }
+.land:focus-visible { outline: 6px solid var(--navy); outline-offset: -16px; }
+.ground { position: absolute; inset: auto 0 0; height: var(--deep); background: var(--told); border-top: 5px solid var(--navy); }
+.hill { position: absolute; left: var(--start); bottom: calc(var(--deep) - 5px); width: var(--run); height: var(--tall); overflow: visible; }
+.hill .earth { fill: var(--told); }
+.hill .ridge { fill: none; stroke: var(--navy); stroke-width: 5px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.land-name { position: absolute; left: clamp(24px, 6vw, 110px); top: 24px; display: grid; justify-items: start; padding: 5px 13px 3px; font-size: clamp(1.2rem, 1.7vw, 1.55rem); line-height: 1.15; text-align: left; color: var(--navy); background: var(--paper); border: var(--line) solid var(--navy); border-radius: var(--cut); rotate: -1.5deg; }
+.land:nth-child(even) .land-name { rotate: 1.2deg; }
+.land-words { position: absolute; z-index: 1; left: var(--start); bottom: 0; display: grid; width: var(--run); height: calc(var(--deep) - 5px); align-items: center; justify-items: center; font-size: 1.6rem; font-weight: 750; white-space: nowrap; }
+.land-words > span > span { padding: 1px 9px; border-radius: var(--cut); }
+.land-words .now { color: var(--cream); background: var(--navy); }
+.stone { position: absolute; left: calc(var(--start) + var(--run) + 34px); bottom: calc(var(--deep) - 5px); display: grid; justify-items: center; width: 64px; padding: 22px 0 3px; line-height: 1; color: var(--navy); background: linear-gradient(var(--sun) 16px, var(--navy) 16px 20px, var(--paper) 20px); border: 5px solid var(--navy); border-bottom: 0; border-radius: 30px 32px 0 0 / 26px 24px 0 0; }
+.stone b { font-size: 1.4rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.stone span { font-size: .85rem; font-weight: 650; }
+.walker { position: absolute; z-index: 2; left: calc(var(--start) - var(--him) / 2); bottom: calc(var(--deep) - var(--him) * .07); width: var(--him); height: var(--him); pointer-events: none; translate: calc(var(--him) * -.42) 0; }
+.walker[data-out] { translate: calc(var(--far) * var(--run)) calc(var(--high) * var(--tall) * -1); }
+
 .nobody { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: end; gap: clamp(28px, 6vw, 110px); padding: clamp(90px, 15vh, 170px) clamp(24px, 6vw, 110px); background: var(--teal); color: var(--cream); --soft: var(--cream); }
 .nobody h2 { font-size: clamp(2.6rem, 6.6vw, 6.4rem); }
 .nobody-text { display: grid; gap: 18px; }
@@ -85,6 +107,15 @@
   .dial-now { display: block; font-size: 1.5rem; font-weight: 750; line-height: 1.5; text-align: center; color: var(--red); }
   .dial li { height: 52px; padding: 0; }
   .dial li span { display: none; }
+  .roads-top { grid-template-columns: minmax(0, 1fr); }
+  .lands { --start: 26cqi; --most: 55cqi; --deep: 42px; --tall: 70px; --tallest: 172px; --him: 104px; }
+  .land, .lands { border-width: 5px; }
+  .land-name { left: auto; right: 12px; top: 10px; padding: 3px 9px 1px; font-size: 1.02rem; }
+  .land-words { font-size: 1.12rem; }
+  .land-words > span > span { padding-inline: 4px; }
+  .stone { left: calc(var(--start) + var(--run) + 14px); width: 48px; padding-top: 14px; background: linear-gradient(var(--sun) 9px, var(--navy) 9px 12px, var(--paper) 12px); border-width: 4px; }
+  .stone b { font-size: 1.12rem; }
+  .stone span { font-size: .78rem; }
   .nobody, .kept-words dl { grid-template-columns: minmax(0, 1fr); }
 }
 
@@ -92,5 +123,11 @@
 @media (prefers-reduced-motion: no-preference) {
   .cast-row { overflow: clip; }
   .cast-row li { animation: pushed-up .45s var(--tray) calc(var(--i) * 80ms) backwards; }
+  /* The hills come up out of the ground, and he walks home when somebody else speaks. */
+  .hill { transform-origin: 50% 100%; animation: hills .7s var(--press) backwards; }
+  .land:nth-child(2) .hill { animation-delay: .09s; } .land:nth-child(3) .hill { animation-delay: .18s; } .land:nth-child(4) .hill { animation-delay: .27s; } .land:nth-child(5) .hill { animation-delay: .36s; }
+  @keyframes hills { from { transform: scaleY(0); } }
+  .land:not(.walking) .walker { transition: translate .5s var(--tray); }
+  .land:hover .walker { rotate: -3deg; }
   @keyframes pushed-up { from { transform: translateY(102%); } }
 }
