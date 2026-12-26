@@ -32,6 +32,9 @@ export async function open(page: Page, path: string): Promise<{ sounds(): Promis
 
 /** A stick man on the drawing board: head, body, arms, legs and a mouth. */
 export async function drawMan(page: Page): Promise<void> {
+  // After a reload the browser scrolls back to where the page was, a moment later. The paper has to be in sight and at rest.
+  await page.waitForLoadState('networkidle')
+  await page.locator('.board').scrollIntoViewIfNeeded()
   const paper = (await page.locator('.board').boundingBox())!
   const go = async (points: [number, number][]) => {
     const [first, ...rest] = points.map(([x, y]) => [paper.x + paper.width * x, paper.y + paper.height * y] as const)

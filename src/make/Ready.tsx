@@ -9,6 +9,7 @@ import { Curtain } from '../ui/Curtain.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { Qr } from '../ui/Qr.tsx'
 import { drawingOf, type Box } from './draft.ts'
+import { CURTAIN } from './HearStep.tsx'
 import { scenesOf } from './scenes.ts'
 import './ready.css'
 
@@ -40,25 +41,26 @@ export function Ready({ comic, theirs, trace, boxes, onChange, onAgain }: Props)
         {comic.names && <p className="unseen">{bothNames(comic.names)}</p>}
         <a className="button" target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encodeURIComponent(message)}`}>{t.whatsapp} <Icon name="next" /></a>
         <button type="button" className="quiet" aria-live="polite" onClick={() => void navigator.clipboard.writeText(url).then(() => setCopied(true), () => setCopied(false))}>{copied ? t.copied : t.copy}</button>
+        <a className="quiet" href={`/c/${comic.id}`}>{t.waitHere}</a>
         <p>{fill(t.sendOne, { date: dayIn(page, comic.expires) })}</p>
       </div>
-      <div className="ready-more">
-        <a className="quiet" href={`/c/${comic.id}`}>{t.waitHere}</a>
-        <a className="quiet" target="_blank" rel="noreferrer" href={`/c/${comic.id}?look=1${tag}`}>{t.openTheirs}</a>
-        <KeepFilm scenes={() => scenesOf(boxes)} names={comic.names} />
-      </div>
-      <div className="ready-link">
-        <Qr url={url} label={t.qr} />
-        <div>
-          <label className="field"><span>{t.privateLink}</span><input readOnly value={url} onFocus={(e) => e.target.select()} /></label>
-          <p className="hint">{t.onlyHere}</p>
-          <div className="row">
-            <button type="button" className="words" onClick={onChange}>{t.changeBox}</button>
-            <button type="button" className="words" onClick={onAgain}>{t.startNew}</button>
+      <details className="ready-more">
+        <summary>{t.more}</summary>
+        <div className="ready-link">
+          <Qr url={url} label={t.qr} />
+          <div>
+            <label className="field"><span>{t.privateLink}</span><input readOnly value={url} onFocus={(e) => e.target.select()} /></label>
+            <p className="hint">{t.onlyHere}</p>
           </div>
         </div>
-      </div>
-      <Curtain trace={trace} />
+        <div className="ready-ways">
+          <a className="quiet" target="_blank" rel="noreferrer" href={`/c/${comic.id}?look=1${tag}`}>{t.openTheirs}</a>
+          <KeepFilm scenes={() => scenesOf(boxes)} names={comic.names} />
+          <button type="button" className="quiet" onClick={onChange}>{t.changeBox}</button>
+          <button type="button" className="quiet" onClick={onAgain}>{t.startNew}</button>
+        </div>
+      </details>
+      {CURTAIN && <Curtain trace={trace} />}
     </section>
   )
 }

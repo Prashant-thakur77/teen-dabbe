@@ -95,12 +95,10 @@ button:is(:disabled, [aria-disabled='true']) { opacity: .45; cursor: default; }
 .aloud i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 13px; height: 13px; background: var(--ink); border-radius: 50%; transition: translate .18s var(--out); }
 .aloud[aria-pressed='true'] i { background: var(--ink); }
 .aloud[aria-pressed='true'] i::after { translate: 16px 0; background: var(--ground); }
-.hunkara { display: grid; grid-template-columns: 92px minmax(0, 1fr); column-gap: 18px; align-items: center; width: 100%; max-width: 34em; }
+.hunkara { display: grid; grid-template-columns: 60px minmax(0, 1fr); column-gap: 18px; align-items: center; width: 100%; max-width: 34em; }
 .hunkara .hint { grid-column: 2; margin-top: 8px; }
-.listener { width: 100%; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
-.listener .skin { fill: #9fdcc0; }
-.listener .ear { fill: #7cc9a6; }
-.listener .dot { stroke-width: 11; }
+.listener { width: 50px; margin-inline: auto; }
+.listener canvas { display: block; width: 100%; }
 .bubble { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px 12px 18px; background: var(--paper); border: var(--line) solid var(--ink); border-radius: var(--cut); }
 .bubble::before { content: ''; position: absolute; left: -11px; top: calc(50% - 9px); width: 17px; height: 17px; background: var(--paper); border: solid var(--ink); border-width: 0 0 var(--line) var(--line); border-radius: 0 0 0 5px; transform: rotate(45deg); }
 .bench .bubble h1 { font-size: clamp(1.3rem, 2vw, 1.6rem); line-height: 1.25; }
@@ -245,10 +243,21 @@ html:has(.elder) { font-size: 131.25%; }
 
 /* For the grown-up */
 .gate, .grown > section, .grown form { display: grid; gap: 18px; justify-items: start; }
-.gate { width: 100%; padding-top: 32px; border-top: var(--line) solid var(--ink); }
-.gate h2, .grown h2 { font-size: 1.7rem; }
+.grown h2 { font-size: 1.7rem; }
+/* The way to a grandparent is a letter with her own figure on the stamp. */
+.gate { --blue: #d3e5f2; position: relative; gap: 12px; width: min(100%, 400px); padding: 26px 24px 24px; color: var(--navy); background: var(--blue); border: var(--line) solid var(--navy); box-shadow: 8px 9px 0 var(--shade); rotate: -1.2deg; }
+.gate::before { content: ''; position: absolute; inset: 9px; border: 2px solid #23508e; pointer-events: none; }
+.gate h2 { max-width: calc(100% - 96px); min-height: 104px; font-size: 1.6rem; line-height: 1.14; }
+.gate .postage { position: absolute; right: 18px; top: 18px; width: 88px; margin: 0; }
+.gate .postage-paper { height: 106px; padding: 9px; }
+.gate .postmark { right: 52%; width: 128%; }
+.gate .hold { --ink: var(--navy); --paper: #fff; position: relative; z-index: 1; width: 100%; background: var(--paper, #fff); }
+[data-night] .gate { --blue: #b7cddd; }
+/* Both ways on stand beside each other under the comic. */
+.whole-plays { display: grid; gap: 16px; justify-items: start; align-content: center; }
+.whole-plays > .button { min-height: 64px; padding-inline: 34px; font-size: 1.3rem; }
 .hold { position: relative; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.hold::before { content: ''; position: absolute; inset: 0; background: var(--red); transform: scaleX(0); transform-origin: left; z-index: 0; mix-blend-mode: lighten; }
+.hold::before { content: ''; position: absolute; inset: 0; background: var(--sun); transform: scaleX(0); transform-origin: left; z-index: 0; mix-blend-mode: multiply; }
 .hold.holding::before { transform: scaleX(1); transition: transform 1.2s linear; }
 .grown { display: grid; gap: 44px; width: 100%; padding-top: 32px; border-top: var(--line) solid var(--ink); }
 .all-words { width: 100%; }
@@ -293,7 +302,7 @@ input[type='checkbox'], input[type='radio'] { flex: none; width: 26px; height: 2
 .two-faces dt { overflow-wrap: anywhere; }
 .two-faces dd { display: flex; align-items: center; gap: 8px; margin: 0; min-height: 40px; overflow-wrap: break-word; line-height: 1.25; }
 .two-faces .face-icon { width: 38px; flex: none; }
-.alert { padding: 10px 16px; font-weight: 600; background: var(--paper); border-left: 8px solid var(--red); border-radius: 8px; }
+.alert { padding: 10px 16px; font-weight: 600; color: var(--navy); background: #ffd9d0; border: 3px solid var(--navy); rotate: -.5deg; }
 .qr { width: 100%; background: var(--paper); border: var(--line) solid var(--ink); border-radius: var(--cut); shape-rendering: crispEdges; }
 .strip figure { margin: 0; display: grid; gap: 12px; align-content: start; }
 .strip.four { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
@@ -308,7 +317,7 @@ button.words { min-height: 48px; padding: 0; font: inherit; font-weight: 650; co
 .speaks .quiet { min-height: 48px; padding: 4px 16px; white-space: nowrap; flex: none; }
 .ready-made { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .ready-made .tile { opacity: 1; }
-.speaks select { min-height: 48px; padding: 4px 12px; font: inherit; font-weight: 700; color: var(--ink); background: var(--paper); border: var(--line) solid var(--ink); border-radius: var(--cut); }
+.speaks select { min-height: 48px; padding: 4px 12px; font: inherit; font-weight: 700; color: var(--navy); background: var(--paper); border: var(--line) solid var(--ink); border-radius: var(--cut); }
 .bench { position: relative; display: grid; grid-template: 'paper boxes' auto 'paper head' auto 'paper panel' 1fr / minmax(300px, 1.1fr) minmax(0, 1fr); column-gap: clamp(28px, 5vw, 72px); padding-bottom: 72px; align-items: start; }
 .bench-paper { grid-area: paper; max-width: 580px; width: 100%; }
 .bench .three { grid-area: boxes; margin-bottom: 26px; }
@@ -335,6 +344,7 @@ button.words { min-height: 48px; padding: 0; font: inherit; font-weight: 650; co
 .elder .fills { padding-inline: 14px; font-size: 1.05rem; }
 /* The one who listens, nodding along */
 .nods { display: grid; justify-items: center; gap: 2px; width: 150px; align-self: center; justify-self: center; }
+.bench:has(.hunkara) > .bench-panel > .nods { display: none; }
 .nods b { font-size: 2rem; font-weight: 800; line-height: 1.1; }
 @media (prefers-reduced-motion: no-preference) {
   .nods .listener { transform-origin: 50% 100%; animation: nod .5s var(--out); }
@@ -406,13 +416,39 @@ button.words { min-height: 48px; padding: 0; font: inherit; font-weight: 650; co
   .make .ready-made { gap: 8px 18px; }
   .make .ready-made p { flex-basis: 100%; }
   .make .ready-made .tile { width: min(150px, 16svh, 11vw); }
-  /* With somebody to bring back, the two rows stand side by side. */
-  .make .bare:has(.back) { grid-template-columns: auto minmax(0, 1fr); column-gap: 34px; }
-  .make .bare:has(.back) > :not(.ready-made) { grid-column: 1 / -1; }
-  .make .bare:has(.back) .tile { width: min(92px, 12svh, 6.4vw); }
-  .make .bare:has(.back) .ready-made { align-self: start; gap: 8px 10px; }
-  .make .bare .back { max-width: 210px; }
+  /* Four of them share one row. */
+  .ready-made:has(> .tile:nth-of-type(4)) { flex-wrap: nowrap; position: relative; padding-top: 34px; }
+  .ready-made:has(> .tile:nth-of-type(4)) p { position: absolute; top: 0; }
+  .ready-made:has(> .tile:nth-of-type(4)) .tile { flex: 0 1 104px; min-width: 0; }
   .make [data-step='draw'] .bench-panel { grid-template-rows: 1fr auto; }
+}
+/* From here on the sheet and the column beside it are two halves of one desk, and what is asked stands level with the middle of the sheet. */
+@media (min-width: 1100px) {
+  .make { --board: clamp(300px, 100svh - 290px, 620px); }
+  .make .bench { grid-template-columns: var(--board) minmax(0, 560px); column-gap: 72px; justify-content: center; }
+  .make [data-step='draw'] { grid-template-columns: var(--board) minmax(0, 560px); }
+  .make .bench:not([data-step='draw']) .bench-panel { align-content: center; gap: 24px; }
+  .make .bench-panel .ask h1 { font-size: clamp(2.2rem, 3.9vw, 3.5rem); line-height: 1.08; }
+  .make :is(.faces-room, .voices) { max-width: 560px; }
+  .make .faces { gap: 16px; }
+  .make .faces .face-icon { width: min(100%, 124px); }
+  .make .face span { font-size: 1.25rem; } .make .face .second { font-size: 1.05rem; }
+  .make .voices { gap: 16px; }
+  .make .voice { min-height: 168px; padding-top: 12px; }
+  .make .says { display: grid; gap: 28px; justify-items: start; }
+  .make .says .mic { width: 176px; height: 176px; margin: 8px; } .make .says .mic .icon { width: 78px; height: 78px; }
+  .make .says .stack { grid-auto-flow: column; gap: 16px; } .make .says .stack .quiet { min-height: 56px; }
+}
+@media (min-width: 1100px) and (max-height: 760px) {
+  .make .says .mic { width: 128px; height: 128px; } .make .says { gap: 16px; }
+  .make .voice { min-height: 0; padding-top: 8px; }
+}
+@media (min-width: 821px) {
+  .make .whole { padding-top: 24px; gap: 40px; }
+  .make .whole .ask h1 { font-size: clamp(2.4rem, 3.9vw, 3.5rem); line-height: 1.08; }
+  .make .whole:has(.gate) { grid-template-columns: minmax(0, 1fr) auto; column-gap: 40px; align-items: center; }
+  .make .whole:has(.gate) > :is(.ask, .strip) { grid-column: 1 / -1; }
+  .make .whole > .gate { justify-self: end; }
 }
 /* A short laptop window: the button that goes on stays in sight. */
 @media (min-width: 821px) and (max-height: 700px) {
@@ -434,13 +470,22 @@ button.words { min-height: 48px; padding: 0; font: inherit; font-weight: 650; co
   .bench-panel > .fills { order: -1; align-self: stretch; }
   /* On a phone it nods beside the boxes. Beside a question it is there already. */
   .bench-panel > .nods { position: absolute; top: 6px; right: 0; grid-auto-flow: column; align-items: center; gap: 8px; width: auto; }
-  .nods .listener { width: 58px; } .nods b { font-size: 1.4rem; }
-  .bench:has(.hunkara) > .bench-panel > .nods, .elder .nods { display: none; }
+  .nods .listener { width: 34px; } .nods b { font-size: 1.4rem; }
+  .elder .nods { display: none; }
   .bench-panel > .go { position: sticky; bottom: 14px; z-index: 4; box-shadow: 0 0 0 7px var(--ground); }
   .page:has(.mood) .bench-panel > .go { box-shadow: 5px 5px 0 var(--shade); }
   .strip { grid-template-columns: 1fr; max-width: 420px; margin-inline: auto; gap: 26px; }
+  /* Her own comic: the first box wide, the other two side by side, so what comes next is near. */
+  .make .whole { gap: 24px; }
+  .make .whole .ask h1 { font-size: clamp(1.7rem, 7.7vw, 2.2rem); line-height: 1.08; }
+  .make .whole .ask { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; }
+  .make .whole > .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .make .whole:not(:has(form)) > .strip figure:first-child { grid-column: 1 / -1; }
+  .make .whole:not(:has(form)) > .strip figure:not(:first-child) figcaption[class] > p { font-size: 1.1rem; }
+  .make .whole > :is(.whole-plays, .gate) { justify-self: center; }
+  .whole-plays { width: 100%; } .whole-plays > .button { width: 100%; }
   /* While the grown-up fills in the link, her boxes stand small above it. */
-  .whole:has(form) > .strip { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: none; gap: 10px; }
+  .make .whole:has(form) > .strip { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: none; gap: 10px; }
   .whole:has(form) > .strip figcaption { display: none; }
 }
 /* A tablet held upright is a child's drawing board: one column, with everything on its edges. */
@@ -483,7 +528,7 @@ button.words { min-height: 48px; padding: 0; font: inherit; font-weight: 650; co
   .elder .voice { grid-template-columns: 50px minmax(0, 1fr); column-gap: 6px; }
   .elder .voice-art { width: 50px; }
   .elder .voice b { font-size: .86rem; }
-  .hunkara { grid-template-columns: 64px minmax(0, 1fr); column-gap: 14px; }
+  .hunkara { grid-template-columns: 44px minmax(0, 1fr); column-gap: 14px; }
   .hunkara .hint { grid-column: 1 / -1; margin-top: 6px; }
   .bubble { gap: 6px; padding: 10px 10px 10px 14px; }
   .bench .bubble h1 { font-size: 1.2rem; }

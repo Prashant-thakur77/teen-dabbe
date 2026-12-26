@@ -116,8 +116,10 @@ test('she sends it, he guesses in Tamil and draws box four, she guesses his face
   await his.getByRole('button', { name: ta.draw.replace('.', '') }).click()
   // Hunkara has heard the three boxes in his language, and asks him for the fourth.
   await expect(his.getByRole('heading', { name: 'பிறகு ராஜா என்ன செய்தார்?' })).toBeVisible()
-  // One who never draws can let her figure answer.
-  await expect(his.getByRole('group', { name: ta.bringBack })).toBeVisible()
+  // One who never draws can let her figure answer. The paper comes first, so he asks for them.
+  await expect(his.getByRole('group', { name: ta.borrow })).toHaveCount(0)
+  await his.getByRole('button', { name: ta.borrow }).click()
+  await expect(his.getByRole('group', { name: ta.borrow }).getByRole('button', { name: ta.bringBack }).first()).toBeVisible()
   await pageIsFine(his)
   await drawMan(his)
   // A reload in the middle does not lose his drawing.
@@ -197,7 +199,8 @@ test('a grandparent makes one back, and the child who opens it is asked whose vo
   await expect(elder.getByRole('heading', { name: 'फिर राजा ने क्या किया?' })).toBeVisible()
   await expect(elder.getByText(hi.anyScribble)).toBeVisible()
   for (const [i, [line, face]] of STORY.entries()) {
-    await elder.getByRole('group', { name: hi.borrow }).locator('.tile').nth(i).click()
+    await elder.getByRole('button', { name: hi.borrow, exact: true }).click()
+    await elder.getByRole('button', { name: `${hi.borrow} 1` }).click()
     await elder.getByRole('button', { name: hi.thisOne }).click()
     await elder.getByRole('button', { name: hi.typeIt }).click()
     await elder.getByLabel(hi.words, { exact: true }).fill(line)
@@ -214,6 +217,7 @@ test('a grandparent makes one back, and the child who opens it is asked whose vo
   await elder.getByRole('checkbox').first().check()
   await pageIsFine(elder)
   await elder.getByRole('button', { name: hi.makeLink }).click()
+  await elder.getByText(hi.more, { exact: true }).click()
   const url = await elder.getByRole('textbox', { name: hi.privateLink }).inputValue()
   await pageIsFine(elder)
 
@@ -227,7 +231,9 @@ test('a grandparent makes one back, and the child who opens it is asked whose vo
     await child.getByRole('button', { name: ta.next }).click()
   }
   await child.getByRole('button', { name: ta.draw.replace('.', '') }).click()
-  await child.getByRole('group', { name: ta.borrow }).locator('.tile').first().click()
+  // Somebody from the story stands on the paper, and she may still draw around them.
+  await child.getByRole('button', { name: `${ta.bringBack} 1` }).click()
+  await child.getByRole('button', { name: ta.doneDrawing }).click()
   await child.getByRole('button', { name: ta.thisOne }).click()
   await child.getByRole('button', { name: ta.sayIt }).click()
   await expect(child.getByRole('heading', { name: ta.whose })).toBeVisible()

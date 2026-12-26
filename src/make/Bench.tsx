@@ -21,6 +21,12 @@ import { SayStep } from './SayStep.tsx'
 import { TouchStep } from './TouchStep.tsx'
 
 const READY = Object.keys(DRAWINGS) as Figure[]
+/** As many figures as stand in one row. */
+const ROW = 4
+
+/** Whether somebody from the story is one of the ready figures. */
+const isReady = ({ strokes }: Actor['drawing'], f: Figure) =>
+  strokes.length > 0 && strokes.every((s) => DRAWINGS[f].strokes.some((r) => r.c === s.c && r.p.length === s.p.length && Math.abs(r.p[0]! - s.p[0]!) < 1 && Math.abs(r.p.at(-1)! - s.p.at(-1)!) < 1))
 
 type Props = {
   box: Box
@@ -54,6 +60,9 @@ export function Bench({ box, lang, adult = false, title, under, speaks, cast = [
   const [wiped, setWiped] = useState<Box | null>(null)
   /** Rings the place that was just touched. */
   const [ring, setRing] = useState(false)
+  /** A grown-up sees the paper first. The figures who could stand on it come with one tap. */
+  const [lends, setLends] = useState(!adult)
+  const ready = useMemo(() => READY.filter((f) => !cast.some((c) => isReady(c.drawing, f))).slice(0, Math.max(0, ROW - cast.length)), [cast])
   const player = usePlayer()
   const drawing = useMemo(() => drawingOf(box), [box.strokes, box.image])
   const { step } = box
@@ -137,24 +146,21 @@ export function Bench({ box, lang, adult = false, title, under, speaks, cast = [
               <div className="bare">
                 <p className="big">{under}</p>
                 {speaks}
-                {cast.length > 0 && (
-                  <div className="ready-made back" role="group" aria-label={t.bringBack}>
-                    <p>{t.bringBack}</p>
-                    {cast.map(({ drawing: d, mouth, voice }, i) => (
+                {lends ? (
+                  <div className="ready-made" role="group" aria-label={t.borrow}>
+                    <p>{t.borrow}</p>
+                    {cast.slice(-ROW).map(({ drawing: d, mouth, voice }, i) => (
                       <button key={i} type="button" className="tile" aria-label={`${t.bringBack} ${i + 1}`} onClick={() => { setNote(''); scrollTo(0, 0); onChange({ strokes: d.strokes, image: d.image, mouth, ...(voice ? { voice } : {}) }) }}>
                         <Performer drawing={d} face={null} playing={null} />
                       </button>
                     ))}
+                    {ready.map((f, i) => (
+                      <button key={f} type="button" className="tile" aria-label={`${t.borrow} ${i + 1}`} onClick={() => { setNote(''); onChange({ strokes: DRAWINGS[f].strokes, mouth: MOUTHS[f], step: 'touch' }) }}>
+                        <Performer drawing={DRAWINGS[f]} face={null} playing={null} />
+                      </button>
+                    ))}
                   </div>
-                )}
-                <div className="ready-made" role="group" aria-label={t.borrow}>
-                  <p>{t.borrow}</p>
-                  {READY.map((f, i) => (
-                    <button key={f} type="button" className="tile" aria-label={`${t.borrow} ${i + 1}`} onClick={() => { setNote(''); onChange({ strokes: DRAWINGS[f].strokes, mouth: MOUTHS[f], step: 'touch' }) }}>
-                      <Performer drawing={DRAWINGS[f]} face={null} playing={null} />
-                    </button>
-                  ))}
-                </div>
+                ) : <button type="button" className="quiet lends" onClick={() => setLends(true)}>{t.borrow}</button>}
               </div>
             )}
             <button type="button" className="button fills" disabled={!hasInk(box)} onClick={() => { setNote(''); onChange({ step: 'touch', take: null, face: box.image ? box.face : null, trace: [], tries: 0 }) }}>{t.doneDrawing} <Icon name="next" /></button>

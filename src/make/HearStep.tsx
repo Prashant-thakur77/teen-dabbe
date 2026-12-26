@@ -17,7 +17,7 @@ import { nameOf } from './TouchStep.tsx'
 const MOST_TRIES = 3
 
 /** For whoever wants to see the work behind a box while making it. A child's page leaves it to the grown-up's part. */
-const CURTAIN = new URLSearchParams(location.search).has('curtain')
+export const CURTAIN = new URLSearchParams(location.search).has('curtain')
 
 type Props = {
   box: Box

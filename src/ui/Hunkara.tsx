@@ -2,7 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { webLang } from '../../shared/languages.ts'
 import { HMM } from '../../shared/question.ts'
 import type { Asked, Lang } from '../../shared/types.ts'
+import { EAR_HERS } from '../how/ears.ts'
 import { isQuiet, loadClip, wake, type Playing } from '../sound.ts'
+import { Crayon } from '../stage/Crayon.tsx'
 import { useText } from '../text/index.tsx'
 import { useAloud } from './Ask.tsx'
 import { Icon } from './icons.tsx'
@@ -13,15 +15,7 @@ const LOOK = 350
 const PATIENCE = 9000
 
 /** All ears. No feeling, so nobody takes it for one of the four faces. */
-const Listener = () => (
-  <svg viewBox="-14 0 128 104" className="listener" aria-hidden="true">
-    <path className="ear" d="M16 38C-8 16-18 62 16 66M84 38c24-22 34 24 0 28" />
-    <path className="skin" d="M50 12c24-2 39 14 39 37 1 24-15 41-39 41C26 91 10 74 11 50 12 27 27 13 50 12z" />
-    <path d="M2 45c-4 4-3 9 3 12M98 45c4 4 3 9-3 12M32 31q7-7 14-1M61 30q7-6 13 1" />
-    <path className="dot" d="M41 45v.1M69 45v.1" />
-    <path d="M40 65q15 14 29 0" />
-  </svg>
-)
+const Listener = () => <div className="listener"><Crayon picture={EAR_HERS} share={0} /></div>
 
 /** She listens while she draws: a nod and a hum for every line, and never a sound. */
 export function Nods({ to, lang }: { to: number; lang: Lang }) {

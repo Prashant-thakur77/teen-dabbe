@@ -247,7 +247,7 @@ export function SayStep({ box, lang, adult = false, speaks, play, stop, onChange
     <>
       <Ask of="what" />
       {say && <p className="hint" role="status">{say}</p>}
-      <div className="row">
+      <div className="row says">
         <button type="button" className="mic" aria-label={t.sayIt} onClick={() => void start()}><Icon name="mic" /></button>
         <div className="stack">
           <button type="button" className="quiet" onClick={() => setMode('type')}><Icon name="type" /> {t.typeIt}</button>

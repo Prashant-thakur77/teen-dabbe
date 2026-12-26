@@ -7,7 +7,8 @@ import { Curtain } from '../ui/Curtain.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { Marked } from '../ui/Marked.tsx'
 import { KeepFilm } from '../film/KeepFilm.tsx'
-import type { About, Box } from './draft.ts'
+import { Postage } from '../ui/Postage.tsx'
+import { drawingOf, hasInk, type About, type Box } from './draft.ts'
 import { differs } from './HearStep.tsx'
 import { LinkForm } from './LinkForm.tsx'
 import type { Made } from './Ready.tsx'
@@ -37,13 +38,15 @@ export function GrownUp({ boxes, lang, about, play, onAbout, onChange, onFix, on
     setHolding(false)
   }
   if (!open) {
+    const star = boxes.find(hasInk)
     return (
       <div className="gate">
+        {star && <Postage whole drawing={drawingOf(star)} mouth={star.mouth} />}
         <h2>{about.back ? t.linkTitle : t.gateTitle}</h2>
         <p>{t.gateText}</p>
         <button
           type="button"
-          className={`button hold${holding ? ' holding' : ''}`}
+          className={`quiet hold${holding ? ' holding' : ''}`}
           onPointerDown={() => { setHolding(true); timer.current = setTimeout(() => setOpen(true), HOLD) }}
           onPointerUp={release}
           onPointerLeave={release}

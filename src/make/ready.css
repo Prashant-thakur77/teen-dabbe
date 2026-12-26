@@ -4,21 +4,25 @@
 .ready-send { display: grid; gap: 14px; justify-items: start; }
 .ready-send > .button { width: min(100%, 400px); min-height: 64px; font-size: 1.25rem; }
 .ready-send > .quiet { width: min(100%, 400px); }
-.ready-more, .ready-link, .ready > .curtain { grid-column: 1 / -1; }
-.ready-more { display: flex; flex-wrap: wrap; gap: 16px; align-items: start; padding-top: 34px; border-top: var(--line) solid var(--ink); }
-.ready-more > * { flex: 1 1 232px; }
-.ready-more .film > .quiet { width: 100%; }
-.ready-more .film:has(video) { flex-basis: 100%; }
-.ready-link { display: grid; grid-template-columns: 190px minmax(0, 40em); gap: 22px 32px; align-items: center; }
+.ready-more, .ready > .curtain { grid-column: 1 / -1; }
+.ready-more { border-top: var(--line) solid var(--ink); }
+.ready-more > summary { display: flex; align-items: center; gap: 12px; min-height: 64px; font-size: 1.3rem; font-weight: 700; cursor: pointer; list-style: none; }
+.ready-more > summary::-webkit-details-marker { display: none; }
+.ready-more > summary::after { content: ''; width: 12px; height: 12px; border: solid var(--ink); border-width: 0 3px 3px 0; rotate: 45deg; translate: 0 -4px; transition: rotate .2s; }
+.ready-more[open] > summary::after { rotate: 225deg; translate: 0 3px; }
+.ready-more[open] { padding-bottom: 20px; }
+.ready-ways { display: flex; flex-wrap: wrap; gap: 16px; align-items: start; margin-top: 26px; }
+.ready-ways > * { flex: 1 1 232px; }
+.ready-ways .film > .quiet { width: 100%; }
+.ready-ways .film:has(video) { flex-basis: 100%; }
+.ready-link { display: grid; grid-template-columns: 190px minmax(0, 40em); gap: 22px 32px; align-items: center; padding-top: 8px; }
 .ready-link > div { display: grid; gap: 12px; }
-.ready-link .row { gap: 0 24px; }
 @media (max-width: 820px) {
   .ready { grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 12px 0 48px; }
   .ready-send { gap: 12px; }
   .ready-send > .button, .ready-send > .quiet { width: 100%; }
-  .ready-more { padding-top: 24px; }
   .ready-link { grid-template-columns: 116px minmax(0, 1fr); gap: 12px 16px; }
   .ready-link > div { display: contents; }
   .ready-link .field { min-width: 0; align-self: center; }
-  .ready-link .hint, .ready-link .row { grid-column: 1 / -1; }
+  .ready-link .hint { grid-column: 1 / -1; }
 }

@@ -169,6 +169,7 @@ export const en = {
   copied: 'Copied',
   whatsapp: 'Send on WhatsApp',
   waitHere: 'Wait for the guesses',
+  more: 'More',
   openTheirs: 'Open their page yourself',
   onlyLook: 'This is only a look at their page. Nothing you press here is kept.',
   onlyHere: 'Only this browser can see the guesses or delete the comic early.',

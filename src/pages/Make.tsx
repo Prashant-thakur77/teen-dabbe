@@ -28,6 +28,8 @@ export function Make() {
   const [lang, setLang] = useState<Lang>(() => loadDraft().lang)
   const [hers, setHers] = useState(() => hersIsShown(lang))
   const { mine, takeOver } = useOnlyTab()
+  /** Drawn already: from here on the language of her words can be changed in the bar. */
+  const [talks, setTalks] = useState(false)
   if (mine === null) return null
   return (
     <InLanguage lang={hers ? lang : 'en-IN'}>
@@ -35,16 +37,20 @@ export function Make() {
         <header className="top">
           <Brand />
           <div className="speaks">
+            {talks && WIDE() && <Speaks lang={lang} onLang={setLang} />}
             <Aloud />
             <PageLang lang={lang} hers={hers} onHers={(yes) => { setHers(yes); showHers(yes) }} />
           </div>
         </header>
-        {mine ? <Maker lang={lang} onLang={setLang} /> : <Elsewhere onHere={takeOver} />}
+        {mine ? <Maker lang={lang} onLang={setLang} onTalks={setTalks} /> : <Elsewhere onHere={takeOver} />}
         <Foot />
       </div>
     </InLanguage>
   )
 }
+
+/** Wide enough for one more choice in the bar. */
+const WIDE = () => matchMedia('(min-width: 1100px)').matches
 
 /** Asked where the first words are about to be said, so it is never taken for the language of the page. */
 function Speaks({ lang, onLang }: { lang: Lang; onLang(l: Lang): void }) {
@@ -69,7 +75,7 @@ function Elsewhere({ onHere }: { onHere(): void }) {
   )
 }
 
-function Maker({ lang, onLang }: { lang: Lang; onLang(l: Lang): void }) {
+function Maker({ lang, onLang, onTalks }: { lang: Lang; onLang(l: Lang): void; onTalks(yes: boolean): void }) {
   const t = useText()
   const [draft] = useState(loadDraft)
   const [boxes, setBoxes] = useState<Box[]>(draft.boxes)
@@ -80,7 +86,9 @@ function Maker({ lang, onLang }: { lang: Lang; onLang(l: Lang): void }) {
   /** The link that was just made. Whoever opens a box again leaves it. */
   const [made, setMade] = useState<Made | null>(null)
   const box = boxes[at] ?? null
+  const talks = !!box && box.step !== 'draw'
   useTop(at)
+  useEffect(() => onTalks(talks), [talks, onTalks])
 
   useEffect(() => saveDraft({ lang, boxes, at, about }), [lang, boxes, at, about])
   const know = useCallback((part: About) => setAbout((a) => ({ ...a, ...part })), [])
@@ -122,7 +130,7 @@ function Maker({ lang, onLang }: { lang: Lang; onLang(l: Lang): void }) {
       {old && at === 0 && box?.step === 'draw' && (
         <button type="button" className="quiet put-away" aria-label={`${t.undo}. ${t.threeBoxes}`} disabled={hasInk(box)} onClick={() => { setBoxes(old.boxes); setAbout(old.about); setOld(null); goTo(3) }}>
           <Icon name="undo" /> {t.undo}
-          {old.boxes.map((b, i) => <span key={i} className="tile" aria-hidden="true">{hasInk(b) && <Still {...drawingOf(b)} face={feltIn(b)} />}</span>)}
+          {old.boxes.map((b, i) => <span key={i} className="tile" aria-hidden="true">{hasInk(b) && <Still {...drawingOf(b)} mouth={b.mouth} face={feltIn(b)} />}</span>)}
         </button>
       )}
       {box ? (
@@ -135,7 +143,7 @@ function Maker({ lang, onLang }: { lang: Lang; onLang(l: Lang): void }) {
           title={at === 0 && about.before ? 'then' : TITLES[at]!}
           under={about.back ? t.anyScribble : t.childHolds}
           cast={cast}
-          speaks={<Speaks lang={lang} onLang={onLang} />}
+          speaks={talks && WIDE() ? null : <Speaks lang={lang} onLang={onLang} />}
           next={at === 2 ? t.seeComic : t.nextBox}
           boardLabel={`${fill(t.box, { n: at + 1 })}. ${t.crayons}: ${box.strokes.length}`}
           onChange={change}
@@ -153,19 +161,16 @@ function Maker({ lang, onLang }: { lang: Lang; onLang(l: Lang): void }) {
       ) : made ? (
         <Ready {...made} boxes={boxes} onChange={() => goTo(0)} onAgain={startAgain} />
       ) : (
-        <>
-          <Boxes boxes={boxes} at={at} was={about.before?.last} onOpen={goTo} />
-          <Whole
-            boxes={boxes}
-            lang={lang}
-            about={about}
-            onAbout={know}
-            onChange={change}
-            onOpen={goTo}
-            onMade={(m) => { hush(); setMade(m) }}
-            onAgain={startAgain}
-          />
-        </>
+        <Whole
+          boxes={boxes}
+          lang={lang}
+          about={about}
+          onAbout={know}
+          onChange={change}
+          onOpen={goTo}
+          onMade={(m) => { hush(); setMade(m) }}
+          onAgain={startAgain}
+        />
       )}
       {boxes.every((b) => !hasInk(b)) && <p className="other-way">{t.realCrayons} <a href="/paper">{t.printSheet}</a></p>}
     </main>
@@ -182,7 +187,7 @@ function Boxes({ boxes, at, was, onOpen }: { boxes: Box[]; at: number; was: Draw
         <li key={i} className={i === at ? 'on' : b.step === 'done' ? 'done' : ''}>
           <button type="button" className="tile" aria-label={fill(t.box, { n: i + 1 })} aria-current={i === at} disabled={i > at && !hasInk(b) && boxes[i - 1]?.step !== 'done'} onClick={() => onOpen(i)}>
             <Burst face={feltIn(b)} mouth={b.mouth} />
-            {hasInk(b) && <Still {...drawingOf(b)} face={feltIn(b)} />}
+            {hasInk(b) && <Still {...drawingOf(b)} mouth={b.mouth} face={feltIn(b)} />}
             <Stamp face={feltIn(b)} />
             <span className="shut" aria-hidden="true"><b>{i + 1}</b></span>
           </button>
@@ -192,9 +197,9 @@ function Boxes({ boxes, at, was, onOpen }: { boxes: Box[]; at: number; was: Draw
   )
 }
 
-function Still({ strokes, image, face = null }: Drawing & { face?: Face | null }) {
+function Still({ strokes, image, mouth, face = null }: Drawing & { mouth?: Box['mouth']; face?: Face | null }) {
   const drawing = useMemo(() => ({ strokes, ...(image ? { image } : {}) }), [strokes, image])
-  return <Felt tiny={!matchMedia('(min-width: 901px)').matches} drawing={drawing} face={face} playing={null} />
+  return <Felt tiny={!matchMedia('(min-width: 901px)').matches} drawing={drawing} mouth={mouth} face={face} playing={null} />
 }
 
 type WholeProps = { boxes: Box[]; lang: Lang; about: About; onAbout(a: About): void; onChange(p: Partial<Box>, n: number): void; onOpen(n: number): void; onMade(m: Made): void; onAgain(): void }
@@ -221,10 +226,12 @@ function Whole({ boxes, lang, about, onAbout, onChange, onOpen, onMade, onAgain 
           </figure>
         ))}
       </div>
-      <div className="row">
+      <div className="whole-plays">
         <PlayAll show={all} />
-        <button type="button" className="quiet" onClick={() => onOpen(0)}>{t.changeBox}</button>
-        <button type="button" className="quiet" onClick={onAgain}><Icon name="bin" /> {t.startNew}</button>
+        <div className="row">
+          <button type="button" className="quiet" onClick={() => onOpen(0)}>{t.changeBox}</button>
+          <button type="button" className="quiet" onClick={onAgain}><Icon name="bin" /> {t.startNew}</button>
+        </div>
       </div>
       <GrownUp boxes={boxes} lang={lang} about={about} onAbout={onAbout} play={play} onChange={onChange} onMade={onMade} onFix={(n) => { onChange({ step: 'say' }, n); onOpen(n) }} />
     </section>
