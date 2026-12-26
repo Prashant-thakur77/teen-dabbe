@@ -16,6 +16,8 @@ export function Header({ here }: { here?: string }) {
   const [open, setOpen] = useState(false)
   /** The figures come with the first opening and stay. */
   const [seen, setSeen] = useState(false)
+  /** On a wide screen they come when a pointer first nears the links. */
+  const [near, setNear] = useState(false)
   const [fresh] = useState(justCame)
   const [bar, setBar] = useState<'at-top' | 'away' | 'back'>('at-top')
 
@@ -41,8 +43,16 @@ export function Header({ here }: { here?: string }) {
   return (
     <header className={`topbar ${bar}${fresh ? ' fresh' : ''}`}>
       <Brand />
-      <nav className="links" aria-label="Pages">
-        {LINKS.map((l) => <a key={l.href} href={l.href} aria-current={here === l.href ? 'page' : undefined}>{l.name}</a>)}
+      <nav className="links" aria-label="Pages" onPointerEnter={() => setNear(true)} onFocus={() => setNear(true)}>
+        {LINKS.map((l) => (
+          <a key={l.href} href={l.href} aria-current={here === l.href ? 'page' : undefined}>
+            {l.name}
+            <span className={`opens ink-${l.ink}`} aria-hidden="true">
+              {near && <Suspense><TrayFigure of={l.href} /></Suspense>}
+              <span className="print" lang="hi">{TRAYS[l.href]}</span>
+            </span>
+          </a>
+        ))}
       </nav>
       <a className="button small" href="/make">Make yours</a>
       <button type="button" className="menu-button" aria-expanded={open} aria-controls="menu" onPointerEnter={fetchFigures} onFocus={fetchFigures} onClick={show}><i /><span>Menu</span></button>

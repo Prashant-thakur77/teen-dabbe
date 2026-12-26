@@ -34,7 +34,7 @@ export function Voices() {
             : <a href="/results">Can you tell a performed line from a plain one?</a>}</p>
         </section>
       </main>
-      <SiteFoot short asks={<Asks who="nani" name="Nani">{(p) => <Performer printed drawing={STANDS.daadi.drawing} mouth={STANDS.daadi.mouth} face={null} playing={p} />}</Asks>} />
+      <SiteFoot short asks={<Asks who="nani" name="Nani" ground="var(--teal)">{(p) => <Performer printed drawing={STANDS.daadi.drawing} mouth={STANDS.daadi.mouth} face={null} playing={p} />}</Asks>} />
     </div>
   )
 }

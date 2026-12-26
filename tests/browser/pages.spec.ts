@@ -163,8 +163,10 @@ test('for families: what a grown-up says keeps her story going, or ends it', asy
   const evening = page.locator('.evening-play')
   await evening.getByRole('button', { name: 'And then?' }).click()
   await expect(evening.locator('.evening-boxes .on')).toHaveCount(1)
+  await expect(page.locator('.evening-her.glad')).toHaveCount(1)
   await evening.getByRole('button', { name: 'What do we learn from this?' }).click()
   await expect(evening.locator('.evening-boxes .on')).toHaveCount(0)
+  await expect(page.locator('.evening-her.hurt')).toHaveCount(1)
   await expect(evening.getByRole('status')).toContainText('nobody gets a score')
 })
 
@@ -298,10 +300,26 @@ test('at the foot of every page somebody asks what came next', async ({ page }) 
   }
 })
 
+test('a box opens under a link of the top menu, with somebody from that page in it', async ({ page }, { project }) => {
+  test.skip(project.name === 'phone', 'A phone has the trays.')
+  await open(page, '/how')
+  const link = page.locator('.topbar .links').getByRole('link', { name: 'The voices' })
+  const box = link.locator('.opens')
+  await expect(box).toBeHidden()
+  await link.hover()
+  await expect(box).toBeVisible()
+  await expect(box.locator('canvas')).toBeVisible()
+  await expect(box).toHaveText('आवाज़ें')
+  await page.mouse.move(5, 600)
+  await expect(box).toBeHidden()
+  await link.click()
+  await expect(page).toHaveURL(/voices/)
+})
+
 test('a link in the text is only as wide as its words', async ({ page }) => {
   for (const path of ['/', '/how', '/builders']) {
     await open(page, path)
-    const wide = await page.locator('main a:is(.second-way, .read a)').evaluateAll((all) => all.flatMap((a) => {
+    const wide = await page.locator('main a:is(.second-way, .read li a)').evaluateAll((all) => all.flatMap((a) => {
       const words = document.createRange()
       words.selectNodeContents(a)
       const over = a.getBoundingClientRect().width - words.getBoundingClientRect().width

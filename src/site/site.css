@@ -27,6 +27,13 @@
 /* One stroke of crayon under the page one is on, and under the one that is meant next. */
 .topbar .links a::after { content: ''; position: absolute; left: -3px; right: -3px; bottom: 5px; height: 8px; background: currentColor; mask: url('../print/crayon-red.svg') 0 0 / 100% 100% no-repeat; clip-path: inset(0 100% 0 0); transition: clip-path .25s var(--out); }
 .topbar .links a:is(:hover, [aria-current])::after { clip-path: inset(0); }
+/* A small box drops open under the word, and somebody from that page looks out. It never catches the pointer. */
+.opens { --field: var(--sun); position: absolute; top: calc(100% + 3px); left: 50%; display: grid; align-content: end; width: 172px; height: 158px; overflow: clip; color: var(--navy); background: var(--field); border: 4px solid var(--navy); border-radius: var(--cut); pointer-events: none; translate: -50% 0; rotate: -1.5deg; clip-path: inset(0 0 100%); visibility: hidden; transition: clip-path .18s ease-in, visibility 0s .18s; }
+.links a:nth-child(even) .opens { rotate: 1.2deg; }
+.opens > .print { position: relative; padding: 4px 6px 5px; font-size: 1.02rem; font-weight: 750; line-height: 1.35; text-align: center; background: var(--paper); border-top: 4px solid var(--navy); }
+.opens .tray-figure { right: auto; left: 50%; top: 4px; width: 150px; translate: -50% 0; animation: none; transform: translateY(100%); transition: transform .18s ease-in; }
+@media (hover: hover) { .links a:hover .opens { clip-path: inset(0); visibility: visible; transition: clip-path .3s var(--tray); } .links a:hover .tray-figure { transform: none; transition: transform .42s var(--press) .08s; } }
+.links a:focus-visible .opens { clip-path: inset(0); visibility: visible; } .links a:focus-visible .tray-figure { transform: none; }
 .topbar .mark { width: clamp(158px, 16vw, 224px); }
 /* On a dark ink the bar is printed light. */
 .site:has(.label:is([data-face='angry'], [data-face='sad'])) .topbar.at-top, .site:has(> main > :is(.cast, .try-open)) .topbar.at-top { color: var(--cream); }
@@ -335,15 +342,21 @@ button.scene { cursor: pointer; }
 /* It grows out of the page above it, like the grass under the king. */
 .site-foot::before { content: ''; position: absolute; left: 0; right: 0; bottom: calc(100% - 2px); z-index: 1; height: 54px; background: var(--navy); mask: url('../print/grass.svg') left bottom / auto 100% repeat-x; pointer-events: none; }
 /* Somebody stands in it, on a strip in the colour of the page above. */
-.foot-meadow { --tall: 220px; position: absolute; left: 0; right: 0; bottom: calc(100% - 2px); height: 150px; }
-.site-foot:has(.foot-meadow) { margin-top: 148px; }
+/* Everybody has a place of their own: the watchman walks in at the left, the elephant fills the right side. */
+.site-foot { --tall: 220px; }
+.site-foot:has(.w-guard) { --tall: 270px; } .site-foot:has(.w-ear) { --tall: 250px; } .site-foot:has(.w-elephant) { --tall: 330px; } .site-foot:has(.w-king) { --tall: 290px; } .site-foot:has(.w-nana) { --tall: 260px; }
+.foot-meadow { position: absolute; left: 0; right: 0; bottom: calc(100% - 2px); height: calc(var(--tall) - 70px); }
+.site-foot:has(.foot-meadow) { margin-top: calc(var(--tall) - 72px); }
 .foot-who { position: absolute; right: clamp(24px, 9vw, 160px); bottom: 10px; display: block; width: var(--tall); height: var(--tall); padding: 0; font: inherit; color: var(--navy); background: none; border: 0; cursor: pointer; }
 .foot-figure { position: absolute; left: 50%; bottom: 0; display: block; width: calc(var(--tall) * var(--fit, 1.3)); aspect-ratio: 1; translate: -50% var(--sink, 6%); transform-origin: 50% 95%; transition: transform .3s var(--press); }
 .w-guard { --fit: .8; --sink: 4%; } .w-guard .foot-figure { aspect-ratio: 520 / 640; } .w-guard canvas { width: 100%; }
 .w-ear { --fit: 1.15; --sink: 12%; } .w-ear .foot-figure { aspect-ratio: 800 / 720; } .w-ear canvas { width: 100%; }
 .w-king, .w-elephant { --sink: 10%; }
+.w-guard.foot-who { right: auto; left: clamp(24px, 9vw, 160px); }
+:is(.w-ear, .w-nana).foot-who { right: auto; left: calc(50% - var(--tall) / 2); }
 .foot-who:hover .foot-figure { transform: scale(1.04) rotate(-1.5deg); }
 .foot-asks { position: absolute; z-index: 1; right: calc(50% + var(--tall) * .36); top: 6%; display: grid; place-items: center; min-width: 48px; min-height: 48px; padding: 6px 12px; background: var(--paper); border: var(--line) solid var(--navy); border-radius: var(--cut); rotate: -2deg; }
+:is(.w-guard, .w-ear, .w-nana) .foot-asks { right: auto; left: calc(50% + var(--tall) * .36); rotate: 2deg; }
 .foot-asks.acts > p:not(.second) { font-size: 1.3rem; line-height: 1.25; white-space: nowrap; }
 .w-elephant .foot-asks { right: calc(50% + var(--tall) * .54); }
 .site-foot h2 span { transition: scale .3s var(--press); transform-origin: 0 80%; }
@@ -375,14 +388,15 @@ button.scene { cursor: pointer; }
 /* The way back lies on the paper. */
 .scribble .tool { position: absolute; z-index: 2; top: 12px; right: 12px; color: var(--navy); }
 .site-foot .button { --shade: #000430; }
-.site-foot nav { display: flex; flex-wrap: wrap; gap: 4px 30px; padding-top: 22px; border-top: 3px solid #39407f; }
+.site-foot nav { display: flex; flex-wrap: wrap; gap: 4px clamp(16px, 1.9vw, 30px); padding-top: 22px; border-top: 3px solid #39407f; }
 .site-foot nav a { padding: 10px 0; font-weight: 700; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .site-foot nav a:hover { color: var(--sun); }
 .fine { color: #c9c7e4; }
-.foot-last { display: grid; grid-template-columns: auto minmax(0, 25em); align-items: end; justify-content: space-between; gap: 20px clamp(24px, 5vw, 90px); }
-.foot-end { display: grid; gap: 12px; }
+.foot-last { display: grid; gap: 22px; }
+.foot-last > .fine { max-width: none; text-wrap: pretty; }
+.foot-end { display: grid; gap: 16px; }
 .foot-say { max-width: none; }
-.foot-mark { display: grid; grid-template-columns: repeat(3, 126fr) 315fr; width: min(630px, 100%); --edge: var(--navy); }
+.foot-mark { display: grid; grid-template-columns: repeat(3, 126fr) 315fr; width: 100%; --edge: var(--navy); }
 .foot-mark .mark { width: 100%; }
 .foot-mark button { padding: 0; font: inherit; background: none; border: 0; cursor: pointer; transition: transform .3s var(--press); }
 .foot-mark button:hover { transform: translateY(-4%); }
@@ -566,8 +580,9 @@ button.scene { cursor: pointer; }
   .and-then.short { gap: 20px; }
   .site-foot h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .3em; font-size: min(34px, 9vw); }
   .site-foot:has(.short) { gap: 24px; padding-top: 48px; }
-  .foot-meadow { --tall: 130px; height: 112px; }
-  .site-foot:has(.foot-meadow) { margin-top: 110px; }
+  .site-foot:is(*, :has(.foot-who)) { --tall: 130px; } .site-foot:has(.w-elephant) { --tall: 170px; } .site-foot:has(:is(.w-guard, .w-king)) { --tall: 150px; }
+  .foot-meadow { height: calc(var(--tall) - 18px); }
+  .site-foot:has(.foot-meadow) { margin-top: calc(var(--tall) - 20px); }
   .foot-who { right: 24px; }
   .foot-asks.acts > p:not(.second) { font-size: 1rem; }
   .scribble { position: relative; justify-self: stretch; width: 100%; }
@@ -581,7 +596,7 @@ button.scene { cursor: pointer; }
 @media (prefers-reduced-motion: no-preference) { .missing .scribble .paper::before { animation: drawn-round .7s ease-in-out .15s backwards; } }
 .missing .scribble .faces-room { width: min(100vw - 24px, max(100% + 110px, 370px)); margin-left: 50%; translate: -50%; } .missing .scribble a { white-space: nowrap; padding-inline: 22px; }
 @media (max-width: 900px) {
- .missing { grid-template-columns: minmax(0, 1fr); gap: 34px; padding: 92px 22px 64px; } .missing > div:first-child { gap: 10px; } .missing .scribble { width: clamp(200px, 100svh - 560px, 100%); gap: 12px; } }
+ .missing { grid-template-columns: minmax(0, 1fr); gap: 34px; padding: 92px 22px 64px; } .missing > div:first-child { gap: 10px; } .missing .scribble { width: clamp(230px, 100svh - 540px, 100%); gap: 12px; } }
 .same-wait { min-height: 1000px; }
 @media (min-width: 1001px) and (max-height: 800px) {
   .journey-stay { gap: 22px; padding-block: 32px 24px; }
@@ -688,5 +703,4 @@ button.scene { cursor: pointer; }
   .thread.own { display: none; }
   .thread.road { display: block; }
   .b1 :is(h3, p:not(.rides p)) { padding-right: 14px; }
-  .b2 :is(h3, p:not(.rides p)) { padding-left: 14px; }
 }
