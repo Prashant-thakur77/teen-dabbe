@@ -11,6 +11,7 @@ import { Qr } from '../ui/Qr.tsx'
 import { drawingOf, type Box } from './draft.ts'
 import { CURTAIN } from './HearStep.tsx'
 import { scenesOf } from './scenes.ts'
+import './letter.css'
 import './ready.css'
 
 export type Made = { comic: Mine; theirs: Lang; trace: Trace[] }
@@ -44,7 +45,7 @@ export function Ready({ comic, theirs, trace, boxes, onChange, onAgain }: Props)
         <a className="quiet" href={`/c/${comic.id}`}>{t.waitHere}</a>
         <p>{fill(t.sendOne, { date: dayIn(page, comic.expires) })}</p>
       </div>
-      <details className="ready-more">
+      <details className="fold-more">
         <summary>{t.more}</summary>
         <div className="ready-link">
           <Qr url={url} label={t.qr} />

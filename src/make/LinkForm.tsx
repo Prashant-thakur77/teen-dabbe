@@ -1,20 +1,24 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { LANGUAGES, webLang } from '../../shared/languages.ts'
 import { bothNames, cleanName, hasNames, type Names } from '../../shared/names.ts'
 import { LANGS, type Carried, type Lang, type StoredBox, type Trace } from '../../shared/types.ts'
 import { api, ApiFail } from '../api.ts'
+import { Envelope } from '../comic/Envelope.tsx'
 import { keepComic, myComics, setSharesCounts, sharesCounts } from '../keep.ts'
 import { en, type Text } from '../text/en.ts'
-import { fill, langName, sayFail, useLang, useText } from '../text/index.tsx'
+import { dayIn, fill, langName, sayFail, useLang, useText } from '../text/index.tsx'
 import { Alert } from '../ui/Alert.tsx'
 import { drawingOf, type About, type Box } from './draft.ts'
 import type { Made } from './Ready.tsx'
+import './letter.css'
 
 type Row = { n: number; state: 'working' | 'done' | 'stays' | 'same'; line?: string }
-type Props = { boxes: Box[]; lang: Lang; about: About; onAbout(a: About): void; onMade(m: Made): void }
+type Props = { boxes: Box[]; lang: Lang; about: About; onAbout(a: About): void; onMade(m: Made): void; children?: ReactNode }
 
-/** Who it is for, how long it lives, and who said yes. */
-export function LinkForm({ boxes, lang, about, onAbout, onMade }: Props) {
+const DAY = 86_400_000
+
+/** Who it is for, how long it lives, and who said yes. Whatever is chosen is written on the letter beside it at once. */
+export function LinkForm({ boxes, lang, about, onAbout, onMade, children }: Props) {
   const t = useText()
   const page = useLang()
   const theirs = about.to ?? (lang === 'ta-IN' ? 'hi-IN' : 'ta-IN')
@@ -75,9 +79,16 @@ export function LinkForm({ boxes, lang, about, onAbout, onMade }: Props) {
   }
 
   const before = myComics()
+  const ends = t.sendOne.split(/(?<=[.।])\s+/).find((s) => s.includes('{date}')) ?? '{date}'
   const call = (part: Partial<Names>) => onAbout({ names: { ...names, ...part } })
   return (
-    <section aria-labelledby="link">
+    <section aria-labelledby="link" className="letter-desk">
+      <div className="letter-sheet">
+        <Envelope boxes={[{ n: 1, drawing: drawingOf(boxes[0]!), mouth: boxes[0]!.mouth }]} names={names}>
+          <p key={theirs} className="env-tongue" lang={webLang(theirs)}>{LANGUAGES[theirs].own}</p>
+          <p key={days} className="env-ends">{fill(ends, { date: dayIn(page, Date.now() + days * DAY) })}</p>
+        </Envelope>
+      </div>
       <h2 id="link">{t.linkTitle}</h2>
       <form onSubmit={(e) => { e.preventDefault(); void make() }}>
         <div className="pair">
@@ -100,10 +111,14 @@ export function LinkForm({ boxes, lang, about, onAbout, onMade }: Props) {
         </fieldset>
         <label className="tick"><input type="checkbox" checked={guardian} onChange={(e) => setGuardian(e.target.checked)} /> <span>{t.guardian}</span></label>
         {playsOwn && <label className="tick"><input type="checkbox" checked={ownVoice} onChange={(e) => setOwnVoice(e.target.checked)} /> <span>{t.tapeTick}</span></label>}
-        <label className="tick"><input type="checkbox" checked={shareCounts} onChange={(e) => { setShareCounts(e.target.checked); setSharesCounts(e.target.checked) }} /> <span>{t.share} <small>{t.shareWhat}</small></span></label>
         {t !== en && !LANGUAGES[page].checkedOn && <InEnglish tape={playsOwn} text={t} />}
         <button type="submit" className="button" disabled={busy || !guardian || (playsOwn && !ownVoice) || allSilent}>{busy ? t.working : t.makeLink}</button>
         {allSilent && <p className="hint">{t.allSilent}</p>}
+        <details className="fold-more">
+          <summary>{t.more}</summary>
+          <label className="tick"><input type="checkbox" checked={shareCounts} onChange={(e) => { setShareCounts(e.target.checked); setSharesCounts(e.target.checked) }} /> <span>{t.share} <small>{t.shareWhat}</small></span></label>
+          {children}
+        </details>
       </form>
       {rows.length > 0 && (
         <ol className="across" aria-live="polite">

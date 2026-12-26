@@ -61,8 +61,7 @@ export function GrownUp({ boxes, lang, about, play, onAbout, onChange, onFix, on
   }
   // Every word of every box came back, so the list is folded. Anything else lies open.
   const sure = boxes.every((b) => b.plays === 'silent' || (b.plays === 'performed' && b.take?.check.clean && !b.take.check.near?.length))
-  return (
-    <div className="grown">
+  const words = (
       <section aria-labelledby="check">
         <h2 id="check">{t.checkTitle}</h2>
         <details className="all-words" open={!sure}>
@@ -91,10 +90,14 @@ export function GrownUp({ boxes, lang, about, play, onAbout, onChange, onFix, on
           </ol>
         </details>
       </section>
-      <LinkForm boxes={boxes} lang={lang} about={about} onAbout={onAbout} onMade={onMade} />
-      <section>
+  )
+  return (
+    <div className="grown">
+      {!sure && words}
+      <LinkForm boxes={boxes} lang={lang} about={about} onAbout={onAbout} onMade={onMade}>
+        {sure && words}
         <KeepFilm key={boxes.map((b) => `${b.plays}${b.take?.sig ?? ''}`).join()} scenes={() => scenesOf(boxes)} names={about.names} />
-      </section>
+      </LinkForm>
     </div>
   )
 }
