@@ -28,7 +28,7 @@ describe('performing', () => {
     expect(res.status).toBe(200)
     const { take, trace } = (await res.json()) as { take: Take; trace: { who: string }[] }
     expect(s.to('/text-to-speech')[0]!.json).toMatchObject({
-      model: 'test:expressive', text: '<angry>मेरा आम कहाँ गया?', language_code: 'hi-IN', speaker: 'ashok_hi_character',
+      model: 'test:expressive', text: '<angry>मेरा आम कहाँ गया?', language_code: 'hi-IN', speaker: 'mahesh_hi_documentary',
     })
     expect(take).toMatchObject({ arm: 'latest', takes: 1, check: { clean: true } })
     // One listen gives both: is every word there, and when is each one said.

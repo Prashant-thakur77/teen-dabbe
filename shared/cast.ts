@@ -2,9 +2,9 @@ import type { Face, Lang, VoiceId } from './types.ts'
 
 /** One Sarvam speaker for each member of the cast, the same for every face and both voices. */
 export const CAST: Record<VoiceId, { speaker: string; label: string; gender: 'Male' | 'Female' }> = {
-  raja: { speaker: 'ashok_hi_character', label: 'Big', gender: 'Male' },
+  raja: { speaker: 'mahesh_hi_documentary', label: 'Big', gender: 'Male' },
   billi: { speaker: 'chhavi_hi_kids', label: 'Small', gender: 'Female' },
-  dost: { speaker: 'kunal_hi_kids', label: 'Friend', gender: 'Male' },
+  dost: { speaker: 'mohit_hi_conversational', label: 'Friend', gender: 'Male' },
   daadi: { speaker: 'roopa_hi_narration', label: 'Old', gender: 'Female' },
 }
 
