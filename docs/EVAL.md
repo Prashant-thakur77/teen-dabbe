@@ -1,12 +1,12 @@
 # How we test it
 
-Each method below was written before its run. Rows are saved as they come, in [evidence/](evidence), and are not edited afterwards. `npm run evidence` counts them again without a key.
+Each method below was written before its run. Rows are saved as they come, in [evidence/](evidence). The four takes that are not there are named in part 2. `npm run evidence` counts them again without a key.
 
 <!-- figures:measured -->
 | Question | Answer |
 |---|---|
 | Can adults hear the feeling? | Not measured yet. |
-| Does the voice keep her words? | In the stored clips a word was lost, added or perhaps changed in 3 of 56 first takes, and in 1 of 56 after it listened to itself and tried again. |
+| Does the voice keep her words? | In the stored clips a word was lost, added or perhaps changed in 3 of 56 first takes, and in 2 of 56 after it listened to itself and tried once more. |
 | Does it keep them in every language? | Three short lines in 11 languages, first take, no retry. Performed in four feelings, every word came back in 123 of 132. Read plainly, in 32 of 33. |
 | Does it stay quiet when nobody speaks? | 19 of 20 recordings with no speech gave no words. |
 | Does the guard catch a bad translation? | On pairs kept back for this test: 19 of 20 (95%, range 76% to 99%) spoiled translations stopped, 20 of 20 (100%, range 84% to 100%) good ones let through. |
@@ -32,9 +32,9 @@ Each method below was written before its run. Rows are saved as they come, in [e
 
 ## 2. Does the voice keep her words?
 
-Every stored clip is transcribed by Saaras v4 and compared with its line, word by word. We print how many had a word lost, added or perhaps changed in the first take, and how many still did after one retry. Two words count as the same only if they are spelt alike or are known spellings of one word. खाया (ate) and खोया (lost) are not. A mistake by the transcriber counts against the voice, so the true number can be lower.
+Every stored clip is transcribed by Saaras v4 and compared with its line, word by word. We print how many had a word lost, added or perhaps changed in the first take, and how many still did after one retry, because the page makes two takes at most. Two words count as the same only if they are spelt alike or are known spellings of one word. खाया (ate) and खोया (lost) are not. A mistake by the transcriber counts against the voice, so the true number can be lower.
 
-A clip that is made again keeps its earlier takes in the count. Four takes are missing from it: the first two of each of two whispered lines, "The mango is here" and "I hid the mango under the bed". They were replaced on 26 December, before that rule was in place. All four lost or changed a word.
+A clip that is made again keeps its earlier takes in the count. Four takes are missing from it: the first two of each of two whispered lines, "The mango is here" and "I hid the mango under the bed". They were replaced on 26 December, before that rule was in place. All four lost or changed a word, so both lines count as wrong in both figures, with or without them. "I hid the mango under the bed" came out right only at a later take. That clip is the one you hear, and it still counts as wrong here.
 
 ## 3. Does it keep them in every language?
 

@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync } from 'node:fs'
-import { FIT, GUARD, SILENT, WORDS } from '../shared/evidence.ts'
+import { afterRetry, FIT, GUARD, SILENT, WORDS } from '../shared/evidence.ts'
 import { FITTING, NEUTRAL } from '../shared/lines.ts'
 import { at } from './where.ts'
 
@@ -19,7 +19,7 @@ export function misses() {
     })
   return {
     first: named(off.filter((r) => r.take === 1)),
-    kept: named(off.filter((r) => r.kept)),
+    kept: named(afterRetry(WORDS.rows).filter((r) => off.includes(r))),
     silent: SILENT.rows.filter((r) => !r.silent).map(({ clip, heard }) => ({ clip, heard })),
     spoiled: wrong(false),
     good: wrong(true),

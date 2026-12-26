@@ -20,7 +20,7 @@ const some = (n: number, what: string) => (n === 0 ? null : `${n} ${what}`)
 const EAR: Row[] = [
   ...(words ? [
     { what: 'Sample clips with every word right at the first take', n: words.clips - words.firstTake, of: words.clips, missed: lines(MISSES.first) },
-    { what: 'After it listened to itself and tried again', n: words.clips - words.kept, of: words.clips, missed: lines(MISSES.kept) },
+    { what: 'After it listened to itself and tried once more', n: words.clips - words.kept, of: words.clips, missed: lines(MISSES.kept) },
   ] : []),
   ...(silent ? [{
     what: 'Recordings with no speech that stayed silent', n: silent.silent, of: silent.clips,

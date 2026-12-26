@@ -4,18 +4,34 @@ import type { Env } from './env.ts'
 
 export type Action = 'hear' | 'perform' | 'link' | 'four' | 'paper' | 'family' | 'miss' | 'guess' | 'ask' | 'sit'
 
-export const ALLOWED: Record<Action, { you: number; everyone: number }> = {
-  hear: { you: 40, everyone: 1500 },
-  perform: { you: 40, everyone: 1500 },
+/** Sarvam's credits that the whole day may use up. One credit is one rupee. */
+export const CREDITS_A_DAY = 250
+
+/**
+ * How often in one day. `credits` is what one of them usually costs at Sarvam: a line of about forty letters and two takes,
+ * a recording of five seconds heard twice, a sheet with three written lines. What costs nothing has a wide limit.
+ */
+export const ALLOWED: Record<Action, { you: number; everyone: number; credits: number }> = {
+  hear: { you: 40, everyone: 400, credits: 0.1 },
+  perform: { you: 40, everyone: 400, credits: 0.4 },
   // Links cost nothing at Sarvam, and a whole school or office can share one address.
-  link: { you: 30, everyone: 1000 },
-  four: { you: 30, everyone: 1000 },
-  paper: { you: 6, everyone: 100 },
-  family: { you: 5, everyone: 500 },
-  ask: { you: 20, everyone: 1000 },
-  miss: { you: 60, everyone: 3000 },
-  guess: { you: 200, everyone: 20_000 },
-  sit: { you: 60, everyone: 2000 },
+  link: { you: 30, everyone: 1000, credits: 0 },
+  four: { you: 30, everyone: 1000, credits: 0 },
+  paper: { you: 6, everyone: 30, credits: 1 },
+  family: { you: 5, everyone: 500, credits: 0 },
+  ask: { you: 20, everyone: 300, credits: 0.05 },
+  miss: { you: 60, everyone: 3000, credits: 0 },
+  guess: { you: 200, everyone: 20_000, credits: 0 },
+  sit: { you: 60, everyone: 2000, credits: 0 },
+}
+
+/** A home with IPv6 has endless addresses that all begin alike, so only the first half of one counts. */
+export function household(address: string): string {
+  if (!address.includes(':') || address.includes('.')) return address.replace(/^.*:/, '')
+  const [front = '', back] = address.toLowerCase().split('::')
+  const list = (s?: string) => (s ? s.split(':') : [])
+  const parts = back === undefined ? list(front) : [...list(front), ...Array<string>(Math.max(0, 8 - list(front).length - list(back).length)).fill('0'), ...list(back)]
+  return parts.slice(0, 4).map((p) => p.replace(/^0+(?=.)/, '')).join(':')
 }
 
 /** One object for each day. Knows how often, never who: addresses are hashed with a salt that dies with the day. */
@@ -25,21 +41,24 @@ export class Gate extends DurableObject<Env> {
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS used (who TEXT, action TEXT, n INTEGER, PRIMARY KEY (who, action))')
   }
 
-  /** `always`: a judge is not turned away because others have used up the day. Without `count` nothing is used, it only answers. */
-  async use(address: string, action: Action, more = 1, always = false, count = true): Promise<'ok' | 'you' | 'everyone'> {
+  /**
+   * `more`: how many times the usual share this one has. `always`: a judge is not turned away because others have used up the day.
+   * `times`: how much of the share is used at once. With 0 nothing is used, it only answers.
+   */
+  async use(address: string, action: Action, more = 1, always = false, times = 1): Promise<'ok' | 'you' | 'everyone'> {
     let salt = await this.ctx.storage.get<string>('salt')
     if (!salt) {
       salt = crypto.randomUUID()
       await this.ctx.storage.put('salt', salt)
       await this.ctx.storage.setAlarm(Date.now() + 36 * 3_600_000)
     }
-    const who = hex(await sha256(salt + address)).slice(0, 16)
+    const who = hex(await sha256(salt + household(address))).slice(0, 16)
     if (!always && this.count('*', action) >= ALLOWED[action].everyone) return 'everyone'
     if (this.count(who, action) >= ALLOWED[action].you * more) return 'you'
-    if (!count) return 'ok'
+    if (!times) return 'ok'
     for (const w of [who, '*']) {
       this.ctx.storage.sql.exec(
-        'INSERT INTO used VALUES (?, ?, 1) ON CONFLICT (who, action) DO UPDATE SET n = n + 1', w, action,
+        'INSERT INTO used VALUES (?, ?, ?) ON CONFLICT (who, action) DO UPDATE SET n = n + excluded.n', w, action, times,
       )
     }
     return 'ok'

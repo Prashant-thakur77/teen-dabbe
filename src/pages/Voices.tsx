@@ -36,7 +36,7 @@ export function Voices() {
             <div>
               <dt>After a second try</dt>
               <dd>{WORDS.ran && CONTROLS.words
-                ? <><b>{CONTROLS.words.clips - CONTROLS.words.kept} of {CONTROLS.words.clips}</b> stored clips have every word. At the first try it was {CONTROLS.words.clips - CONTROLS.words.firstTake}.</>
+                ? <><b>{CONTROLS.words.clips - CONTROLS.words.kept} of {CONTROLS.words.clips}</b> sample clips had every word. At the first try it was {CONTROLS.words.clips - CONTROLS.words.firstTake}.</>
                 : 'Not measured yet. Every clip is listened to and counted, and the count will stand here.'}</dd>
             </div>
             <div>

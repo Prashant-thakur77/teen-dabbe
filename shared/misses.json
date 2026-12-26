@@ -17,6 +17,10 @@
   {
    "line": "The mango is here.",
    "face": "whisper"
+  },
+  {
+   "line": "I hid the mango under the bed.",
+   "face": "whisper"
   }
  ],
  "silent": [

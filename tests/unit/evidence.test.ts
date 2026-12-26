@@ -64,6 +64,11 @@ describe('counting', () => {
     expect(mixed([c({ n: 9 }), c({ heard: 'sad', n: 1 })])).toBeNull()
     expect(mixed([])).toBeNull()
   })
+  it('counts two takes at most, as the page makes them', () => {
+    const w = { line: 'a1', lang: 'hi-IN', face: 'whisper', voice: 'raja', arm: 'latest', added: 0, changed: 0 } as const
+    const late = [{ ...w, take: 1, kept: false, missing: 1 }, { ...w, take: 2, kept: false, missing: 1 }, { ...w, take: 3, kept: true, missing: 0 }]
+    expect(readControls(late, [], [], [], [], []).words).toEqual({ clips: 1, firstTake: 1, kept: 1 })
+  })
   it('reads the controls from their rows', () => {
     const w = { line: 'a1', lang: 'hi-IN', face: 'angry', voice: 'raja', arm: 'latest', added: 0, changed: 0 } as const
     const out = readControls(

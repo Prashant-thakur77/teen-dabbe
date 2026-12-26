@@ -25,7 +25,7 @@ export function claims(): Claim[] {
     row('heard', 'Can adults hear the feeling?', 'listening.json', LISTENING.ran,
       p.listeners > 0 ? `${p.deciding.listeners} adults who understand Hindi, not told which voice they heard. Performed voice: right in ${with_(p.deciding.latest)}. Plain voice, same lines: ${with_(p.deciding.flat)}. Without the laughing face, which is also a sound: ${of(p.deciding.noLaugh.latest)} and ${of(p.deciding.noLaugh.flat)}. Pure guessing gets 25%. The rule was fixed first: at least 6 in 10, and more than the plain voice. Result: ${p.deciding.verdict}.` : null),
     row('words', 'Does the voice keep her words?', 'words.json', WORDS.ran,
-      c.words && `In the stored clips a word was lost, added or perhaps changed in ${c.words.firstTake} of ${c.words.clips} first takes, and in ${c.words.kept} of ${c.words.clips} after it listened to itself and tried again.`),
+      c.words && `In the stored clips a word was lost, added or perhaps changed in ${c.words.firstTake} of ${c.words.clips} first takes, and in ${c.words.kept} of ${c.words.clips} after it listened to itself and tried once more.`),
     row('eleven', 'Does it keep them in every language?', 'eleven.json', ELEVEN.ran,
       e && `Three short lines in ${LANGS.length} languages, first take, no retry. Performed in four feelings, every word came back in ${of(e.latest)}. Read plainly, in ${of(e.flat)}.`),
     row('silent', 'Does it stay quiet when nobody speaks?', 'silent.json', SILENT.ran, c.silent && `${c.silent.silent} of ${c.silent.clips} recordings with no speech gave no words.`),

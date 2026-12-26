@@ -1,6 +1,7 @@
 import { env, exports } from 'cloudflare:workers'
 import { runDurableObjectAlarm, runInDurableObject } from 'cloudflare:test'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ALLOWED } from '../../worker/gate.ts'
 import { reopen } from '../../worker/natak.ts'
 import type { Carried, StoredBox, Take } from '../../shared/types.ts'
 import type { View } from '../../shared/types.ts'
@@ -158,10 +159,28 @@ describe('what may go in', () => {
   })
   it('refuses a real voice without the tick, and any link without a grown-up', async () => {
     fakeSarvam()
-    const own = { n: 1, by: 'child', drawing, plays: 'own', lang: 'hi-IN', take: null, carried: null, own: { mime: 'audio/webm;codecs=opus', b64: 'QUJD' } }
+    const own = { n: 1, by: 'child', drawing, plays: 'own', lang: 'hi-IN', line: 'मेरा आम कहाँ गया', take: null, carried: null, own: { mime: 'audio/webm;codecs=opus', b64: 'QUJD' } }
     expect((await make([own])).status).toBe(403)
     expect((await make([own], { ownVoice: true })).status).toBe(201)
     expect((await make([own], { ownVoice: true, guardian: false })).status).toBe(403)
+  })
+  it('takes no recording whose words nobody has written down, or that nobody may check today', async () => {
+    fakeSarvam()
+    const own = { n: 1, by: 'child', drawing, plays: 'own', lang: 'hi-IN', line: 'मेरा आम कहाँ गया', take: null, carried: null, own: { mime: 'audio/webm;codecs=opus', b64: 'QUJD' } }
+    for (const line of [undefined, '', ' (…) ']) expect((await make([{ ...own, line }], { ownVoice: true })).status).toBe(400)
+    const today = new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10)
+    await runInDurableObject(env.GATE.get(env.GATE.idFromName(today)), async (_, state) => {
+      const before = state.storage.sql.exec("SELECT n FROM used WHERE who = '*' AND action = 'perform'").toArray()[0]?.n ?? 0
+      state.storage.sql.exec("INSERT INTO used VALUES ('*', 'perform', 9999) ON CONFLICT (who, action) DO UPDATE SET n = 9999")
+      expect(before).toBeLessThan(ALLOWED.perform.everyone)
+    })
+    expect(await (await make([own], { ownVoice: true })).json()).toMatchObject({ error: { code: 'limit_all' } })
+    await runInDurableObject(env.GATE.get(env.GATE.idFromName(today)), async (_, state) => void state.storage.sql.exec("DELETE FROM used WHERE action = 'perform'"))
+  })
+  it('drops a line without a single point from a drawing', async () => {
+    fakeSarvam()
+    const { id } = await comic([{ n: 1, by: 'child', drawing: { strokes: [...drawing.strokes, { c: 0, w: 8, p: [] }] }, plays: 'silent', lang: 'hi-IN' }])
+    expect(((await (await call('GET', `/api/comic/${id}`)).json()) as View).boxes[0]!.drawing.strokes).toHaveLength(drawing.strokes.length)
   })
   it('tells both sides when the plainer voice had to take the line', async () => {
     const plain = async () => (await comic([await performed()])).id

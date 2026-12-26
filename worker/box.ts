@@ -29,7 +29,7 @@ export function checkDrawing(d: unknown): Drawing {
   if (image !== undefined && (typeof image !== 'string' || !PICTURE.test(image) || image.length * 0.75 > LIMITS.imageBytes)) {
     throw bad('That picture cannot be used.')
   }
-  return { strokes: clean, ...(image ? { image } : {}) }
+  return { strokes: clean.filter((s) => s.p.length > 0), ...(image ? { image } : {}) }
 }
 
 /**
@@ -49,7 +49,9 @@ export async function checkBox(secret: string, raw: unknown, n: 1 | 2 | 3 | 4, b
   if (b.plays === 'own') {
     if (!ownVoice) throw new Say('consent_needed', 'This box plays a real voice. Tick the box that allows it, or make it silent.')
     const line = typeof b.line === 'string' ? cleanLine(b.line, b.lang).line : ''
-    return { ...base, plays: 'own', take: null, carried: null, own: checkSound(b.own), ...(line ? { line } : {}) }
+    // Without its words nobody can check what a recording says.
+    if (!line) throw bad(`Write down what box ${n} says. A recording goes on a link only with its words.`)
+    return { ...base, plays: 'own', take: null, carried: null, own: checkSound(b.own), line }
   }
 
   if (b.plays !== 'performed' || !b.take || !(await isOurTake(secret, b.take))) {

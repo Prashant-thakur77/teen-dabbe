@@ -98,17 +98,17 @@ const told = (env: Env, trace: Trace[]): Trace[] =>
 const ledger = (env: Env) => env.LEDGER.get(env.LEDGER.idFromName('main'))
 const room = (env: Env, id: string) => env.COMICS.get(env.COMICS.idFromName(id))
 
-/** Without `count` it only asks if there is any left. */
-async function gate(c: C, action: Action, count = true): Promise<'ok' | 'you' | 'everyone'> {
+/** With 0 `times` it only asks if there is any left. */
+async function gate(c: C, action: Action, times = 1): Promise<'ok' | 'you' | 'everyone'> {
   const today = new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10)
   const judge = !!c.env.JUDGE_CODE && c.req.header('x-judge-code') === c.env.JUDGE_CODE
   // Stand-in answers cost nothing, and every browser test comes from one address.
   const more = c.env.STANDIN === '1' ? 100 : judge ? 5 : 1
-  return c.env.GATE.get(c.env.GATE.idFromName(today)).use(c.req.header('cf-connecting-ip') ?? 'local', action, more, judge, count)
+  return c.env.GATE.get(c.env.GATE.idFromName(today)).use(c.req.header('cf-connecting-ip') ?? 'local', action, more, judge, times)
 }
 
-async function allow(c: C, action: Action, count = true): Promise<void> {
-  const answer = await gate(c, action, count)
+async function allow(c: C, action: Action, times = 1): Promise<void> {
+  const answer = await gate(c, action, times)
   if (answer === 'you') throw new Say('limit_you', 'That is all for you today. The samples still play.')
   if (answer === 'everyone') throw new Say('limit_all', 'The stage is full for today. The samples still play.')
 }
@@ -144,7 +144,7 @@ app.post('/api/hear', async (c) => {
   if (file.size > LIMITS.clipBytes) throw new Say('too_big', 'That was too long. Fifteen seconds is the most.')
   if (form.whose !== 'grown-up') {
     // Only wrong codes are counted. A family that has the right one may record as often as anybody else.
-    await allow(c, 'family', false)
+    await allow(c, 'family', 0)
     if (!c.env.FAMILY_CODE || form.familyCode !== c.env.FAMILY_CODE) {
       await allow(c, 'family')
       throw new Say('consent_needed', "Say the child's line yourself, just as the child said it. A child's own voice needs a family code.")
@@ -188,7 +188,8 @@ app.post('/api/carry', async (c) => {
   const b = await body<{ line: string; lang: Lang; face: Face; voice: VoiceId; to: Lang }>(c)
   const p = lineFrom(b)
   if (!isLang(b.to) || b.to === p.lang) throw new Say('bad_input', 'Pick another language to carry it into.')
-  await allow(c, 'perform')
+  // Translated, compared and performed: twice the work of a line in her own language.
+  await allow(c, 'perform', 2)
   const stage = stageOf(c.env)
   const [checked, across] = await Promise.all([mayGoOn(stage.transport, p.line), dubhashiCarries(stage.transport, p.line, p.lang, b.to, p.voice)])
   const done = across.guard.passed ? await natakPerforms(stage, { ...p, line: across.line, lang: b.to }) : null
@@ -283,15 +284,15 @@ async function openComic(env: Env, about: Pick<Comic, 'childLang' | 'elderLang' 
 
 /**
  * Words under a real recording, in the other reader's language. They pass the same guard as a performed line.
- * In doubt, or after 12 seconds, there are none.
+ * In doubt, or after 12 seconds, there are none. A recording that nobody may check today does not go out at all.
  */
 async function captioned(c: C, boxes: StoredBox[], to: Lang): Promise<StoredBox[]> {
   return Promise.all(
     boxes.map(async (box) => {
       if (box.plays !== 'own' || !box.line) return box
       const { line, ...wordless } = box
+      await allow(c, 'perform')
       try {
-        if ((await gate(c, 'perform')) !== 'ok') return wordless
         const t = transportOf(c.env)
         const late = new Promise<never>((_, no) => setTimeout(no, CAPTION_WAITS))
         await Promise.race([mayGoOn(t, line), late])

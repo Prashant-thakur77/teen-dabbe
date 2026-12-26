@@ -152,7 +152,7 @@ export function readEleven(rows = ELEVEN.rows): Eleven | null {
 }
 
 export type Controls = {
-  /** Clips with a word lost, added or perhaps changed: in the first take, and in the take that was kept. */
+  /** Clips with a word lost, added or perhaps changed: in the first take, and in the better one of the first two. The page makes two at most. */
   words: { clips: number; firstTake: number; kept: number } | null
   silent: { clips: number; silent: number } | null
   guard: { good: Tally; spoiled: Tally } | null
@@ -162,11 +162,23 @@ export type Controls = {
   ask: { good: Tally; spoiled: Tally; own: { stories: number; first: number; second: number } } | null
 }
 
+/** One row for each clip: the better one of its first two takes, as the page would have kept it. */
+export function afterRetry(rows: WordRow[]): WordRow[] {
+  const best = new Map<string, WordRow>()
+  const faults = (r: WordRow) => r.missing + r.added + r.changed
+  for (const r of [...rows].sort((a, b) => a.take - b.take)) {
+    const clip = `${r.line}/${r.lang}/${r.face}/${r.voice}/${r.arm}`
+    const before = best.get(clip)
+    if (!before || (r.take <= 2 && faults(r) < faults(before))) best.set(clip, r)
+  }
+  return [...best.values()]
+}
+
 export function readControls(w = WORDS.rows, s = SILENT.rows, g = GUARD.rows, f = FIT.rows, a = ASK.rows, own = ASK.own): Controls {
-  const kept = w.filter((r) => r.kept)
+  const second = afterRetry(w)
   const held = g.filter((r) => r.half === 'held')
   return {
-    words: kept.length ? { clips: kept.length, firstTake: w.filter((r) => r.take === 1 && off(r)).length, kept: kept.filter(off).length } : null,
+    words: second.length ? { clips: second.length, firstTake: w.filter((r) => r.take === 1 && off(r)).length, kept: second.filter(off).length } : null,
     silent: s.length ? { clips: s.length, silent: s.filter((r) => r.silent).length } : null,
     guard: held.length
       ? {
