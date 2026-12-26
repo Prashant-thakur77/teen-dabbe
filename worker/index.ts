@@ -215,7 +215,9 @@ app.post('/api/letters', async (c) => {
   if (typeof b.line !== 'string' || !isLang(b.lang)) throw new Say('bad_input', 'There are no words here yet.')
   await allow(c, 'hear')
   const t0 = Date.now()
-  const { line } = cleanLine(await transliterate(transportOf(c.env), cleanLine(b.line.slice(0, 500), 'en-IN').line, b.lang), b.lang)
+  // The end mark waits for the letters of her language: a question is known by its words, and "kahan" is not one in English.
+  const typed = cleanLine(b.line.slice(0, 500), 'en-IN').line.replace(/\.$/, '')
+  const { line } = cleanLine(await transliterate(transportOf(c.env), typed, b.lang), b.lang)
   return c.json({ line, trace: told(c.env, [{ who: 'Munshi', product: 'Transliterate', did: 'wrote the line in its own letters', ms: Date.now() - t0, result: line }]) })
 })
 

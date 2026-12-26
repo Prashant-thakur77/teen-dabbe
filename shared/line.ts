@@ -1,3 +1,4 @@
+import { asks } from './asks.ts'
 import { LIMITS, type Face, type Lang } from './types.ts'
 
 const DANDA: ReadonlySet<Lang> = new Set<Lang>(['hi-IN', 'mr-IN', 'bn-IN', 'od-IN', 'pa-IN'])
@@ -28,7 +29,7 @@ export function cleanLine(raw: string, lang: Lang): { line: string; cut: boolean
     line = (lastSpace > LIMITS.line / 2 ? head.slice(0, lastSpace) : head).trim()
   }
   if (!/[\p{L}\p{N}]/u.test(line)) return { line: '', cut }
-  if (!END.test(line)) line += DANDA.has(lang) ? '।' : '.'
+  if (!END.test(line)) line += asks(line, lang) ? '?' : DANDA.has(lang) ? '।' : '.'
   return { line, cut }
 }
 

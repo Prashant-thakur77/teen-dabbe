@@ -16,6 +16,12 @@ describe('cleanLine', () => {
     expect(cleanLine('राजा आ गया!', 'hi-IN').line).toBe('राजा आ गया!')
     expect(cleanLine('ராஜா வந்தார்', 'ta-IN').line).toBe('ராஜா வந்தார்.')
   })
+  it('ends a plain question with a question mark, unless somebody wrote another mark', () => {
+    for (const [line, lang] of [['मेरा आम कहाँ गया', 'hi-IN'], ['என் மாம்பழம் எங்கே போச்சு', 'ta-IN'], ['আমার আম কোথায় গেল', 'bn-IN'], ['where is my mango', 'en-IN']] as const) expect(cleanLine(line, lang).line).toBe(`${line}?`)
+    expect(cleanLine('मेरा आम कहाँ गया!', 'hi-IN').line).toBe('मेरा आम कहाँ गया!')
+    expect(cleanLine('कितना मीठा आम है', 'hi-IN').line).toBe('कितना मीठा आम है।')
+    expect(cleanLine('I know where it is', 'en-IN').line).toBe('I know where it is.')
+  })
   it('is empty when there are no words', () => {
     expect(cleanLine(' !!! 🥭 ', 'hi-IN').line).toBe('')
   })
