@@ -153,7 +153,15 @@
   .tenths-boxes { grid-column: 1 / -1; order: 3; }
   .results .beside { grid-template-columns: minmax(0, 1fr); }
 }
+.lost-words { display: none; }
 @media (max-width: 700px) {
+  .lost-words { display: grid; gap: 16px; }
+  .lost-words ul { display: grid; margin: 0; padding: 0; list-style: none; }
+  .lost-words li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; padding: 12px 0; font-size: 1.125rem; border-top: 3px solid var(--navy); }
+  .lost-words li b { flex-basis: 100%; }
+  .lost-words li span { display: inline-flex; align-items: center; gap: 8px; }
+  .lost-words .face-icon { width: 34px; }
+  .lost-words:not(.all) + .lang-table { display: none; }
   .by-face tr { display: grid; }
   .by-face thead { display: none; }
   .by-face tbody th { padding-bottom: 0; border: 0; }

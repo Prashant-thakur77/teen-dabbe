@@ -5,27 +5,37 @@ import { FootMark } from './FootMark.tsx'
 import { LINKS } from './links.ts'
 import { Scribble } from './Scribble.tsx'
 
-/** The end of every public page: an empty box, and the question every story ends with. */
-export function SiteFoot({ bare = false, short = false, asks }: { /** The page above has an empty box of its own. */ bare?: boolean; /** Only the question stands here. The box to draw in is on the first page. */ short?: boolean; /** Who stands in the grass. */ asks?: ReactNode }) {
+const more = LINKS.filter((l) => l.href !== '/results')
+
+/** The end of every public page. The first page has an empty box and the question every story ends with. On the others somebody in the grass asks it. */
+export function SiteFoot({ bare = false, short = false, asks }: { /** The page above has an empty box of its own. */ bare?: boolean; /** The box to draw in is on the first page only. */ short?: boolean; /** Who stands in the grass. */ asks?: ReactNode }) {
   return (
-    <footer className="site-foot">
+    <footer className={`site-foot${short ? ' inner' : ''}`}>
       {asks}
-      {!bare && (
-        <div className={`and-then${short ? ' short' : ''}`}>
+      {!bare && !short && (
+        <div className="and-then">
           <div>
             <h2><span lang="hi" className="print">फिर?</span> <span lang="ta" className="print">அப்புறம்?</span> And then?</h2>
-            {!short && <p className="lead">That is all a listener has to say. Draw somebody in the box, and they say it too.</p>}
+            <p className="lead">That is all a listener has to say. Draw somebody in the box, and they say it too.</p>
           </div>
-          {short ? <a className="button" href="/make">Make yours <Icon name="next" /></a> : <Scribble />}
+          <Scribble />
         </div>
       )}
-      <nav aria-label="All pages">
-        <a href="/">Guess first</a>
-        {LINKS.map((l) => <a key={l.href} href={l.href}>{l.name}</a>)}
-        <a href="/make">Make a comic</a>
-        <a href="/paper">Draw on paper</a>
-        <a href="/try">Three steps for judges</a>
-        <a href="/builders">For builders</a>
+      <nav aria-label="All pages" className="foot-ways">
+        {short && <div className="foot-make"><p>Three boxes and three lines. No login.</p><a className="button" href="/make">Make yours <Icon name="next" /></a></div>}
+        <div>
+          <h2>For you</h2>
+          <a href="/">Guess first</a>
+          <a href="/make">Make a comic</a>
+          <a href="/paper">Draw on paper</a>
+          {more.map((l) => <a key={l.href} href={l.href}>{l.name}</a>)}
+        </div>
+        <div>
+          <h2>For judges and builders</h2>
+          <a href="/try">Three steps for judges</a>
+          <a href="/results">What people heard</a>
+          <a href="/builders">For builders</a>
+        </div>
       </nav>
       <div className="foot-last">
         <FootMark />

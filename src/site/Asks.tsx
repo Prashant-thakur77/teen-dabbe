@@ -25,8 +25,9 @@ export function Asks({ who, name, ground, children }: Props) {
   if (!hasClip(id)) return null
   return (
     <div className="foot-meadow" style={{ background: ground } as CSSProperties}>
-      <button type="button" className={`foot-who w-${who}${playing ? ` says says-${lang.slice(0, 2)}` : ''}`} aria-label={`${name} asks: And then?`} onClick={() => (playing ? stop() : void play(clip(id)).catch(() => {}))}>
-        <span className={`foot-asks acts print as-${face}`}>{playing ? <SpokenLine line={line} lang={lang} beats={beatsIn(id)} playing={playing} /> : <Icon name="voice" />}</span>
+      <button type="button" className={`foot-who w-${who}${playing ? ` says says-${lang.slice(0, 2)}` : ''}`} onClick={() => (playing ? stop() : void play(clip(id)).catch(() => {}))}>
+        <span className="unseen">{name} asks: And then? </span>
+        <span className={`foot-asks acts print as-${face}`}><SpokenLine line={line} lang={lang} beats={beatsIn(id)} playing={playing} /><span className="foot-hear"><Icon name={playing ? 'stop' : 'voice'} /> {playing ? 'Stop' : 'Hear me'}</span></span>
         <span className="foot-figure" aria-hidden="true">{children(playing)}</span>
       </button>
     </div>

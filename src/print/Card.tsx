@@ -5,20 +5,26 @@ import { box, disc, grass, rays } from './ink.ts'
 import type { Ink } from './Label.tsx'
 import { NAMES } from './names.ts'
 
-const [W, H] = [900, 1100]
-const [IN, TOP, FOOT] = [44, 226, H - 300]
+const [W, H] = [900, 1170]
+const [IN, TOP, FOOT] = [44, 226, 800]
 const OUTER = box(20, 20, W - 40, H - 40, 2.6, 4, 12)
 const INNER = box(IN, IN, W - 2 * IN, H - 2 * IN, 1.6, 8, 4)
 const RAYS = rays(W / 2, 505, 1000, 32, 17)
 const SUN = disc(W / 2, 505, 268)
 const GRASS = grass(IN, W - IN, FOOT + 6, 38, 48)
 
-/** One drawn word, as big as its place allows. */
-function Word({ word, x, y, w, h, to = 'middle' }: { word: keyof typeof NAMES; x: number; y: number; w: number; h: number; to?: 'start' | 'middle' | 'end' }) {
-  const { w: own, d } = NAMES[word]
-  const s = Math.min(w / own, h / 200)
-  const left = to === 'start' ? x : to === 'end' ? x + w - own * s : x + (w - own * s) / 2
-  return <path transform={`translate(${left} ${y + (h - 200 * s) / 2}) scale(${s})`} d={d} />
+const [BAND, GAP] = [TOP - IN - 62, 44]
+
+/** The name in two scripts, together in the middle of the band. The longer one gets most of the room, and never all of it. */
+function Title({ words }: { words: readonly [keyof typeof NAMES, keyof typeof NAMES] }) {
+  const [a, b] = [NAMES[words[0]], NAMES[words[1]]]
+  const room = W - 2 * IN - 64 - GAP
+  const size = (own: number, other: number) => Math.min(BAND / 200, Math.max(room - other * (BAND / 200), room * 0.6) / own)
+  const [s, z] = a.w > b.w ? [size(a.w, b.w), (room - a.w * size(a.w, b.w)) / b.w] : [(room - b.w * size(b.w, a.w)) / a.w, size(b.w, a.w)]
+  const [p, q] = [Math.min(s, BAND / 200), Math.min(z, BAND / 200)]
+  const x = (W - GAP - a.w * p - b.w * q) / 2
+  const y = (k: number) => IN + 32 + (BAND - 200 * k) / 2
+  return <><path transform={`translate(${x} ${y(p)}) scale(${p})`} d={a.d} /><path transform={`translate(${x + a.w * p + GAP} ${y(q)}) scale(${q})`} d={b.d} /></>
 }
 
 /** A printed box label: the name in two scripts above, the figure on its sun, and what it says in the band below. */
@@ -37,8 +43,7 @@ export function Card({ who, ink, face, no, his = false, line, children }: { who:
           <path className="ink" d={`M0 ${TOP - 4}h${W}v9H0z${GRASS}M0 ${FOOT}h${W}v${H}H0z`} />
         </g>
         <g className="light">
-          <Word word={`${who}.${scripts[0]}`} x={IN + 34} y={IN + 32} w={360} h={TOP - IN - 62} to="start" />
-          <Word word={`${who}.${scripts[1]}`} x={W / 2 + 12} y={IN + 32} w={360} h={TOP - IN - 62} to="end" />
+          <Title words={[`${who}.${scripts[0]}`, `${who}.${scripts[1]}`]} />
         </g>
         <path className="line" d={INNER} />
         <path className="line thick" d={OUTER} />

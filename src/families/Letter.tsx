@@ -27,7 +27,7 @@ export function Letter() {
         <div className="letter-top">
           <dl>
             <div><dt>From</dt><dd>Mithi</dd></div>
-            <div><dt>To</dt><dd>Whoever gets this link</dd></div>
+            <div><dt>To</dt><dd>Whoever has this link</dd></div>
           </dl>
           <Postage drawing={DRAWINGS.king} mouth={MOUTHS.king} mark={days} first={fresh}>
             <text x="80" y="58">ends</text><text x="80" y="92" className="day">{ends.getDate()}</text><text x="80" y="116">{month.format(ends)}</text>

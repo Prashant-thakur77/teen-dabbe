@@ -240,8 +240,13 @@ function Families({ counts }: { counts: Count[] }) {
 }
 
 /** Rows are languages, columns feelings. A cell says for how many of three lines every word came back. */
+/** What a phone shows of the table: only the clips that lost a word. The rest is one line, and the whole table comes when asked for. */
+const LOST = ELEVEN?.byLang.map((l) => ({ lang: LANGUAGES[l.lang].english, at: [...FACES.map((f) => ({ how: f as Face | null, of: l.byFace[f] })), { how: null, of: l.flat }].filter((c) => c.of.right < c.of.total) })) ?? []
+
 function Languages() {
+  const [all, setAll] = useState(false)
   if (!ELEVEN) return null
+  const whole = LOST.filter((l) => l.at.length === 0).map((l) => l.lang)
   return (
     <section className="sheet-part in-pink beside">
       <div>
@@ -250,7 +255,16 @@ function Languages() {
       <p>Three short lines in eleven languages, first take, no second try. Another model writes down what it hears. A word that is lost in the plain clip too was probably lost by the listener, or by our spelling.</p>
       {ACTED && <p>And do they sound different? By the sound alone, a simple rule named the feeling in {ACTED.all.right} of the {ACTED.all.total}, where luck gets {ACTED.all.total / FACES.length}. <a href="/voices#rulers">See it on four rulers</a>.</p>}
       </div>
-      <div className="wide-table">
+      <div className={`lost-words${all ? ' all' : ''}`}>
+        <ul>
+          {LOST.filter((l) => l.at.length > 0).map((l) => (
+            <li key={l.lang}><b>{l.lang}</b> {l.at.map((c) => <span key={c.how ?? 'plain'}>{c.how ? <FaceIcon face={c.how} /> : null}{c.how ? faceWord(c.how) : 'plain voice'}, {c.of.right} of {c.of.total}</span>)}</li>
+          ))}
+        </ul>
+        <p>All the others came back whole{whole.length > 0 && <>, and in {whole.join(', ').replace(/, ([^,]*)$/, ' and $1')} nothing was lost at all</>}.</p>
+        {!all && <button type="button" className="quiet" onClick={() => setAll(true)}>Show every clip</button>}
+      </div>
+      <div className="wide-table lang-table">
         <table className="instead by-lang">
           <caption>Three lines, three boxes. A full box: every word came back.</caption>
           <thead><tr><th scope="col">Language</th>{FACES.map((f) => <FaceHead face={f} key={f} />)}<th scope="col">plain voice</th></tr></thead>

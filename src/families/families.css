@@ -37,10 +37,10 @@
 
 /* Who gets what: big plain words, no boxes */
 .inside { display: grid; gap: clamp(34px, 6vh, 66px); padding: var(--air) clamp(24px, 6vw, 110px); }
-.who-gets { width: 100%; max-width: 1180px; border-collapse: collapse; }
+.who-gets { width: 100%; border-collapse: collapse; }
 .who-gets thead th { width: clamp(74px, 13vw, 168px); padding: 0 6px 14px; vertical-align: bottom; font-size: 1.02rem; font-weight: 700; line-height: 1.15; text-align: center; color: var(--navy); }
 .who-gets thead canvas { display: block; width: min(100%, 124px); margin: 0 auto 6px; }
-.who-gets tbody tr:not(.who-then) > * { height: 66px; padding: 0; border-top: 4px solid var(--navy); }
+.who-gets tbody tr:not(.who-then) > * { height: 84px; padding: 0; border-top: 4px solid var(--navy); }
 .who-gets tbody th { text-align: left; }
 .who-gets button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 62px; padding: 6px 18px 6px 0; font: inherit; font-size: clamp(1.15rem, 2vw, 1.75rem); font-weight: 800; font-stretch: 86%; line-height: 1.08; text-align: left; color: var(--navy); background: none; border: 0; cursor: pointer; }
 .who-gets button .icon { flex: none; width: 24px; transition: transform .2s var(--out); }
@@ -50,21 +50,25 @@
 .who-gets tbody td:nth-child(odd) { background: #0b14570a; }
 .who-then td { padding: 2px 0 22px; max-width: 0; text-align: left; font-size: 1.1rem; background: none !important; }
 .who-then b { color: var(--pink-ink, #9c2a5c); }
-/* A stamp of navy ink. When it still waits for something, only half of it took the ink. */
-.ink-stamp { display: inline-grid; place-items: center; width: 44px; height: 44px; vertical-align: middle; color: var(--cream); background: var(--navy); border: 4px solid var(--navy); border-radius: var(--cut); rotate: var(--turn, 0deg); }
-.ink-stamp .icon { width: 28px; stroke-width: 3.4; }
-.ink-stamp.later { background: linear-gradient(108deg, var(--navy) 49%, transparent 50%); }
-.ink-stamp.later .icon { visibility: hidden; }
+/* The thing itself lies in the column of whoever holds it: open, or closed in an envelope until he has guessed. */
+.thing { display: inline-block; width: 60px; vertical-align: middle; rotate: var(--turn, 0deg); overflow: visible; stroke: var(--navy); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+.thing .t-paper { fill: #fffdf6; } .thing .t-red { fill: var(--red); } .thing .t-sun { fill: var(--sun); } .thing .t-letter { fill: #d3e5f2; } .thing .t-bin { fill: var(--orange); }
+.thing .t-line { fill: none; stroke-width: 3.6; } .thing .t-thick { stroke-width: 5; } .thing .t-blue { fill: none; stroke: #2a62c4; stroke-width: 5; }
+.thing.h-later .t-it { transform: translate(5px, -7px) scale(.84); }
+.thing.h-ask .t-it { transform: translate(-6px, -6px) scale(.86); }
+.thing.h-gone { margin-block: 6px; }
+.thing.h-gone .t-it { transform: translate(6px, 8px) rotate(14deg) scale(.8); }
 @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) {
   .evening-boxes .empty { transition: opacity .3s; }
   .replies button { transition: translate .16s var(--out); }
   .replies button:active { translate: 0 2px; }
-  .who-gets .ink-stamp { animation: stamped-on linear both; animation-timeline: view(); animation-range: entry 60% cover 26%; }
+  .who-gets .thing { animation: stamped-on linear both; animation-timeline: view(); animation-range: entry 60% cover 26%; }
+  .who-gets .h-gone .t-it { animation: thrown linear both; animation-timeline: view(); animation-range: cover 26% cover 52%; }
+  @keyframes thrown { from { transform: translate(6px, -62px) rotate(-30deg) scale(.8); } to { transform: translate(6px, 8px) rotate(14deg) scale(.8); } }
 } }
 .stamp-key { display: flex; flex-wrap: wrap; gap: 10px 34px; font-weight: 650; }
 .stamp-key > span { display: inline-flex; align-items: center; gap: 12px; }
-.stamp-key .ink-stamp { width: 34px; height: 34px; }
-.stamp-key .icon { width: 20px; }
+.stamp-key .thing { width: 46px; margin-top: 8px; }
 .inside-note { max-width: 44em; padding: 20px 24px; background: #fffdf6; border: 3px solid var(--navy); rotate: -.6deg; }
 
 /* She stands at the left and looks at you. What you say goes to her face, and the wall behind her takes it too. */
@@ -107,14 +111,19 @@
   .letter { min-height: 300px; box-shadow: 8px 9px 0 var(--navy); }
   .letter .postage { width: 105px; }
   .letter .postage-paper { height: 120px; padding: 11px; }
-  .letter .postmark { right: 2%; top: 52%; width: 158%; }
+  .letter dl { padding-left: 6px; }
+  .letter dl > div { grid-template-columns: 2.6em minmax(0, 1fr); }
+  .letter dd { font-size: 1.125rem; text-wrap: balance; }
+  .letter .postmark { right: -12%; top: 58%; width: 122%; }
+  .letter .postmark circle:first-child { fill: #d3e5f2e0; }
   .letter-tools { grid-template-columns: minmax(0, 1fr); }
   .letter-tools .quiet { justify-self: start; }
   .who-gets thead th { width: 55px; padding: 0 0 10px; font-size: .84rem; font-stretch: 75%; letter-spacing: -.01em; }
   .who-gets button { padding-right: 6px; font-size: 1.08rem; font-stretch: 80%; }
   .who-gets button .icon { display: none; }
   .who-gets button { text-decoration: underline dotted 2px; text-underline-offset: 4px; }
-  .who-gets .ink-stamp { width: 36px; height: 36px; }
+  .who-gets .thing { width: 38px; }
+  .stamp-key { gap: 14px; }
 }
 @media (max-width: 1000px) {
   .evening { grid-template-columns: minmax(0, 1fr); }
