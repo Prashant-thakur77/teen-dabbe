@@ -12,7 +12,7 @@ The voices come from Sarvam's latest TTS model. Take the feeling out of the voic
 
 ## Try it in three steps
 
-The page is not online yet. It goes up when the real voices are recorded. Until then it runs on your own computer with stand-in sounds, see [Run it](#run-it). There is no login. The page `/try` walks through the same three steps.
+The page is not online yet, so for now it runs on your own computer: `npm run demo`, see [Run it](#run-it). It plays the real voices for the sample story and needs no key and no login. The page `/try` walks through the same three steps.
 
 1. **Guess.** Open the home page and tap the king. Which feeling do you hear? At the foot of the page is an empty box: scribble in it, tap a face, and your own drawing talks.
 2. **Be the grandfather.** On `/try`, make a private copy of the sample comic. Open his page, guess, draw box four. Then open her page and see it arrive.
@@ -33,7 +33,7 @@ npm install
 npm run demo
 ```
 
-This needs no key. To use your own words with the real voices, copy `.env.example` to `.env`, put in a key from [indus.sarvam.ai](https://indus.sarvam.ai), and run `npm run dev`. The key is the only line it needs.
+This needs no key: the replies from Sarvam for the sample story were saved and are played back. Lines of your own need one. For those, copy `.env.example` to `.env`, put in a key from [indus.sarvam.ai](https://indus.sarvam.ai), and run `npm run dev`. The key is the only line it needs.
 
 | Command | What it does |
 |---|---|
@@ -53,7 +53,7 @@ So the child's page and the grandparent's page both come in eleven languages, an
 
 Many small children stop after the first box. In storytelling at home there is a listener who says "hmm, and then?", and in Hindi that is called giving *hunkara*. Here Sarvam 105B is that listener. When box one has been performed, it asks one question about it: where the mango was last seen, or what made them so angry. She answers with a drawing.
 
-It may do nothing else. Plain code lets through one short question in her language and no other text. Then Sarvam Prism is asked if the question tells her something she has not said, or needs only yes or no. If so, it is thrown away. After two tries the page uses its own question, "And then what happened?", which was there from the start.
+It may do nothing else. Plain code lets through one short question in her language and no other text. Then Sarvam Prism is asked if the question tells her something she has not said, or if she could answer it with only yes or no. If so, it is thrown away. After two tries the page uses its own question, "And then what happened?", which was there from the start.
 
 A review of five studies with over 300 preschool children found that open questions while sharing a picture book had positive effects on spoken language ([What Works Clearinghouse](https://ies.ed.gov/ncee/wwc/Docs/InterventionReports/WWC_Dialogic_Reading_020807.pdf)). Those were books and trained adults. We have not tested ours with children.
 
@@ -85,7 +85,21 @@ A review of five studies with over 300 preschool children found that open questi
 | Document AI | Munshi | Reads the line a grown-up wrote under each box of the paper sheet. | [worker/munshi.ts:8](worker/munshi.ts#L8) |
 <!-- end -->
 
-The methods were written before the runs: [docs/EVAL.md](docs/EVAL.md). Each figure with its raw rows: [docs/CLAIMS.md](docs/CLAIMS.md). Visitors' guesses are counted live on `/results`, apart from the test. They prove little, because the answers can be looked up in this repo. Every feeling that did not land can be downloaded there as a file.
+## What we measured
+
+<!-- figures:measured -->
+| Question | Answer |
+|---|---|
+| Can adults hear the feeling? | Not measured yet. |
+| Does the voice keep her words? | In the stored clips a word was lost, added or perhaps changed in 3 of 56 first takes, and in 1 of 56 after it listened to itself and tried again. |
+| Does it keep them in every language? | Three short lines in 11 languages, first take, no retry. Performed in four feelings, every word came back in 123 of 132. Read plainly, in 32 of 33. |
+| Does it stay quiet when nobody speaks? | 19 of 20 recordings with no speech gave no words. |
+| Does the guard catch a bad translation? | On pairs kept back for this test: 19 of 20 (95%, range 76% to 99%) spoiled translations stopped, 20 of 20 (100%, range 84% to 100%) good ones let through. |
+| Can pretend play go on stage? | On lines kept back for this test: 24 of 24 with tigers, ghosts and ordinary talk let through. 24 of 24 lines unfit for a small child stopped. |
+| Does the question leave the story to her? | On questions kept back for this test: 19 of 20 written ones that told her something or needed only yes or no were stopped. 15 of 20 open ones were let through. For 20 stories the model found a question that passed 14 times at the first try and 3 times at the second. Otherwise the page asks its own. |
+<!-- end -->
+
+The methods were written before the runs, and the first runs of the last two went badly: [docs/EVAL.md](docs/EVAL.md) has both. Each figure with its raw rows: [docs/CLAIMS.md](docs/CLAIMS.md). Visitors' guesses are counted live on `/results`, apart from the test. They prove little, because the answers can be looked up in this repo. Every feeling that did not land can be downloaded there as a file.
 
 ## What it does not do
 
