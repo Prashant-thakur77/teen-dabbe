@@ -13,8 +13,9 @@ const BREATH = 350
 
 let files: SaidList['files'] = {}
 let asked: Promise<void> | null = null
+let known = false
 /** Without the list there are no stored voices, and the page stays as quiet as before. */
-const getList = () => (asked ??= fetch('/say/list.json').then((r) => r.json() as Promise<SaidList>).then((l) => void (files = l.files), () => {}))
+const getList = () => (asked ??= fetch('/say/list.json').then((r) => r.json() as Promise<SaidList>).then((l) => void (files = l.files), () => {}).then(() => void (known = true)))
 
 // ---------- on or off, for every page in this browser ----------
 
@@ -31,8 +32,9 @@ const watch = (w: () => void) => {
 }
 export const useAloud = () => useSyncExternalStore(watch, isOn)
 
-function useHas(lang: Lang): boolean {
-  const [has, setHas] = useState(!!files[lang])
+/** `null` until the list is here. */
+function useHas(lang: Lang): boolean | null {
+  const [has, setHas] = useState(known ? !!files[lang] : null)
   useEffect(() => {
     let gone = false
     void getList().then(() => !gone && setHas(!!files[lang]))
@@ -118,6 +120,7 @@ export function Ask({ of, first = of, as: Tag = 'h1', id = 'step', big = false }
   return (
     <div className={`ask${rest ? ' in-two' : ''}`}>
       <Tag {...(Tag === 'h1' ? { id } : { className: 'big' })}>{rest ? <><b>{head}</b> {rest}</> : head}</Tag>{'\u00a0'}
+      {has === null && <span className="say" style={{ visibility: 'hidden' }} aria-hidden="true" />}
       {has && (
         <button type="button" className={`say${playing ? ' on' : ''}`} aria-label={`${t.hearThis}: ${t[of]}`} onClick={() => { wake(); void say(of, true) }}>
           <Icon name="voice" />
