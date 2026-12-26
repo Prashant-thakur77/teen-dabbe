@@ -1,0 +1,17 @@
+/* A stamp with a crayon figure, and the mark over it. On the sample letter and on the real one. */
+/* Teeth of a stamp: round bites taken out of a pale edge */
+.postage { position: relative; flex: none; width: 135px; margin: 6px 6px 0 0; }
+.postage-paper { height: 165px; padding: 12px; background: var(--paper); mask: radial-gradient(circle, transparent 4px, #000 4.5px) -7.5px -7.5px / 15px 15px, linear-gradient(#000 0 0) center / calc(100% - 15px) calc(100% - 15px) no-repeat; }
+.postage-sun { position: relative; height: 100%; background: var(--sun); overflow: clip; }
+/* As on real postage: the king from the shoulders up. */
+.postage-sun > .performer { inset: auto; left: 50%; top: 0; width: 350%; height: auto; translate: -50% -18.5%; }
+.postmark { position: absolute; z-index: 2; right: 14%; top: 40%; width: 176%; overflow: visible; rotate: -11deg; fill: none; stroke: var(--navy); stroke-width: 5; stroke-linecap: round; }
+.postmark circle:nth-child(2) { stroke-width: 3; }
+.postmark text { fill: var(--navy); stroke: none; font-size: 24px; font-weight: 700; text-anchor: middle; }
+.postmark .day { font-size: 42px; font-weight: 800; }
+/* Her own drawing is never cropped. */
+.postage-fit { position: absolute; left: 50%; top: 50%; aspect-ratio: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .postmark { animation: franked .3s var(--press) both; }
+  @keyframes franked { from { transform: scale(1.7); opacity: 0; } }
+}

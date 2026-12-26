@@ -32,11 +32,8 @@ main { flex: 1; }
 /* Paper */
 .paper { position: relative; display: block; width: 100%; aspect-ratio: 1; padding: 0; background: var(--paper); border: var(--line) solid var(--ink); border-radius: var(--cut); color: inherit; font: inherit; }
 button.paper { cursor: pointer; }
-/* The answer: the page fills with the colour of the feeling, and its face is pressed onto the paper. */
-.mood { background: color-mix(in oklab, var(--skin) 82%, white); position: fixed; z-index: -1; inset: 0; pointer-events: none; animation: flood .7s cubic-bezier(.3, .7, .3, 1) both; }
-@keyframes flood { from { clip-path: circle(0 at var(--from, 32% 46%)); } to { clip-path: circle(150% at var(--from, 32% 46%)); } }
 /* Pale rays of one feeling, from the mouth to the edge of the box. */
-.burst { --pale: color-mix(in oklab, var(--skin) 30%, var(--paper)); position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at var(--x) var(--y), var(--pale) 0 27%, transparent 27.3%), repeating-conic-gradient(from 4deg at var(--x) var(--y), color-mix(in oklab, var(--skin) 66%, var(--paper)) 0 9deg, var(--pale) 0 18deg); animation: burst .45s cubic-bezier(.2, .7, .3, 1) backwards; }
+.burst { --pale: color-mix(in oklab, var(--skin) 13%, var(--paper)); position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at var(--x) var(--y), var(--pale) 0 27%, transparent 27.3%), repeating-conic-gradient(from 4deg at var(--x) var(--y), color-mix(in oklab, var(--skin) 34%, var(--paper)) 0 9deg, var(--pale) 0 18deg); animation: burst .45s cubic-bezier(.2, .7, .3, 1) backwards; }
 @keyframes burst { from { clip-path: circle(0 at var(--x) var(--y)); } to { clip-path: circle(142% at var(--x) var(--y)); } }
 .stamp { position: absolute; right: -2%; top: -6%; width: 34%; pointer-events: none; transform: rotate(9deg); transform-origin: 100% 0; animation: press .34s cubic-bezier(.2, .8, .3, 1) .12s backwards; }
 .stamp .face-icon { display: block; width: 100%; }
@@ -227,11 +224,11 @@ html:has(.elder) { font-size: 131.25%; }
 .elder h1 { line-height: 1.32; }
 .elder .tiles { justify-content: center; }
 .bench-paper:has(.tap-him) { padding-bottom: 22px; }
-.plain.hello { justify-items: center; text-align: center; gap: 36px; padding: 10vh 0; }
+.plain.hello { justify-items: center; text-align: center; }
 .hello .button { font-size: 1.4rem; min-height: 72px; padding-inline: 40px; }
 
 /* For the grown-up */
-.gate, .grown > section, .grown form, .ready > div { display: grid; gap: 18px; justify-items: start; }
+.gate, .grown > section, .grown form { display: grid; gap: 18px; justify-items: start; }
 .gate { width: 100%; padding-top: 32px; border-top: var(--line) solid var(--ink); }
 .gate h2, .grown h2 { font-size: 1.7rem; }
 .hold { position: relative; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
@@ -273,11 +270,11 @@ input[type='checkbox'], input[type='radio'] { flex: none; width: 26px; height: 2
 .two-faces dd { display: flex; align-items: center; gap: 8px; margin: 0; min-height: 40px; overflow-wrap: break-word; line-height: 1.25; }
 .two-faces .face-icon { width: 38px; flex: none; }
 .alert { padding: 10px 16px; font-weight: 600; background: var(--paper); border-left: 8px solid var(--red); border-radius: 8px; }
-.grown > .ready { display: grid; grid-template-columns: 1fr minmax(180px, 260px); gap: 40px; align-items: center; }
-.ready { scroll-margin-top: 20px; }
 .qr { width: 100%; background: var(--paper); border: var(--line) solid var(--ink); border-radius: var(--cut); shape-rendering: crispEdges; }
 .strip figure { margin: 0; display: grid; gap: 12px; align-content: start; }
 .strip.four { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+/* An action that is only a line of text. */
+button.words { min-height: 48px; padding: 0; font: inherit; font-weight: 650; color: inherit; text-align: left; text-decoration: underline; text-underline-offset: 4px; background: none; border: 0; cursor: pointer; }
 /* Not the red of the button that leads on. */
 .button.danger { color: #ad1310; background: var(--paper); border-color: currentColor; }
 
@@ -345,6 +342,7 @@ input[type='checkbox'], input[type='radio'] { flex: none; width: 26px; height: 2
 .field { display: grid; gap: 4px; width: min(100%, 460px); font-weight: 600; }
 .field input, .field textarea { width: 100%; min-height: 54px; padding: 10px 16px; font: inherit; font-size: 1.3rem; color: var(--ink); background: var(--paper); border: var(--line) solid var(--ink); border-radius: var(--cut); resize: vertical; }
 .whole { padding: 6px 0 72px; gap: 28px; }
+.his-own { width: min(100%, 240px); }
 .strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; width: 100%; }
 .strip .paper { transition: transform .25s; }
 .strip .speaking { transform: scale(1.03); z-index: 1; }
@@ -381,6 +379,10 @@ input[type='checkbox'], input[type='radio'] { flex: none; width: 26px; height: 2
   .make [data-step='hear'] .bench-panel { align-content: center; }
   .make [data-step='draw'] { grid-template: 'paper head' auto 'paper boxes' auto 'paper panel' 1fr / var(--board) minmax(0, 1fr); }
   .make [data-step='draw'] .three { --box: min(176px, 19svh, 13vw); gap: 18px; margin-bottom: 22px; }
+  .make [data-step='draw'] .three:has(.was) { --box: min(138px, 19svh); gap: 12px; }
+  /* Four boxes share the room there is. */
+  .make [data-step='draw'] .three:has(.was) li { flex: 0 1 var(--box); min-width: 0; }
+  .make [data-step='draw'] .three:has(.was) .tile { width: 100%; }
   .make .bench-head h1 { font-size: clamp(2.2rem, 3.9vw, 3.5rem); }
   .make .bench-head .bubble h1 { font-size: clamp(1.4rem, 2.1vw, 1.8rem); }
   .make .ready-made { gap: 8px 18px; }
@@ -415,7 +417,6 @@ input[type='checkbox'], input[type='radio'] { flex: none; width: 26px; height: 2
   .strip { grid-template-columns: 1fr; max-width: 420px; margin-inline: auto; gap: 26px; }
 }
 @media (max-width: 700px) {
-  .grown > .ready { grid-template-columns: 1fr; }
   .qr { max-width: 240px; }
   .strip.four { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: none; }
 }
@@ -477,7 +478,7 @@ input[type='checkbox'], input[type='radio'] { flex: none; width: 26px; height: 2
   .paper-page .sheet { display: block; width: 210mm; height: 296mm; max-width: none; box-shadow: none; }
   .sheet-desk { rotate: none; }
   .example, .sheet-desk .hint { display: none; }
-  .page:has(.finished) > :not(main), .finished > :not(.names, .strip) { display: none; }
+  .page:has(.finished) > :not(main), .finished > :not(.names, .strip, .ending) { display: none; }
   .page:has(.finished) main { width: 100%; padding: 14mm 12mm; }
   .finished .names { width: 100%; text-align: center; font-size: 26pt; }
   .finished .strip.four { grid-template-columns: 1fr 1fr; gap: 9mm 10mm; max-width: none; }

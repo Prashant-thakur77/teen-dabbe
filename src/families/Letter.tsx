@@ -3,6 +3,7 @@ import { DRAWINGS, MOUTHS } from '../../shared/drawings.ts'
 import { Performer } from '../stage/Performer.tsx'
 import { en } from '../text/en.ts'
 import { Icon } from '../ui/icons.tsx'
+import { Postage } from '../ui/Postage.tsx'
 
 const LIVES = [1, 7, 30] as const
 const FAR = 32
@@ -28,14 +29,9 @@ export function Letter() {
             <div><dt>From</dt><dd>Mithi</dd></div>
             <div><dt>To</dt><dd>Whoever gets this link</dd></div>
           </dl>
-          <div className="postage" aria-hidden="true">
-            <div className="postage-paper"><div className="postage-sun"><Performer drawing={DRAWINGS.king} mouth={MOUTHS.king} face={null} playing={null} /></div></div>
-            <svg key={days} viewBox="0 0 300 160" className={`postmark${fresh ? ' first' : ''}`}>
-              <circle cx="80" cy="80" r="72" /><circle cx="80" cy="80" r="56" />
-              <path d="M150 48q18-14 36 0t36 0 36 0 36 0M154 80q18-14 36 0t36 0 36 0 36 0M150 112q18-14 36 0t36 0 36 0 36 0" />
-              <text x="80" y="58">ends</text><text x="80" y="92" className="day">{ends.getDate()}</text><text x="80" y="116">{month.format(ends)}</text>
-            </svg>
-          </div>
+          <Postage drawing={DRAWINGS.king} mouth={MOUTHS.king} mark={days} first={fresh}>
+            <text x="80" y="58">ends</text><text x="80" y="92" className="day">{ends.getDate()}</text><text x="80" y="116">{month.format(ends)}</text>
+          </Postage>
         </div>
         {gone
           ? <p className="letter-end">{en.ended}</p>

@@ -10,14 +10,13 @@ import { GuessBox } from '../pages/GuessBox.tsx'
 import { loadClip } from '../sound.ts'
 import { dayIn, fill, sayFail, useLang, useText } from '../text/index.tsx'
 import { Alert } from '../ui/Alert.tsx'
-import { Ask } from '../ui/Ask.tsx'
 import { Brand } from '../ui/Brand.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { Lamp } from '../ui/Lamp.tsx'
-import { PlayAll } from '../ui/PlayAll.tsx'
 import { useShow } from '../useShow.ts'
 import { Weekly } from '../weekly/Weekly.tsx'
 import { carryOn, isGuessed, scenesOf } from './boxes.ts'
+import { Ending } from './Ending.tsx'
 import { Strip } from './Strip.tsx'
 import { useNews } from './useNews.ts'
 
@@ -52,6 +51,17 @@ export function Maker({ id, ownerKey, view, names, reload, switcher }: Props) {
     setGone(true)
   }, (e: ApiFail) => setSay(sayFail(e, t)))
 
+  const count = asked.length > 0 && all && fill(t.heardRight, { n: guessed.filter((b) => b.guess!.right).length, of: asked.length })
+  const film = <KeepFilm key={view.version} scenes={scenesOf(view.boxes)} names={names} />
+  const paper = <button type="button" className="quiet" onClick={() => print()}><Icon name="print" /> {t.printIt}</button>
+  const ends = fill(t.endsOn, { date: dayIn(page, view.expires) })
+  const remove = (
+    <>
+      <button type="button" className="button danger" onClick={end}><Icon name="bin" /> {t.deleteYes}</button>
+      <button type="button" className="quiet" onClick={() => { setSure(false); setSay('') }}>{t.keepIt}</button>
+    </>
+  )
+
   if (gone) {
     return (
       <div className="page">
@@ -65,41 +75,28 @@ export function Maker({ id, ownerKey, view, names, reload, switcher }: Props) {
     <div className="page">
       <header className="top"><Brand /><div className="speaks">{switcher}</div></header>
       <main className="whole finished">
+        {whole ? (
+          <Ending boxes={boxes} names={names} show={show} count={count} keep={<>{film}{paper}<Weekly names={names} /><p className="ends hint">{ends} {!sure && <button type="button" className="words" onClick={() => setSure(true)}>{t.deleteNow}</button>}</p>{sure && <div className="row">{remove}</div>}</>}>
+            <button type="button" className="quiet" onClick={next}>{t.carryOn} <Icon name="next" /></button>
+          </Ending>
+        ) : <>
         {names && <p className="names">{bothNames(names)}</p>}
-        {whole ? <Ask of="whole" /> : <h1>{four ? t.fourHere : guessed.length === 0 ? t.waiting : all ? t.allGuessed : t.guessing}</h1>}
+        <h1>{four ? t.fourHere : guessed.length === 0 ? t.waiting : all ? t.allGuessed : t.guessing}</h1>
         {four && !seen ? (
           <GuessBox key="four" box={four} next={t.seeAll} onNext={() => { setSeen(true); void show.show() }} onGuess={async (f) => { await api.guessComic(id, 4, f, ownerKey); await reload() }} />
         ) : (
           !four && <p className="big">{all && asked.length > 0 ? t.nowFour : t.leaveOpen}</p>
         )}
-        {asked.length > 0 && all && <p className="big">{fill(t.heardRight, { n: guessed.filter((b) => b.guess!.right).length, of: asked.length })}</p>}
+        {count && <p className="big">{count}</p>}
         <Strip boxes={boxes} names={names} show={show} />
-        {whole && (
-          <div className="row">
-            <PlayAll show={show} />
-            <button type="button" className="quiet" onClick={next}>{t.carryOn} <Icon name="next" /></button>
-          </div>
-        )}
-        {all && (!four || seen) && (
-          <>
-            <KeepFilm key={view.version} scenes={scenesOf(view.boxes)} names={names} />
-            <button type="button" className="quiet" onClick={() => print()}><Icon name="print" /> {t.printIt}</button>
-            {whole && <Weekly names={names} />}
-          </>
-        )}
+        {all && !four && <>{film}{paper}</>}
         <div className="row">
-          {!whole && <a className="quiet" target="_blank" rel="noreferrer" href={`/c/${id}?look=1${linkTag(view.elderLang, names)}`}>{t.openTheirs}</a>}
-          {sure ? (
-            <>
-              <button type="button" className="button danger" onClick={end}><Icon name="bin" /> {t.deleteYes}</button>
-              <button type="button" className="quiet" onClick={() => { setSure(false); setSay('') }}>{t.keepIt}</button>
-            </>
-          ) : (
-            <button type="button" className="quiet" onClick={() => setSure(true)}><Icon name="bin" /> {t.deleteNow}</button>
-          )}
+          <a className="quiet" target="_blank" rel="noreferrer" href={`/c/${id}?look=1${linkTag(view.elderLang, names)}`}>{t.openTheirs}</a>
+          {sure ? remove : <button type="button" className="quiet" onClick={() => setSure(true)}><Icon name="bin" /> {t.deleteNow}</button>}
         </div>
+        <p className="hint">{ends}</p>
+        </>}
         {say && <Alert>{say}</Alert>}
-        <p className="hint">{fill(t.endsOn, { date: dayIn(page, view.expires) })}</p>
       </main>
       <footer className="foot"><p>{t.aiVoice} {page !== 'en-IN' && !LANGUAGES[page].checkedOn && t.notChecked}</p><Lamp /></footer>
     </div>

@@ -12,16 +12,6 @@
 .letter dl > div { display: grid; grid-template-columns: 3.2em minmax(0, 1fr); align-items: baseline; max-width: 19em; border-bottom: 2px solid var(--blue); }
 .letter dt { font-size: .95rem; font-weight: 600; }
 .letter dd { font-size: clamp(1.2rem, 1.9vw, 1.7rem); font-weight: 700; line-height: 1.25; color: var(--navy); }
-/* Teeth of a stamp: round bites taken out of a pale edge */
-.postage { position: relative; flex: none; width: 135px; margin: 6px 6px 0 0; }
-.postage-paper { height: 165px; padding: 12px; background: var(--paper); mask: radial-gradient(circle, transparent 4px, #000 4.5px) -7.5px -7.5px / 15px 15px, linear-gradient(#000 0 0) center / calc(100% - 15px) calc(100% - 15px) no-repeat; }
-.postage-sun { position: relative; height: 100%; background: var(--sun); overflow: clip; }
-/* As on real postage: the king from the shoulders up. */
-.postage-sun .performer { inset: auto; left: 50%; top: 0; width: 350%; height: auto; translate: -50% -18.5%; }
-.postmark { position: absolute; z-index: 2; right: 14%; top: 40%; width: 176%; overflow: visible; rotate: -11deg; fill: none; stroke: var(--navy); stroke-width: 5; stroke-linecap: round; }
-.postmark circle:nth-child(2) { stroke-width: 3; }
-.postmark text { fill: var(--navy); stroke: none; font-size: 24px; font-weight: 700; text-anchor: middle; }
-.postmark .day { font-size: 42px; font-weight: 800; }
 .letter-boxes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; align-self: end; margin-top: auto; }
 .letter-boxes li, .evening-boxes li { position: relative; display: grid; place-items: center; aspect-ratio: 1; background: var(--paper); border: 4px solid var(--navy); border-radius: var(--cut); overflow: clip; }
 .letter-boxes .empty, .evening-boxes .empty { font-size: clamp(1.6rem, 3vw, 2.6rem); font-weight: 800; color: #6a6f9c; background: none; border-style: dashed; }
@@ -92,7 +82,6 @@
 .asked h2 { position: sticky; top: 120px; align-self: start; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .postmark { animation: franked .3s var(--press) both; }
   /* It comes folded in half. The lower half falls open, and then the date is stamped on it. */
   .letter { animation: unfold-top .32s var(--out) backwards, unfold-rest .32s cubic-bezier(.61, 1, .88, 1) .4s backwards; transform-origin: 50% 0; }
   .letter-flap { animation: flap .5s linear .22s both; }
@@ -100,15 +89,14 @@
   @keyframes unfold-top { from { transform: perspective(1100px) rotateX(-72deg); } }
   @keyframes unfold-rest { from { clip-path: inset(-30px -30px 50% -30px); } to { clip-path: inset(-30px -30px -30px -30px); } }
   @keyframes flap { 0% { opacity: 1; transform: perspective(1100px) rotateX(180deg); } 99% { opacity: 1; transform: perspective(1100px) rotateX(0deg); } 100% { opacity: 0; } }
-  @keyframes franked { from { transform: scale(1.7); opacity: 0; } }
 }
 @media (max-width: 900px) {
   .families-open, .evening, .asked { grid-template-columns: minmax(0, 1fr); }
   .families-open { padding: 112px 22px 60px; gap: 34px; }
   .letter { min-height: 300px; box-shadow: 8px 9px 0 var(--navy); }
-  .postage { width: 105px; }
-  .postage-paper { height: 120px; padding: 11px; }
-  .postmark { right: 2%; top: 52%; width: 158%; }
+  .letter .postage { width: 105px; }
+  .letter .postage-paper { height: 120px; padding: 11px; }
+  .letter .postmark { right: 2%; top: 52%; width: 158%; }
   .letter-tools { grid-template-columns: minmax(0, 1fr); }
   .letter-tools .quiet { justify-self: start; }
   .who-gets thead th { width: 58px; padding: 0 2px 10px; font-size: .78rem; }

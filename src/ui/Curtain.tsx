@@ -1,17 +1,19 @@
 import type { Trace } from '../../shared/types.ts'
+import { fill, useText } from '../text/index.tsx'
 
 /** Who did what for this box, with the time each one took. */
 export function Curtain({ trace }: { trace: Trace[] }) {
+  const t = useText()
   if (trace.length === 0) return null
-  const seconds = trace.reduce((sum, t) => sum + t.ms, 0) / 1000
+  const seconds = trace.reduce((sum, step) => sum + step.ms, 0) / 1000
   return (
-    <details className="curtain" lang="en">
-      <summary>Behind the curtain <span className="second">{trace.length} {trace.length === 1 ? 'step' : 'steps'}{seconds >= 0.05 && `, ${seconds.toFixed(1)} s of work`}</span></summary>
-      <ol>
-        {trace.map((t, i) => (
+    <details className="curtain">
+      <summary>{t.behind} <span className="second">{fill(t.behindWork, { n: trace.length, s: seconds.toFixed(1) })}</span></summary>
+      <ol lang="en">
+        {trace.map(({ who, did, product, ms, result }, i) => (
           <li key={i}>
-            <b>{t.who}</b> {t.did}
-            <span className="second">{t.product}{t.ms >= 50 && `, ${(t.ms / 1000).toFixed(1)} s`}. {t.result}</span>
+            <b>{who}</b> {did}
+            <span className="second">{product}{ms >= 50 && `, ${(ms / 1000).toFixed(1)} s`}. {result}</span>
           </li>
         ))}
       </ol>

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { LANGUAGES } from '../../shared/languages.ts'
 import { bothNames, type Names } from '../../shared/names.ts'
 import type { Face, HiddenBox, Lang, View } from '../../shared/types.ts'
@@ -15,13 +15,14 @@ import { Aloud, Ask } from '../ui/Ask.tsx'
 import { Brand } from '../ui/Brand.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { Lamp } from '../ui/Lamp.tsx'
-import { PlayAll } from '../ui/PlayAll.tsx'
 import { useShow } from '../useShow.ts'
 import { useTop } from '../useTop.ts'
+import { lessMotion } from '../ui/motion.ts'
 import { Weekly } from '../weekly/Weekly.tsx'
 import { BoxFour } from './BoxFour.tsx'
 import { carryOn, isGuessed, linesOf, scenesOf } from './boxes.ts'
-import { Strip } from './Strip.tsx'
+import { Ending } from './Ending.tsx'
+import { Envelope, UNFOLD } from './Envelope.tsx'
 import { useNews } from './useNews.ts'
 
 type Props = {
@@ -48,6 +49,13 @@ export function Guest({ id, view, names, look, reload }: Props) {
   const [at, setAt] = useState<number | 'hello' | 'score' | 'draw' | 'sent'>(() =>
     four ? 'sent' : !begun ? 'hello' : firstOpen < 0 ? 'score' : firstOpen)
   useTop(at)
+  const [opening, setOpening] = useState(false)
+  const unfold = () => (lessMotion() ? setAt(0) : setOpening(true))
+  useEffect(() => {
+    if (!opening) return
+    const timer = setTimeout(() => { setOpening(false); setAt(0) }, UNFOLD)
+    return () => clearTimeout(timer)
+  }, [opening])
   const whole = isGuessed(four)
   useNews(id, view.version, at === 'sent' && !whole && !look, reload)
   const show = useShow(() => boxes.map((b) => b.clip && loadClip(b.clip)))
@@ -69,6 +77,7 @@ export function Guest({ id, view, names, look, reload }: Props) {
     location.assign('/make')
   }
 
+  const film = four && (four.truth || four.plays !== 'performed') && <KeepFilm key={view.version} scenes={scenesOf(boxes)} names={names} />
   const count = asked.length > 0 && fill(yours ? t.score : t.heardRight, { n: asked.filter((b) => b.guess?.right).length, of: asked.length })
   return (
     <div className="page elder">
@@ -76,14 +85,11 @@ export function Guest({ id, view, names, look, reload }: Props) {
       <main>
         {look && <Aside lang={look}><OnlyLook /></Aside>}
         {at === 'hello' && (
-          <section className="plain hello">
-            {names && <p className="names">{bothNames(names)}</p>}
-            <Ask of="hello" />
-            <ol className="tiles" aria-hidden="true">
-              {three.map((b) => <li key={b.n} className="done"><span className="tile"><Performer tiny drawing={b.drawing} face={null} playing={null} /></span></li>)}
-              <li className="his"><span className="tile"><b>4</b></span></li>
-            </ol>
-            <button type="button" className="button" onClick={() => setAt(0)}>{t.open} <Icon name="next" /></button>
+          <section className={`plain hello${opening ? ' opening' : ''}`}>
+            {names && <p className="unseen">{bothNames(names)}</p>}
+            <Envelope boxes={three} names={names} move={opening ? 'opening' : undefined} onOpen={unfold} />
+            {!opening && <Ask of="hello" />}
+            {!opening && <button type="button" className="button" onClick={unfold}>{t.open} <Icon name="next" /></button>}
           </section>
         )}
         {typeof at === 'number' && (
@@ -107,17 +113,19 @@ export function Guest({ id, view, names, look, reload }: Props) {
         )}
         {at === 'draw' && <BoxFour id={id} view={view} question={question} onSent={() => { keepDone(id, 'four'); setAt('sent'); void reload() }} />}
         {at === 'sent' && (
-          <section className="whole">
-            {whole ? <Ask key="whole" of="whole" /> : doneHere(id, 'four') || !four ? <Ask key="sent" of="sent" /> : <h1>{t.fourHere}</h1>}
-            {count && <p className="big">{count}</p>}
-            {whole && <Strip boxes={boxes} names={names} show={show} />}
-            <div className="row">
-              {whole && <PlayAll show={show} />}
-              <button type="button" className={whole ? 'quiet' : 'button'} onClick={next}>{t.makeBack} <Icon name="next" /></button>
-            </div>
-            {four && (four.truth || four.plays !== 'performed') && <KeepFilm key={view.version} scenes={scenesOf(boxes)} names={names} />}
-            {whole && !look && <Weekly names={names} />}
-          </section>
+          whole ? (
+            <Ending boxes={boxes} names={names} show={show} count={count} keep={<>{film}{!look && <Weekly names={names} />}</>}>
+              <button type="button" className="quiet" onClick={next}>{t.makeBack} <Icon name="next" /></button>
+            </Ending>
+          ) : (
+            <section className="whole">
+              {doneHere(id, 'four') || !four ? <Ask key="sent" of="sent" /> : <h1>{t.fourHere}</h1>}
+              {count && <p className="big">{count}</p>}
+              {four && <div className="his-own"><div className="paper"><Performer drawing={four.drawing} mouth={four.mouth} face={null} playing={null} /></div></div>}
+              <button type="button" className="button" onClick={next}>{t.makeBack} <Icon name="next" /></button>
+              {film}
+            </section>
+          )
         )}
       </main>
       <footer className="foot">

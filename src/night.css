@@ -11,7 +11,7 @@
     --shade: #03071f;
   }
   /* What is drawn or printed on stays paper, in the light of a lamp. Black crayon has to show on it. */
-  [data-night] :is(.paper, .tile, .sheet, .qr, .strips) { --paper: #f7e6bb; --ink: var(--navy); --soft: #4d3c14; --glow: var(--mango); color: var(--navy); }
+  [data-night] :is(.paper, .tile, .sheet, .qr, .strips, .postage) { --paper: #f7e6bb; --ink: var(--navy); --soft: #4d3c14; --glow: var(--mango); color: var(--navy); }
   [data-night] .paper { box-shadow: 0 0 110px 12px #ffb94726; }
   /* A box that is still to come is not lit yet. */
   [data-night] .tiles li:not(.on, .done, .was, .his) .tile { --paper: #1f296b; --ink: #ffefc4; color: var(--ink); }

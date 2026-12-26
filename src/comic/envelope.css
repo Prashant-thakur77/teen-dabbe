@@ -1,0 +1,73 @@
+/* The inland letter: one sheet of blue paper, folded in three and sent. */
+.envelope { --w: min(640px, 100%, 72svh); --blue: #d3e5f2; --rule: #23508e; position: relative; container-type: inline-size; width: var(--w); aspect-ratio: 1.6; perspective: 1500px; rotate: -2deg; color: var(--rule); transition: rotate .3s var(--out); }
+[data-night] .envelope { --blue: #b7cddd; --paper: #f7e6bb; }
+.env-front { position: absolute; z-index: 2; inset: 0; background: var(--blue); border: var(--line) solid var(--navy); box-shadow: 10px 11px 0 var(--shade); transform-origin: 50% 0; backface-visibility: hidden; }
+/* The printed frame, and the lines for an address. */
+.env-front::before { content: ''; position: absolute; inset: 12px; border: 2px solid var(--rule); }
+.env-front::after { content: ''; position: absolute; left: 26%; right: 7%; bottom: 11%; height: 34%; background: linear-gradient(var(--rule) 0 0) 0 33% / 100% 2px no-repeat, linear-gradient(var(--rule) 0 0) 0 66.5% / 100% 2px no-repeat, linear-gradient(var(--rule) 0 0) 0 100% / 72% 2px no-repeat; opacity: .55; }
+.env-from { position: absolute; left: 6.5%; top: 10%; max-width: 40%; font-size: 1.15rem; font-weight: 650; line-height: 1.15; text-align: left; overflow-wrap: anywhere; max-height: 2.35em; overflow: hidden; }
+/* It stands on the first line, however long it is. */
+.env-to { position: absolute; left: 26%; right: 7%; bottom: 32.5%; font-size: min(10cqi, 64cqi / var(--wide)); font-weight: 780; line-height: 1.12; text-align: left; white-space: nowrap; }
+.env-to svg { display: block; width: 58%; margin-bottom: 6px; fill: none; stroke: var(--rule); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.envelope .postage { position: absolute; right: 5%; top: 8%; width: 23%; margin: 0; }
+.envelope .postage-paper { height: auto; aspect-ratio: 150 / 176; }
+.envelope .postmark { right: 64%; top: 4%; width: 158%; rotate: -7deg; stroke: var(--navy); opacity: .8; }
+
+/* Her boxes are on the inside, one on each fold. */
+.env-fold { position: absolute; z-index: 1; left: 50%; top: 0; width: calc(var(--fold) * .92); height: var(--fold); display: grid; place-items: center; background: var(--blue); border: var(--line) solid var(--navy); visibility: hidden; backface-visibility: hidden; }
+.env-box { position: relative; width: 78%; aspect-ratio: 1; background: var(--paper); border: var(--line) solid var(--navy); border-radius: var(--cut); }
+.hello .envelope { --fold: min(400px, 45svh); cursor: pointer; }
+.env-fold:nth-child(1) { margin-left: calc(var(--fold) * -1.38 + 3px); transform-origin: 100% 50%; }
+.env-fold:nth-child(2) { margin-left: calc(var(--fold) * -.46); }
+.env-fold:nth-child(3) { margin-left: calc(var(--fold) * .46 - 3px); transform-origin: 0 50%; }
+.opening.envelope { rotate: 0deg; }
+.opening .env-fold { visibility: visible; animation: swing .34s var(--out) .3s backwards; }
+.opening .env-fold:nth-child(1) { --turn: rotateY(92deg); }
+.opening .env-fold:nth-child(2) { animation: none; }
+.opening .env-fold:nth-child(3) { --turn: rotateY(-92deg); animation-delay: .42s; }
+.opening .env-front { animation: lift .34s cubic-bezier(.5, 0, .8, .6) both; }
+@keyframes swing { from { transform: var(--turn); opacity: 0; } 1% { opacity: 1; } }
+@keyframes lift { to { transform: rotateX(100deg); } }
+
+/* On her side it is folded: the two outer boxes come in, the back comes down, and it is stamped. */
+.ready .envelope { --fold: 36cqi; margin-inline: auto; }
+.ready .env-fold { top: 20%; }
+.ready .env-fold:nth-child(1) { --turn: rotateY(92deg); } .ready .env-fold:nth-child(3) { --turn: rotateY(-92deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .closing .env-fold { visibility: visible; animation: tuck .32s cubic-bezier(.5, 0, .8, .6) .95s both; }
+  .closing .env-fold:nth-child(2) { animation: none; }
+  .closing .env-fold:nth-child(3) { animation-delay: .7s; }
+  .closing .env-front { animation: lift .36s var(--out) 1.3s reverse backwards; }
+  .closing .postmark { animation-delay: 1.75s; }
+  @keyframes tuck { 99% { opacity: 1; } to { transform: var(--turn); opacity: 0; } }
+}
+
+.plain.hello { gap: 30px; padding: 30px 0 40px; }
+.hello.opening { min-height: 60svh; }
+.hello h1 { font-size: 1.62rem; max-width: 26em; }
+@media (max-width: 820px) {
+  .envelope { --w: 100%; aspect-ratio: 1.43; }
+  .env-front { box-shadow: 6px 7px 0 var(--shade); }
+  .env-front::before { inset: 9px; }
+  .env-from { font-size: 1.05rem; }
+  .env-front::after, .env-to { left: 9%; }
+  .env-from { max-width: 25%; }
+  .env-front::after { height: 31%; }
+  .env-to { bottom: 30%; font-size: min(12.5cqi, 81cqi / var(--wide)); }
+  .envelope .postage { width: 27%; top: 7%; }
+  .envelope .postage-paper { padding: 9px; }
+  .envelope .postmark { top: 0; }
+  /* On a phone it opens downwards. */
+  .hello .envelope { --fold: min(218px, 26svh); }
+  .hello .env-fold, .hello .env-fold:nth-child(n) { left: 0; width: 100%; margin-left: 0; transform-origin: 50% 0; }
+  .hello .env-box { width: calc(var(--fold) - 26px); }
+  .hello .env-fold:nth-child(2) { top: calc(var(--fold) - 3px); }
+  .hello .env-fold:nth-child(3) { top: calc(var(--fold) * 2 - 6px); }
+  .opening .env-fold:nth-child(1) { animation: none; }
+  .opening .env-fold:nth-child(2) { --turn: rotateX(-92deg); animation: swing .3s var(--out) .28s backwards; }
+  .opening .env-fold:nth-child(3) { --turn: rotateX(-92deg); animation: swing .3s var(--out) .5s backwards; }
+  .hello.opening { min-height: calc(var(--fold, 26svh) * 3 + 60px); }
+  .plain.hello { gap: 26px; padding: 22px 0 34px; }
+  .hello h1 { font-size: 1.3rem; }
+  .hello .button { width: 100%; }
+}

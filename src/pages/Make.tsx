@@ -5,6 +5,7 @@ import { LANGS, type Drawing, type Face, type Lang } from '../../shared/types.ts
 import { Bench } from '../make/Bench.tsx'
 import { clearDraft, drawingOf, emptyBox, feltIn, hasInk, loadDraft, saveDraft, type About, type Box } from '../make/draft.ts'
 import { GrownUp } from '../make/GrownUp.tsx'
+import { Ready, type Made } from '../make/Ready.tsx'
 import { useAsked } from '../make/useAsked.ts'
 import { hersIsShown, showHers } from '../keep.ts'
 import { useOnlyTab } from '../onlyTab.ts'
@@ -76,6 +77,8 @@ function Maker({ lang, onLang }: { lang: Lang; onLang(l: Lang): void }) {
   const [about, setAbout] = useState<About>(draft.about)
   /** The comic that "Start a new comic" put away, until this page is left. */
   const [old, setOld] = useState<{ boxes: Box[]; about: About } | null>(null)
+  /** The link that was just made. Whoever opens a box again leaves it. */
+  const [made, setMade] = useState<Made | null>(null)
   const box = boxes[at] ?? null
   useTop(at)
 
@@ -97,7 +100,16 @@ function Maker({ lang, onLang }: { lang: Lang; onLang(l: Lang): void }) {
 
   const goTo = (n: number) => {
     hush()
+    setMade(null)
     setAt(n)
+  }
+  const startAgain = () => {
+    clearDraft()
+    setOld({ boxes, about })
+    setBoxes([emptyBox(), emptyBox(), emptyBox()])
+    // The names stay for the next one. Who speaks is asked again.
+    setAbout(({ to, names }) => ({ ...(to ? { to } : {}), ...(names ? { names } : {}) }))
+    goTo(0)
   }
   const goNext = () => {
     // The next bare box starts with the voice of this one.
@@ -138,6 +150,8 @@ function Maker({ lang, onLang }: { lang: Lang; onLang(l: Lang): void }) {
             </>
           }
         />
+      ) : made ? (
+        <Ready {...made} boxes={boxes} onChange={() => goTo(0)} onAgain={startAgain} />
       ) : (
         <>
           <Boxes boxes={boxes} at={at} was={about.before?.last} onOpen={goTo} />
@@ -148,14 +162,8 @@ function Maker({ lang, onLang }: { lang: Lang; onLang(l: Lang): void }) {
             onAbout={know}
             onChange={change}
             onOpen={goTo}
-            onAgain={() => {
-              clearDraft()
-              setOld({ boxes, about })
-              setBoxes([emptyBox(), emptyBox(), emptyBox()])
-              // The names stay for the next one. Who speaks is asked again.
-              setAbout(({ to, names }) => ({ ...(to ? { to } : {}), ...(names ? { names } : {}) }))
-              goTo(0)
-            }}
+            onMade={(m) => { hush(); setMade(m) }}
+            onAgain={startAgain}
           />
         </>
       )}
@@ -189,10 +197,10 @@ function Still({ strokes, image, face = null }: Drawing & { face?: Face | null }
   return <Felt tiny={!matchMedia('(min-width: 901px)').matches} drawing={drawing} face={face} playing={null} />
 }
 
-type WholeProps = { boxes: Box[]; lang: Lang; about: About; onAbout(a: About): void; onChange(p: Partial<Box>, n: number): void; onOpen(n: number): void; onAgain(): void }
+type WholeProps = { boxes: Box[]; lang: Lang; about: About; onAbout(a: About): void; onChange(p: Partial<Box>, n: number): void; onOpen(n: number): void; onMade(m: Made): void; onAgain(): void }
 
 /** The finished comic. Each box waits for the one before it. */
-function Whole({ boxes, lang, about, onAbout, onChange, onOpen, onAgain }: WholeProps) {
+function Whole({ boxes, lang, about, onAbout, onChange, onOpen, onMade, onAgain }: WholeProps) {
   const t = useText()
   const all = useShow(() => boxes.map(soundOf))
   const { now, playing, play, show, ends } = all
@@ -218,7 +226,7 @@ function Whole({ boxes, lang, about, onAbout, onChange, onOpen, onAgain }: Whole
         <button type="button" className="quiet" onClick={() => onOpen(0)}>{t.changeBox}</button>
         <button type="button" className="quiet" onClick={onAgain}><Icon name="bin" /> {t.startNew}</button>
       </div>
-      <GrownUp boxes={boxes} lang={lang} about={about} onAbout={onAbout} play={play} onChange={onChange} onFix={(n) => { onChange({ step: 'say' }, n); onOpen(n) }} />
+      <GrownUp boxes={boxes} lang={lang} about={about} onAbout={onAbout} play={play} onChange={onChange} onMade={onMade} onFix={(n) => { onChange({ step: 'say' }, n); onOpen(n) }} />
     </section>
   )
 }

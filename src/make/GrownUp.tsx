@@ -6,11 +6,12 @@ import { fill, useText } from '../text/index.tsx'
 import { Curtain } from '../ui/Curtain.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { Marked } from '../ui/Marked.tsx'
-import type { Scene } from '../film/film.ts'
 import { KeepFilm } from '../film/KeepFilm.tsx'
-import { drawingOf, type About, type Box } from './draft.ts'
+import type { About, Box } from './draft.ts'
 import { differs } from './HearStep.tsx'
 import { LinkForm } from './LinkForm.tsx'
+import type { Made } from './Ready.tsx'
+import { scenesOf } from './scenes.ts'
 
 const HOLD = 1200
 
@@ -22,10 +23,11 @@ type Props = {
   onAbout(a: About): void
   onChange(p: Partial<Box>, n: number): void
   onFix(n: number): void
+  onMade(m: Made): void
 }
 
 /** Opens when a grown-up holds the button. A small finger that only taps stays in the story. */
-export function GrownUp({ boxes, lang, about, play, onAbout, onChange, onFix }: Props) {
+export function GrownUp({ boxes, lang, about, play, onAbout, onChange, onFix, onMade }: Props) {
   const t = useText()
   const [open, setOpen] = useState(false)
   const [holding, setHolding] = useState(false)
@@ -86,23 +88,13 @@ export function GrownUp({ boxes, lang, about, play, onAbout, onChange, onFix }: 
           </ol>
         </details>
       </section>
-      <LinkForm boxes={boxes} lang={lang} about={about} onAbout={onAbout} />
+      <LinkForm boxes={boxes} lang={lang} about={about} onAbout={onAbout} onMade={onMade} />
       <section>
         <KeepFilm key={boxes.map((b) => `${b.plays}${b.take?.sig ?? ''}`).join()} scenes={() => scenesOf(boxes)} names={about.names} />
       </section>
     </div>
   )
 }
-
-const scenesOf = (boxes: Box[]): Promise<Scene[]> =>
-  Promise.all(boxes.map(async (b) => {
-    const performed = b.plays === 'performed' && b.take
-    const clip = performed ? performed.clip : b.plays === 'own' ? b.own : null
-    return {
-      drawing: drawingOf(b), mouth: b.mouth, face: performed ? performed.face : null,
-      line: performed ? performed.line : clip ? b.line : undefined, beats: performed ? performed.beats : undefined, clip: clip && (await loadClip(clip)),
-    }
-  }))
 
 /** What was meant and what the voice said, side by side. */
 function Words({ box, lang }: { box: Box; lang: Lang }): ReactNode {

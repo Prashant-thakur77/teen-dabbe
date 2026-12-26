@@ -28,6 +28,9 @@ async function makeLink(page: Page): Promise<string> {
   await pageIsFine(page)
   await page.getByRole('button', { name: 'Make the link' }).click()
   await expect(page.getByRole('heading', { name: 'The link is ready.' })).toBeVisible()
+  // Her boxes fold into the letter, and the button that sends it is on the first screen.
+  await expect(page.locator('.closing .env-fold')).toHaveCount(3)
+  await expect(page.getByRole('link', { name: 'Send on WhatsApp' })).toBeInViewport({ ratio: 1 })
   await pageIsFine(page)
   return page.getByLabel('Private link').inputValue()
 }
@@ -68,7 +71,10 @@ test('she sends it, he guesses in Tamil and draws box four, she guesses his face
   await pageIsFine(look)
   await look.close()
 
+  // The letter unfolds into her three boxes, and closes on the first of them by itself.
   await his.getByRole('button', { name: ta.open }).click()
+  await expect(his.locator('.opening .env-fold')).toHaveCount(3)
+  await expect(his.locator('.envelope')).toHaveCount(0)
   const payoff = his.locator('.burst, .stamp, .mood, [class*="as-"]')
   for (const face of [ta.faces.angry, ta.faces.sad, ta.faces.laugh]) {
     // No colour, no badge and no lettering gives the face away before he answers.
@@ -180,6 +186,8 @@ test('a grandparent makes one back, and the child who opens it is asked whose vo
   await elder.goto('/make')
   // The page keeps his language and speaks to a grown-up. The story goes on from the last box, and Hunkara remembers it.
   await expect(elder.locator('.tiles .was')).toHaveCount(1)
+  // The box from before and the three new ones all fit next to each other.
+  expect(await elder.evaluate(() => Math.max(...[...document.querySelectorAll('.tiles li')].map((x) => x.getBoundingClientRect().right)) <= document.querySelector('main')!.getBoundingClientRect().right + 1)).toBe(true)
   await expect(elder.getByRole('heading', { name: 'फिर राजा ने क्या किया?' })).toBeVisible()
   await expect(elder.getByText(hi.anyScribble)).toBeVisible()
   for (const [i, [line, face]] of STORY.entries()) {

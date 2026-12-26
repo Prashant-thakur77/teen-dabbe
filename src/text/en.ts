@@ -173,6 +173,8 @@ export const en = {
   onlyLook: 'This is only a look at their page. Nothing you press here is kept.',
   onlyHere: 'Only this browser can see the guesses or delete the comic early.',
   qr: 'The same link as a code for a phone camera',
+  behind: 'Behind the curtain',
+  behindWork: 'Steps: {n}. Work: {s} s.',
   waiting: 'Waiting for the first guess.',
   guessing: 'The guessing has begun.',
   allGuessed: 'All the guesses are in.',
