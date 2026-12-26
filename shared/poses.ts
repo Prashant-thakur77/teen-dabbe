@@ -160,12 +160,12 @@ export const KINGS: Record<Face, Posed> = {
   },
 }
 
-/** The mango, where the crown is when he laughs. */
-const FOUND: Stroke[] = [
-  { c: 2, w: 44, p: [249, 198, 248, 234, 268, 262, 299, 264, 315, 238, 306, 207, 278, 188, 254, 193, 272, 229, 295, 239, 278, 206] },
-  { c: 0, w: 13, p: [243, 163, 225, 190, 223, 229, 240, 263, 270, 283, 305, 281, 329, 253, 332, 216, 313, 183, 278, 163, 244, 162] },
-  { c: 0, w: 12, p: [245, 164, 240, 144, 241, 125] },
-  { c: 3, w: 17, p: [245, 128, 258, 101, 284, 86, 277, 112, 251, 132] },
+/** The mango, where the crown is when he laughs. It is drawn first, so the crown closes over it. */
+export const FOUND: Stroke[] = [
+  { c: 2, w: 47, p: [325, 206, 324, 253, 350, 288, 388, 291, 409, 258, 396, 218, 361, 193, 330, 200, 353, 246, 385, 259, 362, 215] },
+  { c: 0, w: 14, p: [317, 162, 295, 196, 292, 246, 313, 288, 353, 315, 396, 312, 427, 278, 431, 229, 407, 187, 363, 161, 319, 161] },
+  { c: 0, w: 12, p: [320, 163, 314, 138, 316, 114] },
+  { c: 3, w: 18, p: [320, 117, 336, 83, 370, 62, 361, 96, 328, 122] },
 ]
 
 const SLY_CAT: Posed = {
@@ -241,6 +241,6 @@ const SAD_ELEPHANT: Posed = {
 export const POSED: Record<string, Posed> = {
   h1: KINGS.angry,
   h2: SLY_CAT,
-  h3: { ...KINGS.laugh, drawing: { strokes: [...KINGS.laugh.drawing.strokes, ...FOUND] } },
+  h3: { ...KINGS.laugh, drawing: { strokes: [...FOUND, ...KINGS.laugh.drawing.strokes] } },
   h4: SAD_ELEPHANT,
 }

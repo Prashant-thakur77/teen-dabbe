@@ -213,15 +213,33 @@ export function paint(g: CanvasRenderingContext2D, scene: Scene, p: Pose, size: 
   if (level > 0.06) marks(g, scene.mouth, level, seconds, face, k, calm)
 }
 
+/** Two tears, one down each cheek. A drawing has eyes somewhere above its mouth, wherever a child put them. */
+function tears(g: CanvasRenderingContext2D, mouth: Point, seconds: number, k: number): void {
+  g.scale(k, k)
+  g.fillStyle = CRAYONS[4]!
+  for (const [x, late] of [[-74, 0], [70, 0.45]] as const) {
+    const fall = ((seconds + late) / 0.9) % 1
+    g.save()
+    g.globalAlpha = Math.min(1, (1 - fall) * 3)
+    g.translate(mouth.x + x, mouth.y - 72 + fall * 120)
+    g.beginPath()
+    g.moveTo(0, -24); g.quadraticCurveTo(22, 12, 0, 18); g.quadraticCurveTo(-22, 12, 0, -24)
+    g.fill()
+    g.restore()
+  }
+}
+
 /** Crayon marks at the mouth. Plain arcs until the guess, then marks that fit the feeling. */
 function marks(g: CanvasRenderingContext2D, mouth: Point, level: number, seconds: number, face: Face | null, k: number, calm: boolean): void {
+  if (face === 'sad') return tears(g, mouth, calm ? 0.2 : seconds, k)
   const roll = dice(Math.floor(calm ? 0 : seconds * 8))
-  const side = mouth.x > 640 ? -1 : 1
+  // Into the open air: away from the edge of the sheet, and in front of an animal that looks to the left.
+  const side = mouth.x > 640 || mouth.x < 380 ? -1 : 1
   g.scale(k, k)
   g.translate(mouth.x + side * 70, mouth.y - 20)
   g.scale(side, 1)
   g.lineCap = g.lineJoin = 'round'
-  g.strokeStyle = face === 'angry' ? CRAYONS[1] : face === 'sad' ? CRAYONS[4] : face === 'laugh' ? CRAYONS[2] : face === 'whisper' ? CRAYONS[5] : CRAYONS[0]
+  g.strokeStyle = face === 'angry' ? CRAYONS[1] : face === 'laugh' ? CRAYONS[2] : face === 'whisper' ? CRAYONS[5] : CRAYONS[0]
   g.lineWidth = face === 'whisper' ? 6 : face === 'angry' ? 13 : 9
   const reach = 40 + level * 110
   for (const a of [-0.55, 0, 0.55]) {
@@ -230,9 +248,6 @@ function marks(g: CanvasRenderingContext2D, mouth: Point, level: number, seconds
     g.beginPath()
     if (face === 'angry') {
       g.moveTo(34, 0); g.lineTo(34 + reach * 0.35, -20); g.lineTo(34 + reach * 0.6, 18); g.lineTo(34 + reach, -6)
-    } else if (face === 'sad') {
-      g.translate(20 + reach * 0.4, 30 + ((seconds * 90) % 70))
-      g.moveTo(0, -16); g.quadraticCurveTo(15, 10, 0, 14); g.quadraticCurveTo(-15, 10, 0, -16)
     } else if (face === 'laugh') {
       g.arc(34 + reach * 0.5, 0, 17 + level * 10, 0.1, Math.PI - 0.1)
     } else if (face === 'whisper') {

@@ -52,6 +52,13 @@
 .lock-desk .face-icon { width: min(100%, 78px); }
 .gone-box { position: relative; justify-self: center; width: min(100%, 460px); aspect-ratio: 1; background: var(--paper); border: 6px dashed #8d93c4; border-radius: var(--cut); }
 .gone-box .performer { opacity: .1; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .gone-box .performer { animation: wiped linear both; animation-timeline: view(); animation-range: cover 30% cover 58%; }
+    .gone-box span { animation: wiped linear reverse both; animation-timeline: view(); animation-range: cover 40% cover 58%; }
+  }
+}
+@keyframes wiped { from { opacity: 1; } to { opacity: .08; } }
 .gone-box span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 2.4rem; font-weight: 300; }
 
 .trip-line { position: sticky; z-index: 5; bottom: 0; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px 28px; min-height: 76px; padding: 10px clamp(24px, 6vw, 110px); color: var(--cream); background: var(--navy); }

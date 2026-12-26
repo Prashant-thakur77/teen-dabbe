@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react'
-import { DRAWINGS, MOUTHS } from '../../shared/drawings.ts'
 import { KINGS } from '../../shared/poses.ts'
 import { LANGUAGES, webLang } from '../../shared/languages.ts'
 import { MANGO, MANGO_AS } from '../../shared/voices.ts'
@@ -35,7 +34,7 @@ export function Dial() {
       </div>
       <div className="radio-king">
         <Shout playing={playing} />
-        <Performer {...(heard ? KINGS[MANGO_AS.face] : { drawing: DRAWINGS.king, mouth: MOUTHS.king })} face={heard ? MANGO_AS.face : null} playing={playing} />
+        <Performer {...KINGS[MANGO_AS.face]} face={MANGO_AS.face} playing={playing} />
       </div>
       <div className="radio-line" aria-live="polite">
         <div key={now.id} className="acts ask-letters">

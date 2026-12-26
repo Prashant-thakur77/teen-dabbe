@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { DRAWINGS, MOUTHS } from '../../shared/drawings.ts'
+import { KINGS } from '../../shared/poses.ts'
 import { Performer } from '../stage/Performer.tsx'
 
 const ANSWERS = [
@@ -16,7 +17,7 @@ export function FirstEvening() {
   return (
     <div className="evening-play">
       <ol className="evening-boxes" aria-hidden="true">
-        <li><Performer drawing={DRAWINGS.king} mouth={MOUTHS.king} face={null} playing={null} /></li>
+        <li><Performer {...KINGS.angry} face={null} playing={null} /></li>
         <li className={said?.on ? 'on' : 'empty'}>{said?.on ? <Performer key={at} drawing={DRAWINGS.cat} mouth={MOUTHS.cat} face={null} playing={null} drawIn /> : 2}</li>
         <li className="empty">3</li>
       </ol>

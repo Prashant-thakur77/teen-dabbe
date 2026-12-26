@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
-import { DRAWINGS, MOUTHS } from '../../shared/drawings.ts'
+import { KINGS } from '../../shared/poses.ts'
 import { PRODUCTS } from '../../shared/products.ts'
 import { Forget } from '../how/Forget.tsx'
+import { HALF_KING } from '../how/half.ts'
 import { FIGURES } from '../how/helpers.ts'
 import { Locked } from '../how/Locked.tsx'
 import { HELPERS, LINE, STAGES } from '../how/trip.ts'
@@ -40,7 +41,7 @@ export function How() {
           <p className="lead slip">Where has my mango gone? Mithi says it, and her grandfather hears it in Tamil. On the way four checks can stop it. Try each of them yourself.</p>
         </section>
         <div className="trip">
-          <Station n={0} title="She says it, and she draws who says it" play={<div className="figure"><Sun /><Performer drawing={DRAWINGS.king} mouth={MOUTHS.king} face={null} playing={null} drawIn /></div>}>
+          <Station n={0} title="She says it, and she draws who says it" play={<div className="figure"><Sun /><Performer drawing={HALF_KING} face={null} playing={null} drawIn /></div>}>
             <p>The drawing stays a set of crayon strokes, so the king can move his arms and his mouth when he speaks.</p>
             <p>She drew on paper? The phone cuts the photo into three pictures by itself. Only the strip with the written line is sent away to be read.</p>
           </Station>
@@ -61,7 +62,7 @@ export function How() {
           <Station n={5} title="The answer stays locked up" play={<Locked />}>
             <p>He gets the drawing and the voice, and then he has to guess. The face she picked stays on the server until he has.</p>
           </Station>
-          <Station n={6} title="Then it is wiped" play={<div className="gone-box" aria-hidden="true"><Performer drawing={DRAWINGS.king} mouth={MOUTHS.king} face={null} playing={null} /><span>ended</span></div>}>
+          <Station n={6} title="Then it is wiped" play={<div className="gone-box" aria-hidden="true"><Performer {...KINGS.angry} face={null} playing={null} /><span>ended</span></div>}>
             <p>After 1, 7 or 30 days an alarm deletes the comic. One word is kept, so that the old link can say what happened: "ended".</p>
             <p><a href="/families">What a parent asks about this</a></p>
           </Station>

@@ -94,11 +94,11 @@ export const STROKES: Record<Figure, Stroke[]> = {
 
 /** The mango that was in the king's hat all along. Drawn in for box three. */
 export const HAT_MANGO: Stroke[] = [
-  { c: 2, w: 44, p: [418, 130, 400, 162, 406, 196, 432, 212, 458, 196, 464, 164, 448, 134, 424, 128, 424, 168, 440, 188, 440, 150] },
-  { c: 0, w: 13, p: [428, 96, 400, 112, 380, 146, 380, 184, 398, 216, 430, 230, 464, 216, 484, 184, 482, 146, 460, 112, 430, 96] },
-  { c: 0, w: 12, p: [430, 98, 434, 78, 444, 62] },
-  { c: 3, w: 17, p: [446, 66, 470, 48, 500, 46, 482, 66, 450, 72] },
+  { c: 2, w: 47, p: [482, 172, 460, 213, 467, 256, 500, 276, 533, 256, 540, 215, 520, 177, 489, 169, 489, 220, 511, 246, 511, 197] },
+  { c: 0, w: 14, p: [495, 129, 460, 149, 434, 192, 434, 240, 457, 282, 497, 299, 540, 282, 566, 240, 564, 192, 536, 149, 497, 129] },
+  { c: 0, w: 12, p: [497, 131, 503, 106, 515, 86] },
+  { c: 3, w: 18, p: [518, 90, 548, 67, 587, 64, 564, 90, 523, 98] },
 ]
-export const withMango = (d: Drawing): Drawing => ({ ...d, strokes: [...d.strokes, ...HAT_MANGO] })
+export const withMango = (d: Drawing): Drawing => ({ ...d, strokes: [...HAT_MANGO, ...d.strokes] })
 
 export const DRAWINGS: Record<Figure, Drawing> = { king: { strokes: STROKES.king }, cat: { strokes: STROKES.cat }, elephant: { strokes: STROKES.elephant } }

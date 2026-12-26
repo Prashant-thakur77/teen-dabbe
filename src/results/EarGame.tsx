@@ -21,13 +21,7 @@ const LINES = 19
 
 type Dealt = Awaited<ReturnType<typeof api.deal>>
 type Answer = Awaited<ReturnType<typeof api.guess>> & { heard: Face }
-type Bodies = typeof import('../../shared/poses.ts')
-
-const bodyOf = (all: Bodies | null, figure: Figure, face: Face | null) => {
-  if (!all || !face) return null
-  if (figure === 'king') return all.KINGS[face]
-  return figure === 'cat' && face === 'whisper' ? all.POSED.h2 : figure === 'elephant' && face === 'sad' ? all.POSED.h4 : null
-}
+type Bodies = typeof import('../../shared/bodies.ts').BODIES
 
 /** Six lines, performed or flat. The visitor learns which only after the guess. `foot` stands beside the six boxes. */
 export function EarGame({ title, foot }: { title: ReactNode; foot: ReactNode }) {
@@ -47,7 +41,7 @@ export function EarGame({ title, foot }: { title: ReactNode; foot: ReactNode }) 
   const rounds = Math.min(ROUNDS, answers.length + left)
   const more = answers.length < ROUNDS && left > 0
 
-  useEffect(() => whenCalm(() => void import('../../shared/poses.ts').then(setBodies).catch(() => {})), [])
+  useEffect(() => whenCalm(() => void import('../../shared/bodies.ts').then((m) => setBodies(m.BODIES)).catch(() => {})), [])
 
   const deal = useCallback(async () => {
     setStep('dealing')
@@ -101,7 +95,7 @@ export function EarGame({ title, foot }: { title: ReactNode; foot: ReactNode }) 
     return `${mine.filter((a) => a.right).length} of ${mine.length}`
   }
   const figure = (round?.figure ?? 'elephant') as Figure
-  const body = bodyOf(bodies, figure, told) ?? { drawing: DRAWINGS[figure], mouth: MOUTHS[figure] }
+  const body = (told && bodies?.[figure][told]) || { drawing: DRAWINGS[figure], mouth: MOUTHS[figure] }
   const waiting = step === 'ready' || (step === 'dealing' && answers.length === 0)
   const listening = step === 'guess' || (step === 'dealing' && answers.length > 0)
   const nth = Math.min(answers.length + 1, ROUNDS)
