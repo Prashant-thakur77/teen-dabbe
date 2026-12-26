@@ -92,3 +92,7 @@ html[data-wait]:root::view-transition-group(*), html[data-wait]:root::view-trans
 @keyframes stamped-on { from { opacity: 0; transform: scale(1.9) rotate(-9deg); } 55% { opacity: 1; } }
 @keyframes tray-out { to { transform: translateX(-101%); } }
 @keyframes tray-in { from { transform: translateX(101%); } }
+
+/* Quick taps by a small finger never paint a figure or a slip blue. Words one may want to copy stay selectable. */
+:is(button, canvas, svg, .crayon-picture, .foot-who, .foot-asks, .label, .paper) { -webkit-user-select: none; user-select: none; }
+:is(input, textarea) { -webkit-user-select: text; user-select: text; }

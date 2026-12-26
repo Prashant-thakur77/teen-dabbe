@@ -29,14 +29,17 @@ export function Families() {
           <h2 id="inside">What is in it, and who gets it</h2>
           <WhoGets />
           <StampKey />
-          <p className="inside-note">
-            On the way, words and recordings pass through Sarvam's models. {SARVAM_KEEPS_DAYS === 0
+          <div className="inside-note" id="keeps">
+          <h3>What Sarvam may keep</h3>
+          <p>
+            Her words and recordings pass through Sarvam's models. {SARVAM_KEEPS_DAYS === 0
               ? 'Our account there is set to keep nothing of them.'
               : SARVAM_KEEPS_DAYS === null
-                ? 'How long Sarvam keeps them is a setting of our account, and we have not set it to "nothing" yet. This sentence changes when we have.'
+                ? 'A setting of our account there decides how long Sarvam keeps them, and ours is not set to zero.'
                 : `Our account there is set to delete them after ${SARVAM_KEEPS_DAYS} ${SARVAM_KEEPS_DAYS === 1 ? 'day' : 'days'}.`}{' '}
             Photos of written lines are different: Document AI may keep them for up to {PAPER_KEEPS_DAYS} days.
           </p>
+          </div>
         </section>
 
         <FirstEvening>

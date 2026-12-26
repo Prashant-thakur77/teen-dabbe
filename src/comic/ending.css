@@ -14,6 +14,7 @@
 /* The box that speaks is the biggest, and the others make room for it. */
 .ending .strip:has(.speaks-now) .paper { scale: .84; }
 .ending figure:has(~ .speaks-now) .paper { translate: -26px 0; } .ending .speaks-now ~ figure .paper { translate: 26px 0; }
+.ending figure:first-child .paper { transform-origin: 0 100%; } .ending figure:nth-child(4) .paper { transform-origin: 100% 100%; }
 .ending .strip .speaks-now .paper { scale: 1.22; box-shadow: 0 0 0 5px var(--cream), 0 0 0 10px var(--navy); }
 .ending figcaption { display: contents; }
 .ending .row { justify-content: center; }

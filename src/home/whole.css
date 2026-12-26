@@ -6,7 +6,7 @@
 .spreads .rays { fill: var(--told-ray); }
 @keyframes spread { from { clip-path: circle(0 at var(--x) var(--y)); } to { clip-path: circle(1700px at var(--x) var(--y)); } }
 .whole-in { grid-area: whole; z-index: 2; align-self: center; display: grid; justify-items: center; gap: 8px; padding: min(88px, 11svh) 24px min(58px, 7svh); text-align: center; }
-.label.finale h2 { max-width: none; font-size: clamp(2rem, min(4.4vw, 7svh), 4rem); transition: opacity .2s; }
+.label.finale h2 { max-width: none; font-size: clamp(2rem, min(4.4vw, 7svh), 4rem); transition: opacity .15s; }
 .finale[data-face] h2 { opacity: 0; }
 .whole-boxes { display: grid; grid-template-columns: repeat(4, var(--b)); gap: 16px; margin: 10px 0 0; padding: 0; list-style: none; }
 .whole-boxes li { --tilt: -1.5deg; position: relative; rotate: var(--tilt); transform-origin: 50% 100%; transition: scale .3s var(--tray), translate .3s var(--tray); animation: box-lands .32s cubic-bezier(.2, .8, .3, 1) calc(.3s + var(--i) * .11s) backwards; }
@@ -22,6 +22,9 @@
 .whole-scene .disc { width: 86%; bottom: 1%; }
 .whole-scene .performer { inset: -14% -18% -22%; }
 .finale .whole-box .face-icon { position: absolute; right: -10px; top: -14px; width: 27%; rotate: 9deg; }
+/* It is not sad any more. What he picked still stands in the strip below. */
+.finale .glad .face-icon { translate: 60% -70%; opacity: 0; transition: translate .2s ease-in .5s, opacity .2s .5s; }
+.whole-boxes li:first-child.speaks, .finale[data-face] :is(.whole-boxes, .whole-line, .row) { transition-delay: .15s; }
 .whole-box:hover { transform: scale(1.02); }
 .speaks .whole-box:hover { transform: none; }
 .whole-box[aria-pressed='true'] .whole-scene { box-shadow: 0 0 0 4px var(--paper-ground), 0 0 0 9px var(--navy); }
@@ -72,5 +75,6 @@
   .whole-boxes { margin-top: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .finale .glad .face-icon { transition: none; }
   .whole-boxes li, .whole-box, .whole-boxes, .whole-line, .finale .row { animation: none; transition: none; }
 }

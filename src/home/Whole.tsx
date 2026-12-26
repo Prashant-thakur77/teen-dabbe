@@ -103,14 +103,14 @@ export function Whole({ poses, onAgain, children }: { poses: Record<string, Pose
       ))}
       <div className="whole-in">
         <h1 id="hero">{HERO}</h1>
-        <h2>{heard ? 'Now a real one.' : 'Three boxes from her, one from him.'}</h2>
+        <h2>{fed ? 'The elephant got the mango.' : 'Three boxes from her, one from him.'}</h2>
         <ol className="whole-boxes">
           {BOXES.map((b, i) => {
             // Once it has its mango, the elephant dries its tears.
             const glad = fed && i === HERS
             const { drawing, mouth } = (!glad && poses[b.id]) || { drawing: b.drawing, mouth: MOUTHS[b.figure] }
             return (
-              <li key={b.id} className={!box ? '' : on === i ? 'speaks' : i < on ? 'before' : 'behind'} style={{ '--i': i } as CSSProperties}>
+              <li key={b.id} className={glad ? 'glad' : !box ? '' : on === i ? 'speaks' : i < on ? 'before' : 'behind'} style={{ '--i': i } as CSSProperties}>
                 <button type="button" className="whole-box" data-face={b.face} aria-pressed={on === i} onClick={() => void one(i)}>
                   <span className="unseen">Play box {i + 1}{i === HERS ? ', from her grandfather' : ''}. {faceWord(b.face)}.</span>
                   <span className="whole-scene" aria-hidden="true">

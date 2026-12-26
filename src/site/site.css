@@ -140,7 +140,7 @@ button.figure { cursor: pointer; }
 .progress .his.on > b { color: var(--navy); background: var(--sun); border: 0; }
 
 .button.big { min-height: 66px; padding: 10px 30px; font-size: 1.4rem; }
-.second-way { width: fit-content; padding: 12px 6px; font-weight: 700; }
+.second-way { width: fit-content; padding: 12px 6px 12px 0; font-weight: 700; }
 .panel .row { gap: 14px 22px; }
 
 /* Words that act: only after the feeling is known */
@@ -370,12 +370,16 @@ button.scene { cursor: pointer; }
 @keyframes thump { 0%, 100% { transform: none; } 55% { transform: translateY(-9%); } }
 .w-ear { --fit: 1.15; --sink: 12%; } .w-ear .foot-figure { aspect-ratio: 800 / 720; } .w-ear canvas { width: 100%; }
 .w-king, .w-elephant { --sink: 10%; }
-.w-guard.foot-who { right: auto; left: clamp(24px, 9vw, 160px); }
 :is(.w-ear, .w-nana).foot-who { right: auto; left: calc(50% - var(--tall) / 2); }
 .foot-who.plays { cursor: default; }
 .foot-who:not(.plays):hover .foot-figure { transform: scale(1.04) rotate(-1.5deg); }
 .foot-asks { position: absolute; z-index: 1; right: calc(50% + var(--tall) * .36); top: 6%; display: grid; gap: 4px; justify-items: start; padding: 14px 20px 12px; text-align: left; background: var(--paper); border: var(--line) solid var(--navy); border-radius: var(--cut); rotate: -2deg; }
-:is(.w-guard, .w-ear, .w-nana) .foot-asks { right: auto; left: calc(50% + var(--tall) * .36); rotate: 2deg; }
+:is(.w-ear, .w-nana) .foot-asks { right: auto; left: calc(50% + var(--tall) * .36); rotate: 2deg; }
+/* On a narrower window his question breaks into two lines, and the ear stands further left, so that both slips keep off the edge. */
+@media (min-width: 821px) and (max-width: 1340px) {
+  .w-nana .foot-asks.acts > p:not(.second) { width: min-content; min-width: 6.4em; white-space: normal; }
+  .w-ear.foot-who { left: clamp(24px, 50% - 380px, 30%); }
+}
 .foot-asks.acts > p:not(.second) { font-size: clamp(1.7rem, 2.7vw, 2.6rem); line-height: 1.3; white-space: nowrap; }
 .foot-hear { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 1.125rem; font-weight: 700; }
 .foot-who:hover .foot-hear { text-decoration: underline; text-underline-offset: 5px; }
@@ -421,14 +425,25 @@ button.scene { cursor: pointer; }
 .scribble .tool { position: absolute; z-index: 2; top: 12px; right: 12px; color: var(--navy); }
 .site-foot .button { --shade: #000430; }
 /* Two groups of ways on: one for a family, one for whoever looks under the lid. */
-.foot-ways { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 26px clamp(30px, 5vw, 90px); padding-top: 26px; border-top: 3px solid #39407f; }
-.inner .foot-ways { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); justify-content: space-between; padding-top: 0; border-top: 0; }
-.foot-ways > div:not(.foot-make) { display: flex; flex-wrap: wrap; align-content: start; gap: 0 clamp(18px, 2vw, 32px); }
+.foot-ways { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px 40px; padding-top: 26px; border-top: 3px solid #39407f; }
+.inner .foot-ways { padding-top: 0; border-top: 0; }
+/* Each group stands in one row; where both rows fit beside each other, they do. */
+.foot-ways > div:not(.foot-make) { display: flex; flex-wrap: wrap; align-content: start; gap: 0 24px; }
 .site-foot .foot-ways h2 { display: block; flex-basis: 100%; margin-bottom: 4px; font-size: 1.05rem; font-weight: 600; font-stretch: 100%; letter-spacing: 0; line-height: 1.3; color: #c9c7e4; }
 .foot-make { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 30px; }
 .foot-make p { order: 1; font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
 .foot-make .button { min-height: 60px; font-size: 1.25rem; }
 .site-foot nav a:not(.button) { padding: 11px 0; font-size: 1.125rem; font-weight: 700; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+/* Wide enough for both groups on one line each: two columns as wide as their own words. */
+@media (min-width: 1280px) {
+  .foot-ways { grid-template-columns: max-content max-content; column-gap: 24px; justify-content: space-between; }
+  .foot-ways > div:not(.foot-make) { display: block; white-space: nowrap; }
+  .site-foot .foot-ways > div:not(.foot-make) > a { display: inline-block; } .foot-ways > div:not(.foot-make) > a + a { margin-left: 24px; }
+}
+/* All nine links, on a page that is itself not one of them, need slightly smaller letters here. */
+@media (min-width: 1280px) and (max-width: 1420px) {
+  .site-foot .foot-ways:has(> div a:nth-of-type(6)):has(> div:last-child a:nth-of-type(3)) a:not(.button) { font-size: 1rem; }
+}
 .site-foot nav a:hover { color: var(--sun); }
 .fine { color: #c9c7e4; }
 .foot-last { display: grid; gap: 22px; }
@@ -501,22 +516,23 @@ button.scene { cursor: pointer; }
     .foot-mark { animation: rise linear backwards; animation-timeline: view(); animation-range: entry 0% entry 100%; }
     @keyframes rise { from { transform: translateY(55%); } }
     @media (min-width: 1001px) and (min-height: 620px) {
-      .journey { height: 290vh; view-timeline: --journey; }
+      .journey { height: 242vh; view-timeline: --journey; }
       .journey-stay { position: sticky; top: 0; height: 100vh; padding-block: 90px 40px; }
       .lid, .thread path, .rides { animation-timeline: --journey; }
       .thread path { animation: thread linear both; animation-timeline: --journey; }
       .rides { animation: written linear both; animation-timeline: --journey; }
-      .b1 .lid { animation-range: contain 1% contain 13%; }
-      .her-part path { animation-range: contain 14% contain 46%; }
-      .b1 .rides { animation-range: contain 19% contain 31%; }
-      .b2 .lid { animation-range: contain 24% contain 36%; }
-      .his-part path { animation-range: contain 47% contain 92%; }
-      .b2 .rides { animation-range: contain 58% contain 72%; }
-      .b3 .lid { animation-range: contain 62% contain 74%; }
-      .b3 .rides { animation-range: contain 77% contain 88%; }
+      /* Box one opens while the section comes in, so nobody finds three shut lids. */
+      .b1 .lid { animation-range: entry 45% entry 90%; }
+      .her-part path { animation-range: entry 92% contain 29%; }
+      .b1 .rides { animation-range: entry 86% contain 8%; }
+      .b2 .lid { animation-range: contain 8% contain 21%; }
+      .his-part path { animation-range: contain 30% contain 70%; }
+      .b2 .rides { animation-range: contain 39% contain 52%; }
+      .b3 .lid { animation-range: contain 41% contain 54%; }
+      .b3 .rides { animation-range: contain 57% contain 68%; }
     }
     @media (max-width: 1000px), (max-height: 619px) {
-      .lid { animation-timeline: view(); animation-range: entry 40% cover 38%; }
+      .lid { animation-timeline: view(); animation-range: entry 20vh entry 50vh; }
       .own path, .rides { animation: thread linear both; animation-timeline: view(); animation-range: cover 34% cover 62%; }
       .road path { animation: thread linear both; animation-timeline: --sheet; }
       .rides { animation-name: written; }
@@ -627,7 +643,7 @@ button.scene { cursor: pointer; }
   .site-foot.inner { gap: 30px; padding-top: 44px; }
   .site-foot:is(*, :has(.foot-who)) { --tall: min(210px, 54vw); } .site-foot:has(.w-elephant) { --tall: min(190px, 49vw); } .w-elephant { --fit: 1.12; }
   /* Two links in a row, and nothing between the groups but one line of air. */
-  .foot-ways, .inner .foot-ways { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .foot-ways { gap: 16px; }
   .foot-ways > div:not(.foot-make) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
   .site-foot .foot-ways h2 { grid-column: 1 / -1; margin-bottom: 0; }
   .site-foot nav a:not(.button) { display: flex; align-items: center; min-height: 44px; padding: 0; font-size: 1.05rem; line-height: 1.2; }
@@ -637,7 +653,8 @@ button.scene { cursor: pointer; }
   .site-foot:has(.foot-meadow) { margin-top: calc(var(--tall) + 12px); }
   .foot-who { right: 6px; }
   .w-king.foot-who { right: 0; } .w-nani .foot-asks.acts > p:not(.second) { font-size: 1.25rem; } .w-king .foot-asks.acts > p:not(.second) { font-size: 1.15rem; }
-  .foot-who:is(.w-guard, .w-ear, .w-nana) { left: 6px; }
+  .foot-who:is(.w-guard, .w-ear, .w-nana) { right: auto; left: 6px; }
+  .w-guard .foot-asks { right: auto; left: calc(50% + var(--tall) * .36); rotate: 2deg; }
   .foot-asks { padding: 9px 12px 8px; }
   .foot-hear { gap: 6px; font-size: 1rem; }
   .foot-means, .strokes { font-size: 1rem; } .strokes svg { width: auto; height: 36px; max-width: 136px; }
