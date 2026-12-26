@@ -10,6 +10,7 @@
     "node": ">=22.18"
   },
   "scripts": {
+    "predev": "node scripts/standin-clips.ts --if-missing",
     "dev": "vite",
     "demo": "node scripts/demo.ts",
     "build": "vite build",

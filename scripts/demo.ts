@@ -1,7 +1,6 @@
 // Runs the whole app without a key. With saved replies it plays the real voices for the sample lines.
 // Without them it hums, so every screen can still be tried.
 import { spawn, spawnSync } from 'node:child_process'
-import { randomBytes } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
@@ -13,5 +12,5 @@ console.log(replies ? 'Replay: real voices, for the sample lines only.' : 'No sa
 spawn(process.execPath, ['node_modules/vite/bin/vite.js', ...process.argv.slice(2)], {
   cwd: root,
   stdio: 'inherit',
-  env: { ...process.env, CLOUDFLARE_INCLUDE_PROCESS_ENV: 'true', ROUND_SECRET: randomBytes(16).toString('hex'), [replies ? 'REPLAY' : 'STANDIN']: '1' },
+  env: { ...process.env, CLOUDFLARE_INCLUDE_PROCESS_ENV: 'true', [replies ? 'REPLAY' : 'STANDIN']: '1' },
 }).on('exit', (code) => process.exit(code ?? 0))

@@ -33,7 +33,7 @@ npm install
 npm run demo
 ```
 
-This needs no key. To use your own words with the real voices, copy `.env.example` to `.env`, put in a key from [indus.sarvam.ai](https://indus.sarvam.ai), and run `npm run dev`.
+This needs no key. To use your own words with the real voices, copy `.env.example` to `.env`, put in a key from [indus.sarvam.ai](https://indus.sarvam.ai), and run `npm run dev`. The key is the only line it needs.
 
 | Command | What it does |
 |---|---|
