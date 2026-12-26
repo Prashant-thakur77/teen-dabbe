@@ -11,6 +11,6 @@
   html:not([data-night]):has(.mood-whisper) { --felt: #c98ac4; --glow: #f3d3ef; }
   /* On the two dark inks everything is written in white, and the main button is cream. */
   html:not([data-night]):has(.mood-angry, .mood-sad) { --ink: #fffdf6; --btn: var(--cream); --btn-on: var(--navy); --line-on: var(--ink); }
-  html:not([data-night]):has(.mood-angry, .mood-sad) :is(.paper, .tile, .tool, .face-icon, .face-art, .listener) { --ink: var(--navy); color: var(--navy); }
+  html:not([data-night]):has(.mood-angry, .mood-sad) :is(.paper, .tile, .tool, .face-icon, .face-art, .listener, .curtain :is(summary, ol)) { --ink: var(--navy); --soft: var(--navy); color: var(--navy); }
   html:not([data-night]):has(.mood-angry, .mood-sad) .quiet:is(:hover, [aria-pressed='true']) { background: var(--glow); }
 }

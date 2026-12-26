@@ -1,6 +1,10 @@
 import type { Figure } from './drawings.ts'
 import { KINGS, POSED, type Posed } from './poses.ts'
+
 import type { Face } from './types.ts'
+
+/** The king who finds the mango in his hat. The mango stays in it while he laughs. */
+export const FOUND_IT: Posed = POSED.h3!
 
 const CATS: Record<Face, Posed> = {
   whisper: POSED.h2!,

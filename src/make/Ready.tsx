@@ -24,6 +24,8 @@ export function Ready({ comic, theirs, trace, boxes, onChange, onAgain }: Props)
   const tag = linkTag(theirs, comic.names)
   const url = `${location.origin}/c/${comic.id}${tag}`
   const [copied, setCopied] = useState(false)
+  /** It is on its way. The letter leaves the page and comes back for another look. */
+  const [sent, setSent] = useState(false)
   const [hello, setHello] = useState('')
   // The message is in the reader's language, so the link explains itself before it is opened.
   useEffect(() => void textIn(theirs).then((text) => setHello(text.hello)), [theirs])
@@ -35,14 +37,16 @@ export function Ready({ comic, theirs, trace, boxes, onChange, onAgain }: Props)
   }, [])
   const message = [comic.names ? bothNames(comic.names) : '', hello, url].filter(Boolean).join('\n')
   return (
-    <section aria-labelledby="ready" className="ready">
+    <section aria-labelledby="ready" className={sent ? 'ready leaves' : 'ready'} onAnimationEnd={(e) => e.animationName === 'posted' && setSent(false)}>
       <Envelope boxes={boxes.map((b, i) => ({ n: i + 1, drawing: drawingOf(b), mouth: b.mouth }))} names={comic.names} move="closing" />
       <div className="ready-send">
         <h1 id="ready" ref={title} tabIndex={-1}>{t.linkReady}</h1>
         {comic.names && <p className="unseen">{bothNames(comic.names)}</p>}
-        <a className="button" target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encodeURIComponent(message)}`}>{t.whatsapp} <Icon name="next" /></a>
+        <a className="button" target="_blank" rel="noreferrer" onClick={() => setSent(true)} href={`https://wa.me/?text=${encodeURIComponent(message)}`}>{t.whatsapp} <Icon name="next" /></a>
+        <div className="ready-two">
         <button type="button" className="quiet" aria-live="polite" onClick={() => void navigator.clipboard.writeText(url).then(() => setCopied(true), () => setCopied(false))}>{copied ? t.copied : t.copy}</button>
         <a className="quiet" href={`/c/${comic.id}`}>{t.waitHere}</a>
+        </div>
         <p>{fill(t.sendOne, { date: dayIn(page, comic.expires) })}</p>
       </div>
       <details className="fold-more">

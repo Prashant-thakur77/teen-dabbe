@@ -430,6 +430,9 @@ button.words { min-height: 48px; padding: 0; font: inherit; font-weight: 650; co
   .make .bench { grid-template-columns: var(--board) minmax(0, 560px); column-gap: 72px; justify-content: center; }
   .make [data-step='draw'] { grid-template-columns: var(--board) minmax(0, 560px); }
   .make .bench:not([data-step='draw']) .bench-panel { align-content: center; gap: 24px; }
+  /* While she listens her boxes stay as large as they were when she drew, so what was said stands right under them. */
+  .make [data-step='hear'] .three { --box: min(168px, 18svh, 12vw); gap: 18px; }
+  .make [data-step='hear'] .three:has(.was) { --box: min(128px, 18svh); gap: 12px; }
   .make .bench-panel .ask h1 { font-size: clamp(2.2rem, 3.9vw, 3.5rem); line-height: 1.08; }
   .make :is(.faces-room, .voices) { max-width: 560px; }
   .make .faces { gap: 16px; }

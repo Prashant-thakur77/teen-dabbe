@@ -9,7 +9,7 @@
 .waits .postage-paper { padding: 4px; mask: none; }
 .to-come { display: grid; align-content: start; }
 .to-come div { display: grid; place-items: center; aspect-ratio: 1; font-size: clamp(4rem, 9vw, 7rem); font-weight: 800; line-height: 1; border: 4px dashed var(--ink); border-radius: var(--cut); }
-.to-come figcaption { font-weight: 700; overflow-wrap: anywhere; }
+.to-come figcaption { font-size: 1.4rem; font-weight: 700; overflow-wrap: anywhere; }
 /* Boxes side by side share their rows, so the faces stand in one line even when one speech is longer. */
 .finished > .strip { row-gap: 12px; }
 .finished > .strip figure { grid-row: span 3; grid-template-rows: subgrid; }

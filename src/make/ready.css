@@ -1,16 +1,17 @@
 /* The link is ready. The letter and the button that sends it come first. */
 .ready { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 34px clamp(32px, 5vw, 76px); align-items: center; width: 100%; padding: 26px 0 72px; }
-.ready h1 { font-size: clamp(1.9rem, 3.4vw, 2.9rem); line-height: 1.1; outline: 0; }
+.ready h1 { font-size: clamp(1.9rem, 4.7vw, 4rem); line-height: 1.1; outline: 0; }
 .ready-send { display: grid; gap: 14px; justify-items: start; }
-.ready-send > .button { width: min(100%, 400px); min-height: 64px; font-size: 1.25rem; }
-.ready-send > .quiet { width: min(100%, 400px); }
+.ready-send > .button { width: min(100%, 480px); min-height: 72px; font-size: 1.35rem; }
+.ready-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 14px; width: min(100%, 480px); }
 .ready > :is(.fold-more, .curtain) { grid-column: 1 / -1; }
 .ready > .fold-more { border-top: var(--line) solid var(--ink); }
 .ready > .fold-more[open] { padding-bottom: 20px; }
 @media (min-width: 1100px) {
   .ready { align-content: center; min-height: calc(100svh - 190px); padding-bottom: 36px; }
-  .ready { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
-  .ready > .fold-more { align-self: end; border-top: 0; }
+  .ready { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); row-gap: 8px; }
+  .ready .envelope { --w: min(760px, 100%, 104svh); }
+  .ready > .fold-more:not([open]) { grid-column: 2; border-top: 0; }
 }
 .ready-ways { display: flex; flex-wrap: wrap; gap: 16px; align-items: start; margin-top: 26px; }
 .ready-ways > * { flex: 1 1 232px; }
@@ -21,7 +22,7 @@
 @media (max-width: 820px) {
   .ready { grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 12px 0 48px; }
   .ready-send { gap: 12px; }
-  .ready-send > .button, .ready-send > .quiet { width: 100%; }
+  .ready-send > .button, .ready-two { width: 100%; }
   .ready-link { grid-template-columns: 116px minmax(0, 1fr); gap: 12px 16px; }
   .ready-link > div { display: contents; }
   .ready-link .field { min-width: 0; align-self: center; }

@@ -39,6 +39,9 @@
   .closing .env-fold:nth-child(3) { animation-delay: .7s; }
   .closing .env-front { animation: lift .36s var(--out) 1.3s reverse backwards; }
   .closing .postmark { animation-delay: 1.75s; }
+  /* Pressed, it goes out to the right, and the copy that stays here comes back in. */
+  .leaves .envelope { animation: posted 1.5s both; }
+  @keyframes posted { 0% { translate: 0 0; animation-timing-function: cubic-bezier(.6, 0, .9, .5); } 45% { translate: 100vw -6vh; opacity: 1; } 46%, 74% { translate: 0 0; opacity: 0; } 100% { opacity: 1; } }
   @keyframes tuck { 99% { opacity: 1; } to { transform: var(--turn); opacity: 0; } }
 }
 

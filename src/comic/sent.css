@@ -11,7 +11,18 @@
 .all-four > span { position: relative; width: 84px; aspect-ratio: 1; overflow: clip; background: color-mix(in oklab, var(--skin, #fffdf6) 38%, #fffdf6); border: 3px solid var(--navy); border-radius: var(--cut); }
 .all-four > span:nth-child(4) { box-shadow: 0 0 0 4px var(--cream), 0 0 0 7px var(--navy); margin-left: 8px; }
 .all-four i { position: absolute; left: 50%; top: 50%; aspect-ratio: 1; }
-.sent > p { max-width: 30em; }
+/* Beside each other on a wide page, so that the next thing to do is on the first screen. */
+@media (min-width: 900px) {
+  .sent:has(.sent-seen) { grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 24px clamp(40px, 6vw, 96px); align-items: start; justify-items: start; align-content: center; min-height: calc(100svh - 210px); text-align: start; }
+  .sent-seen, .sent-said { display: grid; gap: 24px; width: 100%; }
+  .sent-seen { justify-items: center; }
+  .sent-said { align-self: center; justify-items: start; }
+  .sent .in-two b { font-size: clamp(2.6rem, 4.6vw, 4rem); }
+  .sent .in-two b:is(:lang(ta), :lang(ml)) { font-size: clamp(1.9rem, 3.4vw, 3rem); }
+  .sent-box { width: min(100%, 58svh); }
+}
+@media (max-width: 899px) { .sent-seen, .sent-said { display: contents; } .sent-said > :first-child { order: -1; } }
+.sent-said > p { max-width: 30em; }
 .sent-ways { display: grid; gap: 12px; width: min(100%, 460px); }
 .sent-ways :is(.button, .quiet) { width: 100%; justify-content: center; }
 @media (max-width: 700px) {

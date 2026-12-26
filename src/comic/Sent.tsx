@@ -26,8 +26,7 @@ export function Sent({ boxes, four, mine, count, children }: Props) {
   return (
     <section className="sent">
       <Mood face={face} mouth={four?.mouth} />
-      {mine ? <Ask key="sent" of="sent" big /> : <h1>{t.fourHere}</h1>}
-      {four && (
+      {four && <div className="sent-seen">
         <div className="sent-box">
           <div className="paper">
             <Burst face={face} mouth={four.mouth} />
@@ -35,14 +34,15 @@ export function Sent({ boxes, four, mine, count, children }: Props) {
             <Stamp face={face} />
           </div>
         </div>
-      )}
-      {four && (
         <div className="all-four" aria-hidden="true">
           {boxes.map((b) => <Small key={b.n} box={b} />)}
         </div>
-      )}
-      {count && <p>{count}</p>}
-      <div className="sent-ways">{children}</div>
+      </div>}
+      <div className="sent-said">
+        {mine ? <Ask key="sent" of="sent" big /> : <h1>{t.fourHere}</h1>}
+        {count && <p>{count}</p>}
+        <div className="sent-ways">{children}</div>
+      </div>
     </section>
   )
 }

@@ -92,6 +92,8 @@ function layer(strokes: Stroke[], size: number, frame: number, photo?: HTMLCanva
 }
 
 const SMALL = 200
+/** The blue crayon. */
+const TEARS = 4
 
 /** Cuts a photographed drawing into the figure that speaks and everything else. */
 function divide(image: HTMLImageElement, mouth: Point | undefined, size: number) {
@@ -132,7 +134,7 @@ type Bounds = ReturnType<typeof boundsOf>
 export type Scene = { body?: HTMLCanvasElement; figure: HTMLCanvasElement[]; rest: HTMLCanvasElement[]; foot: Point; mouth: Point }
 
 /** Paints the figure and everything else on separate sheets, three slightly different times each. */
-export async function prepare(drawing: Drawing, members: number[], mouth: Point | undefined, size: number, printed = false): Promise<Scene> {
+export async function prepare(drawing: Drawing, members: number[], mouth: Point | undefined, size: number, printed = false, wet = false): Promise<Scene> {
   let photo: ReturnType<typeof divide> | undefined
   if (drawing.image) {
     const image = new Image()
@@ -148,7 +150,7 @@ export async function prepare(drawing: Drawing, members: number[], mouth: Point 
   const turns = Array.from({ length: FRAMES }, (_, i) => i)
   const figure = turns.map((f) => layer(figureStrokes, size, f, photo?.figure))
   return {
-    ...(printed ? { body: paperUnder(figure[0]!, size) } : {}),
+    ...(printed ? { body: paperUnder(figure[0]!, size, wet ? figureStrokes.filter((s) => s.c === TEARS) : []) } : {}),
     figure,
     rest: restStrokes.length || photo?.rest ? turns.map((f) => layer(restStrokes, size, f, photo?.rest ?? undefined)) : [],
     foot: { x: b.x + b.w / 2, y: Math.min(980, b.y + b.h) },
@@ -157,7 +159,7 @@ export async function prepare(drawing: Drawing, members: number[], mouth: Point 
 }
 
 /** What the lines of a figure close in, cut from white paper and laid a little off the lines, as on a cheap label. */
-export function paperUnder(figure: HTMLCanvasElement, size: number): HTMLCanvasElement {
+export function paperUnder(figure: HTMLCanvasElement, size: number, edged: Stroke[] = []): HTMLCanvasElement {
   const [small, look] = sheet(SMALL)
   look.drawImage(figure, 0, 0, SMALL, SMALL)
   const seen = look.getImageData(0, 0, SMALL, SMALL)
@@ -169,6 +171,16 @@ export function paperUnder(figure: HTMLCanvasElement, size: number): HTMLCanvasE
   g.imageSmoothingQuality = 'high'
   const off = size * 0.006
   g.drawImage(small, off, off, size, size)
+  // Blue tears on blue ink need an edge of paper.
+  g.scale(size / 1000, size / 1000)
+  g.strokeStyle = '#fffdf6'
+  g.lineCap = g.lineJoin = 'round'
+  for (const { w, p } of edged) {
+    g.lineWidth = w + 14
+    g.beginPath()
+    for (let n = 0; n + 1 < p.length; n += 2) g.lineTo(p[n]!, p[n + 1]!)
+    g.stroke()
+  }
   return c
 }
 

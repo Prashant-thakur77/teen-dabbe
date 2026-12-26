@@ -78,7 +78,7 @@ export function Performer({ drawing: whole, mouth, marks = 0, face, playing, wai
     let gone = false
     let timer: ReturnType<typeof setTimeout> | undefined
     const all = async () => {
-      const scene = await prepare(drawing, members, mouth, size, printed)
+      const scene = await prepare(drawing, members, mouth, size, printed, face === 'sad')
       if (gone) return
       drawnOnce.current = true
       shown.current = scene
@@ -116,7 +116,7 @@ export function Performer({ drawing: whole, mouth, marks = 0, face, playing, wai
       gone = true
       clearTimeout(timer)
     }
-  }, [drawing, members, mouth, marks, size, drawIn, printed])
+  }, [drawing, members, mouth, marks, size, drawIn, printed, face === 'sad'])
 
   useEffect(() => {
     const g = canvas.current?.getContext('2d')

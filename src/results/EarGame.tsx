@@ -111,7 +111,8 @@ export function EarGame({ title, foot, onCounted }: { title: ReactNode; foot: Re
   const nth = Math.min(answers.length + 1, ROUNDS)
 
   return (
-    <section className="results-open" id="ears" data-ink="elephant" data-step={waiting ? 'ready' : step} aria-label="The ear game">
+    <section className="results-open" id="ears" data-ink="elephant" data-step={waiting ? 'ready' : step} data-face={told ?? undefined} aria-label="The ear game">
+      {told && <div key={answers.length} className="reprint-say" aria-hidden="true" />}
       <div className="results-say">
         <h1>{title}</h1>
         <div className="panel" aria-live="polite">

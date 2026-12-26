@@ -1,19 +1,22 @@
 import { useEffect, useMemo, useState } from 'react'
 import { act } from '../../shared/acting.ts'
-import { DRAWINGS, type Figure } from '../../shared/drawings.ts'
+import { DRAWINGS, HAT_MANGO, type Figure } from '../../shared/drawings.ts'
 import type { Posed } from '../../shared/poses.ts'
-import type { Drawing, Face, Point } from '../../shared/types.ts'
+import type { Drawing, Face, Point, Stroke } from '../../shared/types.ts'
 
-type Bodies = Record<Figure, Record<Face, Posed>>
+type Bodies = { all: Record<Figure, Record<Face, Posed>>; foundIt: Posed }
+
+const sameStrokes = (own: Stroke[], strokes: Stroke[]): boolean =>
+  own === strokes || (own.length === strokes.length && own.every((s, i) => s.c === strokes[i]!.c && s.p.length === strokes[i]!.p.length && s.p.every((n, k) => Math.abs(n - strokes[i]!.p[k]!) < 1)))
+
+/** The king of box three has the mango in his hat. */
+const hasMango = ({ strokes }: Drawing): boolean => strokes.length > HAT_MANGO.length && sameStrokes(HAT_MANGO, strokes.slice(0, HAT_MANGO.length))
 
 /** Which ready drawing this is, line for line. One more stroke of hers, and it is hers. */
 export function readyFigure({ strokes, image }: Drawing): Figure | null {
   if (image) return null
-  const same = (f: Figure) => {
-    const own = DRAWINGS[f].strokes
-    return own === strokes || (own.length === strokes.length && own.every((s, i) => s.c === strokes[i]!.c && s.p.length === strokes[i]!.p.length && s.p.every((n, k) => Math.abs(n - strokes[i]!.p[k]!) < 1)))
-  }
-  return (Object.keys(DRAWINGS) as Figure[]).find(same) ?? null
+  if (hasMango({ strokes })) return sameStrokes(DRAWINGS.king.strokes, strokes.slice(HAT_MANGO.length)) ? 'king' : null
+  return (Object.keys(DRAWINGS) as Figure[]).find((f) => sameStrokes(DRAWINGS[f].strokes, strokes)) ?? null
 }
 
 /**
@@ -26,10 +29,11 @@ export function useBody(drawing: Drawing, mouth: Point | undefined, face: Face |
   useEffect(() => {
     let gone = false
     // Fetched for every ready drawing alike, so asking for it says nothing about the face.
-    if (figure) import('../../shared/bodies.ts').then((m) => !gone && setBodies(m.BODIES), () => {})
+    if (figure) import('../../shared/bodies.ts').then((m) => !gone && setBodies({ all: m.BODIES, foundIt: m.FOUND_IT }), () => {})
     return () => { gone = true }
   }, [figure])
   const own = useMemo(() => (!figure && face && mouth ? act(drawing, mouth, face) : null), [figure, drawing, mouth?.x, mouth?.y, face])
   if (own) return own
-  return (figure && face && bodies?.[figure][face]) || { drawing, ...(mouth ? { mouth } : {}) }
+  const posed = figure && face && bodies ? (face === 'laugh' && hasMango(drawing) ? bodies.foundIt : bodies.all[figure][face]) : null
+  return posed || { drawing, ...(mouth ? { mouth } : {}) }
 }

@@ -129,7 +129,7 @@ export function Guest({ id, view, names, look, reload }: Props) {
         )}
       </main>
       <footer className="foot">
-        <p>{t.aiVoice} {unchecked && t.notChecked}</p>
+        <p>{t.aiVoice} {/* Said in full where he comes in and where he leaves. In between he has a face to find. */}{unchecked && !(typeof at === 'number' && at > 0) && at !== 'score' && at !== 'draw' && t.notChecked}</p>
         <Lamp />
       </footer>
     </div>
