@@ -207,57 +207,69 @@ button.figure { cursor: pointer; }
 .journey { color: var(--cream); background: var(--red); --soft: var(--cream); }
 .journey-stay { display: grid; align-content: center; gap: clamp(28px, 5vh, 56px); padding: clamp(80px, 12vh, 130px) clamp(24px, 6vw, 110px); }
 .journey-stay { container-type: inline-size; }
-/* One line in one line: from the edge of her box to the edge of his. */
-.one-line { display: grid; gap: 6px; }
 .journey h2 { max-width: none; font-size: 8.18cqi; letter-spacing: -.02em; white-space: nowrap; }
-.one-line svg { width: 100%; height: clamp(26px, 4cqi, 50px); overflow: visible; fill: none; stroke: var(--sun); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
-.one-line path { vector-effect: non-scaling-stroke; }
-.journey ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 52px); }
-.step-box { display: grid; gap: 10px; align-content: start; }
-.step-box p { font-size: 1.1875rem; }
-.step-box h3 { margin-top: 14px; font-size: clamp(1.5rem, 2.3vw, 2.1rem); }
-.open-box { position: relative; overflow: clip; aspect-ratio: 1 / .92; color: var(--navy); background: var(--paper-ground); border: 6px solid var(--navy); border-radius: var(--cut); }
-.tray { position: absolute; inset: 0; display: grid; background: var(--tray-ink, var(--teal-pale)); }
-.b2 .tray { --tray-ink: var(--sun); }
-.b3 .tray { --tray-ink: #7fc49a; }
+/* Three boxes of three sizes on one sheet. --u is one of its 1268 parts, and everything in the boxes is measured in it. */
+.sheet3 { --u: min(100cqi / 1268, (100vh - 470px) / 460); --u: min(100cqi / 1268, (100svh - 470px) / 460); position: relative; justify-self: center; width: calc(1268 * var(--u)); }
+.sheet3 ol { display: grid; grid-template-columns: repeat(3, auto); grid-template-rows: auto auto auto; justify-content: space-between; row-gap: 10px; }
+.step-box { display: grid; grid-row: span 3; grid-template-rows: subgrid; width: calc(var(--w) * var(--u)); }
+.step-box p { font-size: 1.125rem; }
+.step-box h3 { margin-top: 10px; font-size: clamp(1.5rem, 2.3vw, 2.1rem); }
+.open-box { --edge: calc(6 * var(--u)); position: relative; align-self: end; overflow: clip; width: 100%; height: calc(var(--h) * var(--u)); color: var(--navy); background: var(--tray-ink, var(--teal-pale)); border: var(--edge) solid var(--navy); border-radius: var(--cut); }
+.b2 { --tray-ink: #ffc1ae; }
+.b3 { --tray-ink: #7fc49a; }
+.scene { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; font: inherit; text-align: inherit; color: var(--navy); background: none; border: 0; }
+button.scene { cursor: pointer; }
+.stands { position: absolute; left: 50%; top: calc(var(--top) * var(--u)); width: calc(var(--size) * var(--u)); aspect-ratio: 1; translate: -50% 0; }
+/* The words ride on the line: thin as she said them, heavy as the king roars them. */
+.rides { position: absolute; left: 0; right: 0; }
+.rides.acts > p { max-width: none; font-size: calc(var(--big) * var(--u)); line-height: 1; white-space: nowrap; text-align: center; }
+.b1 .rides { top: calc(21 * var(--u)); --big: 32; } .b1 .rides > p { font-weight: 330; }
+.b2 .rides { top: calc(20 * var(--u)); --big: 51; } .b2 .rides > p { font-weight: 800; }
+.b3 .rides { top: calc(16 * var(--u)); --big: 26.4; } .b3 .rides > p { font-weight: 750; }
+.rides .word { rotate: -2.5deg; } .rides .word:nth-child(even) { rotate: 2deg; translate: 0 .08em; }
+.press { position: absolute; inset: auto 0 0; display: flex; align-items: center; justify-content: center; gap: 8px; height: calc(72 * var(--u)); font-size: 1.125rem; font-weight: 700; background: var(--paper); border-top: calc(5 * var(--u)) solid var(--navy); }
+.press > .icon { width: 28px; height: 28px; padding: 5px; color: var(--cream); background: var(--leaf); border-radius: 50%; stroke-width: 3.4; }
+.thread { position: absolute; overflow: hidden; fill: none; stroke: var(--sun); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.thread .edge { stroke: var(--navy); stroke-width: 15; }
+.thread.all { left: 0; top: 0; width: 100%; height: calc(460 * var(--u)); overflow: visible; }
+.thread.own { display: none; inset: 0; width: 100%; height: 100%; }
 .lid { position: absolute; inset: 0; width: 100%; height: 100%; transform: translateY(-101%); pointer-events: none; border-bottom: 6px solid var(--navy); }
 .lid rect { fill: var(--sun); }
 .lid-sun { fill: var(--lion); }
 .lid-num { fill: var(--navy); }
 .b2 .lid rect { fill: #b80f0d; } .b2 .lid-sun { fill: var(--red); } .b2 .lid-num { fill: var(--cream); }
 .b3 .lid rect { fill: #4cbdb4; } .b3 .lid-sun { fill: var(--teal-pale); }
-.heard { position: relative; display: grid; gap: 6px; font-size: clamp(1.05rem, 1.5vw, 1.4rem); font-weight: 600; line-height: 1.2; }
-.heard span { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 5px 6px 5px 14px; background: var(--paper); border: var(--line) solid var(--navy); border-radius: var(--cut); }
-.heard span:nth-child(1) { rotate: -1.6deg; }
-.heard span:nth-child(2) { rotate: 1.2deg; }
-.heard .icon { width: 28px; height: 28px; padding: 5px; color: var(--cream); background: var(--leaf); border-radius: 50%; stroke-width: 3.4; }
-.scene { position: relative; display: grid; justify-items: center; align-content: end; gap: 10px; width: 100%; height: 100%; padding: 16px; font: inherit; color: var(--navy); background: none; border: 0; cursor: pointer; }
-.scene .performer { inset: auto; left: 50%; top: -20%; width: 138%; height: auto; translate: -50% 0; }
-.scene .acts { position: relative; padding: 4px 14px; background: var(--paper); border: var(--line) solid var(--navy); border-radius: var(--cut); }
-.scene .acts > p:not(.second) { font-size: clamp(1.1rem, 1.7vw, 1.6rem); }
 .hear { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 16px; font-weight: 750; color: var(--cream); background: var(--navy); border-radius: var(--cut); }
-.says { cursor: default; }
 .scene:hover .hear { background: var(--red); }
 
 /* The four labels */
 .his-box { display: grid; gap: clamp(22px, 4vh, 40px); padding: clamp(80px, 12vh, 140px) 0 clamp(60px, 9vh, 110px); background: var(--sun); overflow: clip; }
-.his-words, .four-line { margin-inline: clamp(24px, 6vw, 110px); }
+.his-words, .four-how { margin-inline: clamp(24px, 6vw, 110px); }
 .his-words { display: grid; gap: 18px; }
 .his-words h2 { max-width: 8em; }
-.tongues { display: inline-flex; margin-inline: clamp(24px, 6vw, 110px); justify-self: start; border: var(--line) solid var(--navy); border-radius: var(--cut); background: var(--paper); }
+.four-how { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; }
+.four-how .lead { display: inline-flex; align-items: center; gap: 12px; }
+.tongues { display: inline-flex; justify-self: start; border: var(--line) solid var(--navy); border-radius: var(--cut); background: var(--paper); }
 .tongues button { min-height: 48px; padding: 6px 20px; font: inherit; font-weight: 750; color: var(--navy); background: none; border: 0; cursor: pointer; }
 .tongues [aria-pressed='true'] { color: var(--lion); background: var(--navy); }
 .four-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 20px clamp(14px, 3vw, 60px); }
 .four-cards li { margin-inline: -1.2%; }
 .four-cards li:nth-child(1) { rotate: -4deg; } .four-cards li:nth-child(2) { rotate: 2deg; translate: 0 5%; } .four-cards li:nth-child(3) { rotate: -2deg; } .four-cards li:nth-child(4) { rotate: 5deg; translate: 0 4%; }
-.four-cards button { display: block; width: 100%; padding: 0; background: none; border: 0; cursor: pointer; transition: transform .3s var(--press); }
+.four-cards button { display: block; width: 100%; padding: 0; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; transition: transform .3s var(--press); }
 .four-cards button:hover, .four-cards button.on { transform: rotate(-1deg) translateY(-3%) scale(1.04); }
 .four-cards li:has(button:hover, button.on) { z-index: 2; }
 .four-cards li { position: relative; }
 .four-wait { aspect-ratio: 3.1; }
-.four-line { min-height: 7.5rem; display: grid; align-content: center; justify-items: center; text-align: center; }
-.four-line .lead { display: inline-flex; align-items: center; gap: 12px; }
-.card-label { position: relative; }
+.four-at { display: none; }
+.card-label { position: relative; container-type: inline-size; }
+.card-no { position: absolute; left: 7%; top: 23%; min-width: 1.9em; padding: .3em .5em .2em; font-size: max(1.125rem, 5cqi); line-height: 1; text-align: center; color: var(--navy); background: var(--paper); border: var(--line) solid var(--navy); border-radius: var(--cut); rotate: -3deg; }
+.card-line { position: absolute; inset: 74.6% 5.6% 5%; display: grid; place-items: center; color: var(--cream); }
+.card-line .acts { gap: 0; justify-items: center; text-align: center; }
+.card-line .acts > p:not(.second) { max-width: none; font-size: 8.8cqi; line-height: 1.18; text-wrap: balance; }
+.card-line .long > p:not(.second) { font-size: 6.6cqi; }
+.card-line .longest > p:not(.second) { font-size: 5.8cqi; line-height: 1.14; }
+.card-line .as-angry > p:not(.second) { font-stretch: 108%; }
+.card-line .acts > .second { font-size: max(.875rem, 4.9cqi); line-height: 1.15; color: var(--cream); }
 .card-label svg { display: block; width: 100%; }
 .card-label .stock { fill: var(--paper-ground); }
 .card-label .field { fill: var(--field); }
@@ -270,7 +282,7 @@ button.figure { cursor: pointer; }
 .card-label .thick { stroke-width: 15; }
 .card-label[data-ink='cat'] .head { fill: var(--navy); }
 .card-label[data-ink='elephant'] .head { fill: var(--leaf); }
-.card-figure { position: absolute; left: 12%; top: 17%; width: 76%; aspect-ratio: 1; }
+.card-figure { position: absolute; left: 15.5%; top: 17.5%; width: 69%; aspect-ratio: 1; }
 .falls, .falls > span { position: absolute; inset: 0; pointer-events: none; }
 
 /* Tonight: one evening on a comic page. The last box is still empty. */
@@ -394,13 +406,11 @@ button.figure { cursor: pointer; }
 /* Moves that follow the scroll. Without this, everything already stands where it ends. */
 @media (prefers-reduced-motion: no-preference) {
   .falls:not(.seen) > span { opacity: 0; }
-  .falls.seen > span { animation: falls .95s .35s backwards; }
+  .falls.seen > span { animation: falls .56s .35s backwards; }
   @keyframes falls {
     from { transform: translateY(-105%); animation-timing-function: cubic-bezier(.5, 0, .9, .6); }
-    46% { transform: none; animation-timing-function: cubic-bezier(.1, .5, .4, 1); }
-    64% { transform: translateY(-13%); animation-timing-function: cubic-bezier(.6, 0, .9, .6); }
-    82% { transform: none; animation-timing-function: cubic-bezier(.1, .5, .4, 1); }
-    90% { transform: translateY(-3%); animation-timing-function: ease-in; }
+    62% { transform: none; animation-timing-function: cubic-bezier(.1, .5, .4, 1); }
+    82% { transform: translateY(-2.2%); animation-timing-function: ease-in; }
   }
   .kings:not(.seen) .king-label { opacity: 0; }
   .kings.seen .king-label { animation: printed .2s var(--out) calc(var(--i) * 90ms) backwards; }
@@ -408,7 +418,10 @@ button.figure { cursor: pointer; }
   @supports (animation-timeline: view()) {
     .lid { animation: lid linear both; }
     @keyframes lid { from { transform: none; } to { transform: translateY(-101%); } }
-    .scene:focus-visible + .lid, .open-box:focus-within .lid { animation: none; }
+    .open-box:focus-within :is(.lid, .rides, .thread *) { animation: none; }
+    .thread path { stroke-dasharray: 1.001; }
+    @keyframes thread { from { stroke-dashoffset: 1.001; } to { stroke-dashoffset: 0; } }
+    @keyframes written { from { clip-path: inset(-20% 100% -30% -5%); } to { clip-path: inset(-20% -5% -30% -5%); } }
     .four-cards li { animation: land linear backwards; animation-timeline: view(); animation-range: entry 0% entry 90%; }
     @keyframes land { from { transform: translateY(46%) rotate(9deg); } }
     .rolls { view-timeline: --rolls; }
@@ -423,33 +436,49 @@ button.figure { cursor: pointer; }
     @media (min-width: 1001px) and (min-height: 620px) {
       .journey { height: 290vh; view-timeline: --journey; }
       .journey-stay { position: sticky; top: 0; height: 100vh; padding-block: 90px 40px; }
-      .journey .open-box { aspect-ratio: auto; height: min(46vh, 30vw); }
-      .lid { animation-timeline: --journey; animation-range: contain 4% contain 26%; }
-      .one-line svg { animation: thread linear both; animation-timeline: --journey; animation-range: contain 0% contain 88%; }
-      @keyframes thread { from { clip-path: inset(-9px 100% -9px -9px); } to { clip-path: inset(-9px -9px -9px -9px); } }
-      .b2 .lid { animation-range: contain 36% contain 58%; }
-      .b3 .lid { animation-range: contain 68% contain 90%; }
+      .lid, .thread path, .rides { animation-timeline: --journey; }
+      .thread path { animation: thread linear both; animation-timeline: --journey; }
+      .rides { animation: written linear both; animation-timeline: --journey; }
+      .b1 .lid { animation-range: contain 1% contain 13%; }
+      .her-part path { animation-range: contain 14% contain 46%; }
+      .b1 .rides { animation-range: contain 19% contain 31%; }
+      .b2 .lid { animation-range: contain 24% contain 36%; }
+      .his-part path { animation-range: contain 47% contain 92%; }
+      .b2 .rides { animation-range: contain 58% contain 72%; }
+      .b3 .lid { animation-range: contain 62% contain 74%; }
+      .b3 .rides { animation-range: contain 77% contain 88%; }
     }
     @media (max-width: 1000px), (max-height: 619px) {
-      .lid { animation-timeline: view(); animation-range: entry 70% cover 48%; }
+      .lid { animation-timeline: view(); animation-range: entry 40% cover 38%; }
+      .own path, .rides { animation: thread linear both; animation-timeline: view(); animation-range: cover 34% cover 62%; }
+      .rides { animation-name: written; }
+      .b2 .her-part path { animation: none; }
     }
   }
 }
 
 /* He draws the ending: the labels fall from the left, and the words stand in the corner they leave free. */
-@media (min-width: 821px) {
+@media (min-width: 1101px) {
   .his-box { grid-template-columns: minmax(0, 1fr) auto; gap: 24px 0; }
   .his-words { grid-column: 2; justify-items: end; text-align: right; }
   .his-words h2 { max-width: 7em; font-size: clamp(3rem, 6.7vw, 7rem); }
-  .his-words .lead { max-width: 21em; }
-  .his-box .tongues { grid-column: 2; justify-self: end; }
-  .his-box .four-cards, .his-box .four-line { grid-column: 1 / -1; }
-  /* What they say stands in the other free corner, under the first two labels. */
-  .his-box .four-line { grid-row: 3; align-self: end; justify-self: start; z-index: 1; width: 40vw; min-height: 0; justify-items: start; text-align: left; pointer-events: none; }
-  .four-line .acts > p:not(.second) { font-size: clamp(1.7rem, 3vw, 3rem); }
-  /* The printed borders of the outer two run off the page. Their words stay on it. */
-  .four-cards { grid-row: 3; margin: 0; padding: 20px 0 0; }
+  .his-words .lead { max-width: 21em; text-wrap: balance; }
+  .his-box .four-cards { grid-column: 1 / -1; }
+  /* How to hear them stands in the other free corner, under the first two labels. */
+  .his-box .four-how { grid-area: 3 / 1; align-self: end; justify-self: start; z-index: 1; display: grid; }
+  .four-cards { grid-row: 3; margin: 0; padding: 20px clamp(20px, 2.6vw, 60px) 0 clamp(36px, 6.1vw, 120px); }
   .four-cards li:nth-child(1) { translate: 0 -62%; } .four-cards li:nth-child(2) { translate: 0 -32%; } .four-cards li:nth-child(3) { translate: 0 0; } .four-cards li:nth-child(4) { translate: 0 7%; }
+}
+/* Narrower than that, the labels stand in a row to push sideways. */
+@media (max-width: 1100px) {
+  .his-box { gap: 18px; }
+  .four-how { justify-content: space-between; }
+  .four-cards { display: flex; gap: 16px; padding: 16px 22px 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 22px; scrollbar-width: none; }
+  .four-cards li { flex: 0 0 min(300px, 78vw); margin: 0; scroll-snap-align: start; }
+  .four-cards li:nth-child(n) { translate: none; }
+  .four-at { display: flex; justify-content: center; gap: 12px; }
+  .four-at i { width: 12px; height: 12px; background: none; border: 3px solid var(--navy); border-radius: 2px 3px 2px 4px; }
+  .four-at .on { background: var(--navy); }
 }
 @media (max-width: 1020px) {
   .topbar .links { display: none; }
@@ -507,9 +536,6 @@ button.figure { cursor: pointer; }
   .king .king-line > p { font-size: min(7.6vw, 2.6rem); }
   .king .as-whisper > p { font-size: min(6.4vw, 2.2rem); }
   .kings:has([aria-pressed='true']) .king:not([aria-pressed='true']) .king-line > p { transform: none; }
-  .four-cards { display: flex; gap: 6px; padding: 24px 24px 30px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
-  .four-cards li { flex: 0 0 72%; margin: 0; scroll-snap-align: center; }
-  .four-cards li:nth-child(n) { translate: none; }
   .tonight ol { grid-template-columns: minmax(0, 1fr); }
   .tonight li:nth-child(n) { grid-column: auto; }
   .tonight li:nth-child(even) .t-box { aspect-ratio: 1000 / 860 !important; }
@@ -527,13 +553,29 @@ button.figure { cursor: pointer; }
 @media (prefers-reduced-motion: no-preference) { .missing .scribble .paper::before { animation: drawn-round .7s ease-in-out .15s backwards; } }
 @media (max-width: 900px) { .missing { grid-template-columns: minmax(0, 1fr); padding: 112px 22px 64px; } }
 .same-wait { min-height: 1000px; }
+@media (min-width: 1001px) and (max-height: 800px) {
+  .journey-stay { gap: 22px; padding-block: 32px 24px; }
+  .journey h2 { font-size: min(8.18cqi, 12.5svh); }
+  .sheet3 { --u: min(100cqi / 1268, (100svh - 330px) / 460); }
+  .step-box h3 { margin-top: 4px; font-size: 1.5rem; }
+  .step-box p, .press { font-size: 1rem; line-height: 1.4; }
+}
+@media (min-width: 1001px) and (max-height: 619px) { .sheet3 { --u: min(100cqi / 1268, .8px); } }
+/* One under the other: every box is as wide as the column and shows its own part of the line. */
+@media (max-width: 1000px) {
+  .sheet3 { width: 100%; }
+  .sheet3 ol { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 40px; }
+  .step-box { display: grid; grid-row: auto; grid-template-rows: none; gap: 10px; width: auto; }
+  .thread.all { display: none; }
+  .open-box { --edge: 5px; }
+  .thread.own { display: block; }
+}
 @media (min-width: 641px) and (max-width: 1000px) {
-  .journey ol { grid-template-columns: minmax(0, 1fr); gap: 34px; }
-  .step-box { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 10px 34px; align-content: center; }
+  .step-box { --u: calc(340px / var(--w)); grid-template-columns: 340px minmax(0, 1fr); gap: 10px 34px; align-content: center; }
   .step-box .open-box { grid-row: 1 / 3; }
   .step-box h3 { align-self: end; }
 }
 @media (max-width: 640px) {
   .journey h2 { font-size: clamp(2.6rem, 13.2cqi, 4.6rem); white-space: normal; }
-  .journey ol { grid-template-columns: minmax(0, 1fr); gap: 46px; }
+  .step-box { --u: calc(100cqi / var(--w)); }
 }

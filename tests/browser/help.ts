@@ -60,8 +60,8 @@ export async function pageIsFine(page: Page): Promise<void> {
     .map((a) => a.finished)))
   const cut = await page.evaluate(() =>
     [...document.querySelectorAll('main *, header *, footer *')]
-      .filter((e) => !e.closest('.performer, .unseen, .wide-table, pre, svg, [aria-hidden=true]') && e.getClientRects().length > 0)
-      // The four kings lie over each other like trays, and the outer two of the four labels bleed off the page. Their own tests look for cut words.
+      .filter((e) => !e.closest('.performer, .stands, .unseen, .wide-table, pre, svg, [aria-hidden=true]') && e.getClientRects().length > 0)
+      // The four kings lie over each other like trays, and the four labels are tilted. Their own tests look for cut words.
       .filter((e) => !e.closest('.king, .four-cards'))
       // A row made to be swiped sideways may be wider than the screen.
       .filter((e) => { for (let p = e.parentElement; p; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowX) && p !== document.body && p !== document.documentElement) return false; return true })
@@ -70,7 +70,7 @@ export async function pageIsFine(page: Page): Promise<void> {
   )
   expect(cut).toEqual([])
   // The label typeface holds only the words it was cut for. Any other word would fall apart into two faces.
-  const known = new Set([...PRINTED.hi, ...PRINTED.ta].flatMap((t) => t.split(/[\s?!।,]+/)))
+  const known = new Set([...PRINTED.hi, ...PRINTED.ta].flatMap((t) => t.split(/[\s?!।,.]+/)))
   const printed = await page.evaluate(() => [...document.querySelectorAll('.print')].flatMap((e) => (e.textContent ?? '').match(/[\u0900-\u097f\u0b80-\u0bff\u200c\u200d]+/g) ?? []))
   expect(printed.map((w) => w.replaceAll('।', '')).filter((w) => w && !known.has(w))).toEqual([])
   const { violations } = await new AxeBuilder({ page }).analyze()

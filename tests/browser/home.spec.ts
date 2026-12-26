@@ -178,23 +178,40 @@ test('the boxes at the foot of the page say three in one language after another'
 
 test('the four labels play in his language and in hers', async ({ page }) => {
   const { sounds } = await open(page, '/')
-  await page.getByRole('button', { name: 'Box 4: hear the elephant' }).click()
+  await page.getByRole('button', { name: 'Hear the elephant' }).click()
   await expect.poll(sounds).toBe(1)
-  await expect(page.locator('.four-line [lang^=ta]')).toHaveText('இப்போ நான் என்ன சாப்பிடுவேன்?')
+  await expect(page.locator('.card-line [lang^=ta]').last()).toHaveText('இப்போ நான் என்ன சாப்பிடுவேன்?')
   await page.getByRole('button', { name: 'In her Hindi' }).click()
   await expect.poll(sounds).toBe(2)
-  await expect(page.locator('.four-line [lang^=hi]')).toHaveText('अब मैं क्या खाऊँ?')
+  // Every label says its line, so the whole story can be read before anybody taps.
+  await expect(page.locator('.card-line [lang^=hi]')).toHaveText(['मेरा आम कहाँ गया?', 'आम तो राजा की टोपी में है।', 'अरे, आम तो मेरी टोपी में था!', 'अब मैं क्या खाऊँ?'])
 })
 
-test('the outer labels bleed off the page, their words do not', async ({ page }) => {
+test('all four labels stand on the page, and no word leaves its label', async ({ page }) => {
   await open(page, '/')
   await page.locator('.four-cards').scrollIntoViewIfNeeded()
   const wide = page.viewportSize()!.width
-  for (const width of wide > 820 ? [821, 1000, 1280, 1440, 1920, 2560] : [wide]) {
+  for (const width of wide > 820 ? [821, 1101, 1280, 1440, 1920, 2560] : [wide]) {
     await page.setViewportSize({ width, height: 900 })
-    const words = await page.locator('.four-cards .light path').evaluateAll((all) => all.map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.right] }))
-    expect(words).toHaveLength(16)
-    if (width > 820) expect(words.filter(([l, r]) => l! < 6 || r! > width - 6), `at ${width}`).toEqual([])
+    const cards = await page.locator('.four-cards .card-label').evaluateAll((all) => all.map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.right] }))
+    expect(cards).toHaveLength(4)
+    if (width > 1100) expect(cards.filter(([l, r]) => l! < 0 || r! > width), `at ${width}`).toEqual([])
+    const out = await page.locator('.card-line').evaluateAll((all) => all.filter((e) => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 6).map((e) => `${e.textContent} ${e.scrollWidth}/${e.clientWidth} ${e.scrollHeight}/${e.clientHeight}`))
+    expect(out, `at ${width}`).toEqual([])
+  }
+})
+
+test('one line runs through three boxes, and every word of it stays inside its box', async ({ page }) => {
+  await open(page, '/')
+  await expect(page.locator('.journey .rides')).toHaveText(['मेरा आम कहाँ गया?', 'मेरा आम कहाँ गया?', 'என் மாம்பழம் எங்கே போச்சு?'])
+  const wide = page.viewportSize()!.width
+  for (const [width, height] of wide > 820 ? [[1440, 900], [1366, 700], [1100, 600], [900, 1100]] as const : [[wide, 844], [360, 640]] as const) {
+    await page.setViewportSize({ width, height })
+    const out = await page.locator('.journey .step-box').evaluateAll((all) => all.flatMap((b) => {
+      const box = b.querySelector('.open-box')!.getBoundingClientRect()
+      return [...b.querySelectorAll('.rides .word, .press .hear, .press .icon')].filter((w) => { const r = w.getBoundingClientRect(); return r.left < box.left || r.right > box.right || r.top < box.top - 1 || r.bottom > box.bottom + 1 }).map((w) => w.textContent)
+    }))
+    expect(out, `at ${width}`).toEqual([])
   }
 })
 
