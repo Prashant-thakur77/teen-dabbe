@@ -135,7 +135,7 @@ export function HearStep({ box, next, lang, player, onWaiting, onChange, onNext 
     <>
       <h1 id="step">{fill(t.saidIt, { name })}</h1>
       <blockquote className={asSaid(box.face, box.take.line)}>
-        <SpokenLine line={box.take.line} lang={lang} beats={box.take.beats} playing={player.playing} />
+        <SpokenLine large line={box.take.line} lang={lang} beats={box.take.beats} playing={player.playing} />
         <p className="second">{t.faces[box.face!]}{box.take.arm === 'plain-mood' ? `. ${t.plainToday}` : ''}</p>
       </blockquote>
       {earlier && <p className="hint" role="status">{t.keptEarlier}</p>}

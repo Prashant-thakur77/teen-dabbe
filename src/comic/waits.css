@@ -10,6 +10,16 @@
 .to-come { display: grid; align-content: start; }
 .to-come div { display: grid; place-items: center; aspect-ratio: 1; font-size: clamp(4rem, 9vw, 7rem); font-weight: 800; line-height: 1; border: 4px dashed var(--ink); border-radius: var(--cut); }
 .to-come figcaption { font-weight: 700; overflow-wrap: anywhere; }
+/* Boxes side by side share their rows, so the faces stand in one line even when one speech is longer. */
+.finished > .strip { row-gap: 12px; }
+.finished > .strip figure { grid-row: span 3; grid-template-rows: subgrid; }
+.finished > .strip figcaption { display: contents; }
+.finished > .strip .two-faces { margin-bottom: 14px; }
+.in-row.two-faces { display: flex; gap: 16px; }
+.in-row > div { display: grid; justify-items: center; gap: 4px; min-width: 36px; max-width: calc(50% - 8px); }
+.in-row dt { order: 1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .875rem; font-weight: 600; line-height: 1.2; color: var(--ink); }
+.in-row dd { min-height: 36px; }
+.in-row :is(.face-icon, .no-face) { width: 36px; height: 36px; }
 .no-face { width: 40px; height: 40px; border: 3px dashed var(--ink); border-radius: 50%; }
 @media (prefers-reduced-motion: no-preference) {
   .finished .strip .two-faces .face-icon { animation: pressed-down .16s var(--out) backwards; }

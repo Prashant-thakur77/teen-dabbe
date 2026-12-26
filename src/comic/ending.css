@@ -38,15 +38,18 @@
 .poster-band span { display: flex; gap: 8px; }
 .poster-band .face-icon { width: 46px; padding: 3px; background: var(--cream); border-radius: var(--cut); --ink: var(--navy); }
 
-/* What they can keep: tiles of one size. One that opens takes the whole row. */
-.keeps { display: flex; flex-wrap: wrap; gap: 16px; align-items: start; padding: 34px 0 40px; }
-.keeps > * { flex: 1 1 232px; }
-.keeps > .quiet, .keeps .film > .quiet, .keeps .weekly > .quiet { width: 100%; min-height: 60px; }
-.keeps .film:has(video), .keeps .weekly:has(.pick-week), .keeps .ends { flex-basis: 100%; }
-.keeps .ends { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
+/* What they can keep. The film is the one to press, the others are words beside it. One that opens takes the whole row. */
+.keeps { display: flex; flex-wrap: wrap; gap: 14px 30px; align-items: start; padding: 34px 0 0; }
+.keeps .film { gap: 16px; max-width: 24em; }
+.keeps .film > .quiet { min-height: 56px; padding-inline: 26px; font-size: 1.1rem; font-weight: 750; color: var(--navy); background: #fffdf6; border-color: var(--navy); box-shadow: 6px 6px 0 var(--navy); }
+.keeps .film > .quiet:active:not(:disabled) { transform: translate(6px, 6px); box-shadow: 0 0 0 var(--navy); }
+.keeps > .quiet, .keeps .weekly > .quiet { min-height: 56px; padding-inline: 4px; border-color: transparent; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.keeps .film:has(video), .keeps .weekly:has(.pick-week) { flex-basis: 100%; max-width: none; }
+.keeps .ends { display: grid; justify-items: end; gap: 2px; margin: 4px 0 0 auto; text-align: right; }
 [data-night] .ending { --poster: #141d5f; --poster-ray: #1a256f; }
 [data-night] .poster-band { background: #03071f; }
 [data-night] .poster .grass { background: #03071f; }
+[data-night] .keeps .film > .quiet { background: #f7e6bb; box-shadow: 6px 6px 0 #03071f; }
 [data-night] .poster .quiet { background: var(--ground); }
 [data-night] .both .ring { stroke: #7fd6a4; }
 
@@ -78,6 +81,10 @@
   .poster-band p { font-size: min(1.4rem, 5.6vw); }
   .poster-band .face-icon { width: 34px; }
   .poster-band span { gap: 5px; }
+  .keeps { gap: 12px 24px; padding-top: 28px; }
+  .keeps .film { flex: 1 1 100%; } .keeps .film > .quiet { width: 100%; }
+  .keeps > .quiet, .keeps .weekly:not(:has(.pick-week)) { flex: 0 1 auto; width: auto; } .keeps > .quiet, .keeps .weekly > .quiet { min-height: 48px; padding-inline: 0; }
+  .keeps .ends { flex: 1 1 100%; justify-items: start; text-align: left; }
 }
 @media print {
   .finished:has(.ending) > .ending { display: block !important; }

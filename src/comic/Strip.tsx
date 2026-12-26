@@ -28,7 +28,7 @@ export function Strip({ boxes, names, coming, show: { now, ends, playing, show }
           </button>
           <figcaption {...(b.truth?.meant ? { className: `as-${b.truth.meant}` } : {})}>
             {b.truth && <SpokenLine line={b.truth.line} beats={b.truth.beats} playing={now === i ? playing : null} />}
-            {b.plays === 'performed' ? <TwoFaces box={b} names={names && (b.by === 'child' ? names : { from: names.to, to: names.from })} /> : b.plays === 'own' ? t.ownVoice : t.silent}
+            {b.plays === 'performed' ? <TwoFaces row box={b} names={names && (b.by === 'child' ? names : { from: names.to, to: names.from })} /> : b.plays === 'own' ? t.ownVoice : t.silent}
           </figcaption>
         </figure>
       ))}
@@ -38,15 +38,15 @@ export function Strip({ boxes, names, coming, show: { now, ends, playing, show }
 }
 
 /** The face that was picked, and the face that was heard. */
-export function TwoFaces({ box, names }: { box: HiddenBox; names?: Names | undefined }) {
+export function TwoFaces({ box, names, row = false }: { box: HiddenBox; names?: Names | undefined; /** Under a small box: only the two faces, with a name below each. */ row?: boolean }) {
   const t = useText()
   const rows = [[t.picked, names?.from, box.truth?.meant], [t.heardAs, names?.to, box.guess?.face]] as const
   return (
-    <dl className="two-faces">
+    <dl className={`two-faces${row ? ' in-row' : ''}`}>
       {rows.map(([did, name, face]) => (
         <div key={did}>
           <dt>{name ? <>{name}<span className="unseen">: {did}</span></> : did}</dt>
-          <dd>{face ? <><FaceIcon face={face} /> {t.faces[face]}</> : <><i className="no-face" aria-hidden="true" /><span className="unseen">{t.notYet}</span></>}</dd>
+          <dd>{face ? <><FaceIcon face={face} /> <span {...(row ? { className: 'unseen' } : {})}>{t.faces[face]}</span></> : <><i className="no-face" aria-hidden="true" /><span className="unseen">{t.notYet}</span></>}</dd>
         </div>
       ))}
     </dl>

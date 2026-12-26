@@ -104,7 +104,7 @@ export function GuessBox({ box, onGuess, onNext, next, elsewhere = false }: Prop
                 ? fill(t.yes, { face: t.faces[meant] })
                 : fill(t.no, { face: t.faces[meant], heard: t.faces[guess.face] })}
             </h1>}
-            {box.truth && <blockquote className={asSaid(meant, box.truth.line)}><SpokenLine line={box.truth.line} beats={box.truth.beats} playing={other ? null : playing} />{(note || plainer) && <p className="second">{note} {plainer}</p>}</blockquote>}
+            {box.truth && <blockquote className={asSaid(meant, box.truth.line)}><SpokenLine large line={box.truth.line} beats={box.truth.beats} playing={other ? null : playing} />{(note || plainer) && <p className="second">{note} {plainer}</p>}</blockquote>}
             <button type="button" className="button go" onClick={onNext}>{next} <Icon name="next" /></button>
             <div className="row">
               <button type="button" className="quiet" onClick={listen}><Icon name="again" /> {t.again}</button>

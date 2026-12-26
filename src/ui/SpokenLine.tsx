@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { webLang } from '../../shared/languages.ts'
 import type { Beat, Lang } from '../../shared/types.ts'
 import { written } from '../../shared/words.ts'
 import type { Playing } from '../sound.ts'
+import { useTwoLines } from './useTwoLines.ts'
 
 /** A lit word stays lit this long after it ends, so short gaps do not flicker. */
 const LINGER = 0.25
@@ -15,16 +16,20 @@ type Props = {
   playing: Playing | null
   /** The heading of the step, when the line is the question itself. */
   heading?: boolean
+  /** The line stands large, as it was acted, and keeps to two lines. */
+  large?: boolean
 }
 
 /** A line whose words light up as the voice says them. A word the ear did not find stays unlit. */
-export function SpokenLine({ line, lang, beats, playing, heading = false }: Props) {
+export function SpokenLine({ line, lang, beats, playing, heading = false, large = false }: Props) {
   const words = useMemo(() => written(line), [line])
   const now = useWord(playing, beats)
+  const ref = useRef<HTMLHeadingElement & HTMLParagraphElement>(null)
+  useTwoLines(ref, line, large)
 
   const Tag = heading ? 'h1' : 'p'
   return (
-    <Tag {...(heading ? { id: 'step' } : {})} {...(lang ? { lang: webLang(lang) } : {})}>
+    <Tag ref={ref} {...(heading ? { id: 'step' } : {})} {...(lang ? { lang: webLang(lang) } : {})}>
       {words.flatMap((w, i) => [i > 0 && ' ', <span key={i} className={i === now ? 'word said-now' : 'word'}>{w}</span>])}
     </Tag>
   )
