@@ -2,6 +2,8 @@
 
 ![A crayon king on a yellow label. A tap makes him speak, four faces appear, and after the guess the label turns red: she picked angry.](docs/images/guess.gif)
 
+[Watch one line said angry, whispered and laughing](docs/images/live-call.mp4), with sound. Each voice was made while we filmed.
+
 **Mithi is five and cannot write yet. She draws three boxes, says what happens in each, and picks a face. Her drawing then says it out loud: angry, sad, laughing or whispering.**
 
 Her grandfather lives in another city and speaks another language. He opens a private link, hears each box, and has to guess which face she picked. Then he draws box four, and she guesses his.
