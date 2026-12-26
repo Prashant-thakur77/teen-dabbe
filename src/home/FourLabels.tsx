@@ -4,6 +4,7 @@ import { Card } from '../print/Card.tsx'
 import { POSED } from '../../shared/poses.ts'
 import { Performer } from '../stage/Performer.tsx'
 import { Icon } from '../ui/icons.tsx'
+import { lessMotion } from '../ui/motion.ts'
 import { SpokenLine } from '../ui/SpokenLine.tsx'
 import { usePlayer } from '../usePlayer.ts'
 import { KingUnderMango } from './Mango.tsx'
@@ -22,6 +23,7 @@ export function FourLabels() {
     const room = el.scrollWidth - el.clientWidth
     if (room > 0) setNear(Math.round((el.scrollLeft / room) * (BOXES.length - 1)))
   }
+  const bring = (i: number) => row.current!.children[i]!.scrollIntoView({ inline: 'start', block: 'nearest', behavior: lessMotion() ? 'auto' : 'smooth' })
   const id = (i: number, l = tongue) => (l === 'ta' ? `${BOXES[i]!.id}-ta` : BOXES[i]!.id)
   const hear = (i: number, l = tongue) => {
     setAt(i)
@@ -60,7 +62,13 @@ export function FourLabels() {
           )
         })}
       </ol>
-      <p className="four-at" aria-hidden="true">{BOXES.map((b, i) => <i key={b.id} className={i === near ? 'on' : ''} />)}</p>
+      <div className="four-at" role="group" aria-label="Which label is in front" onKeyDown={(e) => {
+        const to = near + (e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0)
+        if (to === near || !BOXES[to]) return
+        e.preventDefault()
+        bring(to)
+        ;(e.currentTarget.children[to] as HTMLElement).focus()
+      }}>{BOXES.map((b, i) => <button key={b.id} type="button" aria-label={`Label ${i + 1} of ${BOXES.length}`} aria-current={i === near} onClick={() => bring(i)} />)}</div>
     </>
   )
 }

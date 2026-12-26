@@ -37,8 +37,9 @@ export function MarkBox({ i, three = FIRST_THREE[i]!, below }: { i: number; thre
 export function Mark({ name = true, rolls = false }: { name?: boolean; rolls?: boolean }) {
   return (
     <svg className="mark" viewBox={name ? '0 0 696 132' : '0 0 384 132'} aria-hidden="true">
+      {/* The name stands behind the boxes, so that it can slide in under them. */}
+      {name && <g className="name-in"><Name /></g>}
       {AT.map((x, i) => <MarkBox key={x} i={i} below={rolls ? ROLLED[i] : undefined} />)}
-      {name && <Name />}
     </svg>
   )
 }

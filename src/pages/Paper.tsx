@@ -87,7 +87,7 @@ function Start({ busy, say, onPhoto, onSample }: { busy: boolean; say: string; o
         <div className="paper-ways">
           <button type="button" className={`button${printed ? ' white' : ''}`} onClick={() => { print(); keep(PRINTED, 'yes'); setPrinted(true) }}><b>1</b> Print the sheet</button>
           <label className={`button${printed ? '' : ' white'}${busy ? ' busy' : ''}`}>
-            <input type="file" accept="image/*" className="unseen" disabled={busy} onChange={(e) => { const [f] = e.target.files ?? []; e.target.value = ''; if (f) onPhoto(f) }} />
+            <input type="file" accept="image/*" className="unseen" aria-busy={busy} disabled={busy} onChange={(e) => { const [f] = e.target.files ?? []; e.target.value = ''; if (f) onPhoto(f) }} />
             <b>2</b> <Icon name="photo" /> {busy ? 'Looking for the corners…' : 'Take a photo of it'}
           </label>
           <p className="hint">Hold the phone flat above the sheet, with all four black corners in view. The photo stays in this browser.</p>

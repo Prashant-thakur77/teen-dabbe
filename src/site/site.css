@@ -540,9 +540,10 @@ button.scene { cursor: pointer; }
   .four-cards { display: flex; gap: 16px; padding: 16px 22px 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 22px; scrollbar-width: none; }
   .four-cards li { flex: 0 0 min(300px, 78vw); margin: 0; scroll-snap-align: start; }
   .four-cards li:nth-child(n) { translate: none; }
-  .four-at { display: flex; justify-content: center; gap: 12px; }
-  .four-at i { width: 12px; height: 12px; background: none; border: 3px solid var(--navy); border-radius: 2px 3px 2px 4px; }
-  .four-at .on { background: var(--navy); }
+  .four-at { display: flex; justify-content: center; }
+  .four-at button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; background: none; border: 0; cursor: pointer; }
+  .four-at button::before { content: ''; width: 14px; height: 14px; border: 3px solid var(--navy); border-radius: 2px 3px 2px 4px; }
+  .four-at [aria-current='true']::before { background: var(--navy); }
 }
 @media (max-width: 1020px) {
   .topbar .links { display: none; }

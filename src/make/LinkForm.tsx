@@ -112,7 +112,7 @@ export function LinkForm({ boxes, lang, about, onAbout, onMade, children }: Prop
         <label className="tick"><input type="checkbox" checked={guardian} onChange={(e) => setGuardian(e.target.checked)} /> <span>{t.guardian}</span></label>
         {playsOwn && <label className="tick"><input type="checkbox" checked={ownVoice} onChange={(e) => setOwnVoice(e.target.checked)} /> <span>{t.tapeTick}</span></label>}
         {t !== en && !LANGUAGES[page].checkedOn && <InEnglish tape={playsOwn} text={t} />}
-        <button type="submit" className="button" disabled={busy || !guardian || (playsOwn && !ownVoice) || allSilent}>{busy ? t.working : t.makeLink}</button>
+        <button type="submit" className="button" aria-busy={busy} disabled={busy || !guardian || (playsOwn && !ownVoice) || allSilent}>{busy ? t.working : t.makeLink}</button>
         {allSilent && <p className="hint">{t.allSilent}</p>}
         <details className="fold-more">
           <summary>{t.more}</summary>

@@ -346,3 +346,30 @@ test('every page is sent with its security headers', async ({ request }) => {
   }
   expect((await request.get('/c/aaaaaaaaaaaaaaaaaaaaaa')).headers()['x-robots-tag']).toBe('noindex')
 })
+
+test('the squares under the four labels bring a label to the front, by finger and by arrow key', async ({ page }, { project }) => {
+  test.skip(project.name !== 'phone', 'On a wide screen all four stand side by side.')
+  await open(page, '/')
+  const squares = page.getByRole('group', { name: 'Which label is in front' })
+  await squares.scrollIntoViewIfNeeded()
+  await squares.getByRole('button', { name: 'Label 3 of 4' }).click()
+  await expect(squares.locator('[aria-current=true]')).toHaveAccessibleName('Label 3 of 4')
+  await expect(page.locator('.four-cards li').nth(2)).toBeInViewport({ ratio: 0.5 })
+  await page.keyboard.press('ArrowRight')
+  await expect(squares.getByRole('button', { name: 'Label 4 of 4' })).toBeFocused()
+  await expect(squares.locator('[aria-current=true]')).toHaveAccessibleName('Label 4 of 4')
+})
+
+test('in the middle of a page the bar comes back with the three boxes, and a pointer brings out the name', async ({ page }, { project }) => {
+  test.skip(project.name === 'phone', 'A phone has no pointer.')
+  await open(page, '/how')
+  const brand = page.locator('.topbar > .brand')
+  await expect(brand.locator('.name-in')).toHaveCSS('opacity', '1')
+  await page.mouse.move(700, 500)
+  for (let i = 0; i < 6; i++) { await page.mouse.wheel(0, 300); await page.waitForTimeout(60) }
+  await page.mouse.wheel(0, -240)
+  await expect(page.locator('.topbar')).toHaveClass(/back/)
+  await expect(brand.locator('.name-in')).toHaveCSS('opacity', '0')
+  await brand.hover()
+  await expect(brand.locator('.name-in')).toHaveCSS('opacity', '1')
+})

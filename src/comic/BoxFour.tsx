@@ -68,7 +68,7 @@ export function BoxFour({ id, view, question, onSent }: { id: string; view: View
           {box.line && <blockquote className="line"><p lang={webLang(box.lang ?? view.elderLang)}>{box.line}</p>{box.face && <p className="second">{t.faces[box.face]}</p>}</blockquote>}
           {own && <label className="tick"><input type="checkbox" checked={allow} onChange={(e) => setAllow(e.target.checked)} /> <span>{t.ownTick}</span></label>}
           <div className="row">
-            <button type="button" className="button" disabled={busy || (own && !allow)} onClick={() => void send()}>{busy ? t.sending : t.send} {!busy && <Icon name="next" />}</button>
+            <button type="button" className="button" aria-busy={busy} disabled={busy || (own && !allow)} onClick={() => void send()}>{busy ? t.sending : t.send} {!busy && <Icon name="next" />}</button>
             {!busy && <button type="button" className="quiet" onClick={() => change({ step: box.plays === 'silent' ? 'draw' : 'hear' })}>{t.fix}</button>}
           </div>
           {say && <Alert>{say}</Alert>}

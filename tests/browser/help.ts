@@ -55,9 +55,8 @@ export async function touchMouth(page: Page): Promise<void> {
   await page.locator('.touch-layer').click({ position: { x: paper.width / 2, y: paper.height * 0.42 } })
 }
 
-/** No accessibility error, and nothing that runs off the side of the screen. */
-export async function pageIsFine(page: Page): Promise<void> {
-  // What is still sliding in is measured where it comes to rest. A picture that was put in a moment ago starts to move one frame later.
+/** What is still sliding in is measured where it comes to rest. A picture that was put in a moment ago starts to move one frame later. */
+async function atRest(page: Page): Promise<void> {
   await page.evaluate(async () => {
     const moving = () => document.getAnimations().filter((a) => a.timeline instanceof DocumentTimeline && a.playState !== 'finished' && Number.isFinite(a.effect?.getComputedTiming().endTime))
     for (let still = 0; still < 2;) {
@@ -67,6 +66,11 @@ export async function pageIsFine(page: Page): Promise<void> {
       await Promise.allSettled(left.map((a) => a.finished))
     }
   })
+}
+
+/** No accessibility error, and nothing that runs off the side of the screen. */
+export async function pageIsFine(page: Page): Promise<void> {
+  await atRest(page)
   const cut = await page.evaluate(() =>
     [...document.querySelectorAll('main *, header *, footer *')]
       .filter((e) => !e.closest('.performer, .stands, .unseen, .wide-table, pre, svg, [aria-hidden=true]') && e.getClientRects().length > 0)
@@ -82,7 +86,12 @@ export async function pageIsFine(page: Page): Promise<void> {
   const known = new Set([...PRINTED.hi, ...PRINTED.ta].flatMap((t) => t.split(/[\s?!।,.]+/)))
   const printed = await page.evaluate(() => [...document.querySelectorAll('.print')].flatMap((e) => (e.textContent ?? '').match(/[\u0900-\u097f\u0b80-\u0bff\u200c\u200d]+/g) ?? []))
   expect(printed.map((w) => w.replaceAll('।', '')).filter((w) => w && !known.has(w))).toEqual([])
-  const { violations } = await new AxeBuilder({ page }).analyze()
+  let { violations } = await new AxeBuilder({ page }).analyze()
+  // A box that began to fade in during the count is measured once more. A real fault is still there the second time.
+  if (violations.length) {
+    await atRest(page)
+    violations = (await new AxeBuilder({ page }).analyze()).violations
+  }
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
 }
 

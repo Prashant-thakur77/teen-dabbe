@@ -26,6 +26,16 @@ main { flex: 1; }
   .fresh .m3 { animation-delay: .47s; }
   @keyframes pressed { 40% { transform: scale(.86); } 75% { transform: scale(1.05); } }
 }
+/* When the bar comes back in the middle of a page, only the three boxes come. A pointer brings the name out from under them. */
+.topbar.back > .brand:not(:hover, :focus-visible) .name-in { opacity: 0; transform: translateX(-318px); }
+@media (prefers-reduced-motion: no-preference) {
+  .topbar .name-in { transition: transform .38s var(--tray), opacity .12s; }
+  .topbar.back > .brand:not(:hover, :focus-visible) .name-in { transition: transform .38s var(--tray) .12s, opacity .1s .4s; }
+  /* While something is being made, the three boxes are pressed shut in turn. */
+  :root:has([aria-busy='true']) .brand .m { transform-box: fill-box; transform-origin: center; animation: works 1.2s var(--out) infinite; }
+  :root:has([aria-busy='true']) .brand .m2 { animation-delay: .2s; } :root:has([aria-busy='true']) .brand .m3 { animation-delay: .4s; }
+  @keyframes works { 12% { transform: scale(.86); } 26%, 100% { transform: none; } }
+}
 @media (hover: hover) { .brand:hover .num { transform: translateY(-126px); } }
 .brand:focus-visible .num { transform: translateY(-126px); }
 
