@@ -269,7 +269,7 @@ button.scene { cursor: pointer; }
 .card-line .acts { gap: 8px; justify-items: center; text-align: center; }
 .card-line .acts > p:not(.second) { max-width: none; font-size: 8.8cqi; line-height: 1.18; text-wrap: balance; }
 .card-line .long > p:not(.second) { font-size: 6.6cqi; }
-.card-line .longest > p:not(.second) { font-size: max(1.125rem, 6.2cqi); line-height: 1.26; }
+.card-line .longest > p:not(.second) { font-size: max(.95rem, 6cqi); font-stretch: 77%; line-height: 1.26; }
 .card-line .as-angry > p:not(.second) { font-stretch: 108%; }
 .card-line .acts > .second { font-size: max(.875rem, 4.9cqi); line-height: 1.15; color: var(--cream); }
 .card-label svg { display: block; width: 100%; }
