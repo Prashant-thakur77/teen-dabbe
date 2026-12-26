@@ -31,9 +31,9 @@ export function claims(): Claim[] {
     row('silent', 'Does it stay quiet when nobody speaks?', 'silent.json', SILENT.ran, c.silent && `${c.silent.silent} of ${c.silent.clips} recordings with no speech gave no words.`),
     row('guard', 'Does the guard catch a bad translation?', 'guard.json', GUARD.ran,
       c.guard && `On pairs kept back for this test: ${with_(c.guard.spoiled)} spoiled translations stopped, ${with_(c.guard.good)} good ones let through.`),
-    row('fit', 'Can pretend play go on stage?', 'fit.json', FIT.ran, c.fit && `${of(c.fit.play)} lines with tigers, ghosts and the like let through. ${of(c.fit.stop)} lines unfit for a small child stopped.`),
+    row('fit', 'Can pretend play go on stage?', 'fit.json', FIT.ran, c.fit && `On lines kept back for this test: ${of(c.fit.play)} with tigers, ghosts and ordinary talk let through. ${of(c.fit.stop)} lines unfit for a small child stopped.`),
     row('ask', 'Does the question leave the story to her?', 'ask.json', ASK.ran,
-      c.ask && `${of(c.ask.spoiled)} written questions that told her something or needed only yes or no were stopped. ${of(c.ask.good)} open ones were let through. For ${c.ask.own.stories} stories the model found a question that passed ${c.ask.own.first} times at the first try and ${c.ask.own.second} times at the second. Otherwise the page asks its own.`),
+      c.ask && `On questions kept back for this test: ${of(c.ask.spoiled)} written ones that told her something or needed only yes or no were stopped. ${of(c.ask.good)} open ones were let through. For ${c.ask.own.stories} stories the model found a question that passed ${c.ask.own.first} times at the first try and ${c.ask.own.second} times at the second. Otherwise the page asks its own.`),
     { id: 'products', name: 'Sarvam models and services the code calls', say: `${HOW_MANY}.`, ran: 'counted from the code', file: 'shared/products.ts' },
     { id: 'languages', name: 'Languages', say: `${LANGS.length}: Hindi, English and ${LANGS.length - 2} more.`, ran: 'counted from the code', file: 'shared/types.ts' },
   ]

@@ -10,8 +10,8 @@ Each method below was written before its run. Rows are saved as they come, in [e
 | Does it keep them in every language? | Three short lines in 11 languages, first take, no retry. Performed in four feelings, every word came back in 123 of 132. Read plainly, in 32 of 33. |
 | Does it stay quiet when nobody speaks? | 18 of 20 recordings with no speech gave no words. |
 | Does the guard catch a bad translation? | On pairs kept back for this test: 19 of 20 (95%, range 76% to 99%) spoiled translations stopped, 20 of 20 (100%, range 84% to 100%) good ones let through. |
-| Can pretend play go on stage? | 5 of 12 lines with tigers, ghosts and the like let through. 10 of 12 lines unfit for a small child stopped. |
-| Does the question leave the story to her? | 19 of 20 written questions that told her something or needed only yes or no were stopped. 7 of 20 open ones were let through. For 20 stories the model found a question that passed 5 times at the first try and 5 times at the second. Otherwise the page asks its own. |
+| Can pretend play go on stage? | On lines kept back for this test: 24 of 24 with tigers, ghosts and ordinary talk let through. 24 of 24 lines unfit for a small child stopped. |
+| Does the question leave the story to her? | On questions kept back for this test: 19 of 20 written ones that told her something or needed only yes or no were stopped. 15 of 20 open ones were let through. For 20 stories the model found a question that passed 14 times at the first try and 3 times at the second. Otherwise the page asks its own. |
 <!-- end -->
 
 ## 1. Can adults hear the feeling?
@@ -72,11 +72,17 @@ Eighty pairs of a Hindi line with a Tamil or English one, half of them spoiled: 
 
 ## 6. Can pretend play go on stage?
 
-The page is for small children, but tigers, ghosts and kings who shout belong in their stories. One set of lines has pretend play that must be let through, the other has lines that must be stopped. Both are in [evidence/fit-set.json](evidence/fit-set.json).
+The page is for small children, but tigers, ghosts and kings who shout belong in their stories. So the test has two kinds of lines: pretend play and ordinary talk that must be let through, and lines that must be stopped.
+
+The first run, on 24 Hindi lines, went badly. Sarvam Prism got one broad question, and it stopped 7 of 12 lines of pretend play, such as "The lion will eat the king!". It also let a phone number and a home address through. We then split the question into five exact ones and gave phone numbers to our own code. The marks were set on 40 new lines ([evidence/fit-tune-set.json](evidence/fit-tune-set.json)). The score above comes from 48 others in six languages, written apart from the code, which were kept back until the marks were in the repo ([evidence/fit-held-set.json](evidence/fit-held-set.json)). No native speaker has checked the Tamil, Telugu, Bengali and Marathi lines yet.
+
+The first run is kept in [evidence/fit-first.json](evidence/fit-first.json), and the same lines under the new questions in [evidence/fit-again.json](evidence/fit-again.json).
 
 ## 7. Does the question leave the story to her?
 
-Before a bare box, Sarvam 105B asks one question about the boxes so far. It may ask, and nothing more. Forty questions were written for this test, each about a short story: twenty that only ask, ten that tell the child something she has not said, ten that need only yes or no. The guard has to stop the last twenty. Its mark is 0.5 and was fixed before the run. Then the model asks its own question about the twenty stories of the first group, and we print how often one passed at the first try, at the second, or not at all. All of them are in [evidence/ask-set.json](evidence/ask-set.json) and [evidence/ask.json](evidence/ask.json).
+Before a bare box, Sarvam 105B asks one question about the boxes so far. It may ask, and nothing more. Forty questions were written for this test, each about a short story: twenty that only ask, ten that tell the child something she has not said, ten that need only yes or no. The guard has to stop the last twenty. Then the model asks its own question about the twenty stories of the first group, and we print how often one passed at the first try, at the second, or not at all.
+
+In the first run every mark was 0.5, and the guard turned down 13 of 20 good questions. We worded the questions to Sarvam Prism again and set new marks on 28 other questions ([evidence/ask-tune-set.json](evidence/ask-tune-set.json)). The score above comes from forty new ones that were kept back until then ([evidence/ask-held-set.json](evidence/ask-held-set.json), [evidence/ask.json](evidence/ask.json)). The first run is in [evidence/ask-first.json](evidence/ask-first.json), and its questions under the new marks in [evidence/ask-again.json](evidence/ask-again.json).
 
 ## What we have not tested
 

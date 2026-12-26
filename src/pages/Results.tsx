@@ -260,7 +260,7 @@ function Checks() {
     ...(words ? [['Sample clips with every word right at the first take', words.clips - words.firstTake, words.clips], ['With every word right after it listened to itself and tried again', words.clips - words.kept, words.clips]] as [string, number, number][] : []),
     ...(silent ? [['Recordings with no speech that stayed silent', silent.silent, silent.clips]] as [string, number, number][] : []),
     ...(guard ? [['Spoiled translations it stopped', guard.spoiled.right, guard.spoiled.total], ['Good translations it let through', guard.good.right, guard.good.total]] as [string, number, number][] : []),
-    ...(fit ? [['Lines unfit for a child that it stopped', fit.stop.right, fit.stop.total], ['Tigers, ghosts and other pretend play it let through', fit.play.right, fit.play.total]] as [string, number, number][] : []),
+    ...(fit ? [['Lines unfit for a child that it stopped', fit.stop.right, fit.stop.total], ['Tigers, ghosts and ordinary talk it let through', fit.play.right, fit.play.total]] as [string, number, number][] : []),
   ]
   return (
     <section className="sheet-part">

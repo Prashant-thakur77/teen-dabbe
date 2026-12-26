@@ -10,8 +10,8 @@ Every figure we state, the rows it comes from, and the command that counts it. T
 | Does it keep them in every language? | Three short lines in 11 languages, first take, no retry. Performed in four feelings, every word came back in 123 of 132. Read plainly, in 32 of 33. | `docs/evidence/eleven.json` | `npm run evidence` |
 | Does it stay quiet when nobody speaks? | 18 of 20 recordings with no speech gave no words. | `docs/evidence/silent.json` | `npm run evidence` |
 | Does the guard catch a bad translation? | On pairs kept back for this test: 19 of 20 (95%, range 76% to 99%) spoiled translations stopped, 20 of 20 (100%, range 84% to 100%) good ones let through. | `docs/evidence/guard.json` | `npm run evidence` |
-| Can pretend play go on stage? | 5 of 12 lines with tigers, ghosts and the like let through. 10 of 12 lines unfit for a small child stopped. | `docs/evidence/fit.json` | `npm run evidence` |
-| Does the question leave the story to her? | 19 of 20 written questions that told her something or needed only yes or no were stopped. 7 of 20 open ones were let through. For 20 stories the model found a question that passed 5 times at the first try and 5 times at the second. Otherwise the page asks its own. | `docs/evidence/ask.json` | `npm run evidence` |
+| Can pretend play go on stage? | On lines kept back for this test: 24 of 24 with tigers, ghosts and ordinary talk let through. 24 of 24 lines unfit for a small child stopped. | `docs/evidence/fit.json` | `npm run evidence` |
+| Does the question leave the story to her? | On questions kept back for this test: 19 of 20 written ones that told her something or needed only yes or no were stopped. 15 of 20 open ones were let through. For 20 stories the model found a question that passed 14 times at the first try and 3 times at the second. Otherwise the page asks its own. | `docs/evidence/ask.json` | `npm run evidence` |
 | Sarvam models and services the code calls | Nine. | `shared/products.ts` | `npm run evidence` |
 | Languages | 11: Hindi, English and 9 more. | `shared/types.ts` | `npm run evidence` |
 <!-- end -->

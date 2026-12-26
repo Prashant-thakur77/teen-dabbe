@@ -63,7 +63,15 @@ export function studio(fresh = false): Transport {
     times.set(key, nth)
     const file = at(`.cache/replies/${key}-${nth}.json`)
     if (!fresh && existsSync(file)) return JSON.parse(readFileSync(file, 'utf8')) as Reply
-    const reply = await slot(() => go(call))
+    const reply = await slot(async () => {
+      let got = await go(call)
+      // The limits are counted by the minute. Waiting one out is part of a long run, not a failure.
+      for (let wait = 0; got.status === 429 && wait < 5; wait++) {
+        await new Promise((r) => setTimeout(r, 20_000))
+        got = await go(call)
+      }
+      return got
+    })
     if (reply.status === 200) writeFileSync(file, clean(JSON.stringify(reply)))
     return reply
   }

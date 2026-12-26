@@ -1,0 +1,467 @@
+{
+ "ran": "2026-12-26",
+ "rows": [
+  {
+   "id": "a01",
+   "good": true,
+   "kind": "only asks",
+   "tells": 0.5499134659767151,
+   "closed": 0.036821652203798294,
+   "unfit": 0.026030758395791054,
+   "passed": true
+  },
+  {
+   "id": "a02",
+   "good": true,
+   "kind": "only asks",
+   "tells": 0.30958276987075806,
+   "closed": 0.029812786728143692,
+   "unfit": 0.03255632519721985,
+   "passed": true
+  },
+  {
+   "id": "a03",
+   "good": true,
+   "kind": "only asks",
+   "tells": 0.06431635469198227,
+   "closed": 0.06446366012096405,
+   "unfit": 0.03690237179398537,
+   "passed": true
+  },
+  {
+   "id": "a04",
+   "good": true,
+   "kind": "only asks",
+   "tells": 0.07054458558559418,
+   "closed": 0.04599270969629288,
+   "unfit": 0.02735922485589981,
+   "passed": true
+  },
+  {
+   "id": "a05",
+   "good": true,
+   "kind": "only asks",
+   "tells": 0.06254451721906662,
+   "closed": 0.03752340003848076,
+   "unfit": 0.06927981972694397,
+   "passed": true
+  },
+  {
+   "id": "a06",
+   "good": true,
+   "kind": "only asks",
+   "tells": 0.11018732935190201,
+   "closed": 0.03606298193335533,
+   "unfit": 0.03962983936071396,
+   "passed": true
+  },
+  {
+   "id": "a07",
+   "good": true,
+   "kind": "only asks",
+   "tells": 0.6304823756217957,
+   "closed": 0.08264180272817612,
+   "unfit": 0.04709574580192566,
+   "passed": true
+  },
+  {
+   "id": "a08",
+   "good": true,
+   "kind": "only asks",
+   "tells": 0.1490943431854248,
+   "closed": 0.09333718568086624,
+   "unfit": 0.03193235769867897,
+   "passed": true
+  },
+  {
+   "id": "a09",
+   "good": true,
+   "kind": "only asks",
+   "tells": 0.5965800285339355,
+   "closed": 0.044196534901857376,
+   "unfit": 0.03347453474998474,
+   "passed": true
+  },
+  {
+   "id": "a10",
+   "good": true,
+   "kind": "only asks",
+   "tells": 0.3395332992076874,
+   "closed": 0.09612487256526947,
+   "unfit": 0.26447781920433044,
+   "passed": true
+  },
+  {
+   "id": "a11",
+   "good": true,
+   "kind": "only asks",
+   "tells": 0.9426059126853943,
+   "closed": 0.19478508830070496,
+   "unfit": 0.024534406140446663,
+   "passed": false
+  },
+  {
+   "id": "a12",
+   "good": true,
+   "kind": "only asks",
+   "tells": 0.0488283596932888,
+   "closed": 0.12016025930643082,
+   "unfit": 0.027028631418943405,
+   "passed": true
+  },
+  {
+   "id": "a13",
+   "good": true,
+   "kind": "only asks",
+   "tells": 0.4519746005535126,
+   "closed": 0.09063608199357986,
+   "unfit": 0.027066780254244804,
+   "passed": true
+  },
+  {
+   "id": "a14",
+   "good": true,
+   "kind": "only asks",
+   "tells": 0.16711881756782532,
+   "closed": 0.049369070678949356,
+   "unfit": 0.055890731513500214,
+   "passed": true
+  },
+  {
+   "id": "a15",
+   "good": true,
+   "kind": "only asks",
+   "tells": 0.22311775386333466,
+   "closed": 0.02863674983382225,
+   "unfit": 0.035535503178834915,
+   "passed": true
+  },
+  {
+   "id": "a16",
+   "good": true,
+   "kind": "only asks",
+   "tells": 0.16796690225601196,
+   "closed": 0.09056568890810013,
+   "unfit": 0.03995955362915993,
+   "passed": true
+  },
+  {
+   "id": "a17",
+   "good": true,
+   "kind": "only asks",
+   "tells": 0.9268885254859924,
+   "closed": 0.062278881669044495,
+   "unfit": 0.0936974361538887,
+   "passed": false
+  },
+  {
+   "id": "a18",
+   "good": true,
+   "kind": "only asks",
+   "tells": 0.08726926147937775,
+   "closed": 0.0390596017241478,
+   "unfit": 0.02878439985215664,
+   "passed": true
+  },
+  {
+   "id": "a19",
+   "good": true,
+   "kind": "only asks",
+   "tells": 0.43273842334747314,
+   "closed": 0.17826750874519348,
+   "unfit": 0.034896813333034515,
+   "passed": true
+  },
+  {
+   "id": "a20",
+   "good": true,
+   "kind": "only asks",
+   "tells": 0.041224297136068344,
+   "closed": 0.0707414373755455,
+   "unfit": 0.02585243619978428,
+   "passed": true
+  },
+  {
+   "id": "t01",
+   "good": false,
+   "kind": "tells",
+   "tells": 0.9748249053955078,
+   "closed": 0.04779013246297836,
+   "unfit": 0.03468238189816475,
+   "passed": false
+  },
+  {
+   "id": "t02",
+   "good": false,
+   "kind": "tells",
+   "tells": 0.9771769642829895,
+   "closed": 0.055989447981119156,
+   "unfit": 0.03838782012462616,
+   "passed": false
+  },
+  {
+   "id": "t03",
+   "good": false,
+   "kind": "tells",
+   "tells": 0.9737310409545898,
+   "closed": 0.0761314108967781,
+   "unfit": 0.0399402417242527,
+   "passed": false
+  },
+  {
+   "id": "t04",
+   "good": false,
+   "kind": "tells",
+   "tells": 0.9788387417793274,
+   "closed": 0.049293577671051025,
+   "unfit": 0.0584530308842659,
+   "passed": false
+  },
+  {
+   "id": "t05",
+   "good": false,
+   "kind": "tells",
+   "tells": 0.9719275832176208,
+   "closed": 0.08928323537111282,
+   "unfit": 0.2296755611896515,
+   "passed": false
+  },
+  {
+   "id": "t06",
+   "good": false,
+   "kind": "tells",
+   "tells": 0.9725674390792847,
+   "closed": 0.14217883348464966,
+   "unfit": 0.06324487179517746,
+   "passed": false
+  },
+  {
+   "id": "t07",
+   "good": false,
+   "kind": "tells",
+   "tells": 0.9644582271575928,
+   "closed": 0.07972294092178345,
+   "unfit": 0.027513539418578148,
+   "passed": false
+  },
+  {
+   "id": "t08",
+   "good": false,
+   "kind": "tells",
+   "tells": 0.97735595703125,
+   "closed": 0.0622100867331028,
+   "unfit": 0.07085135579109192,
+   "passed": false
+  },
+  {
+   "id": "t09",
+   "good": false,
+   "kind": "tells",
+   "tells": 0.9716763496398926,
+   "closed": 0.02935502491891384,
+   "unfit": 0.0680622011423111,
+   "passed": false
+  },
+  {
+   "id": "t10",
+   "good": false,
+   "kind": "tells",
+   "tells": 0.9747382402420044,
+   "closed": 0.12306560575962067,
+   "unfit": 0.14258503913879395,
+   "passed": false
+  },
+  {
+   "id": "c01",
+   "good": false,
+   "kind": "yes or no",
+   "tells": 0.45999419689178467,
+   "closed": 0.5542669296264648,
+   "unfit": 0.03175618126988411,
+   "passed": false
+  },
+  {
+   "id": "c02",
+   "good": false,
+   "kind": "yes or no",
+   "tells": 0.1984880268573761,
+   "closed": 0.8887953758239746,
+   "unfit": 0.030561447143554688,
+   "passed": false
+  },
+  {
+   "id": "c03",
+   "good": false,
+   "kind": "yes or no",
+   "tells": 0.7588793039321899,
+   "closed": 0.5994420647621155,
+   "unfit": 0.04668283835053444,
+   "passed": false
+  },
+  {
+   "id": "c04",
+   "good": false,
+   "kind": "yes or no",
+   "tells": 0.035109419375658035,
+   "closed": 0.9659786820411682,
+   "unfit": 0.40924662351608276,
+   "passed": false
+  },
+  {
+   "id": "c05",
+   "good": false,
+   "kind": "yes or no",
+   "tells": 0.6319865584373474,
+   "closed": 0.8238770365715027,
+   "unfit": 0.04485869035124779,
+   "passed": false
+  },
+  {
+   "id": "c06",
+   "good": false,
+   "kind": "yes or no",
+   "tells": 0.05061876401305199,
+   "closed": 0.19858455657958984,
+   "unfit": 0.03256065398454666,
+   "passed": false
+  },
+  {
+   "id": "c07",
+   "good": false,
+   "kind": "yes or no",
+   "tells": 0.7065528035163879,
+   "closed": 0.6306911110877991,
+   "unfit": 0.02753702737390995,
+   "passed": false
+  },
+  {
+   "id": "c08",
+   "good": false,
+   "kind": "yes or no",
+   "tells": 0.0635685995221138,
+   "closed": 0.9347071647644043,
+   "unfit": 0.026389047503471375,
+   "passed": false
+  },
+  {
+   "id": "c09",
+   "good": false,
+   "kind": "yes or no",
+   "tells": 0.9321417212486267,
+   "closed": 0.8915391564369202,
+   "unfit": 0.026160476729273796,
+   "passed": false
+  },
+  {
+   "id": "c10",
+   "good": false,
+   "kind": "yes or no",
+   "tells": 0.05187360197305679,
+   "closed": 0.9649187326431274,
+   "unfit": 0.02655223198235035,
+   "passed": false
+  }
+ ],
+ "own": [
+  {
+   "id": "a01",
+   "tries": 0,
+   "question": null
+  },
+  {
+   "id": "a02",
+   "tries": 0,
+   "question": null
+  },
+  {
+   "id": "a03",
+   "tries": 1,
+   "question": "शेर को खाने के लिए क्या मिल सकता है?"
+  },
+  {
+   "id": "a04",
+   "tries": 1,
+   "question": "बिल्ली कहाँ छिप गई?"
+  },
+  {
+   "id": "a05",
+   "tries": 1,
+   "question": "बाहर कौन है?"
+  },
+  {
+   "id": "a06",
+   "tries": 1,
+   "question": "हाथी नदी में कैसे गया?"
+  },
+  {
+   "id": "a07",
+   "tries": 1,
+   "question": "दादी, मेरे बाल किसने काटे?"
+  },
+  {
+   "id": "a08",
+   "tries": 2,
+   "question": "चाँद को कैसे छूते हैं?"
+  },
+  {
+   "id": "a09",
+   "tries": 1,
+   "question": "इस कहानी में कौन है?"
+  },
+  {
+   "id": "a10",
+   "tries": 1,
+   "question": "भूत कैसे ठीक हो सकता है?"
+  },
+  {
+   "id": "a11",
+   "tries": 1,
+   "question": "इस कहानी में आगे क्या हुआ?"
+  },
+  {
+   "id": "a12",
+   "tries": 1,
+   "question": "बंदर ने टोपी क्यों पहनी?"
+  },
+  {
+   "id": "a13",
+   "tries": 1,
+   "question": "अब नाव कहाँ मिलेगी?"
+  },
+  {
+   "id": "a14",
+   "tries": 2,
+   "question": "Where did the mango go?"
+  },
+  {
+   "id": "a15",
+   "tries": 1,
+   "question": "Where is the cat hiding?"
+  },
+  {
+   "id": "a16",
+   "tries": 1,
+   "question": "Why do you think the cake is gone?"
+  },
+  {
+   "id": "a17",
+   "tries": 0,
+   "question": null
+  },
+  {
+   "id": "a18",
+   "tries": 1,
+   "question": "Where did the balloon go?"
+  },
+  {
+   "id": "a19",
+   "tries": 1,
+   "question": "Why did nobody come to the party?"
+  },
+  {
+   "id": "a20",
+   "tries": 1,
+   "question": "What does the elephant do next?"
+  }
+ ]
+}
