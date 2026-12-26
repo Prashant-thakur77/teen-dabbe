@@ -104,12 +104,15 @@ async function send(transport: Transport, call: Call): Promise<Record<string, un
 
 export type Heard = { text: string; lang: string | null; langProbability: number | null; words: Timed[]; requestId?: string }
 
+/** A recording as it came in. It is passed on without being turned into text on the way. */
+export type Recording = { mime: string; bytes: Uint8Array<ArrayBuffer> }
+
 /** Saaras v4, word for word. `unknown` lets it name the language itself. `timed` also asks when each word was spoken. */
-export async function hear(t: Transport, sound: Sound, lang: Lang | 'unknown', timed = false): Promise<Heard> {
+export async function hear(t: Transport, sound: Sound | Recording, lang: Lang | 'unknown', timed = false): Promise<Heard> {
   const body = await send(t, {
     path: '/speech-to-text',
     sound: {
-      bytes: fromBase64(sound.b64),
+      bytes: 'bytes' in sound ? sound.bytes : fromBase64(sound.b64),
       mime: sound.mime,
       // No key terms: expected words would bend the answer.
       fields: { model: 'saaras:v4', mode: 'verbatim', language_code: lang, ...(timed ? { timestamp_granularity: 'word' } : {}) },

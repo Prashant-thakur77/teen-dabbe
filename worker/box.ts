@@ -5,11 +5,12 @@ import { bare, bareCarried, isOurCarried, isOurTake } from './seal.ts'
 
 const bad = (what: string) => new Say('bad_input', what)
 const SOUND = /^audio\/(?:mpeg|wav|webm|mp4|ogg)(?:;codecs=[\w.]+)?$/
+export const isSoundKind = (mime: unknown): mime is string => typeof mime === 'string' && SOUND.test(mime)
 const PICTURE = /^data:image\/(?:webp|png);base64,[A-Za-z0-9+/=]+$/
 
 export function checkSound(s: unknown): Sound {
   const { mime, b64 } = (s ?? {}) as Partial<Sound>
-  if (typeof mime !== 'string' || !SOUND.test(mime) || typeof b64 !== 'string' || !/^[A-Za-z0-9+/]+=*$/.test(b64)) throw bad('That sound cannot be read.')
+  if (!isSoundKind(mime) || typeof b64 !== 'string' || !/^[A-Za-z0-9+/]+=*$/.test(b64)) throw bad('That sound cannot be read.')
   if (b64.length * 0.75 > LIMITS.clipBytes) throw new Say('too_big', 'That sound is too long.')
   return { mime, b64 }
 }

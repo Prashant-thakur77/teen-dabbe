@@ -6,8 +6,8 @@ import { isPage, withoutFirst } from '../shared/pages.ts'
 import { READERS, type Reader } from '../shared/lines.ts'
 import { WRITTEN_BYTES, writtenName } from '../shared/sheet.ts'
 import { isFace, isLang, isVoice, LIMITS, type Carried, type Face, type Lang, type StoredBox, type Told, type Trace, type VoiceId } from '../shared/types.ts'
-import { checkBox, checkSound } from './box.ts'
-import { hex, randomId, sha256, toBase64 } from './bytes.ts'
+import { checkBox, isSoundKind } from './box.ts'
+import { hex, randomId, sha256 } from './bytes.ts'
 import type { Comic } from './comic-room.ts'
 import { dubhashiCarries } from './dubhashi.ts'
 import type { Env } from './env.ts'
@@ -142,7 +142,9 @@ app.post('/api/hear', async (c) => {
     }
   }
   await allow(c, 'hear')
-  const sound = checkSound({ mime: file.type.replace(/\s/g, ''), b64: toBase64(new Uint8Array(await file.arrayBuffer())) })
+  const mime = file.type.replace(/\s/g, '')
+  if (!isSoundKind(mime) || file.size === 0) throw new Say('bad_input', 'That sound cannot be read.')
+  const sound = { mime, bytes: new Uint8Array(await file.arrayBuffer()) }
   const heard = await kaanListens(transportOf(c.env), sound, lang, Number(form.seconds) || 0)
   return c.json({ ...heard, trace: told(c.env, heard.trace) })
 })
