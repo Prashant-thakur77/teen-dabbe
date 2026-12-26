@@ -311,7 +311,7 @@ test('the page reads its questions aloud, never over another sound, and can be t
   await page.waitForTimeout(500)
   expect(await playing()).toBeLessThanOrEqual(1)
 
-  await page.getByRole('button', { name: 'Read the page aloud' }).click()
+  await page.getByRole('button', { name: 'Read to me' }).click()
   await page.getByRole('button', { name: 'This one' }).click()
   await page.getByRole('button', { name: 'Type it' }).click()
   await page.waitForTimeout(700)

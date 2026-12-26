@@ -121,7 +121,7 @@ export const od: Text = {
   otherTab: 'ଏହି କମିକ୍ ଅନ୍ୟ ଟ୍ୟାବରେ ଖୋଲା ଅଛି।',
   useHere: 'ଏଠାରେ ଆଗକୁ ବଢ଼ନ୍ତୁ',
   hearThis: 'ଏହା ଶୁଣନ୍ତୁ',
-  aloud: 'ପୃଷ୍ଠାଟି ପଢ଼ି ଶୁଣାନ୍ତୁ',
+  aloud: 'ପଢ଼ି ଶୁଣାନ୍ତୁ',
   // For the grown-up: checking, the link, waiting
   childName: 'ପିଲାର ନାଁ',
   theirName: 'ଏହା କାହା ପାଇଁ?',

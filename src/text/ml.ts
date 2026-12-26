@@ -121,7 +121,7 @@ export const ml: Text = {
   otherTab: 'ഈ കോമിക് മറ്റൊരു ടാബിൽ തുറന്നിട്ടുണ്ട്.',
   useHere: 'ഇവിടെ തുടരൂ',
   hearThis: 'ഇത് കേൾക്കൂ',
-  aloud: 'പേജ് വായിച്ചു കേൾപ്പിക്കൂ',
+  aloud: 'വായിച്ചു കേൾപ്പിക്കൂ',
   // For the grown-up: checking, the link, waiting
   childName: 'കുട്ടിയുടെ പേര്',
   theirName: 'ഇത് ആർക്കുവേണ്ടിയാണ്?',

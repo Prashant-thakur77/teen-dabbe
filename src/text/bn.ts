@@ -121,7 +121,7 @@ export const bn: Text = {
   otherTab: 'এই কমিক অন্য ট্যাবে খোলা আছে।',
   useHere: 'এখানেই চালিয়ে যান',
   hearThis: 'এটা শুনুন',
-  aloud: 'পাতাটা পড়ে শোনান',
+  aloud: 'পড়ে শোনান',
   // For the grown-up: checking, the link, waiting
   childName: 'বাচ্চার নাম',
   theirName: 'এটা কার জন্য?',

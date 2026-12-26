@@ -121,7 +121,7 @@ export const gu: Text = {
   otherTab: 'આ કૉમિક બીજા ટેબમાં ખુલ્લી છે.',
   useHere: 'અહીં જ આગળ વધો',
   hearThis: 'આ સાંભળો',
-  aloud: 'પાનું વાંચી સંભળાવો',
+  aloud: 'વાંચી સંભળાવો',
   // For the grown-up: checking, the link, waiting
   childName: 'બાળકનું નામ',
   theirName: 'આ કોના માટે છે?',

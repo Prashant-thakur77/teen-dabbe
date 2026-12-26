@@ -124,7 +124,7 @@ export const en = {
   useHere: 'Go on here',
   // Reading aloud
   hearThis: 'Hear this',
-  aloud: 'Read the page aloud',
+  aloud: 'Read to me',
   // For the grown-up: checking, the link, waiting
   childName: "The child's name",
   theirName: 'Who is it for?',

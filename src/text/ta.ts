@@ -121,7 +121,7 @@ export const ta: Text = {
   otherTab: 'இந்தக் காமிக் பிரவுசரின் இன்னொரு பக்கத்தில் திறந்திருக்கிறது.',
   useHere: 'இங்கேயே தொடருங்கள்',
   hearThis: 'இதைக் கேளுங்கள்',
-  aloud: 'பக்கத்தை வாசித்துக் காட்டுங்கள்',
+  aloud: 'வாசித்துக் காட்டுங்கள்',
   // For the grown-up: checking, the link, waiting
   childName: 'குழந்தையின் பெயர்',
   theirName: 'இது யாருக்கு?',

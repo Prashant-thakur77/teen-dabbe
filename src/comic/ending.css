@@ -12,7 +12,7 @@
 .ending .paper .burst { border-radius: inherit; }
 .ending .paper > .stamp { width: 27%; right: -5%; top: -8%; }
 .ending .speaks-now { z-index: 1; }
-.ending .speaks-now .paper { scale: 1.07; box-shadow: 0 0 0 5px var(--cream), 0 0 0 10px var(--navy); }
+.ending .speaks-now .paper { scale: 1.05; transform-origin: 50% 100%; box-shadow: 0 0 0 5px var(--cream), 0 0 0 10px var(--navy); }
 .ending figcaption { display: contents; }
 .ending .row { justify-content: center; }
 .poster .quiet { background: var(--cream); }
@@ -58,6 +58,7 @@
   .poster { gap: 12px; padding: 96px 18px 66px; }
   .ending .strip.four { gap: 12px 10px; }
   .ending .paper { border-width: 5px; }
+  .ending .speaks-now .paper { scale: 1.03; box-shadow: 0 0 0 3px var(--cream), 0 0 0 7px var(--navy); }
   .ending h1 { font-size: min(1.7rem, 7.4vw); }
   .ending figcaption[class] > p, .ending figcaption > p { font-size: min(1.25rem, 5vw); }
   .ending figcaption.as-laugh > p { font-size: min(1.25rem, 4.5vw); }
@@ -67,6 +68,7 @@
   .both dt { font-size: min(1rem, 4.4vw); }
   .ending .row { width: 100%; }
   .ending .row > * { flex: 1 1 100%; }
+  .ending .row > * + * { margin-top: 4px; }
   .poster-band { padding: 10px 16px; }
   .poster-band p { font-size: min(1.4rem, 5.6vw); }
   .poster-band .face-icon { width: 34px; }

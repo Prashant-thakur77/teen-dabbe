@@ -9,7 +9,6 @@ import { startNext, type Question } from '../make/draft.ts'
 import { useQuestion } from '../make/useAsked.ts'
 import { GuessBox } from '../pages/GuessBox.tsx'
 import { loadClip } from '../sound.ts'
-import { Performer } from '../stage/Performer.tsx'
 import { Aside, fill, useText } from '../text/index.tsx'
 import { Aloud, Ask } from '../ui/Ask.tsx'
 import { Brand } from '../ui/Brand.tsx'
@@ -23,6 +22,7 @@ import { BoxFour } from './BoxFour.tsx'
 import { carryOn, isGuessed, linesOf, scenesOf } from './boxes.ts'
 import { Ending } from './Ending.tsx'
 import { Envelope, UNFOLD } from './Envelope.tsx'
+import { Sent } from './Sent.tsx'
 import { useNews } from './useNews.ts'
 
 type Props = {
@@ -84,7 +84,7 @@ export function Guest({ id, view, names, look, reload }: Props) {
   const count = asked.length > 0 && fill(yours ? t.score : t.heardRight, { n: asked.filter((b) => b.guess?.right).length, of: asked.length })
   return (
     <div className="page elder">
-      <header className="top"><Brand /></header>
+      <header className="top"><Brand /><Aloud /></header>
       <main>
         {look && <Aside lang={look}><OnlyLook /></Aside>}
         {at === 'hello' && (
@@ -121,19 +121,16 @@ export function Guest({ id, view, names, look, reload }: Props) {
               <button type="button" className="quiet" onClick={next}>{t.makeBack} <Icon name="next" /></button>
             </Ending>
           ) : (
-            <section className="whole">
-              {doneHere(id, 'four') || !four ? <Ask key="sent" of="sent" /> : <h1>{t.fourHere}</h1>}
-              {count && <p className="big">{count}</p>}
-              {four && <div className="his-own"><div className="paper"><Performer drawing={four.drawing} mouth={four.mouth} face={null} playing={null} /></div></div>}
+            <Sent boxes={boxes} four={four} mine={!four || doneHere(id, 'four')} count={count}>
               <button type="button" className="button" onClick={next}>{t.makeBack} <Icon name="next" /></button>
               {film}
-            </section>
+            </Sent>
           )
         )}
       </main>
       <footer className="foot">
         <p>{t.aiVoice} {unchecked && t.notChecked}</p>
-        <div className="row"><Aloud words /><Lamp /></div>
+        <Lamp />
       </footer>
     </div>
   )

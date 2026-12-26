@@ -43,14 +43,12 @@ function useHas(lang: Lang): boolean {
   return has
 }
 
-/** Turns the reading voice on and off. With `words` the button says what it does. */
-export function Aloud({ words = false }: { words?: boolean }) {
+/** Turns the reading voice on and off. It looks like a switch, so nobody takes it for the button that reads one question. */
+export function Aloud() {
   const t = useText()
   const on = useAloud()
   if (!useHas(useLang())) return null
-  const icon = <Icon name={on ? 'voice' : 'mute'} />
-  if (words) return <button type="button" className="quiet" aria-pressed={on} onClick={flip}>{icon} {t.aloud}</button>
-  return <button type="button" className="tool" aria-pressed={on} aria-label={t.aloud} onClick={flip}>{icon}</button>
+  return <button type="button" className="aloud" aria-pressed={on} onClick={flip}><Icon name={on ? 'voice' : 'mute'} /><span>{t.aloud}</span><i aria-hidden="true" /></button>
 }
 
 // ---------- one question ----------
@@ -65,10 +63,12 @@ type Props = {
   as?: 'h1' | 'p'
   /** The heading that names the step. */
   id?: string
+  /** The first sentence large, the rest below it. */
+  big?: boolean
 }
 
 /** A heading that can be heard. It is read out once by itself, if the page may make a sound and nothing else is playing. */
-export function Ask({ of, first = of, as: Tag = 'h1', id = 'step' }: Props) {
+export function Ask({ of, first = of, as: Tag = 'h1', id = 'step', big = false }: Props) {
   const t = useText()
   const lang = useLang()
   const has = useHas(lang)
@@ -114,9 +114,10 @@ export function Ask({ of, first = of, as: Tag = 'h1', id = 'step' }: Props) {
     }
   }, [has, on, first, lang, say])
 
+  const [head, rest] = big ? (/^(.*?[.।])\s+(.+)$/.exec(t[of])?.slice(1) ?? [t[of]]) : [t[of]]
   return (
-    <div className="ask">
-      <Tag {...(Tag === 'h1' ? { id } : { className: 'big' })}>{t[of]}</Tag>{' '}
+    <div className={`ask${rest ? ' in-two' : ''}`}>
+      <Tag {...(Tag === 'h1' ? { id } : { className: 'big' })}>{rest ? <><b>{head}</b> {rest}</> : head}</Tag>{'\u00a0'}
       {has && (
         <button type="button" className={`say${playing ? ' on' : ''}`} aria-label={`${t.hearThis}: ${t[of]}`} onClick={() => { wake(); void say(of, true) }}>
           <Icon name="voice" />

@@ -121,7 +121,7 @@ export const hi: Text = {
   otherTab: 'यह कॉमिक दूसरे टैब में खुली है।',
   useHere: 'यहीं आगे बढ़िए',
   hearThis: 'यह सुनिए',
-  aloud: 'पन्ना बोलकर सुनाइए',
+  aloud: 'पढ़कर सुनाइए',
   // For the grown-up: checking, the link, waiting
   childName: 'बच्चे का नाम',
   theirName: 'यह किसके लिए है?',

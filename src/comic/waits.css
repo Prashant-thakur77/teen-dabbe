@@ -1,0 +1,31 @@
+/* Her page while the link is out: the letter that was sent, three boxes, and a place for the fourth. */
+.waits { display: flex; align-items: center; gap: 26px; width: 100%; }
+.waits > div:last-child { display: grid; gap: 8px; min-width: 0; }
+.waits h1 { line-height: 1.22; }
+.waits .envelope { --w: 172px; flex: none; }
+.waits .env-from, .waits .env-front::before { display: none; }
+.waits .env-front { box-shadow: 5px 6px 0 var(--shade); }
+.waits .postage { width: 30%; }
+.waits .postage-paper { padding: 4px; mask: none; }
+.to-come { display: grid; align-content: start; }
+.to-come div { display: grid; place-items: center; aspect-ratio: 1; font-size: clamp(4rem, 9vw, 7rem); font-weight: 800; line-height: 1; border: 4px dashed var(--ink); border-radius: var(--cut); }
+.to-come figcaption { font-weight: 700; overflow-wrap: anywhere; }
+.no-face { width: 40px; height: 40px; border: 3px dashed var(--ink); border-radius: 50%; }
+@media (prefers-reduced-motion: no-preference) {
+  .finished .strip .two-faces .face-icon { animation: pressed-down .16s var(--out) backwards; }
+  @keyframes pressed-down { from { opacity: 0; scale: 1.3; } }
+}
+@media (max-width: 820px) {
+  .waits { gap: 18px; }
+  .waits .envelope { --w: 116px; }
+  .finished > .row { width: 100%; }
+  .finished > .row > * { flex: 1 1 100%; justify-content: center; }
+}
+@media (max-width: 600px) {
+  .waits { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 18px; }
+  .waits > div:last-child { display: contents; }
+  .waits :is(h1, .big), .waits:not(:has(.envelope)) .names { grid-column: 1 / -1; }
+  .waits h1 { margin-top: 6px; }
+}
+/* On paper the place for box four stays, to be drawn by hand. */
+@media print { .waits .envelope { display: none; } }

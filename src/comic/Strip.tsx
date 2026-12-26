@@ -7,10 +7,16 @@ import { Burst } from '../ui/Reveal.tsx'
 import { SpokenLine } from '../ui/SpokenLine.tsx'
 import type { useShow } from '../useShow.ts'
 
-type Props = { boxes: HiddenBox[]; names: Names | undefined; show: ReturnType<typeof useShow> }
+type Props = {
+  boxes: HiddenBox[]
+  names: Names | undefined
+  /** Box four is still being thought about: its place is kept. */
+  coming: boolean
+  show: ReturnType<typeof useShow>
+}
 
 /** The boxes side by side, each with the face that was picked and the face that was heard. */
-export function Strip({ boxes, names, show: { now, ends, playing, show } }: Props) {
+export function Strip({ boxes, names, coming, show: { now, ends, playing, show } }: Props) {
   const t = useText()
   return (
     <div key={ends} className={`strip four${ends ? ' bow' : ''}`}>
@@ -26,6 +32,7 @@ export function Strip({ boxes, names, show: { now, ends, playing, show } }: Prop
           </figcaption>
         </figure>
       ))}
+      {coming && <figure className="to-come" aria-hidden="true"><div>4</div><figcaption>{names?.to}</figcaption></figure>}
     </div>
   )
 }
@@ -39,7 +46,7 @@ export function TwoFaces({ box, names }: { box: HiddenBox; names?: Names | undef
       {rows.map(([did, name, face]) => (
         <div key={did}>
           <dt>{name ? <>{name}<span className="unseen">: {did}</span></> : did}</dt>
-          <dd>{face ? <><FaceIcon face={face} /> {t.faces[face]}</> : t.notYet}</dd>
+          <dd>{face ? <><FaceIcon face={face} /> {t.faces[face]}</> : <><i className="no-face" aria-hidden="true" /><span className="unseen">{t.notYet}</span></>}</dd>
         </div>
       ))}
     </dl>

@@ -121,7 +121,7 @@ export const pa: Text = {
   otherTab: 'ਇਹ ਕਾਮਿਕ ਦੂਜੇ ਟੈਬ ਵਿੱਚ ਖੁੱਲ੍ਹੀ ਹੈ।',
   useHere: 'ਇੱਥੇ ਹੀ ਅੱਗੇ ਵਧੋ',
   hearThis: 'ਇਹ ਸੁਣੋ',
-  aloud: 'ਪੰਨਾ ਪੜ੍ਹ ਕੇ ਸੁਣਾਓ',
+  aloud: 'ਪੜ੍ਹ ਕੇ ਸੁਣਾਓ',
   // For the grown-up: checking, the link, waiting
   childName: 'ਬੱਚੇ ਦਾ ਨਾਂ',
   theirName: 'ਇਹ ਕਿਸ ਲਈ ਹੈ?',

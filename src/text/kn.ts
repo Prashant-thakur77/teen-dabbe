@@ -121,7 +121,7 @@ export const kn: Text = {
   otherTab: 'ಈ ಕಾಮಿಕ್ ಇನ್ನೊಂದು ಟ್ಯಾಬ್‌ನಲ್ಲಿ ತೆರೆದಿದೆ.',
   useHere: 'ಇಲ್ಲೇ ಮುಂದುವರಿಸಿ',
   hearThis: 'ಇದನ್ನು ಕೇಳಿ',
-  aloud: 'ಪುಟವನ್ನು ಓದಿ ಹೇಳಿ',
+  aloud: 'ಓದಿ ಹೇಳಿ',
   // For the grown-up: checking, the link, waiting
   childName: 'ಮಗುವಿನ ಹೆಸರು',
   theirName: 'ಇದು ಯಾರಿಗಾಗಿ?',

@@ -17,8 +17,10 @@ import { useShow } from '../useShow.ts'
 import { Weekly } from '../weekly/Weekly.tsx'
 import { carryOn, isGuessed, scenesOf } from './boxes.ts'
 import { Ending } from './Ending.tsx'
+import { Envelope } from './Envelope.tsx'
 import { Strip } from './Strip.tsx'
 import { useNews } from './useNews.ts'
+import './waits.css'
 
 type Props = { id: string; ownerKey: string; view: View; names: Names | undefined; reload(): Promise<void>; switcher: ReactNode }
 
@@ -80,15 +82,19 @@ export function Maker({ id, ownerKey, view, names, reload, switcher }: Props) {
             <button type="button" className="quiet" onClick={next}>{t.carryOn} <Icon name="next" /></button>
           </Ending>
         ) : <>
-        {names && <p className="names">{bothNames(names)}</p>}
-        <h1>{four ? t.fourHere : guessed.length === 0 ? t.waiting : all ? t.allGuessed : t.guessing}</h1>
-        {four && !seen ? (
+        <div className="waits">
+          {!four && !guessed.length && <Envelope boxes={three} names={names} />}
+          <div>
+            {names && <p className="names">{bothNames(names)}</p>}
+            <h1>{four ? t.fourHere : guessed.length === 0 ? t.waiting : all ? t.allGuessed : t.guessing}</h1>
+            {!four && <p className="big">{all && asked.length > 0 ? t.nowFour : t.leaveOpen}</p>}
+            {count && <p className="big">{count}</p>}
+          </div>
+        </div>
+        {four && !seen && (
           <GuessBox key="four" box={four} next={t.seeAll} onNext={() => { setSeen(true); void show.show() }} onGuess={async (f) => { await api.guessComic(id, 4, f, ownerKey); await reload() }} />
-        ) : (
-          !four && <p className="big">{all && asked.length > 0 ? t.nowFour : t.leaveOpen}</p>
         )}
-        {count && <p className="big">{count}</p>}
-        <Strip boxes={boxes} names={names} show={show} />
+        <Strip boxes={boxes} names={names} show={show} coming={!four} />
         {all && !four && <>{film}{paper}</>}
         <div className="row">
           <a className="quiet" target="_blank" rel="noreferrer" href={`/c/${id}?look=1${linkTag(view.elderLang, names)}`}>{t.openTheirs}</a>

@@ -29,3 +29,4 @@
 .lamp { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 4px 14px 4px 10px; font: inherit; font-weight: 600; color: var(--ink); background: none; border: var(--line) solid var(--ink); border-radius: var(--cut); cursor: pointer; }
 .lamp[aria-pressed='true'] { color: var(--navy); background: #ffcf5c; }
 .lamp:hover { translate: 0 -1px; }
+[data-night] .tick input:checked::before { background: var(--ink); }

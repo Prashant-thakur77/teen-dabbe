@@ -121,7 +121,7 @@ export const te: Text = {
   otherTab: 'ఈ కామిక్ వేరే ట్యాబ్‌లో తెరిచి ఉంది.',
   useHere: 'ఇక్కడే కొనసాగించండి',
   hearThis: 'ఇది వినండి',
-  aloud: 'పేజీని చదివి వినిపించండి',
+  aloud: 'చదివి వినిపించండి',
   // For the grown-up: checking, the link, waiting
   childName: 'చిన్నారి పేరు',
   theirName: 'ఇది ఎవరి కోసం?',

@@ -1,0 +1,32 @@
+/* His box is on its way: his drawing in the middle of the page, in the ink it was told with. */
+.page:has(.sent) { overflow-x: clip; }
+.sent { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 24px; padding: 18px 0 64px; text-align: center; }
+.sent > .mood { animation: none; }
+.sent .ask { max-width: 34em; }
+.sent h1 { font-size: clamp(1.7rem, 3.4vw, 2.3rem); line-height: 1.2; }
+.sent .in-two h1 { font-size: 1.15rem; font-weight: 600; line-height: 1.5; }
+.in-two b { display: block; margin-bottom: 4px; font-size: clamp(2.1rem, 4.4vw, 3rem); font-weight: 800; line-height: 1.24; }
+.sent-box { width: min(100%, 460px, 52svh); }
+.sent-box .stamp { right: -16px; top: -16px; width: 96px; }
+.all-four { display: flex; gap: 8px; margin-top: 4px; }
+.all-four > span { position: relative; width: 84px; aspect-ratio: 1; overflow: clip; background: color-mix(in oklab, var(--skin, #fffdf6) 38%, #fffdf6); border: 3px solid var(--navy); border-radius: var(--cut); }
+.all-four > span:nth-child(4) { box-shadow: 0 0 0 4px var(--cream), 0 0 0 7px var(--navy); margin-left: 8px; }
+.all-four canvas { display: block; width: 100%; }
+.sent > p { max-width: 30em; }
+.sent-ways { display: grid; gap: 12px; width: min(100%, 460px); }
+.sent-ways :is(.button, .quiet) { width: 100%; justify-content: center; }
+@media (max-width: 700px) {
+  .sent { gap: 18px; padding-top: 10px; }
+  .in-two b:is(:lang(ta), :lang(ml)) { font-size: 1.56rem; }
+  .sent-box { width: min(100%, 328px, 46svh); }
+  .sent-box .stamp { right: -10px; top: -14px; width: 76px; }
+  .all-four > span { width: 64px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sent-box { animation: lands-here .45s cubic-bezier(.6, 0, .2, 1.06) backwards; }
+  @keyframes lands-here { from { translate: 90vw 0; } }
+  .sent-box .stamp { animation: pressed-on .16s var(--out) .57s backwards; }
+  @keyframes pressed-on { from { opacity: 0; scale: 1.25; } }
+  .all-four > span:nth-child(4) { animation: pressed-on .16s var(--out) .8s backwards; }
+}
+@media print { .sent .mood { display: none; } }
