@@ -196,7 +196,7 @@ export function SayStep({ box, lang, adult = false, speaks, play, stop, onChange
       <>
         <h1 id="step">{heard.sure ? t.heard : t.notSure}</h1>
         <blockquote className="line"><p lang={webLang(lang)}><Marked line={heard.line} words={[]} near={heard.apart.flatMap(([one]) => one)} /></p></blockquote>
-        {heard.apart.length > 0 && <p className="hint">{differs(asCheck(heard.apart), t)}</p>}
+        {heard.apart.length > 0 && <p className="hint">{differs(asCheck(heard.apart), t, heard.line)}</p>}
         <div className="row">
           <button type="button" className="button" onClick={() => use(heard.line, true)}>{t.yesIt} <Icon name="next" /></button>
           <button type="button" className="quiet" onClick={() => void start()}><Icon name="mic" /> {t.sayAgain}</button>

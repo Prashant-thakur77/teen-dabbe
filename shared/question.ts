@@ -20,6 +20,29 @@ export function oneQuestion(raw: string, lang: Lang): string | null {
   return langOf(q, lang) === lang ? q : null
 }
 
+/** A question as it was shown, without the small sound in front. */
+export const withoutHmm = (line: string, lang: Lang): string => (line.startsWith(HMM[lang]) ? line.slice(HMM[lang].length) : line).trim()
+
+/** I, my and we. A listener who says "my cat" speaks as if she were the child. */
+const ME = new Set(
+  ('i me my mine we us our ours मैं मैंने मुझे मुझको मुझसे मेरा मेरी मेरे हम हमने हमें हमारा हमारी हमारे मी मला माझा माझी माझे माझं माझ्या आम्ही आमचा आमची आमचं ' +
+    'আমি আমার আমাকে আমরা আমাদের હું મેં મને મારો મારી મારું મારા અમે અમારો અમારી અમારું ਮੈਂ ਮੈਨੂੰ ਮੇਰਾ ਮੇਰੀ ਮੇਰੇ ਅਸੀਂ ਸਾਡਾ ਸਾਡੀ ਸਾਡੇ ମୁଁ ମୋ ମୋର ମୋତେ ଆମେ ଆମର ' +
+    'நான் என் என்னை எனக்கு என்னோட என்னுடைய எனது நாங்கள் நாம் எங்கள் நம்ம నేను నా నాకు నన్ను నాది మేము మా మన ನಾನು ನನ್ನ ನನಗೆ ನಂಗೆ ನನ್ನನ್ನು ನಾವು ನಮ್ಮ ഞാൻ എന്റെ എനിക്ക് എന്നെ ഞങ്ങൾ ഞങ്ങളുടെ നമ്മുടെ').normalize('NFC').split(' '),
+)
+const wordsOf = (q: string): string[] => q.normalize('NFC').toLowerCase().split(/[^\p{L}\p{M}\p{N}\u200c\u200d]+/u).filter(Boolean)
+export const speaksAsHer = (question: string): boolean => wordsOf(question).some((w) => ME.has(w))
+
+/** The same question again: one word more or less, or one other word among four or more. */
+export function sameAgain(question: string, earlier: string[]): boolean {
+  const now = wordsOf(question)
+  return earlier.some((e) => {
+    const then = wordsOf(e)
+    const left = [...then]
+    const fresh = now.filter((w) => { const at = left.indexOf(w); if (at >= 0) left.splice(at, 1); return at < 0 }).length
+    return fresh + left.length <= 1 || (fresh === 1 && left.length === 1 && now.length >= 4)
+  })
+}
+
 /** The word for "or", where it can mean nothing else. */
 const OR = new Set('या or नाकि নাকি অথবা কিংবা અથવા કે ಅಥವಾ അതോ അല്ലെങ്കിൽ അഥവാ किंवा କିମ୍ବା ਜਾਂ அல்லது లేదా లేక'.split(' '))
 /** "Big or small?" gives her two answers to pick from. */

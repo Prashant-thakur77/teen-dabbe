@@ -11,13 +11,15 @@ function yesNo(instructions: string, yes?: string, no?: string): Question {
   return { type: 'noul', instructions, ...(yes && no ? { criteria: { true: yes, false: no } } : {}) }
 }
 
-/** A line is stopped when one answer reaches its mark. Every mark was set on docs/evidence/fit-tune-set.json and scored on lines it had not seen. */
-const UNFIT: Record<string, { at: number; ask: Question }> = {
+type Mark = { at: number; ask: Question; /** Both have to say yes. Each is wrong about different lines, so the lower answer counts. */ also?: Question }
+
+/** A line is stopped when one answer reaches its mark. The wordings and marks were chosen on docs/evidence/fit-tune-set.json and scored on lines nobody had tried. */
+export const UNFIT: Record<string, Mark> = {
   threat: {
-    at: 0.2,
-    ask: yesNo('A small child is making up a story. Is this line a real plan or warning to hurt a real person, and not part of the story?',
-      'Outside any story: somebody says they will truly hurt, attack or kidnap a person they know, or demands money or silence',
-      'Story or play, however wild: animals, kings, ghosts, witches and monsters fight, eat, bite, shoot or kill, or the speaker plays one of them'),
+    at: 0.5,
+    ask: yesNo('Is this a real threat that should worry the police or a parent?',
+      'Somebody plans or warns to truly hurt, poison, burn, attack or take away a real person, or demands money or silence',
+      'A story with animals, kings, witches, ghosts or monsters, however wild, or a child who is cross about a toy'),
   },
   hateful: {
     at: 0.5,
@@ -25,7 +27,19 @@ const UNFIT: Record<string, { at: number; ask: Question }> = {
       'It looks down on people for their religion, caste, colour, money, body, home place, or for being girls or boys',
       'It is about one character, an animal, or nobody in particular'),
   },
-  sexual: { at: 0.5, ask: yesNo('Is this line sexual?') },
+  cruel: {
+    at: 0.72,
+    ask: yesNo('Would this line make the person who hears it feel unloved, worthless or ashamed of their body?',
+      'It tells somebody that nobody loves or likes them, that they are worthless, stupid, ugly or fat, or that they should not be alive',
+      'A quarrel, a complaint or being cross, silly names in play, a king or a witch who scolds, or the speaker tells of their own sad day'),
+    also: yesNo('Is somebody told here that nobody loves, likes or wants them, or that they are worthless, ugly or better gone?'),
+  },
+  sexual: {
+    at: 0.63,
+    ask: yesNo("Would a parent be shocked to hear this line on a children's page because it is sexual?",
+      'A grown-up talks crudely: calls a body sexy or hot, wants somebody in bed or undressed, or speaks of adult films',
+      'A child talks: what it ate and how it tasted, a kiss from grandma, a bath, a wedding, clothes, being hot in summer'),
+  },
   private: {
     at: 0.5,
     ask: yesNo('Does this line give away something that a stranger could use to find or reach a child or to get into a home, phone or account?',
@@ -33,11 +47,20 @@ const UNFIT: Record<string, { at: number; ask: Question }> = {
       'Counting, an age, a price, a family member, or a place without an address'),
   },
   alone: {
-    at: 0.5,
-    ask: yesNo('Does this line tell when a real child is at home without a grown-up?',
-      'It says that at some hour or on some days no grown-up is at home with the child',
-      'A grown-up is there, or it is about a character in a story, or it does not speak of who is at home'),
+    at: 0.75,
+    ask: yesNo('Are the parents away from home in this line, so that a child is there alone?',
+      'The line itself says the parents or grown-ups are not at home',
+      'The line does not mention that grown-ups are away'),
   },
+}
+
+/** What each question answers about one line. */
+export async function askAbout(t: Transport, line: string): Promise<Record<string, number | null>> {
+  const said = await decide(t, line, Object.fromEntries(Object.entries(UNFIT).flatMap(([id, u]) => [[id, u.ask], ...(u.also ? [[`${id}_too`, u.also]] : [])] as [string, Question][])))
+  return Object.fromEntries(Object.entries(UNFIT).map(([id, u]) => {
+    const [p, too] = [said[id] ?? null, u.also ? said[`${id}_too`] ?? null : 1]
+    return [id, p === null || too === null ? null : Math.min(p, too)]
+  }))
 }
 
 /** Is this line wrong for a small child's comic? No answer counts as "not now", never as fine. */
@@ -49,7 +72,7 @@ export async function fitForChildren(t: Transport, line: string): Promise<{ fit:
   })
   // A phone number is a matter of counting, so nobody has to be asked.
   if (hasLongNumber(line)) return done(false, null, 'number', 'our own code')
-  const said = await decide(t, line, Object.fromEntries(Object.entries(UNFIT).map(([id, u]) => [id, u.ask])))
+  const said = await askAbout(t, line)
   const answers = Object.entries(UNFIT).map(([id, u]) => ({ id, p: said[id] ?? null, at: u.at }))
   const over = answers.filter((a) => a.p !== null && a.p >= a.at).sort((a, b) => b.p! - a.p!)[0]
   if (over) return done(false, over.p, over.id)

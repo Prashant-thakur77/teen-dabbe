@@ -41,7 +41,7 @@ export const standin: Transport = async (call) => {
       return ok({ transliterated_text: 'राजा आ गया' })
     case '/v2/chat/completions': {
       const question = JSON.stringify(call.json!.messages).includes('Write in Tamil') ? 'பிறகு ராஜா என்ன செய்தார்?' : 'फिर राजा ने क्या किया?'
-      return ok({ choices: [{ message: { content: JSON.stringify({ question }) } }] })
+      return ok({ choices: [{ message: { content: JSON.stringify({ questions: [question] }) } }] })
     }
     case '/v2/systemone':
       return ok({

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { judgeListening } from '../../shared/sure.ts'
-import { toWords, written } from '../../shared/words.ts'
+import { asWritten, toWords, written } from '../../shared/words.ts'
 import { Crayon } from '../stage/Crayon.tsx'
 import { EAR_HERS, EAR_HIS } from './ears.ts'
 import { LINE } from './trip.ts'
@@ -33,7 +33,7 @@ export function TwoEars() {
         </div>
         <p className={`verdict ${sure ? 'yes' : 'no'}`} role="status">
           {sure ? 'They agree. Her line goes on, and she is not asked anything.'
-            : <>The first ear has <Words of={apart.flatMap(([a]) => a)} />, the second has <Words of={apart.flatMap(([, b]) => b)} />. The page marks it. A grown-up says yes, types the line, or lets her own recording play.</>}
+            : <>The first ear has <Words of={asWritten(apart.flatMap(([a]) => a), LINE)} />, the second has <Words of={asWritten(apart.flatMap(([, b]) => b), second)} />. The page marks it. A grown-up says yes, types the line, or lets her own recording play.</>}
         </p>
       </div>
     </div>

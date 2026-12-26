@@ -1,6 +1,7 @@
 // The controls that need Sarvam: recordings with no speech must stay silent, spoiled translations and unfit lines must be stopped.
 // `node scripts/controls.ts silent`, `guard`, `fit` or `ask`. Raw answers go to docs/evidence.
 // `fit` and `ask` score the lines that were kept back. `--tune` tries the ones the marks were set on, `--seen` the set of the first run.
+// `fit` was changed after each miss, so it has two more sets: `fit` alone scores the newest, `--held` and `--second` the ones before.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import guard from '../shared/guard.json' with { type: 'json' }
 import type { AskRow, FitRow, GuardRow, OwnRow, SilentRow } from '../shared/evidence.ts'
@@ -10,9 +11,9 @@ import { kaanListens } from '../worker/kaan.ts'
 import { compareTranslation, fitForChildren, onlyAsks } from '../worker/pehredaar.ts'
 import { at, studio, why } from './studio.ts'
 
-const SET = process.argv.includes('--tune') ? 'tune-set' : process.argv.includes('--seen') ? 'set' : 'held-set'
+const SET = process.argv.includes('--tune') ? 'tune-set' : process.argv.includes('--seen') ? 'set' : process.argv[2] !== 'fit' || process.argv.includes('--held') ? 'held-set' : process.argv.includes('--second') ? 'second-set' : 'third-set'
 /** The tuning run is only printed. */
-const NAME = { 'held-set': '', set: '-again', 'tune-set': null }[SET] as string | null
+const NAME = { 'held-set': process.argv[2] === 'fit' ? '-held-again' : '', 'second-set': '-second-again', 'third-set': '', set: '-again', 'tune-set': null }[SET] as string | null
 const today = new Date().toISOString().slice(0, 10)
 const save = (file: string, rows: unknown[]) => writeFileSync(at(`docs/evidence/${file}.json`), JSON.stringify({ ran: today, rows }, null, 1) + '\n')
 

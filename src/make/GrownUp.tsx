@@ -117,7 +117,7 @@ function Words({ box, lang }: { box: Box; lang: Lang }): ReactNode {
         <dt>{t.voiceSaid}</dt>
         <dd>{check.heard ? <span lang={webLang(said)}><Marked line={check.heard} words={check.added} near={near.flatMap(([, heard]) => heard)} /></span> : t.voiceNothing}</dd>
       </dl>
-      <p className={check.clean ? 'all-there' : 'off'}>{!check.clean ? differs(check, t) : near.length ? t.nearly : t.allThere}</p>
+      <p className={check.clean ? 'all-there' : 'off'}>{!check.clean ? differs(check, t, `${check.heard} ${box.line}`) : near.length ? t.nearly : t.allThere}</p>
     </>
   )
 }

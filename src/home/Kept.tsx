@@ -4,7 +4,7 @@ import { INSIDE } from './inside.ts'
 
 /** What the page keeps, and what it does not. Each line is true of the code, and /families says it at length. */
 const BOXES = [
-  { of: 'voice', name: 'Her voice', says: 'Written down, then wiped. A recording stays only if you choose to let it play in a box.' },
+  { of: 'voice', name: 'Her voice', says: 'Written down, and we keep no copy. A recording stays only if you choose to let it play in a box.' },
   { of: 'comic', name: 'Her comic', says: 'Only the link opens it, and it ends by itself on the day you pick.' },
   { of: 'answer', name: 'The answer', says: 'The server keeps the face shut away until he has guessed. Not even the source of the page tells.' },
   { of: 'words', name: 'Her words', says: 'Kept as she said them. Nobody corrects them, and there is no score.' },

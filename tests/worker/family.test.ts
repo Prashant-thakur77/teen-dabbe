@@ -217,7 +217,7 @@ describe('what may go in', () => {
     expect(await seen()).toEqual([undefined, undefined])
     // A line typed beside a recording is checked like any other.
     fakeSarvam(({ path, json }) => (path === '/v2/systemone' && 'private' in (json!.questions as object) ? { body: { answers: { private: { type: 'noul', noul: 0.93 } } } } : undefined))
-    expect(await (await make([own], { ownVoice: true })).json()).toMatchObject({ error: { code: 'not_for_children' } })
+    expect(await (await make([own], { ownVoice: true })).json()).toMatchObject({ error: { code: 'too_private' } })
     fakeSarvam(() => ({ status: 500, body: {} }))
     expect(await seen()).toEqual([undefined, undefined])
   })

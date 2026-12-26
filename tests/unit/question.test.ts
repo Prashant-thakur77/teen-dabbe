@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import set from '../../docs/evidence/ask-set.json' with { type: 'json' }
-import { HMM, offersChoice, oneQuestion } from '../../shared/question.ts'
+import { HMM, offersChoice, oneQuestion, sameAgain, speaksAsHer, withoutHmm } from '../../shared/question.ts'
 import { LANGS, type Lang } from '../../shared/types.ts'
 
 describe('one question', () => {
@@ -23,6 +23,22 @@ describe('one question', () => {
     expect(set).toHaveLength(40)
     // One of them is a statement with a tag, which has a comma and still reads as one question.
     for (const { question, lang } of set) expect(oneQuestion(question, lang as Lang)).toBe(question)
+  })
+})
+
+describe('a listener', () => {
+  it.each(['मेरी बिल्ली कहाँ गई?', 'Where did my cat go?', 'என் பூனை எங்கே போனது?', 'আমার বিড়াল কোথায় গেল?', 'माझी मांजर कुठे गेली?', 'ನನ್ನ ಬೆಕ್ಕು ಎಲ್ಲಿ ಹೋಯಿತು?', 'എന്റെ പൂച്ച എവിടെ പോയി?'])('does not say %s', (q) => expect(speaksAsHer(q)).toBe(true))
+  it.each(['बिल्ली अब क्या करेगी?', 'What will the cat do now?', 'பூனை என்ன செய்யும்?', 'பூனை எங்கே போனது?', 'বিড়াল কী করবে?'])('may say %s', (q) => expect(speaksAsHer(q)).toBe(false))
+  it('knows the same question when it is a word longer, or has one other word', () => {
+    expect(sameAgain('मेरी बिल्ली कहाँ चली गई?', ['मेरी बिल्ली कहाँ गई?'])).toBe(true)
+    expect(sameAgain('What will the king eat now?', ['What will the king eat then?'])).toBe(true)
+    expect(sameAgain('राजा कहाँ गया?', ['आम कहाँ गया?'])).toBe(false)
+    expect(sameAgain('What is in the box?', ['Who sits on the big box?'])).toBe(false)
+    expect(sameAgain('What is in the box?', [])).toBe(false)
+  })
+  it('takes its small sound off again', () => {
+    expect(withoutHmm('हूँ! आम कहाँ है?', 'hi-IN')).toBe('आम कहाँ है?')
+    expect(withoutHmm('आम कहाँ है?', 'hi-IN')).toBe('आम कहाँ है?')
   })
 })
 

@@ -36,7 +36,7 @@ export function fakeSarvam(rule: Rule = () => undefined) {
       return reply({ body: { transcript: text, language_code: 'hi-IN', language_probability: 0.97, ...words } })
     }
     if (path === '/translate') return reply({ body: { translated_text: 'என் மாம்பழம் எங்கே போனது?' } })
-    if (path === '/v2/chat/completions') return reply({ body: { choices: [{ message: { content: '{"question":"राजा ने आम कहाँ ढूँढा?"}' } }] } })
+    if (path === '/v2/chat/completions') return reply({ body: { choices: [{ message: { content: '{"questions":["राजा ने आम कहाँ ढूँढा?"]}' } }] } })
     if (path === '/v2/systemone') {
       const answers = Object.fromEntries(Object.keys(call.json!.questions as object).map((id) => [id, { type: 'noul', noul: 0.04 }]))
       return reply({ body: { answers } })

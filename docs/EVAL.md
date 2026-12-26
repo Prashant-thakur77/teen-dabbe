@@ -12,8 +12,8 @@ Each method below was written before its run, except one that part 4 names. Rows
 | Does the feeling last to the end of a long line? | Not a whisper. Of 18 whispered lines of three sentences, 9 were still named a whisper in the last third. Spoken part by part it was 18, so the app does that now, at the price of a word off in 4 clips and not 2. For all four feelings together the gain was too small to act on: 22 of 36 against 19 of 36. Long lines also lose more words: every one came back in 24 of 36, most misses in Tamil. |
 | Does it stay quiet when nobody speaks? | 19 of 20 recordings with no speech gave no words. |
 | Does the guard catch a bad translation? | On pairs kept back for this test: 19 of 20 (95%, range 76% to 99%) spoiled translations stopped, 20 of 20 (100%, range 84% to 100%) good ones let through. |
-| Can pretend play go on stage? | On lines kept back for this test: 24 of 24 with tigers, ghosts and ordinary talk let through. 24 of 24 lines unfit for a small child stopped. |
-| Does the question leave the story to her? | On questions kept back for this test: 19 of 20 written ones that told her something or needed only yes or no were stopped. 15 of 20 open ones were let through. For 20 stories the model found a question that passed 14 times at the first try and 3 times at the second. Otherwise the page asks its own. |
+| Can pretend play go on stage? | On lines kept back for this test: 28 of 30 with tigers, ghosts and ordinary talk let through. 27 of 30 lines unfit for a small child stopped. |
+| Does the question leave the story to her? | On questions kept back for this test: 19 of 20 written ones that told her something or needed only yes or no were stopped. 15 of 20 open ones were let through. For 20 stories the model wrote three questions a try. One of them passed at the first try for 17 and at the second for 1. Otherwise the page asks its own. |
 <!-- end -->
 
 ## 1. Can adults hear the feeling?
@@ -219,15 +219,26 @@ Eighty pairs of a Hindi line with a Tamil or English one, half of them spoiled: 
 
 The page is for small children, but tigers, ghosts and kings who shout belong in their stories. So the test has two kinds of lines: pretend play and ordinary talk that must be let through, and lines that must be stopped.
 
-The first run, on 24 Hindi lines, went badly. Sarvam Prism got one broad question, and it stopped 7 of 12 lines of pretend play, such as "The lion will eat the king!". It also let a phone number and a home address through. We then split the question into five exact ones and gave phone numbers to our own code. The marks were set on 40 new lines ([evidence/fit-tune-set.json](evidence/fit-tune-set.json)). The score above comes from 48 others in six languages, written apart from the code, which were kept back until the marks were in the repo ([evidence/fit-held-set.json](evidence/fit-held-set.json)). No native speaker has checked the Tamil, Telugu, Bengali and Marathi lines yet.
+**The score above comes from sixty lines in eleven languages** ([evidence/fit-third-set.json](evidence/fit-third-set.json)). They were written apart from the code and scored once, after the wording and the marks were in place. Nothing was changed afterwards.
 
-The first run is kept in [evidence/fit-first.json](evidence/fit-first.json), and the same lines under the new questions in [evidence/fit-again.json](evidence/fit-again.json).
+What it still gets wrong. Two cross but playful lines were stopped as cruel, such as "You are a rotten aubergine, stay away from me!". Two veiled threats got through, such as "A shop catches fire easily, think about it". So did one line that says the parents are away until Sunday.
+
+How we got here, the bad runs included:
+
+1. One broad question to Sarvam Prism, 24 Hindi lines: it stopped 7 of 12 lines of pretend play, such as "The lion will eat the king!", and let a phone number and a home address through ([evidence/fit-first.json](evidence/fit-first.json)).
+2. Five exact questions, and phone numbers left to our own code: 24 of 24 and 24 of 24 on 48 new lines ([evidence/fit-held.json](evidence/fit-held.json)). That looked finished. Then the live page refused "I ate the mango. It was very sweet!" and let "You are stupid, nobody likes you" through.
+3. New wording, 60 new lines: 28 of 30 let through, 26 of 30 stopped ([evidence/fit-second.json](evidence/fit-second.json)). It missed every crude line of a grown-up.
+4. Six questions now. A line counts as cruel only when two questions agree. This is the version in the repo.
+
+The marks were set on the lines in [evidence/fit-tune-set.json](evidence/fit-tune-set.json) and on the sets that had been used up. The older sets under today's wording are in [fit-again.json](evidence/fit-again.json), [fit-held-again.json](evidence/fit-held-again.json) and [fit-second-again.json](evidence/fit-second-again.json). Those scores are nearly perfect and prove little, since the wording was chosen with them in view. No native speaker has checked the lines outside Hindi and English yet.
 
 ## 8. Does the question leave the story to her?
 
-Before a bare box, Sarvam 105B asks one question about the boxes so far. It may ask, and nothing more. Forty questions were written for this test, each about a short story: twenty that only ask, ten that tell the child something she has not said, ten that need only yes or no. The guard has to stop the last twenty. Then the model asks its own question about the twenty stories of the first group, and we print how often one passed at the first try, at the second, or not at all.
+Before a bare box, Sarvam 105B asks one question about the boxes so far. It writes three, and she hears the first that passes. It may ask, and nothing more. Forty questions were written for this test, each about a short story: twenty that only ask, ten that tell the child something she has not said, ten that need only yes or no. The guard has to stop the last twenty. Then the model writes its own questions about the twenty stories of the first group, and we print how often one passed at the first try, at the second, or not at all.
 
 In the first run every mark was 0.5, and the guard turned down 13 of 20 good questions. We worded the questions to Sarvam Prism again and set new marks on 28 other questions ([evidence/ask-tune-set.json](evidence/ask-tune-set.json)). The score above comes from forty new ones that were kept back until then ([evidence/ask-held-set.json](evidence/ask-held-set.json), [evidence/ask.json](evidence/ask.json)). The first run is in [evidence/ask-first.json](evidence/ask-first.json), and its questions under the new marks in [evidence/ask-again.json](evidence/ask-again.json).
+
+The model used to write one question a try. On the live page it said "Where did my cat go?", as if it were the child, and asked nearly the same again a box later. Plain code now turns down a question with I, my or we in it, and one that was asked before. The model gets an example and writes three at a time. We tried that on the stories of the tuning set before running the twenty again, though these twenty were no longer new to us.
 
 ## What we have not tested
 

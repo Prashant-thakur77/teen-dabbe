@@ -117,7 +117,7 @@ export function GuessBox({ box, onGuess, onNext, next, elsewhere = false }: Prop
             <FacePicker label={t.which} locked={!open || sending} onPick={(f) => void pick(f)} />
             {started && <button type="button" className="quiet" onClick={listen}><Icon name="again" /> {t.again}</button>}
             {say && <Alert>{say}</Alert>}
-            {(note || plainer) && <p className="hint">{note} {plainer} {t.aiVoice}</p>}
+            {(note || plainer) && <p className="hint">{note} {plainer}</p>}
           </>
         )}
         {!canGuess && <button type="button" className="button go" onClick={onNext}>{next} <Icon name="next" /></button>}

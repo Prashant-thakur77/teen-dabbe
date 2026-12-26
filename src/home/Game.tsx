@@ -189,7 +189,7 @@ export function Game() {
           {step === 'end' && (
             <>
               <h2>You heard {right} of 3.</h2>
-              <p className="lead">Nobody told you the feeling. You heard it in the voice. Her grandfather guessed too, in Tamil. Then he drew box four.</p>
+              <p className="lead">Nobody told you the feeling. You heard it. Her grandfather guessed too, in Tamil. Then he drew box four.</p>
               <div className="row">
                 {HAS_HIS && <button type="button" className="button" onClick={() => openBox(HERS)}>Open his box <Icon name="next" /></button>}
                 <a className={HAS_HIS ? 'quiet' : 'button'} href="/make">Make yours</a>

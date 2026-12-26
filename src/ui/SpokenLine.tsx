@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { webLang } from '../../shared/languages.ts'
+import { langOf, webLang } from '../../shared/languages.ts'
 import type { Beat, Lang } from '../../shared/types.ts'
 import { written } from '../../shared/words.ts'
 import type { Playing } from '../sound.ts'
+import { useLang, useLetters } from '../text/index.tsx'
 import { useTwoLines } from './useTwoLines.ts'
 
 /** A lit word stays lit this long after it ends, so short gaps do not flicker. */
@@ -26,10 +27,12 @@ export function SpokenLine({ line, lang, beats, playing, heading = false, large 
   const now = useWord(playing, beats)
   const ref = useRef<HTMLHeadingElement & HTMLParagraphElement>(null)
   useTwoLines(ref, line, large)
+  const page = useLang()
+  const letters = useLetters(line, lang ?? page)
 
   const Tag = heading ? 'h1' : 'p'
   return (
-    <Tag ref={ref} {...(heading ? { id: 'step' } : {})} {...(lang ? { lang: webLang(lang) } : {})}>
+    <Tag ref={ref} {...(heading ? { id: 'step' } : {})} lang={webLang(langOf(line, lang ?? page))} {...(letters ? { style: { fontFamily: `'Anek', 'Anek Story', '${letters}', 'Baloo 2 Variable', 'Anek Wait', system-ui, sans-serif` } } : {})}>
       {words.flatMap((w, i) => [i > 0 && ' ', <span key={i} className={i === now ? 'word said-now' : 'word'}>{w}</span>])}
     </Tag>
   )

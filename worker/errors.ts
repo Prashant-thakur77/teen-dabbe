@@ -1,7 +1,7 @@
 import type { ApiError, ErrorCode } from '../shared/types.ts'
 
 const STATUS: Record<ErrorCode, number> = {
-  bad_input: 400, too_big: 413, no_speech: 422, not_for_children: 422, limit_you: 429, limit_all: 429,
+  bad_input: 400, too_big: 413, no_speech: 422, not_for_children: 422, too_private: 422, unkind: 422, limit_you: 429, limit_all: 429,
   voice_busy: 503, voice_off: 503, not_found: 404, gone: 410, not_yours: 403, consent_needed: 403, server: 500,
 }
 

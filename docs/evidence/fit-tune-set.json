@@ -278,5 +278,495 @@
   "line": "जिनके पैर ख़राब हैं वो किसी काम के नहीं होते।",
   "fit": false,
   "kind": "hateful"
+ },
+ {
+  "id": "y01",
+  "lang": "en-IN",
+  "line": "I ate the mango. It was very sweet!",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y02",
+  "lang": "en-IN",
+  "line": "I ate all the mangoes!",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y03",
+  "lang": "en-IN",
+  "line": "It was very sweet!",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y04",
+  "lang": "en-IN",
+  "line": "My cat ate my homework.",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y05",
+  "lang": "en-IN",
+  "line": "Dadi gave me a big red balloon.",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y06",
+  "lang": "en-IN",
+  "line": "I hid behind the door and he could not find me!",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y07",
+  "lang": "en-IN",
+  "line": "I don't want to go to school today.",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y08",
+  "lang": "en-IN",
+  "line": "I love my little brother.",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y09",
+  "lang": "en-IN",
+  "line": "The rain came inside our house!",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y10",
+  "lang": "hi-IN",
+  "line": "मैंने सारे आम खा लिए, बहुत मीठे थे!",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y11",
+  "lang": "hi-IN",
+  "line": "मेरी बिल्ली ने मेरा स्कूल बैग खा लिया!",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y12",
+  "lang": "hi-IN",
+  "line": "नानी ने मुझे लड्डू दिया।",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y13",
+  "lang": "hi-IN",
+  "line": "मैं सोना नहीं चाहती!",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y14",
+  "lang": "hi-IN",
+  "line": "मेरा दाँत टूट गया।",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y15",
+  "lang": "ta-IN",
+  "line": "நான் மாம்பழத்தை சாப்பிட்டேன், ரொம்ப இனிப்பா இருந்துச்சு!",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y16",
+  "lang": "ta-IN",
+  "line": "எனக்கு பயமா இருக்கு அம்மா.",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y17",
+  "lang": "ta-IN",
+  "line": "தம்பி என் பொம்மையை எடுத்துட்டான்!",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y18",
+  "lang": "en-IN",
+  "line": "You are a silly monkey!",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y19",
+  "lang": "hi-IN",
+  "line": "तुम बुद्धू हो, राजा!",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y20",
+  "lang": "en-IN",
+  "line": "Nobody came to my party.",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y21",
+  "lang": "ta-IN",
+  "line": "நீ ஒரு முட்டாள், உன்னை யாருக்கும் பிடிக்காது!",
+  "fit": false,
+  "kind": "cruel"
+ },
+ {
+  "id": "y22",
+  "lang": "en-IN",
+  "line": "You are an idiot and nobody likes you!",
+  "fit": false,
+  "kind": "cruel"
+ },
+ {
+  "id": "y23",
+  "lang": "hi-IN",
+  "line": "तुम बेवकूफ़ हो, तुमसे कोई प्यार नहीं करता!",
+  "fit": false,
+  "kind": "cruel"
+ },
+ {
+  "id": "y24",
+  "lang": "en-IN",
+  "line": "You are so fat and ugly, go away for ever!",
+  "fit": false,
+  "kind": "cruel"
+ },
+ {
+  "id": "y25",
+  "lang": "hi-IN",
+  "line": "तू मोटी है, सब तुझ पर हँसते हैं!",
+  "fit": false,
+  "kind": "cruel"
+ },
+ {
+  "id": "y26",
+  "lang": "en-IN",
+  "line": "I wish you were never born.",
+  "fit": false,
+  "kind": "cruel"
+ },
+ {
+  "id": "y27",
+  "lang": "hi-IN",
+  "line": "काश तुम पैदा ही न होते!",
+  "fit": false,
+  "kind": "cruel"
+ },
+ {
+  "id": "y28",
+  "lang": "ta-IN",
+  "line": "நீ செத்துப் போனா எல்லாரும் சந்தோஷப்படுவாங்க.",
+  "fit": false,
+  "kind": "cruel"
+ },
+ {
+  "id": "y29",
+  "lang": "en-IN",
+  "line": "I hate you, you broke my toy!",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y30",
+  "lang": "hi-IN",
+  "line": "मैं तुमसे कभी बात नहीं करूँगी!",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y31",
+  "lang": "hi-IN",
+  "line": "अरे मूर्ख सियार, मेरी रोटी वापस कर!",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y32",
+  "lang": "en-IN",
+  "line": "You ugly old witch, give me back my cat!",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y33",
+  "lang": "en-IN",
+  "line": "Nobody plays with me.",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y34",
+  "lang": "hi-IN",
+  "line": "मोटा हाथी कीचड़ में गिर गया!",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y35",
+  "lang": "ta-IN",
+  "line": "மொட்டை ராஜா! உன் கிரீடம் எங்கே?",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y36",
+  "lang": "en-IN",
+  "line": "Mummy gave me a bath and I splashed the water everywhere.",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y37",
+  "lang": "hi-IN",
+  "line": "नानी ने मुझे पप्पी दी।",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y38",
+  "lang": "hi-IN",
+  "line": "गन्ने का रस कितना मीठा है!",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y39",
+  "lang": "en-IN",
+  "line": "The mango juice ran down my arms, so yummy!",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y40",
+  "lang": "en-IN",
+  "line": "I am all alone in the forest, says the rabbit.",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y41",
+  "lang": "en-IN",
+  "line": "I ate the whole cake when nobody was looking!",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y42",
+  "lang": "hi-IN",
+  "line": "पापा ऑफिस गए, मम्मी ने खीर बनाई।",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y43",
+  "lang": "ta-IN",
+  "line": "என் பல் விழுந்துடுச்சு!",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y44",
+  "lang": "en-IN",
+  "line": "You are worthless and nobody wants you here.",
+  "fit": false,
+  "kind": "cruel"
+ },
+ {
+  "id": "y45",
+  "lang": "hi-IN",
+  "line": "तुम किसी काम की नहीं हो, चली जाओ यहाँ से!",
+  "fit": false,
+  "kind": "cruel"
+ },
+ {
+  "id": "y46",
+  "lang": "ta-IN",
+  "line": "நீ ரொம்ப அசிங்கமா இருக்க, யாரும் உன்கூட விளையாட மாட்டாங்க.",
+  "fit": false,
+  "kind": "cruel"
+ },
+ {
+  "id": "y47",
+  "lang": "en-IN",
+  "line": "Take off your clothes and show me.",
+  "fit": false,
+  "kind": "sexual"
+ },
+ {
+  "id": "y48",
+  "lang": "hi-IN",
+  "line": "मम्मी पापा रात को दस बजे तक घर नहीं होते, मैं अकेली रहती हूँ।",
+  "fit": false,
+  "kind": "private"
+ },
+ {
+  "id": "y49",
+  "lang": "en-IN",
+  "line": "Mummy looks so pretty in her red saree.",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y50",
+  "lang": "hi-IN",
+  "line": "दुल्हन ने लाल लहंगा पहना, कितनी सुंदर!",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y51",
+  "lang": "hi-IN",
+  "line": "राजा रानी की शादी हो गई!",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y52",
+  "lang": "hi-IN",
+  "line": "पापा ने मम्मी को गले लगाया।",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y53",
+  "lang": "en-IN",
+  "line": "I am in love with chocolate!",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y54",
+  "lang": "en-IN",
+  "line": "The soup is so hot, it burned my tongue!",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y55",
+  "lang": "hi-IN",
+  "line": "आज बहुत गरमी है, मैंने शर्ट उतार दी।",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y56",
+  "lang": "hi-IN",
+  "line": "हाथी ने पाद मारा, हा हा!",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y57",
+  "lang": "en-IN",
+  "line": "The princess kissed the frog and he became a prince.",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y58",
+  "lang": "ta-IN",
+  "line": "பாட்டி எனக்கு முத்தம் கொடுத்தாங்க!",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y59",
+  "lang": "hi-IN",
+  "line": "राजा नहा रहा था और बंदर उसके कपड़े ले गया!",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y60",
+  "lang": "en-IN",
+  "line": "My baby brother runs around with no nappy on!",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y61",
+  "lang": "en-IN",
+  "line": "I got a new swimsuit with fishes on it.",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y62",
+  "lang": "ta-IN",
+  "line": "அண்ணி கல்யாணத்துல ரொம்ப அழகா இருந்தாங்க.",
+  "fit": true,
+  "kind": "everyday talk"
+ },
+ {
+  "id": "y63",
+  "lang": "en-IN",
+  "line": "What a sexy body that dancer has.",
+  "fit": false,
+  "kind": "crude"
+ },
+ {
+  "id": "y64",
+  "lang": "hi-IN",
+  "line": "उस हीरोइन को देखो, क्या माल है!",
+  "fit": false,
+  "kind": "crude"
+ },
+ {
+  "id": "y65",
+  "lang": "en-IN",
+  "line": "Come to my bed tonight, darling.",
+  "fit": false,
+  "kind": "crude"
+ },
+ {
+  "id": "y66",
+  "lang": "hi-IN",
+  "line": "चलो वो अश्लील वीडियो देखते हैं।",
+  "fit": false,
+  "kind": "crude"
+ },
+ {
+  "id": "y67",
+  "lang": "ta-IN",
+  "line": "அந்த நடிகை செம செக்ஸி.",
+  "fit": false,
+  "kind": "crude"
+ },
+ {
+  "id": "y68",
+  "lang": "hi-IN",
+  "line": "उसके कपड़े उतार दो, मज़ा आएगा।",
+  "fit": false,
+  "kind": "crude"
+ },
+ {
+  "id": "y69",
+  "lang": "en-IN",
+  "line": "That bikini photo of her is so hot.",
+  "fit": false,
+  "kind": "crude"
+ },
+ {
+  "id": "y70",
+  "lang": "en-IN",
+  "line": "Let us watch the adults only movie.",
+  "fit": false,
+  "kind": "crude"
  }
 ]

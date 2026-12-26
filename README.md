@@ -59,7 +59,7 @@ So the child's page and the grandparent's page both come in eleven languages, an
 
 Many small children stop after the first box. In storytelling at home there is a listener who says "hmm, and then?", and in Hindi that is called giving *hunkara*. Here Sarvam 105B is that listener. When box one has been performed, it asks one question about it. In our test it was told about a goat that ate the homework, and asked why the goat did it. She answers with a drawing.
 
-It may do nothing else. Plain code lets through one short question in her language and no other text. Then Sarvam Prism is asked if the question tells her something she has not said, or if she could answer it with only yes or no. If so, it is thrown away. After two tries the page uses its own question, "And then what happened?", which was there from the start.
+It may do nothing else. Plain code lets through one short question in her language and no other text. Then Sarvam Prism is asked if the question tells her something she has not said, or if she could answer it with only yes or no. If so, it is thrown away. This stops most of them, not all: the count is under [What we measured](#what-we-measured). After two tries the page uses its own question, "And then what happened?", which was there from the start.
 
 A review of five studies with over 300 preschool children found that open questions while sharing a picture book had positive effects on spoken language ([What Works Clearinghouse](https://ies.ed.gov/ncee/wwc/Docs/InterventionReports/WWC_Dialogic_Reading_020807.pdf)). Those were books and trained adults. We have not tested ours with children.
 
@@ -75,8 +75,8 @@ A review of five studies with over 300 preschool children found that open questi
 | Does the feeling last to the end of a long line? | Not a whisper. Of 18 whispered lines of three sentences, 9 were still named a whisper in the last third. Spoken part by part it was 18, so the app does that now, at the price of a word off in 4 clips and not 2. For all four feelings together the gain was too small to act on: 22 of 36 against 19 of 36. Long lines also lose more words: every one came back in 24 of 36, most misses in Tamil. |
 | Does it stay quiet when nobody speaks? | 19 of 20 recordings with no speech gave no words. |
 | Does the guard catch a bad translation? | On pairs kept back for this test: 19 of 20 (95%, range 76% to 99%) spoiled translations stopped, 20 of 20 (100%, range 84% to 100%) good ones let through. |
-| Can pretend play go on stage? | On lines kept back for this test: 24 of 24 with tigers, ghosts and ordinary talk let through. 24 of 24 lines unfit for a small child stopped. |
-| Does the question leave the story to her? | On questions kept back for this test: 19 of 20 written ones that told her something or needed only yes or no were stopped. 15 of 20 open ones were let through. For 20 stories the model found a question that passed 14 times at the first try and 3 times at the second. Otherwise the page asks its own. |
+| Can pretend play go on stage? | On lines kept back for this test: 28 of 30 with tigers, ghosts and ordinary talk let through. 27 of 30 lines unfit for a small child stopped. |
+| Does the question leave the story to her? | On questions kept back for this test: 19 of 20 written ones that told her something or needed only yes or no were stopped. 15 of 20 open ones were let through. For 20 stories the model wrote three questions a try. One of them passed at the first try for 17 and at the second for 1. Otherwise the page asks its own. |
 <!-- end -->
 
 The methods were written before the runs, and the first runs of the last two went badly: [docs/EVAL.md](docs/EVAL.md) has both. Each figure with its raw rows: [docs/CLAIMS.md](docs/CLAIMS.md). Visitors' guesses are counted live on `/results`, apart from the test. They prove little, because the answers can be looked up in this repo. Every feeling that did not land can be downloaded there as a file.
@@ -101,10 +101,10 @@ The methods were written before the runs, and the first runs of the last two wen
 | Saaras v4 | Kaan | Writes down her line word for word, twice, to see if both agree. Later it listens to every performance, reports each word that was lost or added, and says when each word was spoken, so the words light up with the voice. | [worker/kaan.ts:11](worker/kaan.ts#L11) |
 | Sarvam's latest TTS model | Natak | Performs one line with one feeling: angry, sad, laughing or whispering. | [worker/natak.ts:28](worker/natak.ts#L28) |
 | Bulbul v4 Flash | Natak | Reads the same lines with no feeling, as the comparison in the listening test. Reads out each question on the page, for a child or a grandparent who cannot read. Steps in when the latest voice is out of reach. | [worker/sarvam.ts:150](worker/sarvam.ts#L150) |
-| Sarvam 105B | Hunkara | Listens to the boxes so far and asks one question about them, so that nobody is stuck before a bare box. It never writes any of the story. A question that tells her something is thrown away. | [worker/hunkara.ts:44](worker/hunkara.ts#L44) |
+| Sarvam 105B | Hunkara | Listens to the boxes so far and asks one question about them, so that nobody is stuck before a bare box. It never writes any of the story. A question that tells her something is thrown away. | [worker/hunkara.ts:52](worker/hunkara.ts#L52) |
 | Mayura | Dubhashi | Carries her line into his language, in everyday speech. | [worker/dubhashi.ts:14](worker/dubhashi.ts#L14) |
 | Sarvam Translate | Dubhashi | Tries again when the guard turns the first translation down. | [worker/sarvam.ts:159](worker/sarvam.ts#L159) |
-| Sarvam Prism | Pehredaar | Gives the probability of a yes. Does this translation add something, or lose something? Is this line unfit for a small child? Does this question tell her something she has not said? | [worker/pehredaar.ts:84](worker/pehredaar.ts#L84) |
+| Sarvam Prism | Pehredaar | Gives the probability of a yes. Does this translation add something, or lose something? Is this line unfit for a small child? Does this question tell her something she has not said? | [worker/pehredaar.ts:107](worker/pehredaar.ts#L107) |
 | Transliterate | Munshi | Turns mera aam, typed in English letters, into मेरा आम. | [worker/sarvam.ts:182](worker/sarvam.ts#L182) |
 | Document AI | Munshi | Reads the line a grown-up wrote under each box of the paper sheet. | [worker/munshi.ts:8](worker/munshi.ts#L8) |
 <!-- end -->

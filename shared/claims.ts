@@ -43,7 +43,7 @@ export function claims(): Claim[] {
       c.guard && `On pairs kept back for this test: ${with_(c.guard.spoiled)} spoiled translations stopped, ${with_(c.guard.good)} good ones let through.`),
     row('fit', 'Can pretend play go on stage?', 'fit.json', FIT.ran, c.fit && `On lines kept back for this test: ${of(c.fit.play)} with tigers, ghosts and ordinary talk let through. ${of(c.fit.stop)} lines unfit for a small child stopped.`),
     row('ask', 'Does the question leave the story to her?', 'ask.json', ASK.ran,
-      c.ask && `On questions kept back for this test: ${of(c.ask.spoiled)} written ones that told her something or needed only yes or no were stopped. ${of(c.ask.good)} open ones were let through. For ${c.ask.own.stories} stories the model found a question that passed ${c.ask.own.first} times at the first try and ${c.ask.own.second} times at the second. Otherwise the page asks its own.`),
+      c.ask && `On questions kept back for this test: ${of(c.ask.spoiled)} written ones that told her something or needed only yes or no were stopped. ${of(c.ask.good)} open ones were let through. For ${c.ask.own.stories} stories the model wrote three questions a try. One of them passed at the first try for ${c.ask.own.first} and at the second for ${c.ask.own.second}. Otherwise the page asks its own.`),
     { id: 'products', name: 'Sarvam models and services the code calls', say: `${HOW_MANY}.`, ran: 'counted from the code', file: 'shared/products.ts' },
     { id: 'languages', name: 'Languages', say: `${LANGS.length}: Hindi, English and ${LANGS.length - 2} more.`, ran: 'counted from the code', file: 'shared/types.ts' },
   ]

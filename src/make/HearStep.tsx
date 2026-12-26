@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Lang, Take, WordCheck } from '../../shared/types.ts'
+import { asWritten } from '../../shared/words.ts'
 import type { MissRow } from '../../shared/evidence.ts'
 import { api, ApiFail } from '../api.ts'
 import { sharesCounts } from '../keep.ts'
@@ -139,7 +140,7 @@ export function HearStep({ box, next, lang, player, onWaiting, onChange, onNext 
         <p className="second">{t.faces[box.face!]}{box.take.arm === 'plain-mood' ? `. ${t.plainToday}` : ''}</p>
       </blockquote>
       {earlier && <p className="hint" role="status">{t.keptEarlier}</p>}
-      {!check.clean && <p className="hint">{differs(check, t)}</p>}
+      {!check.clean && <p className="hint">{differs(check, t, `${check.heard} ${box.take.line}`)}</p>}
       <div className="row">
         <button type="button" className="button" onClick={onNext}>{next} <Icon name="next" /></button>
         <button type="button" className="quiet" onClick={again}><Icon name="again" /> {t.again}</button>
@@ -167,10 +168,12 @@ function better(old: Take | null, now: Take): Take {
   return old && old.check.clean && !now.check.clean ? old : now
 }
 
-/** Says which words are lost, added or perhaps others. */
-export const differs = (check: Pick<WordCheck, 'missing' | 'added' | 'changed'>, t: Text): string =>
-  [
-    check.missing.length && fill(t.wordsMissing, { n: check.missing.join(', ') }),
-    check.added.length && fill(t.wordsAdded, { n: check.added.join(', ') }),
-    check.changed?.length && fill(t.wordsChanged, { n: check.changed.map((pair) => pair.filter((w) => w.length).map((w) => w.join(' ')).join(' → ')).join(', ') }),
+/** Says which words are lost, added or perhaps others, spelt as they are in `from`. */
+export const differs = (check: Pick<WordCheck, 'missing' | 'added' | 'changed'>, t: Text, from: string): string => {
+  const own = (words: string[]) => asWritten(words, from)
+  return [
+    check.missing.length && fill(t.wordsMissing, { n: own(check.missing).join(', ') }),
+    check.added.length && fill(t.wordsAdded, { n: own(check.added).join(', ') }),
+    check.changed?.length && fill(t.wordsChanged, { n: check.changed.map((pair) => pair.filter((w) => w.length).map((w) => own(w).join(' ')).join(' → ')).join(', ') }),
   ].filter(Boolean).join('. ')
+}

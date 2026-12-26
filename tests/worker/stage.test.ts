@@ -21,6 +21,9 @@ beforeEach(() => {
 })
 afterEach(() => vi.unstubAllGlobals())
 
+/** The watchman sees nothing wrong. */
+const calm = Object.fromEntries(['threat', 'hateful', 'cruel', 'cruel_too', 'sexual', 'private', 'alone'].map((id) => [id, { noul: 0.04 }]))
+
 describe('performing', () => {
   it('directs the voice with the face she picked and listens back', async () => {
     const s = fakeSarvam()
@@ -201,7 +204,20 @@ describe('performing', () => {
     fakeSarvam((c) => (c.path === '/v2/systemone' ? { body: { answers: { hateful: { noul: 0.93 } } } } : undefined))
     const res = await post('/api/perform', king)
     expect(res.status).toBe(422)
-    expect(await res.json()).toMatchObject({ error: { code: 'not_for_children' } })
+    expect(await res.json()).toMatchObject({ error: { code: 'unkind' } })
+  })
+
+  it.each([['private', 'too_private'], ['alone', 'too_private'], ['threat', 'not_for_children'], ['sexual', 'not_for_children']])('names a reason that helps, and no other: %s', async (why, code) => {
+    fakeSarvam((c) => (c.path === '/v2/systemone' && why in (c.json!.questions as object) ? { body: { answers: { ...calm, [why]: { noul: 0.93 } } } } : undefined))
+    expect(await (await post('/api/perform', king)).json()).toMatchObject({ error: { code } })
+  })
+
+  it('calls a line cruel only when both questions say so', async () => {
+    const said = async (cruel: number, too: number) => {
+      fakeSarvam((c) => (c.path === '/v2/systemone' && 'cruel' in (c.json!.questions as object) ? { body: { answers: { ...calm, cruel: { noul: cruel }, cruel_too: { noul: too } } } } : undefined))
+      return (await post('/api/perform', king)).status
+    }
+    expect([await said(0.9, 0.9), await said(0.9, 0.2), await said(0.2, 0.9)]).toEqual([422, 200, 200])
   })
 
   it('waits when the guard gives no answer', async () => {

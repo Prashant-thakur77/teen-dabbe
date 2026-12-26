@@ -1,25 +1,52 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { Lang } from '../../shared/types.ts'
 import type { ApiFail } from '../api.ts'
-import { LANGUAGES, webLang } from '../../shared/languages.ts'
+import { langOf, LANGUAGES, webLang } from '../../shared/languages.ts'
 import { en, type Text } from './en.ts'
 import { OWN_NAMES } from './own-names.ts'
 
 type Pack = { text: Text; font?: string; lang?: Lang }
+
+/** The letters of a script that the page does not always carry. */
+const LETTERS: Partial<Record<Lang, [font: string, load: () => Promise<unknown>]>> = {
+  'ta-IN': ['Baloo Thambi 2 Variable', () => import('@fontsource-variable/baloo-thambi-2')],
+  'bn-IN': ['Baloo Da 2 Variable', () => import('@fontsource-variable/baloo-da-2')],
+  'te-IN': ['Baloo Tammudu 2 Variable', () => import('@fontsource-variable/baloo-tammudu-2')],
+  'kn-IN': ['Baloo Tamma 2 Variable', () => import('@fontsource-variable/baloo-tamma-2')],
+  'ml-IN': ['Baloo Chettan 2 Variable', () => import('@fontsource-variable/baloo-chettan-2')],
+  'gu-IN': ['Baloo Bhai 2 Variable', () => import('@fontsource-variable/baloo-bhai-2')],
+  'pa-IN': ['Baloo Paaji 2 Variable', () => import('@fontsource-variable/baloo-paaji-2')],
+  'od-IN': ['Baloo Bhaina 2 Variable', () => import('@fontsource-variable/baloo-bhaina-2')],
+}
+
+/** A line keeps its own letters on a page in another language. Gives the name of their font, once it is asked for. */
+export function useLetters(line: string, lang: Lang): string | undefined {
+  const page = useContext(Tongue)
+  const own = langOf(line, lang)
+  const font = own === page ? undefined : LETTERS[own]
+  useEffect(() => void font?.[1]().catch(() => {}), [font])
+  return font?.[0]
+}
+
+async function withLetters(lang: Lang, text: Promise<Text>): Promise<Pack> {
+  const [font, load] = LETTERS[lang]!
+  const [words] = await Promise.all([text, load()])
+  return { text: words, font }
+}
 
 /** Words and letters for one language, fetched only when a page needs them. */
 const PACKS: Record<Lang, () => Promise<Pack>> = {
   'en-IN': async () => ({ text: en }),
   'hi-IN': async () => ({ text: (await import('./hi.ts')).hi }),
   'mr-IN': async () => ({ text: (await import('./mr.ts')).mr }),
-  'ta-IN': async () => (await import('@fontsource-variable/baloo-thambi-2'), { text: (await import('./ta.ts')).ta, font: 'Baloo Thambi 2 Variable' }),
-  'bn-IN': async () => (await import('@fontsource-variable/baloo-da-2'), { text: (await import('./bn.ts')).bn, font: 'Baloo Da 2 Variable' }),
-  'te-IN': async () => (await import('@fontsource-variable/baloo-tammudu-2'), { text: (await import('./te.ts')).te, font: 'Baloo Tammudu 2 Variable' }),
-  'kn-IN': async () => (await import('@fontsource-variable/baloo-tamma-2'), { text: (await import('./kn.ts')).kn, font: 'Baloo Tamma 2 Variable' }),
-  'ml-IN': async () => (await import('@fontsource-variable/baloo-chettan-2'), { text: (await import('./ml.ts')).ml, font: 'Baloo Chettan 2 Variable' }),
-  'gu-IN': async () => (await import('@fontsource-variable/baloo-bhai-2'), { text: (await import('./gu.ts')).gu, font: 'Baloo Bhai 2 Variable' }),
-  'pa-IN': async () => (await import('@fontsource-variable/baloo-paaji-2'), { text: (await import('./pa.ts')).pa, font: 'Baloo Paaji 2 Variable' }),
-  'od-IN': async () => (await import('@fontsource-variable/baloo-bhaina-2'), { text: (await import('./od.ts')).od, font: 'Baloo Bhaina 2 Variable' }),
+  'ta-IN': () => withLetters('ta-IN', import('./ta.ts').then((m) => m.ta)),
+  'bn-IN': () => withLetters('bn-IN', import('./bn.ts').then((m) => m.bn)),
+  'te-IN': () => withLetters('te-IN', import('./te.ts').then((m) => m.te)),
+  'kn-IN': () => withLetters('kn-IN', import('./kn.ts').then((m) => m.kn)),
+  'ml-IN': () => withLetters('ml-IN', import('./ml.ts').then((m) => m.ml)),
+  'gu-IN': () => withLetters('gu-IN', import('./gu.ts').then((m) => m.gu)),
+  'pa-IN': () => withLetters('pa-IN', import('./pa.ts').then((m) => m.pa)),
+  'od-IN': () => withLetters('od-IN', import('./od.ts').then((m) => m.od)),
 }
 
 /** The words of one language, for a message to someone who reads it. */
@@ -65,6 +92,8 @@ export function sayFail(e: Pick<ApiFail, 'code' | 'message'>, t: Text): string {
     case 'voice_busy':
     case 'voice_off': return t.busy
     case 'not_for_children': return t.unfit
+    case 'too_private': return t.tooPrivate
+    case 'unkind': return t.unkind
     case 'gone': return t.ended
     case 'not_found': return t.missing
     default: return t.broke

@@ -203,28 +203,28 @@ export async function decide(t: Transport, state: unknown, questions: Record<str
 }
 
 /** Sarvam 105B with its thinking off, held to one text in a fixed shape. Returns an empty text when the shape is wrong. */
-export async function writeQuestion(t: Transport, rules: string, story: Told[]): Promise<string> {
+export async function writeQuestions(t: Transport, rules: string, story: Told[], before: string[] = []): Promise<string[]> {
   const body = await send(t, {
     path: '/v2/chat/completions',
     json: {
       model: 'sarvam-105b',
-      messages: [{ role: 'system', content: rules }, { role: 'user', content: JSON.stringify({ story }) }],
+      messages: [{ role: 'system', content: rules }, { role: 'user', content: JSON.stringify(before.length ? { story, asked_before: before } : { story }) }],
       reasoning_effort: null,
       temperature: 0.6,
       max_tokens: 200,
       response_format: {
         type: 'json_schema',
-        json_schema: { name: 'question', strict: true, schema: { type: 'object', properties: { question: { type: 'string' } }, required: ['question'], additionalProperties: false } },
+        json_schema: { name: 'questions', strict: true, schema: { type: 'object', properties: { questions: { type: 'array', items: { type: 'string' }, minItems: 3, maxItems: 3 } }, required: ['questions'], additionalProperties: false } },
       },
     },
     timeoutMs: 15_000,
   })
   const said = (body.choices as { message?: { content?: unknown } }[] | undefined)?.[0]?.message?.content
   try {
-    const { question } = JSON.parse(String(said)) as { question?: unknown }
-    return typeof question === 'string' ? question : ''
+    const { questions } = JSON.parse(String(said)) as { questions?: unknown }
+    return Array.isArray(questions) ? questions.filter((q) => typeof q === 'string') : []
   } catch {
-    return ''
+    return []
   }
 }
 

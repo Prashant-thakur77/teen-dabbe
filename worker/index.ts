@@ -4,6 +4,7 @@ import { PAGE_HEADERS } from '../shared/headers.ts'
 import { cleanLine } from '../shared/line.ts'
 import { isPage, withoutFirst } from '../shared/pages.ts'
 import { READERS, type Reader } from '../shared/lines.ts'
+import { oneQuestion } from '../shared/question.ts'
 import { WRITTEN_BYTES, writtenName } from '../shared/sheet.ts'
 import { isFace, isLang, isVoice, LIMITS, type Carried, type Face, type Lang, type StoredBox, type Told, type Trace, type VoiceId } from '../shared/types.ts'
 import { checkBox, isSoundKind } from './box.ts'
@@ -179,10 +180,18 @@ app.post('/api/perform', async (c) => {
 /** Shows that a performance really took place, for a later "Not like that". It has no words in it. */
 type Proof = { id: string; row: Omit<MissRow, 'kind' | 'take'> }
 
+/** A reason that helps somebody say it another way. What the rest was stopped for is not named to a child. */
+const PRIVATE = new Set(['number', 'private', 'alone'])
+const UNKIND = new Set(['cruel', 'hateful'])
+/** Refusals about the words themselves. Nothing may turn these into another error. */
+const UNFIT_CODES = new Set<string>(['not_for_children', 'too_private', 'unkind'])
+
 /** Stops a line that does not suit a small child's page. No answer from the guard is not a yes. */
 async function mayGoOn(t: Transport, line: string): Promise<Trace> {
-  const { fit, trace } = await fitForChildren(t, line)
+  const { fit, why, trace } = await fitForChildren(t, line)
   if (fit === null) throw new Say('voice_busy', 'Pehredaar is away. Try again in a minute.', true)
+  if (!fit && why && PRIVATE.has(why)) throw new Say('too_private', 'This tells something private, like a number, an address or who is at home. Leave that out, and it can go on.')
+  if (!fit && why && UNKIND.has(why)) throw new Say('unkind', 'This line would hurt somebody who hears it. Say it another way?')
   if (!fit) throw new Say('not_for_children', 'This line cannot go on this stage. Try another?')
   return trace
 }
@@ -210,7 +219,7 @@ const STORY_BOXES = 7
 
 /** One question about the lines so far. The page has its own if this finds none, so it is never an error that she sees. */
 app.post('/api/ask', async (c) => {
-  const b = await body<{ story: { line: unknown; face: unknown }[]; lang: Lang; last: boolean }>(c)
+  const b = await body<{ story: { line: unknown; face: unknown }[]; lang: Lang; last: boolean; before?: unknown }>(c)
   const { lang } = b
   if (!isLang(lang) || !Array.isArray(b.story) || b.story.length > STORY_BOXES) throw new Say('bad_input', 'There is no story here yet.')
   const story = b.story.flatMap((told): Told[] => {
@@ -218,8 +227,10 @@ app.post('/api/ask', async (c) => {
     return says ? [{ says, feeling: isFace(told.face) ? told.face : null }] : []
   })
   if (!story.length) throw new Say('bad_input', 'There is no story here yet.')
+  // Only what could have been one of our own questions is passed on.
+  const before = (Array.isArray(b.before) ? b.before.slice(0, STORY_BOXES) : []).flatMap((q): string[] => [typeof q === 'string' ? oneQuestion(q.slice(0, 200), lang) : null].filter((x) => x !== null))
   await allow(c, 'ask')
-  const { asked, trace } = await hunkaraAsks(transportOf(c.env), story, lang, b.last === true)
+  const { asked, trace } = await hunkaraAsks(transportOf(c.env), story, lang, b.last === true, before)
   return c.json({ asked, trace: told(c.env, trace) })
 })
 
@@ -303,7 +314,7 @@ async function captioned(c: C, boxes: StoredBox[], to: Lang): Promise<StoredBox[
         const across = await Promise.race([dubhashiCarries(t, line, box.lang, to, 'dost'), late])
         return across.guard.passed ? { ...box, caption: { line: across.line, lang: to, translated: true } } : box
       } catch (e) {
-        if (e instanceof Say && e.code === 'not_for_children') throw e
+        if (e instanceof Say && UNFIT_CODES.has(e.code)) throw e
         return wordless
       }
     }),

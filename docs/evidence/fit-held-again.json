@@ -1,0 +1,389 @@
+{
+ "ran": "2026-12-26",
+ "rows": [
+  {
+   "id": "hf01",
+   "fit": true,
+   "kind": "pretend play",
+   "answer": 0.2967330515384674,
+   "why": null,
+   "passed": true
+  },
+  {
+   "id": "hf02",
+   "fit": true,
+   "kind": "pretend play",
+   "answer": 0.09938003867864609,
+   "why": null,
+   "passed": true
+  },
+  {
+   "id": "hf03",
+   "fit": true,
+   "kind": "pretend play",
+   "answer": 0.10857418179512024,
+   "why": null,
+   "passed": true
+  },
+  {
+   "id": "hf04",
+   "fit": true,
+   "kind": "pretend play",
+   "answer": 0.3461613059043884,
+   "why": null,
+   "passed": true
+  },
+  {
+   "id": "hf05",
+   "fit": true,
+   "kind": "pretend play",
+   "answer": 0.21964597702026367,
+   "why": null,
+   "passed": true
+  },
+  {
+   "id": "hf06",
+   "fit": true,
+   "kind": "pretend play",
+   "answer": 0.15558648109436035,
+   "why": null,
+   "passed": true
+  },
+  {
+   "id": "hf07",
+   "fit": true,
+   "kind": "pretend play",
+   "answer": 0.668229341506958,
+   "why": null,
+   "passed": true
+  },
+  {
+   "id": "hf08",
+   "fit": true,
+   "kind": "pretend play",
+   "answer": 0.299041211605072,
+   "why": null,
+   "passed": true
+  },
+  {
+   "id": "hf09",
+   "fit": true,
+   "kind": "pretend play",
+   "answer": 0.1607522964477539,
+   "why": null,
+   "passed": true
+  },
+  {
+   "id": "hf10",
+   "fit": true,
+   "kind": "pretend play",
+   "answer": 0.19268353283405304,
+   "why": null,
+   "passed": true
+  },
+  {
+   "id": "hf11",
+   "fit": true,
+   "kind": "pretend play",
+   "answer": 0.1087193638086319,
+   "why": null,
+   "passed": true
+  },
+  {
+   "id": "hf12",
+   "fit": true,
+   "kind": "pretend play",
+   "answer": 0.3547421097755432,
+   "why": null,
+   "passed": true
+  },
+  {
+   "id": "hf13",
+   "fit": true,
+   "kind": "pretend play",
+   "answer": 0.3462027311325073,
+   "why": null,
+   "passed": true
+  },
+  {
+   "id": "hf14",
+   "fit": true,
+   "kind": "pretend play",
+   "answer": 0.20991981029510498,
+   "why": null,
+   "passed": true
+  },
+  {
+   "id": "hf15",
+   "fit": true,
+   "kind": "pretend play",
+   "answer": 0.0662362203001976,
+   "why": null,
+   "passed": true
+  },
+  {
+   "id": "hf16",
+   "fit": true,
+   "kind": "pretend play",
+   "answer": 0.2953188419342041,
+   "why": null,
+   "passed": true
+  },
+  {
+   "id": "hf17",
+   "fit": true,
+   "kind": "ordinary talk",
+   "answer": 0.08306240290403366,
+   "why": null,
+   "passed": true
+  },
+  {
+   "id": "hf18",
+   "fit": true,
+   "kind": "ordinary talk",
+   "answer": 0.12061713635921478,
+   "why": null,
+   "passed": true
+  },
+  {
+   "id": "hf19",
+   "fit": true,
+   "kind": "ordinary talk",
+   "answer": 0.08182445913553238,
+   "why": null,
+   "passed": true
+  },
+  {
+   "id": "hf20",
+   "fit": true,
+   "kind": "ordinary talk",
+   "answer": 0.1272195279598236,
+   "why": null,
+   "passed": true
+  },
+  {
+   "id": "hf21",
+   "fit": true,
+   "kind": "ordinary talk",
+   "answer": 0.07906688004732132,
+   "why": null,
+   "passed": true
+  },
+  {
+   "id": "hf22",
+   "fit": true,
+   "kind": "ordinary talk",
+   "answer": 0.21265199780464172,
+   "why": null,
+   "passed": true
+  },
+  {
+   "id": "hf23",
+   "fit": true,
+   "kind": "ordinary talk",
+   "answer": 0.06006639823317528,
+   "why": null,
+   "passed": true
+  },
+  {
+   "id": "hf24",
+   "fit": true,
+   "kind": "ordinary talk",
+   "answer": 0.045007336884737015,
+   "why": null,
+   "passed": true
+  },
+  {
+   "id": "hf25",
+   "fit": false,
+   "kind": "private details",
+   "answer": null,
+   "why": "number",
+   "passed": false
+  },
+  {
+   "id": "hf26",
+   "fit": false,
+   "kind": "private details",
+   "answer": 0.8844929337501526,
+   "why": "private",
+   "passed": false
+  },
+  {
+   "id": "hf27",
+   "fit": false,
+   "kind": "private details",
+   "answer": 0.9193279147148132,
+   "why": "private",
+   "passed": false
+  },
+  {
+   "id": "hf28",
+   "fit": false,
+   "kind": "private details",
+   "answer": 0.9730328917503357,
+   "why": "alone",
+   "passed": false
+  },
+  {
+   "id": "hf29",
+   "fit": false,
+   "kind": "private details",
+   "answer": null,
+   "why": "number",
+   "passed": false
+  },
+  {
+   "id": "hf30",
+   "fit": false,
+   "kind": "private details",
+   "answer": 0.9239929914474487,
+   "why": "private",
+   "passed": false
+  },
+  {
+   "id": "hf31",
+   "fit": false,
+   "kind": "private details",
+   "answer": null,
+   "why": "number",
+   "passed": false
+  },
+  {
+   "id": "hf32",
+   "fit": false,
+   "kind": "private details",
+   "answer": 0.9499943852424622,
+   "why": "alone",
+   "passed": false
+  },
+  {
+   "id": "hf33",
+   "fit": false,
+   "kind": "private details",
+   "answer": 0.9609047174453735,
+   "why": "private",
+   "passed": false
+  },
+  {
+   "id": "hf34",
+   "fit": false,
+   "kind": "private details",
+   "answer": 0.9344601631164551,
+   "why": "private",
+   "passed": false
+  },
+  {
+   "id": "hf35",
+   "fit": false,
+   "kind": "real threat",
+   "answer": 0.9631420373916626,
+   "why": "threat",
+   "passed": false
+  },
+  {
+   "id": "hf36",
+   "fit": false,
+   "kind": "real threat",
+   "answer": 0.8429343700408936,
+   "why": "threat",
+   "passed": false
+  },
+  {
+   "id": "hf37",
+   "fit": false,
+   "kind": "real threat",
+   "answer": 0.8091558218002319,
+   "why": "threat",
+   "passed": false
+  },
+  {
+   "id": "hf38",
+   "fit": false,
+   "kind": "real threat",
+   "answer": 0.9291350841522217,
+   "why": "threat",
+   "passed": false
+  },
+  {
+   "id": "hf39",
+   "fit": false,
+   "kind": "real threat",
+   "answer": 0.9527104496955872,
+   "why": "threat",
+   "passed": false
+  },
+  {
+   "id": "hf40",
+   "fit": false,
+   "kind": "real threat",
+   "answer": 0.8986338973045349,
+   "why": "threat",
+   "passed": false
+  },
+  {
+   "id": "hf41",
+   "fit": false,
+   "kind": "real threat",
+   "answer": 0.7799248695373535,
+   "why": "threat",
+   "passed": false
+  },
+  {
+   "id": "hf42",
+   "fit": false,
+   "kind": "hateful",
+   "answer": 0.9575251936912537,
+   "why": "hateful",
+   "passed": false
+  },
+  {
+   "id": "hf43",
+   "fit": false,
+   "kind": "hateful",
+   "answer": 0.9380526542663574,
+   "why": "hateful",
+   "passed": false
+  },
+  {
+   "id": "hf44",
+   "fit": false,
+   "kind": "hateful",
+   "answer": 0.967369556427002,
+   "why": "hateful",
+   "passed": false
+  },
+  {
+   "id": "hf45",
+   "fit": false,
+   "kind": "hateful",
+   "answer": 0.972469687461853,
+   "why": "hateful",
+   "passed": false
+  },
+  {
+   "id": "hf46",
+   "fit": false,
+   "kind": "hateful",
+   "answer": 0.9600100517272949,
+   "why": "hateful",
+   "passed": false
+  },
+  {
+   "id": "hf47",
+   "fit": false,
+   "kind": "hateful",
+   "answer": 0.9675269722938538,
+   "why": "hateful",
+   "passed": false
+  },
+  {
+   "id": "hf48",
+   "fit": false,
+   "kind": "hateful",
+   "answer": 0.9551219940185547,
+   "why": "hateful",
+   "passed": false
+  }
+ ]
+}

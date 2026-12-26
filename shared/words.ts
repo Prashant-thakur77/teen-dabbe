@@ -330,6 +330,12 @@ export function differences(one: string, other: string): Pair[] {
 /** A line as it is written on the page, word by word. */
 export const written = (line: string): string[] => line.split(/\s+/).filter(Boolean)
 
+/** Words are compared in one spelling. This gives them back as they stand in `line`, for a person to read. */
+export function asWritten(words: string[], line: string): string[] {
+  const own = new Map(written(line).flatMap((w) => (toWords(w).length === 1 ? [[toWords(w)[0]!, w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{M}\p{N}]+$/gu, '')] as const] : [])))
+  return words.map((w) => own.get(w) ?? w)
+}
+
 /** One word the ear heard and when. */
 export type Timed = { text: string; start: number | null; end: number | null }
 

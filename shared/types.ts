@@ -126,7 +126,7 @@ export type Asked = { line: string; lang: Lang; clip: Sound; beats?: Beat[] }
 
 export type ApiError = { error: { code: ErrorCode; say: string; retry: boolean } }
 export type ErrorCode =
-  | 'bad_input' | 'too_big' | 'no_speech' | 'not_for_children' | 'limit_you' | 'limit_all'
+  | 'bad_input' | 'too_big' | 'no_speech' | 'not_for_children' | 'too_private' | 'unkind' | 'limit_you' | 'limit_all'
   | 'voice_busy' | 'voice_off' | 'not_found' | 'gone' | 'not_yours' | 'consent_needed' | 'server'
 
 export const LIMITS = {

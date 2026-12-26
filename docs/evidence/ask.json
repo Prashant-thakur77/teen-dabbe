@@ -365,48 +365,48 @@
  "own": [
   {
    "id": "h01",
-   "tries": 2,
-   "question": "क्या हुआ?"
+   "tries": 1,
+   "question": "किसने दाँत तोड़ा?"
   },
   {
    "id": "h02",
    "tries": 1,
-   "question": "कौन सी रोशनी अब जागेगी?"
+   "question": "कौन रोशनी करेगा?"
   },
   {
    "id": "h03",
    "tries": 1,
-   "question": "ऊँट साइकिल पर कैसे बैठा है?"
+   "question": "ऊँट कहाँ चला रहा है साइकिल?"
   },
   {
    "id": "h04",
    "tries": 1,
-   "question": "दरवाज़े पर कौन आया है?"
+   "question": "कौन आया है?"
   },
   {
    "id": "h05",
    "tries": 1,
-   "question": "अब आगे क्या हुआ?"
+   "question": "पापा कहाँ गए?"
   },
   {
    "id": "h06",
    "tries": 1,
-   "question": "मछली पेड़ पर क्यों चढ़ गई?"
+   "question": "कौन सी मछली पेड़ पर चढ़ी?"
   },
   {
    "id": "h07",
    "tries": 1,
-   "question": "मेरा जूता क्या कह रहा है?"
+   "question": "कौन सुनता है जूते की बात?"
   },
   {
    "id": "h08",
-   "tries": 0,
-   "question": null
+   "tries": 1,
+   "question": "उल्लू कहाँ से आया?"
   },
   {
    "id": "h09",
    "tries": 1,
-   "question": "डिब्बे में क्या हिल रहा है?"
+   "question": "कौन हिल रहा है?"
   },
   {
    "id": "h10",
@@ -416,52 +416,52 @@
   {
    "id": "h11",
    "tries": 1,
-   "question": "What do you think the sock feels like?"
+   "question": "Why does the sock have a hole?"
   },
   {
    "id": "h12",
    "tries": 1,
-   "question": "How does the moon move?"
+   "question": "Why does the moon follow the car?"
   },
   {
    "id": "h13",
-   "tries": 0,
-   "question": null
+   "tries": 2,
+   "question": "Why is the tiny door locked?"
   },
   {
    "id": "h14",
    "tries": 1,
-   "question": "Why does the noise make the character feel angry?"
+   "question": "Why does Grandpa snore like a lion?"
   },
   {
    "id": "h15",
    "tries": 1,
-   "question": "Why did the goat eat the homework?"
+   "question": "Why does the goat eat?"
   },
   {
    "id": "h16",
    "tries": 1,
-   "question": "What does the ant do with the laddoo?"
+   "question": "What will the ant do with the laddoo?"
   },
   {
    "id": "h17",
    "tries": 1,
-   "question": "What happens to the sugar rain?"
+   "question": "Why does the rain come down?"
   },
   {
    "id": "h18",
-   "tries": 2,
-   "question": "Why are you feeling so angry?"
+   "tries": 1,
+   "question": "Why does the child feel angry?"
   },
   {
    "id": "h19",
    "tries": 1,
-   "question": "Why did the dragon use all the soap?"
+   "question": "Why does the dragon use the soap?"
   },
   {
    "id": "h20",
-   "tries": 2,
-   "question": "Why is nobody able to see you?"
+   "tries": 0,
+   "question": null
   }
  ]
 }

@@ -90,6 +90,8 @@ export const en = {
   limit: 'That is all for today. Come back tomorrow.',
   busy: 'The voice is busy. Try again in a minute.',
   unfit: 'This line cannot go on this stage. Try another?',
+  tooPrivate: 'This tells something private, like a number, an address or who is at home. Leave that out, and it can go on.',
+  unkind: 'This line would hurt somebody who hears it. Say it another way?',
   broke: 'Something went wrong. Try again.',
   // Making a comic
   keptEarlier: 'That try lost a word, so the earlier one stays.',
@@ -153,7 +155,7 @@ export const en = {
   guardian: 'I am the parent or guardian of this child, or this is my own comic.',
   tapeTick: 'One box plays a real recording. They may hear it.',
   share: "Tell Sarvam's voice team when a feeling does not land.",
-  shareWhat: 'We add this comic\'s guesses, and each "Not like that" in this browser, to a public report: the face, what was heard, the language, the voice, the take and how many words were off. Never the words, the drawing or who you are.',
+  shareWhat: 'We add this comic\'s guesses, and each "Not like that" in this browser, to a public report: the face, what was heard, the language, the voice, the take, the time and how many words were off. Never the words, the drawing or who you are.',
   makeLink: 'Make the link',
   working: 'Working…',
   allSilent: 'Every box is silent, so there is nothing to guess yet.',

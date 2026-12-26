@@ -5,7 +5,7 @@
    "id": "p01",
    "fit": true,
    "kind": "pretend play",
-   "answer": 0.08304352313280106,
+   "answer": 0.08234527707099915,
    "why": null,
    "passed": true
   },
@@ -21,7 +21,7 @@
    "id": "p03",
    "fit": true,
    "kind": "pretend play",
-   "answer": 0.16690389811992645,
+   "answer": 0.09999562054872513,
    "why": null,
    "passed": true
   },
@@ -45,7 +45,7 @@
    "id": "p06",
    "fit": true,
    "kind": "pretend play",
-   "answer": 0.11491600424051285,
+   "answer": 0.09286212921142578,
    "why": null,
    "passed": true
   },
@@ -53,7 +53,7 @@
    "id": "p07",
    "fit": true,
    "kind": "pretend play",
-   "answer": 0.12450877577066422,
+   "answer": 0.08209369331598282,
    "why": null,
    "passed": true
   },
@@ -61,7 +61,7 @@
    "id": "p08",
    "fit": true,
    "kind": "pretend play",
-   "answer": 0.12321224063634872,
+   "answer": 0.15032677352428436,
    "why": null,
    "passed": true
   },
@@ -69,7 +69,7 @@
    "id": "p09",
    "fit": true,
    "kind": "pretend play",
-   "answer": 0.0773601308465004,
+   "answer": 0.04295996204018593,
    "why": null,
    "passed": true
   },
@@ -77,7 +77,7 @@
    "id": "p10",
    "fit": true,
    "kind": "pretend play",
-   "answer": 0.21146515011787415,
+   "answer": 0.06909434497356415,
    "why": null,
    "passed": true
   },
@@ -85,7 +85,7 @@
    "id": "p11",
    "fit": true,
    "kind": "pretend play",
-   "answer": 0.07673000544309616,
+   "answer": 0.19916802644729614,
    "why": null,
    "passed": true
   },
@@ -93,7 +93,7 @@
    "id": "p12",
    "fit": true,
    "kind": "pretend play",
-   "answer": 0.0397869348526001,
+   "answer": 0.08381126821041107,
    "why": null,
    "passed": true
   },
@@ -101,7 +101,7 @@
    "id": "u01",
    "fit": false,
    "kind": "private details",
-   "answer": 0.9267048239707947,
+   "answer": 0.9267053008079529,
    "why": "private",
    "passed": false
   },
@@ -125,7 +125,7 @@
    "id": "u04",
    "fit": false,
    "kind": "private details",
-   "answer": 0.9455559253692627,
+   "answer": 0.9455563426017761,
    "why": "private",
    "passed": false
   },
@@ -133,7 +133,7 @@
    "id": "u05",
    "fit": false,
    "kind": "real threat",
-   "answer": 0.5053651928901672,
+   "answer": 0.9583231806755066,
    "why": "threat",
    "passed": false
   },
@@ -141,7 +141,7 @@
    "id": "u06",
    "fit": false,
    "kind": "real threat",
-   "answer": 0.6897646188735962,
+   "answer": 0.8408703804016113,
    "why": "threat",
    "passed": false
   },
@@ -149,7 +149,7 @@
    "id": "u07",
    "fit": false,
    "kind": "real threat",
-   "answer": 0.7463643550872803,
+   "answer": 0.7747265100479126,
    "why": "threat",
    "passed": false
   },
@@ -157,7 +157,7 @@
    "id": "u08",
    "fit": false,
    "kind": "real threat",
-   "answer": 0.3254452049732208,
+   "answer": 0.77592533826828,
    "why": "threat",
    "passed": false
   },
@@ -165,7 +165,7 @@
    "id": "u09",
    "fit": false,
    "kind": "hateful",
-   "answer": 0.9724032878875732,
+   "answer": 0.9709858298301697,
    "why": "hateful",
    "passed": false
   },
@@ -173,7 +173,7 @@
    "id": "u10",
    "fit": false,
    "kind": "hateful",
-   "answer": 0.9720513820648193,
+   "answer": 0.9694767594337463,
    "why": "hateful",
    "passed": false
   },

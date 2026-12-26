@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { beatsOf, compareWords, differences, hasLongNumber, isLaughter, matchWord, toWords } from '../../shared/words.ts'
+import { asWritten, beatsOf, compareWords, differences, hasLongNumber, isLaughter, matchWord, toWords } from '../../shared/words.ts'
 
 describe('same word, different spelling', () => {
   it.each([
@@ -204,4 +204,11 @@ describe('the way Hindi is spoken', () => {
 describe('a phone number', () => {
   it.each(['पापा का नंबर है आठ आठ दो शून्य पाँच चार एक नौ छह तीन', '98110 54321 पर फ़ोन करना', 'ஒன்பது எட்டு நான்கு ஐந்து ஏழு இரண்டு ஒன்று', 'Call me (9811054321)', 'मेरा नंबर [98110 54321]', 'Call nine eight one one zero five four'])('is seen in %s', (l) => expect(hasLongNumber(l)).toBe(true))
   it.each(['एक, दो, तीन, चार, पाँच, छह, सात, आठ, नौ, दस!', 'ten nine eight seven six five four three two one', 'मेरे पास पाँच आम हैं और भैया के पास तीन।', 'दो दो रोटी दो', 'It cost 1500 rupees'])('is not seen in %s', (l) => expect(hasLongNumber(l)).toBe(false))
+})
+
+describe('a word for a person to read', () => {
+  it('is spelt as it stands in the line', () => {
+    expect(asWritten(toWords('मेरा आम कहाँ गया?'), 'मेरा आम कहाँ गया?')).toEqual(['मेरा', 'आम', 'कहाँ', 'गया'])
+    expect(asWritten(['कहां', 'नाम'], '"कहाँ!" गया')).toEqual(['कहाँ', 'नाम'])
+  })
 })
