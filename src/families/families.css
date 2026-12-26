@@ -95,8 +95,8 @@
   .letter .postmark { right: 2%; top: 52%; width: 158%; }
   .letter-tools { grid-template-columns: minmax(0, 1fr); }
   .letter-tools .quiet { justify-self: start; }
-  .who-gets thead th { width: 58px; padding: 0 2px 10px; font-size: .78rem; }
-  .who-gets button { padding-right: 8px; font-size: 1.08rem; }
+  .who-gets thead th { width: 51px; padding: 0 1px 10px; font-size: .76rem; font-stretch: 75%; }
+  .who-gets button { padding-right: 6px; font-size: 1.08rem; font-stretch: 80%; }
   .who-gets button .icon { display: none; }
   .who-gets button { text-decoration: underline dotted 2px; text-underline-offset: 4px; }
   .who-gets .ink-stamp { width: 36px; height: 36px; }

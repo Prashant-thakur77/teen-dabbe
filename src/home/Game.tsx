@@ -167,7 +167,7 @@ export function Game() {
               <h2>Which face did {who} pick?</h2>
               <FacePicker label={`Which face did ${who} pick?`} locked={!open} onPick={pick} />
               <button type="button" className="quiet" onClick={() => void listen()}><Icon name="again" /> Hear it again</button>
-              {at === 0 && !quiet && <p className="hint">Mithi picked the feeling. An AI voice from Sarvam says the line.</p>}
+              {at === 0 && !quiet && <p className="hint on-slip">Mithi picked the feeling. An AI voice from Sarvam says the line.</p>}
               {quiet ? <p className="hint">This clip did not load. Take a guess, or go on.</p> : heardOnce && at === 0 && <p className="hint">Heard nothing? Turn the sound up.</p>}
             </>
           )}

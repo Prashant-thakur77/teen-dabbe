@@ -24,7 +24,7 @@ export function Year() {
     <section className="year" aria-labelledby="year">
       <h2 id="year">Call home every <span key={when.day}>{named(when.day)}</span></h2>
       <div className="year-top">
-        <p className="lead">Your own calendar brings it up each week, and a five-year-old wants to know how her story goes on.</p>
+        <p className="lead">Your own calendar brings it up each week, and a <span className="nowrap">five-year-old</span> wants to know how her story goes on.</p>
         <p className="year-key" aria-hidden="true"><span className="hers"><i className="dot" />She begins</span> <span className="his"><i className="dot" />He begins</span></p>
       </div>
       <ol className="year-boxes" aria-hidden="true" key={when.day}>

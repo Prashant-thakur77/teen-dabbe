@@ -16,6 +16,7 @@
 .cast-row [data-ink='cat'] { --field: #4cbdb4; --ray: var(--teal-pale); --disc: #d3f3ec; }
 .cast-row [data-ink='mango'] { --field: #f0a0bd; --ray: var(--pink-pale); --disc: #fff0f2; }
 .cast-row [data-ink='elephant'] { --field: var(--orange); --ray: #ffc75a; --disc: #ffe7a8; }
+.cast-row li[data-face] { --disc: color-mix(in oklab, var(--told) 30%, #fffdf6); }
 .cast-row button { position: relative; isolation: isolate; overflow: clip; display: grid; justify-items: center; align-items: end; width: 100%; padding: 26px 0 0; font: inherit; color: var(--navy); background: var(--field); border: 0; border-radius: var(--cut); cursor: pointer; }
 /* Whoever speaks next stands in front of the others. */
 .cast-row button { transition: translate .3s var(--press); }
@@ -95,7 +96,7 @@
   .cast h1 { padding-top: 96px; }
   .cast-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cast-row { --up: 6px; }
-  .cast-row li { --s: min(43vw, 30svh); min-height: 0; }
+  .cast-row li { --s: clamp(94px, (100svh - 546px) / 2, 43vw); min-height: 0; }
   .cast-row button { padding-top: 14px; }
   .cast-desk { position: sticky; z-index: 4; bottom: 0; grid-template-columns: minmax(0, 1fr); padding: 14px 20px 18px; background: var(--navy); }
   .cast-desk .acts { min-height: 4.1rem; }

@@ -92,6 +92,6 @@ function Strip({ box, inside, slip }: { box: number; inside: boolean; slip: (typ
   const own = ref.current?.offsetWidth ?? 0
   // The last box of a full row stands at the edge, and a long line must not stick out.
   const over = Math.min(place.x, Math.max(0, (ref.current?.parentElement?.clientWidth ?? 0) - own))
-  const to = inside ? `translate(${place.x + (place.w - own) / 2}px, ${place.y + place.h * 0.35}px) scale(.45)` : `translate(${over}px, ${place.y}px) translateY(calc(-100% - 12px))`
-  return <p ref={ref} aria-hidden="true" lang={slip.lang} className={`strip-line print${slip.as ? ' angry' : ''}${slip.lit ? ' lit' : ''}`} style={{ transform: to }}>{slip.text}</p>
+  const to = inside ? { translate: `${place.x + (place.w - own) / 2}px ${place.y + place.h * 0.35}px`, scale: '.4' } : { translate: `${over}px calc(${place.y}px - 100% - 12px)`, scale: '1' }
+  return <p ref={ref} aria-hidden="true" lang={slip.lang} className={`strip-line print${slip.as ? ' angry' : ''}${slip.lit ? ' lit' : ''}`} style={to}>{slip.text}</p>
 }

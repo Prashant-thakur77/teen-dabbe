@@ -321,6 +321,8 @@ button.scene { cursor: pointer; }
 .and-then { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(30px, 5vw, 90px); align-items: center; }
 .and-then > div:first-child { display: grid; gap: 24px; }
 .site-foot h2 { display: grid; font-size: clamp(3.2rem, 6.6vw, 6.4rem); line-height: 1.08; }
+.hint.on-slip { justify-self: start; padding: 7px 14px 8px; font-weight: 600; color: var(--navy); background: var(--paper); border: 3px solid var(--navy); border-radius: var(--cut); rotate: -.8deg; }
+.short h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .34em; font-size: clamp(3rem, 5.6vw, 5.6rem); }
 .site-foot h2 [lang='hi'] { color: var(--sun); }
 .site-foot h2 [lang='ta'] { color: var(--teal-pale); font-size: .86em; line-height: 1.26; }
 .scribble { display: grid; gap: 16px; justify-items: start; width: min(100%, 460px); justify-self: end; --edge: var(--cream); }
@@ -518,7 +520,7 @@ button.scene { cursor: pointer; }
   .t-yours .icon { width: 36px; height: 36px; }
   .kept ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 16px; }
   .and-then, .foot-last { grid-template-columns: minmax(0, 1fr); }
-  .short > :not(:first-child), .short .lead { display: none; }
+  .and-then.short { gap: 20px; }
   .site-foot h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .3em; font-size: min(34px, 9vw); }
   .site-foot:has(.short) { gap: 24px; padding-top: 48px; }
   .scribble { position: relative; justify-self: stretch; width: 100%; }

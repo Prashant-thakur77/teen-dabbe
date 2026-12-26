@@ -16,7 +16,7 @@
   /* A box that is still to come is not lit yet. */
   [data-night] .tiles li:not(.on, .done, .was, .his) .tile { --paper: #1f296b; --ink: #ffefc4; color: var(--ink); }
   [data-night] .tiles .his .tile:not(:has(.performer)) { --ink: #ffefc4; color: var(--ink); }
-  [data-night] :is(.face-icon, .face-art, .listener, .voice-art) { --ink: var(--navy); }
+  [data-night] :is(.face-icon, .face-art, .listener) { --ink: var(--navy); }
   [data-night] .crayons { --tray-c: #87540b; }
   [data-night] .stick path { stroke: #ffefc4; }
   [data-night] .tiles { --line-on: #ffefc4; }

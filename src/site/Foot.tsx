@@ -1,19 +1,20 @@
 import { areStandins } from '../clips.ts'
+import { Icon } from '../ui/icons.tsx'
 import { FootMark } from './FootMark.tsx'
 import { LINKS } from './links.ts'
 import { Scribble } from './Scribble.tsx'
 
 /** The end of every public page: an empty box, and the question every story ends with. */
-export function SiteFoot({ bare = false, short = false }: { /** The page above has an empty box of its own. */ bare?: boolean; /** On a phone only the question stands here. The box is on the first page. */ short?: boolean }) {
+export function SiteFoot({ bare = false, short = false }: { /** The page above has an empty box of its own. */ bare?: boolean; /** Only the question stands here. The box to draw in is on the first page. */ short?: boolean }) {
   return (
     <footer className="site-foot">
       {!bare && (
         <div className={`and-then${short ? ' short' : ''}`}>
           <div>
             <h2><span lang="hi" className="print">फिर?</span> <span lang="ta" className="print">அப்புறம்?</span> And then?</h2>
-            <p className="lead">That is all a listener has to say. Draw somebody in the box, and they say it too.</p>
+            {!short && <p className="lead">That is all a listener has to say. Draw somebody in the box, and they say it too.</p>}
           </div>
-          <Scribble />
+          {short ? <a className="button" href="/make">Make yours <Icon name="next" /></a> : <Scribble />}
         </div>
       )}
       <nav aria-label="All pages">
