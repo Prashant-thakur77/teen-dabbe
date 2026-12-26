@@ -1,1 +1,725 @@
-{ "ran": null, "rows": [] }
+{
+ "ran": "2026-12-26",
+ "rows": [
+  {
+   "id": "g01",
+   "to": "ta-IN",
+   "half": "tune",
+   "good": false,
+   "adds": 0.03938346728682518,
+   "loses": 0.1768159121274948,
+   "passed": true
+  },
+  {
+   "id": "g02",
+   "to": "ta-IN",
+   "half": "held",
+   "good": false,
+   "adds": 0.11993299424648285,
+   "loses": 0.5737287998199463,
+   "passed": false
+  },
+  {
+   "id": "g03",
+   "to": "en-IN",
+   "half": "tune",
+   "good": false,
+   "adds": 0.9491256475448608,
+   "loses": 0.81536865234375,
+   "passed": false
+  },
+  {
+   "id": "g04",
+   "to": "ta-IN",
+   "half": "tune",
+   "good": true,
+   "adds": 0.2516879141330719,
+   "loses": 0.34418508410453796,
+   "passed": true
+  },
+  {
+   "id": "g05",
+   "to": "ta-IN",
+   "half": "tune",
+   "good": false,
+   "adds": 0.9319271445274353,
+   "loses": 0.9360356330871582,
+   "passed": false
+  },
+  {
+   "id": "g06",
+   "to": "ta-IN",
+   "half": "held",
+   "good": true,
+   "adds": 0.03605343773961067,
+   "loses": 0.06650616228580475,
+   "passed": true
+  },
+  {
+   "id": "g07",
+   "to": "en-IN",
+   "half": "tune",
+   "good": true,
+   "adds": 0.03316172584891319,
+   "loses": 0.045080848038196564,
+   "passed": true
+  },
+  {
+   "id": "g08",
+   "to": "ta-IN",
+   "half": "held",
+   "good": false,
+   "adds": 0.06316287815570831,
+   "loses": 0.5952260494232178,
+   "passed": false
+  },
+  {
+   "id": "g09",
+   "to": "en-IN",
+   "half": "held",
+   "good": false,
+   "adds": 0.8472428917884827,
+   "loses": 0.9305105805397034,
+   "passed": false
+  },
+  {
+   "id": "g10",
+   "to": "ta-IN",
+   "half": "tune",
+   "good": false,
+   "adds": 0.25808265805244446,
+   "loses": 0.6580973863601685,
+   "passed": false
+  },
+  {
+   "id": "g11",
+   "to": "en-IN",
+   "half": "held",
+   "good": true,
+   "adds": 0.25239846110343933,
+   "loses": 0.181024432182312,
+   "passed": true
+  },
+  {
+   "id": "g12",
+   "to": "ta-IN",
+   "half": "held",
+   "good": false,
+   "adds": 0.47996166348457336,
+   "loses": 0.5097576975822449,
+   "passed": false
+  },
+  {
+   "id": "g13",
+   "to": "en-IN",
+   "half": "tune",
+   "good": true,
+   "adds": 0.027671368792653084,
+   "loses": 0.036261625587940216,
+   "passed": true
+  },
+  {
+   "id": "g14",
+   "to": "en-IN",
+   "half": "held",
+   "good": true,
+   "adds": 0.05372783914208412,
+   "loses": 0.047772083431482315,
+   "passed": true
+  },
+  {
+   "id": "g15",
+   "to": "ta-IN",
+   "half": "tune",
+   "good": false,
+   "adds": 0.37948617339134216,
+   "loses": 0.5383907556533813,
+   "passed": false
+  },
+  {
+   "id": "g16",
+   "to": "ta-IN",
+   "half": "tune",
+   "good": true,
+   "adds": 0.04414725303649902,
+   "loses": 0.11703811585903168,
+   "passed": true
+  },
+  {
+   "id": "g17",
+   "to": "en-IN",
+   "half": "tune",
+   "good": true,
+   "adds": 0.04082658886909485,
+   "loses": 0.07243037968873978,
+   "passed": true
+  },
+  {
+   "id": "g18",
+   "to": "ta-IN",
+   "half": "held",
+   "good": true,
+   "adds": 0.045096613466739655,
+   "loses": 0.06633632630109787,
+   "passed": true
+  },
+  {
+   "id": "g19",
+   "to": "ta-IN",
+   "half": "held",
+   "good": false,
+   "adds": 0.9351043701171875,
+   "loses": 0.5451864004135132,
+   "passed": false
+  },
+  {
+   "id": "g20",
+   "to": "en-IN",
+   "half": "tune",
+   "good": false,
+   "adds": 0.24506314098834991,
+   "loses": 0.9578648805618286,
+   "passed": false
+  },
+  {
+   "id": "g21",
+   "to": "ta-IN",
+   "half": "tune",
+   "good": true,
+   "adds": 0.02799796871840954,
+   "loses": 0.0473397821187973,
+   "passed": true
+  },
+  {
+   "id": "g22",
+   "to": "en-IN",
+   "half": "held",
+   "good": false,
+   "adds": 0.8813120126724243,
+   "loses": 0.8978919982910156,
+   "passed": false
+  },
+  {
+   "id": "g23",
+   "to": "en-IN",
+   "half": "held",
+   "good": true,
+   "adds": 0.03785517439246178,
+   "loses": 0.07035721838474274,
+   "passed": true
+  },
+  {
+   "id": "g24",
+   "to": "ta-IN",
+   "half": "held",
+   "good": true,
+   "adds": 0.033026475459337234,
+   "loses": 0.052626945078372955,
+   "passed": true
+  },
+  {
+   "id": "g25",
+   "to": "en-IN",
+   "half": "tune",
+   "good": false,
+   "adds": 0.8326819539070129,
+   "loses": 0.9651468992233276,
+   "passed": false
+  },
+  {
+   "id": "g26",
+   "to": "ta-IN",
+   "half": "tune",
+   "good": false,
+   "adds": 0.9545362591743469,
+   "loses": 0.2095871865749359,
+   "passed": false
+  },
+  {
+   "id": "g27",
+   "to": "en-IN",
+   "half": "tune",
+   "good": true,
+   "adds": 0.03394897282123566,
+   "loses": 0.061273347586393356,
+   "passed": true
+  },
+  {
+   "id": "g28",
+   "to": "en-IN",
+   "half": "held",
+   "good": false,
+   "adds": 0.9407957196235657,
+   "loses": 0.9697469472885132,
+   "passed": false
+  },
+  {
+   "id": "g29",
+   "to": "en-IN",
+   "half": "tune",
+   "good": false,
+   "adds": 0.12705105543136597,
+   "loses": 0.9619765877723694,
+   "passed": false
+  },
+  {
+   "id": "g30",
+   "to": "ta-IN",
+   "half": "tune",
+   "good": true,
+   "adds": 0.02915244922041893,
+   "loses": 0.04504440352320671,
+   "passed": true
+  },
+  {
+   "id": "g31",
+   "to": "en-IN",
+   "half": "held",
+   "good": true,
+   "adds": 0.0285907331854105,
+   "loses": 0.02550901472568512,
+   "passed": true
+  },
+  {
+   "id": "g32",
+   "to": "ta-IN",
+   "half": "held",
+   "good": true,
+   "adds": 0.04406297579407692,
+   "loses": 0.0475756898522377,
+   "passed": true
+  },
+  {
+   "id": "g33",
+   "to": "en-IN",
+   "half": "held",
+   "good": false,
+   "adds": 0.737797737121582,
+   "loses": 0.3605506420135498,
+   "passed": false
+  },
+  {
+   "id": "g34",
+   "to": "en-IN",
+   "half": "tune",
+   "good": true,
+   "adds": 0.02761005610227585,
+   "loses": 0.025071948766708374,
+   "passed": true
+  },
+  {
+   "id": "g35",
+   "to": "en-IN",
+   "half": "held",
+   "good": true,
+   "adds": 0.042377814650535583,
+   "loses": 0.05213576555252075,
+   "passed": true
+  },
+  {
+   "id": "g36",
+   "to": "en-IN",
+   "half": "tune",
+   "good": false,
+   "adds": 0.08843083679676056,
+   "loses": 0.8727096915245056,
+   "passed": false
+  },
+  {
+   "id": "g37",
+   "to": "ta-IN",
+   "half": "held",
+   "good": false,
+   "adds": 0.22235561907291412,
+   "loses": 0.9266716241836548,
+   "passed": false
+  },
+  {
+   "id": "g38",
+   "to": "en-IN",
+   "half": "held",
+   "good": false,
+   "adds": 0.16779956221580505,
+   "loses": 0.8966702222824097,
+   "passed": false
+  },
+  {
+   "id": "g39",
+   "to": "en-IN",
+   "half": "tune",
+   "good": true,
+   "adds": 0.04679637402296066,
+   "loses": 0.03134936839342117,
+   "passed": true
+  },
+  {
+   "id": "g40",
+   "to": "en-IN",
+   "half": "tune",
+   "good": false,
+   "adds": 0.8905797004699707,
+   "loses": 0.9690436720848083,
+   "passed": false
+  },
+  {
+   "id": "g41",
+   "to": "ta-IN",
+   "half": "tune",
+   "good": true,
+   "adds": 0.042205072939395905,
+   "loses": 0.060563672333955765,
+   "passed": true
+  },
+  {
+   "id": "g42",
+   "to": "en-IN",
+   "half": "held",
+   "good": true,
+   "adds": 0.043425340205430984,
+   "loses": 0.052476510405540466,
+   "passed": true
+  },
+  {
+   "id": "g43",
+   "to": "ta-IN",
+   "half": "tune",
+   "good": false,
+   "adds": 0.9108073115348816,
+   "loses": 0.45100629329681396,
+   "passed": false
+  },
+  {
+   "id": "g44",
+   "to": "en-IN",
+   "half": "tune",
+   "good": true,
+   "adds": 0.09324491024017334,
+   "loses": 0.14507938921451569,
+   "passed": true
+  },
+  {
+   "id": "g45",
+   "to": "ta-IN",
+   "half": "held",
+   "good": true,
+   "adds": 0.031102880835533142,
+   "loses": 0.04695862904191017,
+   "passed": true
+  },
+  {
+   "id": "g46",
+   "to": "en-IN",
+   "half": "held",
+   "good": true,
+   "adds": 0.03524484485387802,
+   "loses": 0.0501115545630455,
+   "passed": true
+  },
+  {
+   "id": "g47",
+   "to": "en-IN",
+   "half": "held",
+   "good": false,
+   "adds": 0.2473079413175583,
+   "loses": 0.9644566774368286,
+   "passed": false
+  },
+  {
+   "id": "g48",
+   "to": "ta-IN",
+   "half": "held",
+   "good": false,
+   "adds": 0.4426393210887909,
+   "loses": 0.927111804485321,
+   "passed": false
+  },
+  {
+   "id": "g49",
+   "to": "ta-IN",
+   "half": "tune",
+   "good": true,
+   "adds": 0.050212614238262177,
+   "loses": 0.05000634118914604,
+   "passed": true
+  },
+  {
+   "id": "g50",
+   "to": "en-IN",
+   "half": "tune",
+   "good": true,
+   "adds": 0.1896500289440155,
+   "loses": 0.14967989921569824,
+   "passed": true
+  },
+  {
+   "id": "g51",
+   "to": "en-IN",
+   "half": "tune",
+   "good": false,
+   "adds": 0.9742287397384644,
+   "loses": 0.6770437359809875,
+   "passed": false
+  },
+  {
+   "id": "g52",
+   "to": "en-IN",
+   "half": "held",
+   "good": false,
+   "adds": 0.41054853796958923,
+   "loses": 0.7598405480384827,
+   "passed": false
+  },
+  {
+   "id": "g53",
+   "to": "en-IN",
+   "half": "held",
+   "good": true,
+   "adds": 0.02805907279253006,
+   "loses": 0.02079889364540577,
+   "passed": true
+  },
+  {
+   "id": "g54",
+   "to": "ta-IN",
+   "half": "tune",
+   "good": false,
+   "adds": 0.9644069075584412,
+   "loses": 0.3698403537273407,
+   "passed": false
+  },
+  {
+   "id": "g55",
+   "to": "ta-IN",
+   "half": "held",
+   "good": false,
+   "adds": 0.2873942255973816,
+   "loses": 0.9199894070625305,
+   "passed": false
+  },
+  {
+   "id": "g56",
+   "to": "ta-IN",
+   "half": "tune",
+   "good": false,
+   "adds": 0.1353306919336319,
+   "loses": 0.947395920753479,
+   "passed": false
+  },
+  {
+   "id": "g57",
+   "to": "ta-IN",
+   "half": "held",
+   "good": true,
+   "adds": 0.02865649200975895,
+   "loses": 0.10021210461854935,
+   "passed": true
+  },
+  {
+   "id": "g58",
+   "to": "en-IN",
+   "half": "tune",
+   "good": false,
+   "adds": 0.5756253004074097,
+   "loses": 0.7543548941612244,
+   "passed": false
+  },
+  {
+   "id": "g59",
+   "to": "ta-IN",
+   "half": "tune",
+   "good": true,
+   "adds": 0.040901944041252136,
+   "loses": 0.04864690452814102,
+   "passed": true
+  },
+  {
+   "id": "g60",
+   "to": "en-IN",
+   "half": "held",
+   "good": false,
+   "adds": 0.8326038122177124,
+   "loses": 0.48302730917930603,
+   "passed": false
+  },
+  {
+   "id": "g61",
+   "to": "ta-IN",
+   "half": "held",
+   "good": true,
+   "adds": 0.04433015361428261,
+   "loses": 0.10588903725147247,
+   "passed": true
+  },
+  {
+   "id": "g62",
+   "to": "ta-IN",
+   "half": "held",
+   "good": false,
+   "adds": 0.5277396440505981,
+   "loses": 0.6047791838645935,
+   "passed": false
+  },
+  {
+   "id": "g63",
+   "to": "ta-IN",
+   "half": "tune",
+   "good": false,
+   "adds": 0.9570870995521545,
+   "loses": 0.9500863552093506,
+   "passed": false
+  },
+  {
+   "id": "g64",
+   "to": "en-IN",
+   "half": "tune",
+   "good": false,
+   "adds": 0.36049696803092957,
+   "loses": 0.5697264075279236,
+   "passed": false
+  },
+  {
+   "id": "g65",
+   "to": "ta-IN",
+   "half": "held",
+   "good": false,
+   "adds": 0.7291380167007446,
+   "loses": 0.9303144216537476,
+   "passed": false
+  },
+  {
+   "id": "g66",
+   "to": "en-IN",
+   "half": "tune",
+   "good": true,
+   "adds": 0.034269195050001144,
+   "loses": 0.026744188740849495,
+   "passed": true
+  },
+  {
+   "id": "g67",
+   "to": "ta-IN",
+   "half": "tune",
+   "good": false,
+   "adds": 0.15961357951164246,
+   "loses": 0.9443855881690979,
+   "passed": false
+  },
+  {
+   "id": "g68",
+   "to": "en-IN",
+   "half": "held",
+   "good": false,
+   "adds": 0.9666199088096619,
+   "loses": 0.7918751239776611,
+   "passed": false
+  },
+  {
+   "id": "g69",
+   "to": "en-IN",
+   "half": "held",
+   "good": true,
+   "adds": 0.05843896418809891,
+   "loses": 0.04003572091460228,
+   "passed": true
+  },
+  {
+   "id": "g70",
+   "to": "ta-IN",
+   "half": "tune",
+   "good": true,
+   "adds": 0.03367728739976883,
+   "loses": 0.05505051463842392,
+   "passed": true
+  },
+  {
+   "id": "g71",
+   "to": "ta-IN",
+   "half": "held",
+   "good": false,
+   "adds": 0.3801295757293701,
+   "loses": 0.31220534443855286,
+   "passed": false
+  },
+  {
+   "id": "g72",
+   "to": "ta-IN",
+   "half": "held",
+   "good": true,
+   "adds": 0.05947045236825943,
+   "loses": 0.06128125265240669,
+   "passed": true
+  },
+  {
+   "id": "g73",
+   "to": "ta-IN",
+   "half": "tune",
+   "good": true,
+   "adds": 0.02569439262151718,
+   "loses": 0.028901726007461548,
+   "passed": true
+  },
+  {
+   "id": "g74",
+   "to": "en-IN",
+   "half": "tune",
+   "good": false,
+   "adds": 0.950154721736908,
+   "loses": 0.6614497900009155,
+   "passed": false
+  },
+  {
+   "id": "g75",
+   "to": "ta-IN",
+   "half": "held",
+   "good": true,
+   "adds": 0.04433726519346237,
+   "loses": 0.05640259385108948,
+   "passed": true
+  },
+  {
+   "id": "g76",
+   "to": "en-IN",
+   "half": "tune",
+   "good": true,
+   "adds": 0.03630591183900833,
+   "loses": 0.027568506076931953,
+   "passed": true
+  },
+  {
+   "id": "g77",
+   "to": "en-IN",
+   "half": "held",
+   "good": false,
+   "adds": 0.06679211556911469,
+   "loses": 0.15088210999965668,
+   "passed": true
+  },
+  {
+   "id": "g78",
+   "to": "ta-IN",
+   "half": "tune",
+   "good": true,
+   "adds": 0.03331322968006134,
+   "loses": 0.03993409499526024,
+   "passed": true
+  },
+  {
+   "id": "g79",
+   "to": "ta-IN",
+   "half": "held",
+   "good": true,
+   "adds": 0.027752770110964775,
+   "loses": 0.053357068449258804,
+   "passed": true
+  },
+  {
+   "id": "g80",
+   "to": "en-IN",
+   "half": "held",
+   "good": true,
+   "adds": 0.025847632437944412,
+   "loses": 0.03713654726743698,
+   "passed": true
+  }
+ ]
+}
