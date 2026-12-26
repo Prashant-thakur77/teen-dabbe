@@ -3,7 +3,7 @@ import { ACTED, readActed } from './acted.ts'
 import { share, wilson, type Tally } from './count.ts'
 import { ASK, ELEVEN, FIT, GUARD, LISTENING, readControls, readEleven, readPanel, SILENT, WORDS } from './evidence.ts'
 import { LANGUAGES } from './languages.ts'
-import { LASTING, readLasting } from './lasting.ts'
+import { LASTING, LASTING_HELD, readLasting, type LastingRow } from './lasting.ts'
 import { HOW_MANY, PRODUCTS } from './products.ts'
 import { FACES, LANGS, type Face } from './types.ts'
 
@@ -34,8 +34,8 @@ export function claims(): Claim[] {
       e && `Three short lines in ${LANGS.length} languages, first take, no retry. Performed in four feelings, every word came back in ${of(e.latest)}. Read plainly, in ${of(e.flat)}.`),
     row('acted', 'Does the sound change with the face?', 'acted.json', ACTED.ran,
       a && `The same clips, measured in plain code: pitch, loudness, length and breath, each against the plain reading of the same line. A rule that learned from ten languages named the feeling in the eleventh in ${of(a.all)} clips, where luck gets ${a.all.total / FACES.length}. Without the laughing face: ${of(a.noLaugh)}, luck ${a.noLaugh.total / (FACES.length - 1)}. This is a ruler and not a listener.`),
-    row('lasting', 'Does the feeling last to the end of a long line?', 'lasting.json', LASTING.ran,
-      l && `Nine lines of three sentences, four faces, cut into three parts. The same rule named the feeling in the last part of ${of(l[0]!.named[2]!)} clips when it was asked for once, and of ${of(l[1]!.named[2]!)} when it was asked for in each sentence. Luck gets ${l[0]!.named[2]!.total / FACES.length}.`),
+    row('lasting', 'Does the feeling last to the end of a long line?', 'lasting-held.json', LASTING_HELD.ran,
+      l && `Nine lines kept back for this test, three sentences each, four faces, cut into thirds. The same rule named the feeling in the last third of ${of(l[0]!.named[2]!)} clips when it was asked for once, in ${of(l[1]!.named[2]!)} when it was asked for in each sentence, and in ${of(l[2]!.named[2]!)} when each part was spoken by itself. Luck gets ${l[0]!.named[2]!.total / FACES.length}.`),
     row('silent', 'Does it stay quiet when nobody speaks?', 'silent.json', SILENT.ran, c.silent && `${c.silent.silent} of ${c.silent.clips} recordings with no speech gave no words.`),
     row('guard', 'Does the guard catch a bad translation?', 'guard.json', GUARD.ran,
       c.guard && `On pairs kept back for this test: ${with_(c.guard.spoiled)} spoiled translations stopped, ${with_(c.guard.good)} good ones let through.`),
@@ -68,14 +68,14 @@ const actedTable = (): string => {
   ].join('\n')
 }
 
-const lastingTable = (): string => {
-  const l = readLasting()
+const lastingTable = (rows: LastingRow[]): string => {
+  const l = readLasting(rows)
   if (!l) return NOT_YET
-  const how = { once: 'once, at the start', each: 'in each sentence' }
+  const how = { once: 'once, at the start', each: 'in each sentence', apart: 'part by part, each spoken by itself' }
   return [
-    '| The feeling was asked for | First part | Middle | Last part | Every word came back |', '|---|---|---|---|---|',
+    '| The feeling was asked for | First third | Middle | Last third | Every word came back |', '|---|---|---|---|---|',
     ...l.map((a) => `| ${how[a.ask]} | ${a.named.map(of).join(' | ')} | ${of(a.whole)} |`),
-    '', '| Picked face | Asked for | First part | Middle | Last part |', '|---|---|---|---|---|',
+    '', '| Picked face | Asked for | First third | Middle | Last third |', '|---|---|---|---|---|',
     ...FACES.flatMap((face, i) => l.map((a) => `| ${NAMES[face]} | ${how[a.ask]} | ${a.byFace[i]!.named.map(of).join(' | ')} |`)),
     '', `Named right by the rule. Luck gets ${l[0]!.named[0]!.total / FACES.length} of ${l[0]!.named[0]!.total}.`,
   ].join('\n')
@@ -100,7 +100,8 @@ export function blocks(): Record<string, string> {
     measured: ['| Question | Answer |', '|---|---|', ...measured.map((c) => `| ${c.name} | ${c.say} |`)].join('\n'),
     eleven: elevenTable(),
     acted: actedTable(),
-    lasting: lastingTable(),
+    lasting: lastingTable(LASTING.rows),
+    lastingHeld: lastingTable(LASTING_HELD.rows),
     claims: ['| Claim | Figure | Raw rows | Counted by |', '|---|---|---|---|', ...all.map((c) => `| ${c.name} | ${c.say} | \`${c.file}\` | \`npm run evidence\` |`)].join('\n'),
     outside: ['| Fact | Source | Read on |', '|---|---|---|', ...OUTSIDE.map((o) => `| ${o.say} | [${o.source}](${o.link}) | ${o.opened} |`)].join('\n'),
     products: ['| Sarvam product | In the story | What it does here | Where |', '|---|---|---|---|', ...PRODUCTS.map((x) => `| ${x.product} | ${x.who} | ${x.job} | [${x.file}:${x.line}](${x.file}#L${x.line}) |`)].join('\n'),

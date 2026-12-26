@@ -102,13 +102,42 @@ Each change is the middle one of its clips, against the plain reading.
 
 **The question.** A child does not always stop after one sentence. We ask the voice for the feeling again in every sentence, because we were told that it fades. This checks whether it does, and whether asking again helps.
 
-**The clips.** Nine lines of three sentences, three each in Hindi, English and Tamil ([evidence/long-set.json](evidence/long-set.json)). They were written for this test and tell of something that could be said in any of the four ways. No native speaker has checked the Tamil ones yet. Each line is performed with every face twice, once with the feeling asked for only at the start and once with it asked for in each sentence, and read plainly as the control. One take each. The laugh that we otherwise put after the last word is left out both times, because it would give the end away.
+**The clips.** Nine lines of three sentences, three each in Hindi, English and Tamil ([evidence/long-set.json](evidence/long-set.json)). They were written for this test and tell of something that could be said in any of the four ways. No native speaker has checked the Tamil ones yet. Each line is performed with every face, with the feeling asked for only at the start and again with it asked for in each sentence, and read plainly as the control. One take each. The laugh that we otherwise put after the last word is left out every time, because it would give the end away.
 
-**The rule.** Each clip is cut into three parts of the same length. The rule of the test above learns from the short lines, without the length, and names the feeling in every part, always against the same part of the plain reading. We also count the clips in which every word came back.
+**The rule.** Each clip is cut into three thirds of the same length. The rule of the test above learns from the short lines, without the length, and names the feeling in every third, always against the same third of the plain reading. We also count the clips in which every word came back.
 
-**What we do with it.** This was written before the first run. If the last part is named right more often when we ask in each sentence, that stays as it is. If it is not, asking again does nothing that we can measure, and we say so here. Nine lines are few, so a small difference is no difference.
+**What we do with it.** This was written before the first run. If the last third is named right more often when we ask in each sentence, that stays as it is. If it is not, asking again does nothing that we can measure, and we say so here. Nine lines are few, so a small difference is no difference.
+
+**The first run.** Asking again did not help. The feeling fades either way, and a whisper fades most: by the last third the voice is speaking aloud again. After seeing this we tried a third way. Each sentence goes to the voice by itself, and our code lays the clips end to end. It is in the table too, but it was chosen after the first two results were known, so this run does not count as proof for it.
 
 <!-- figures:lasting -->
+| The feeling was asked for | First third | Middle | Last third | Every word came back |
+|---|---|---|---|---|
+| once, at the start | 27 of 36 | 28 of 36 | 19 of 36 | 25 of 36 |
+| in each sentence | 31 of 36 | 24 of 36 | 16 of 36 | 25 of 36 |
+| part by part, each spoken by itself | 27 of 36 | 27 of 36 | 27 of 36 | 27 of 36 |
+
+| Picked face | Asked for | First third | Middle | Last third |
+|---|---|---|---|---|
+| angry | once, at the start | 4 of 9 | 4 of 9 | 3 of 9 |
+| angry | in each sentence | 5 of 9 | 4 of 9 | 3 of 9 |
+| angry | part by part, each spoken by itself | 6 of 9 | 4 of 9 | 3 of 9 |
+| sad | once, at the start | 7 of 9 | 8 of 9 | 7 of 9 |
+| sad | in each sentence | 9 of 9 | 8 of 9 | 6 of 9 |
+| sad | part by part, each spoken by itself | 7 of 9 | 8 of 9 | 9 of 9 |
+| laughing | once, at the start | 7 of 9 | 8 of 9 | 7 of 9 |
+| laughing | in each sentence | 8 of 9 | 6 of 9 | 5 of 9 |
+| laughing | part by part, each spoken by itself | 6 of 9 | 6 of 9 | 6 of 9 |
+| whispering | once, at the start | 9 of 9 | 8 of 9 | 2 of 9 |
+| whispering | in each sentence | 9 of 9 | 6 of 9 | 2 of 9 |
+| whispering | part by part, each spoken by itself | 8 of 9 | 9 of 9 | 9 of 9 |
+
+Named right by the rule. Luck gets 9 of 36.
+<!-- end -->
+
+**The second run.** Nine other lines, the same three languages ([evidence/long-held-set.json](evidence/long-held-set.json)), written after the first run. One line in each language opens with a cry of one or two words, because children do that. Such a cry is spoken together with the sentence after it. Written before this run: the app changes to the third way only if it is named right in the last third at least 4 times of 36 more often than asking in each sentence, and if it does not lose words in more than 2 clips more. Otherwise the app stays as it is.
+
+<!-- figures:lastingHeld -->
 Not measured yet.
 <!-- end -->
 

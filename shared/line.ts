@@ -41,9 +41,23 @@ const FEELING: Record<Face, string> = {
   laugh: '<happy>',
 }
 
-/** Text for Sarvam's latest TTS model. A feeling fades after one sentence, so each gets its own. */
+export const sentencesOf = (line: string): string[] => line.match(/(?:[^.!?…।॥]|(?<=\p{N})\.(?=\p{N}))+[.!?…।॥]*["'”’)]*/gu)?.map((s) => s.trim()).filter(Boolean) ?? [line]
+
+const SHORT = 3
+const wordsIn = (s: string) => s.split(/\s+/).length
+
+/** The parts of a line that are spoken one at a time. A cry of one or two words stays with its neighbour. */
+export function partsOf(line: string): string[] {
+  const parts = sentencesOf(line).reduce<string[]>((all, s) => {
+    const last = all.at(-1)
+    return last && wordsIn(last) < SHORT ? [...all.slice(0, -1), `${last} ${s}`] : [...all, s]
+  }, [])
+  const end = parts.at(-1)!
+  return parts.length > 1 && wordsIn(end) < SHORT ? [...parts.slice(0, -2), `${parts.at(-2)} ${end}`] : parts
+}
+
+/** Text for Sarvam's latest TTS model, with the feeling asked for in each sentence. */
 export function withFeeling(line: string, face: Face): string {
-  const sentences = line.match(/(?:[^.!?…।॥]|(?<=\p{N})\.(?=\p{N}))+[.!?…।॥]*["'”’)]*/gu)?.map((s) => s.trim()).filter(Boolean) ?? [line]
-  const directed = sentences.map((s) => FEELING[face] + s).join(' ')
+  const directed = sentencesOf(line).map((s) => FEELING[face] + s).join(' ')
   return face === 'laugh' ? `${directed} [LAUGH]` : directed
 }

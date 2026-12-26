@@ -1,7 +1,7 @@
 // Counts every published figure again from the saved rows. Makes no calls.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { ACTED, readActed } from '../shared/acted.ts'
-import { LASTING, readLasting } from '../shared/lasting.ts'
+import { LASTING, LASTING_HELD, readLasting } from '../shared/lasting.ts'
 import { goOrNoGo, share, wilson, type Tally } from '../shared/count.ts'
 import { ASK, ELEVEN, FIT, GUARD, LISTENING, readControls, readEleven, readPanel, SILENT, WORDS } from '../shared/evidence.ts'
 import { saveMisses } from './misses.ts'
@@ -41,8 +41,10 @@ if (e) {
 head('The feeling, by the sound alone, in a language the rule had not heard', ACTED.ran)
 const a = readActed()
 if (a) console.log(`  All four faces     ${show(a.all)}\n  Without laughing   ${show(a.noLaugh)}\n  ${a.byFace.map((f) => `${f.face} ${f.named.right}/${f.named.total}`).join(', ')}`)
-head('The feeling in each third of a long line', LASTING.ran)
-for (const l of readLasting() ?? []) console.log(`  Asked for ${l.ask === 'once' ? 'once            ' : 'in each sentence'}  ${l.named.map((x) => `${x.right}/${x.total}`).join(', ')}, every word in ${l.whole.right}/${l.whole.total}`)
+for (const [name, set] of [['first nine lines', LASTING], ['nine lines kept back', LASTING_HELD]] as const) {
+  head(`The feeling in each third of a long line, ${name}`, set.ran)
+  for (const l of readLasting(set.rows) ?? []) console.log(`  Asked for ${{ once: 'once            ', each: 'in each sentence', apart: 'part by part    ' }[l.ask]}  ${l.named.map((x) => `${x.right}/${x.total}`).join(', ')}, every word in ${l.whole.right}/${l.whole.total}`)
+}
 head('Recordings with no speech', SILENT.ran)
 if (c.silent) console.log(`  Stayed silent: ${c.silent.silent} of ${c.silent.clips}`)
 head('Translation guard, held-out half', GUARD.ran)
