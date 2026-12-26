@@ -5,6 +5,7 @@ import type { Drawing, Face, Point } from '../../shared/types.ts'
 import type { Playing } from '../sound.ts'
 import { growing, MARGIN, paint, paperGrows, prepare, type Scene } from './crayon.ts'
 import { lessMotion } from '../ui/motion.ts'
+import { inTurn } from './inTurn.ts'
 
 type Props = {
   drawing: Drawing
@@ -91,13 +92,14 @@ export function Performer({ drawing: whole, mouth, marks = 0, face, playing, wai
       const paper = printed ? paperGrows(whole, size) : null
       const scene: Scene = { ...(paper ? { body: paper.body } : {}), figure: [whole], rest: [], foot: { x: 500, y: 980 }, mouth: { x: 500, y: 500 } }
       const next = (i: number) => {
+        if (gone) return
         if (i === drawing.strokes.length) return void all()
         add(i)
         paper?.more()
         setDone({ scene: { ...scene }, size })
-        timer = setTimeout(() => next(i + 1), 900 / drawing.strokes.length)
+        timer = setTimeout(() => inTurn(() => next(i + 1)), 900 / drawing.strokes.length)
       }
-      next(0)
+      inTurn(() => next(0))
     } else if (marks && shown.current && !lessMotion()) {
       const figure = members.map((i) => drawing.strokes[i]!)
       const { whole, add } = growing(figure, size, size, size / 1000)
