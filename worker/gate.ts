@@ -13,7 +13,7 @@ export const CREDITS_A_DAY = 250
  */
 export const ALLOWED: Record<Action, { you: number; everyone: number; credits: number }> = {
   hear: { you: 40, everyone: 400, credits: 0.1 },
-  perform: { you: 40, everyone: 400, credits: 0.4 },
+  perform: { you: 80, everyone: 400, credits: 0.4 },
   // Links cost nothing at Sarvam, and a whole school or office can share one address.
   link: { you: 30, everyone: 1000, credits: 0 },
   four: { you: 30, everyone: 1000, credits: 0 },

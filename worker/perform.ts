@@ -2,7 +2,7 @@ import { partsOf, withFeeling } from '../shared/line.ts'
 import { joinMp3 } from '../shared/mp3.ts'
 import type { Face, Lang } from '../shared/types.ts'
 import { fromBase64, toBase64 } from './bytes.ts'
-import { speakLatest, type Spoken, type Transport } from './sarvam.ts'
+import { SarvamError, speakLatest, type Spoken, type Transport } from './sarvam.ts'
 
 export type Script = { line: string; lang: Lang; face: Face }
 
@@ -14,7 +14,11 @@ export async function performLine(t: Transport, model: string, script: Script, s
   const say = (text: string) => speakLatest(t, model, withFeeling(text, script.face), script.lang, speaker)
   const parts = inParts(script)
   if (parts.length === 1) return say(script.line)
-  const spoken = await Promise.all(parts.map(say))
+  const spoken = await Promise.all(parts.map(say)).catch((e: unknown) => {
+    // An empty account or a wrong key fails again. Anything else may only be this one part.
+    if (!(e instanceof SarvamError) || [401, 402, 403].includes(e.status)) throw e
+    return []
+  })
   const joined = joinMp3(spoken.map((s) => fromBase64(s.b64)))
   if (!joined) return say(script.line)
   return {

@@ -55,7 +55,15 @@ describe('performing', () => {
     expect(odd.to('/text-to-speech').map((c) => c.json!.text)).toHaveLength(3)
   })
 
-  it('gives a whisper to the plainer voice when one of its parts fails', async () => {
+  it('asks for the whole whisper at once when one part fails, and only then for the plainer voice', async () => {
+    let n = 0
+    const s = fakeSarvam((c) => (c.path === '/text-to-speech' && ++n === 2 ? { status: 400, body: { error: { code: 'x', message: 'no' } } } : undefined))
+    const { take } = (await (await post('/api/perform', { ...king, line: long, face: 'whisper' })).json()) as { take: Take }
+    expect(take).toMatchObject({ arm: 'latest', takes: 1 })
+    expect(s.to('/text-to-speech').at(-1)!.json!.text).toBe('<whisper>शेर अभी सो रहा है। <whisper>हमें धीरे धीरे चलना होगा।')
+  })
+
+  it('gives a whisper to the plainer voice when the line cannot be whispered at all', async () => {
     const s = fakeSarvam((c) => (c.path === '/text-to-speech' && c.json!.model === 'test:expressive' && String(c.json!.text).includes('धीरे') ? { status: 422, body: { error: { code: 'x', message: 'no' } } } : undefined))
     const { take } = (await (await post('/api/perform', { ...king, line: long, face: 'whisper' })).json()) as { take: Take }
     expect(take.arm).toBe('plain-mood')
@@ -133,12 +141,12 @@ describe('performing', () => {
     const first = ((await (await post('/api/perform', king)).json()) as { take: Take }).take
     expect(first).toMatchObject({ arm: 'latest', takes: 1, check: { missing: ['गया'] } })
 
-    // Take one is by the latest voice, take two by the plainer one and no better. The kept one keeps its own name.
+    // Take one is by the latest voice and take two cannot be. The plainer voice is not asked: a clean line without her feeling is no better.
     let voices = 0
     fakeSarvam((c) =>
       lost(c) ? { body: { transcript: 'मेरा आम कहाँ', language_code: 'hi-IN' } }
-      : c.path === '/text-to-speech' && c.json!.model === 'test:expressive' && ++voices >= 2 ? { status: 429, body: {} } : undefined)
-    expect(((await (await post('/api/perform', king)).json()) as { take: Take }).take).toMatchObject({ arm: 'latest', takes: 2 })
+      : c.path === '/text-to-speech' && c.json!.model === 'test:expressive' && ++voices >= 2 ? { status: 400, body: {} } : undefined)
+    expect(((await (await post('/api/perform', king)).json()) as { take: Take }).take).toMatchObject({ arm: 'latest', takes: 1 })
   })
 
   it('performs a line again when a word came out as another one', async () => {
@@ -219,10 +227,10 @@ describe('performing', () => {
     expect((await post('/api/perform', king, { origin: 'https://elsewhere.test' })).status).toBe(403)
   })
 
-  it('stops one visitor after forty in a day', async () => {
+  it('stops one visitor after eighty in a day', async () => {
     fakeSarvam()
     let last = 200
-    for (let i = 0; i < 41; i++) last = (await post('/api/perform', king)).status
+    for (let i = 0; i < 81; i++) last = (await post('/api/perform', king)).status
     expect(last).toBe(429)
   })
 })

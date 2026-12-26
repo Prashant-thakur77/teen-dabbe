@@ -28,13 +28,16 @@ const feelingWasChanged = (s: Spoken) => s.warnings.some((w) => /tag/i.test(w))
 export async function natakPerforms(stage: Stage, p: Performance): Promise<{ take: Take; trace: Trace[] }> {
   const trace: Trace[] = []
   const speaker = CAST[p.voice].speaker
+  let acted = false
   let arm: Take['arm'] = !p.plain && latestIsOpen(stage.latestModel) ? 'latest' : 'plain-mood'
 
   const speak = async (): Promise<Spoken & { arm: Take['arm'] }> => {
     if (arm === 'latest') {
       const t0 = Date.now()
       try {
-        return { ...(await performLine(stage.transport, stage.latestModel!, p, speaker)), arm }
+        const spoken = await performLine(stage.transport, stage.latestModel!, p, speaker)
+        acted = true
+        return { ...spoken, arm }
       } catch (e) {
         // Whatever the latest voice cannot do, the plainer one does, and the page says which of them she hears.
         // Only an empty account or a wrong key stops both.
@@ -44,6 +47,8 @@ export async function natakPerforms(stage: Stage, p: Performance): Promise<{ tak
         // "Too many at once" says nothing about the next line, so only this one gets the plainer voice.
         if (refused(e)) closedUntil = (await isClosed(stage)) ? Date.now() + CLOSED_FOR : closedUntil
         else if (e.status !== 429) closedUntil = Date.now() + RESTS_FOR
+        // A take with her feeling and one word off is worth more than a clean one without the feeling.
+        if (acted) throw e
         trace.push({ who: 'Natak', product: "Sarvam's latest TTS model", did: 'could not perform the line', ms: Date.now() - t0, result: 'the plainer voice takes it' })
         arm = 'plain-mood'
       }

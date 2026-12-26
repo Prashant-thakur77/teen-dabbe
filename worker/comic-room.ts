@@ -14,7 +14,10 @@ export class ComicRoom extends DurableObject<Env> {
 
   async status(): Promise<'open' | 'ended' | 'unknown'> {
     if (await this.ctx.storage.get('ended')) return 'ended'
-    return (await this.ctx.storage.get('comic')) ? 'open' : 'unknown'
+    const comic = await this.ctx.storage.get<Comic>('comic')
+    if (!comic) return 'unknown'
+    // The alarm may be late. Her comic is not.
+    return comic.expires <= Date.now() ? 'ended' : 'open'
   }
 
   private async isOwner(key: string | null): Promise<boolean> {
@@ -30,7 +33,7 @@ export class ComicRoom extends DurableObject<Env> {
     const owner = await this.isOwner(key)
     const mine = owner && !look
     const comic = await this.ctx.storage.get<Comic>('comic')
-    if (!comic) return null
+    if (!comic || comic.expires <= Date.now()) return null
     const boxes: HiddenBox[] = []
     for (const n of owner && look ? [1, 2, 3] : [1, 2, 3, 4]) {
       const box = await this.ctx.storage.get<StoredBox>(`box:${n}`)
