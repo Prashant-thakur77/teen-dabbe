@@ -15,6 +15,9 @@ import { usePoses } from './usePoses.ts'
 const KING = HOME[0]!
 const SUN = rays(50, 62, 120, 20, 11)
 
+/** The line itself, drawn from her box to his ear. It trembles where somebody speaks. */
+const THREAD = 'M4 34C30 30 50 34 74 32c10-1 12-20 22-20s12 40 24 40 12-46 24-46 12 48 24 48 12-38 24-38 12 22 26 20c60-7 150 4 226 0 10-1 12-20 22-20s12 40 24 40 12-48 24-48 12 50 24 50 12-40 24-40 12 24 26 22c70-7 160 5 240 0 10-1 12-18 22-18s12 36 24 36 12-42 24-42 12 44 24 44 12-34 24-34 12 20 26 18C1010 28 1100 38 1197 32'
+
 /** The lid of one box: a numeral of the logo, as large as the box. */
 function Lid({ n }: { n: 'en' | 'hi' | 'ta' }) {
   const { w, d } = LOGO[`three.${n}`]
@@ -50,7 +53,10 @@ export function Journey() {
   return (
     <section className="journey" aria-labelledby="journey">
       <div className="journey-stay">
-        <h2 id="journey">One line, from her mouth to his ear</h2>
+        <div className="one-line">
+          <h2 id="journey">One line, from her mouth to his ear</h2>
+          <svg viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d={THREAD} /></svg>
+        </div>
         <ol>
           <Box n={1} lid="en" title="She says it" scene={
             <div className="scene says">

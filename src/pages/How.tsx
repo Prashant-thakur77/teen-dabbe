@@ -37,7 +37,7 @@ export function How() {
           <Rays />
           <h1>Follow four words</h1>
           <p lang="hi" className="print how-line">{LINE.split(' ').map((w, i) => <span key={w} style={{ '--i': i } as React.CSSProperties}>{w} </span>)}</p>
-          <p className="lead">Where has my mango gone? Mithi says it, and her grandfather hears it in Tamil. On the way four checks can stop it. Try each of them yourself.</p>
+          <p className="lead slip">Where has my mango gone? Mithi says it, and her grandfather hears it in Tamil. On the way four checks can stop it. Try each of them yourself.</p>
         </section>
         <div className="trip">
           <Station n={0} title="She says it, and she draws who says it" play={<div className="figure"><Sun /><Performer drawing={DRAWINGS.king} mouth={MOUTHS.king} face={null} playing={null} drawIn /></div>}>

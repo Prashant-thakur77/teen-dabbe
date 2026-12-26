@@ -82,6 +82,9 @@
 .label .panel { display: grid; gap: 20px; justify-items: start; align-content: start; }
 .label h2 { max-width: 11em; font-size: clamp(2rem, min(5.4vw, 9svh), 5.2rem); }
 .label .lead { max-width: 27em; }
+/* Words to read lie on a slip of paper, never on the rays. */
+.slip { padding: 14px 24px 16px; color: var(--navy); background: #fffdf6; border: 3px solid var(--navy); rotate: -1deg; }
+div.slip { display: grid; gap: 4px; }
 .label .ask-first { font-weight: 750; }
 .label .faces-room { max-width: 640px; }
 .label .face-icon { width: min(100%, 128px); }
@@ -171,9 +174,15 @@ button.figure { cursor: pointer; }
 /* From her mouth to his ear: three boxes that slide open */
 .journey { color: var(--cream); background: var(--red); --soft: var(--cream); }
 .journey-stay { display: grid; align-content: center; gap: clamp(28px, 5vh, 56px); padding: clamp(80px, 12vh, 130px) clamp(24px, 6vw, 110px); }
-.journey h2 { max-width: 10em; }
+.journey-stay { container-type: inline-size; }
+/* One line in one line: from the edge of her box to the edge of his. */
+.one-line { display: grid; gap: 6px; }
+.journey h2 { max-width: none; font-size: 8.18cqi; letter-spacing: -.02em; white-space: nowrap; }
+.one-line svg { width: 100%; height: clamp(26px, 4cqi, 50px); overflow: visible; fill: none; stroke: var(--sun); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.one-line path { vector-effect: non-scaling-stroke; }
 .journey ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 52px); }
 .step-box { display: grid; gap: 10px; align-content: start; }
+.step-box p { font-size: 1.1875rem; }
 .step-box h3 { margin-top: 14px; font-size: clamp(1.5rem, 2.3vw, 2.1rem); }
 .open-box { position: relative; overflow: clip; aspect-ratio: 1 / .92; color: var(--navy); background: var(--paper-ground); border: 6px solid var(--navy); border-radius: var(--cut); }
 .tray { position: absolute; inset: 0; display: grid; background: var(--tray-ink, var(--teal-pale)); }
@@ -191,19 +200,19 @@ button.figure { cursor: pointer; }
 .heard span:nth-child(2) { rotate: 1.2deg; }
 .heard .icon { width: 28px; height: 28px; padding: 5px; color: var(--cream); background: var(--leaf); border-radius: 50%; stroke-width: 3.4; }
 .scene { position: relative; display: grid; justify-items: center; align-content: end; gap: 10px; width: 100%; height: 100%; padding: 16px; font: inherit; color: var(--navy); background: none; border: 0; cursor: pointer; }
-.scene .performer { inset: auto; left: 50%; top: -9%; width: 92%; height: auto; translate: -50% 0; }
+.scene .performer { inset: auto; left: 50%; top: -20%; width: 138%; height: auto; translate: -50% 0; }
 .scene .acts { position: relative; padding: 4px 14px; background: var(--paper); border: var(--line) solid var(--navy); border-radius: var(--cut); }
 .scene .acts > p:not(.second) { font-size: clamp(1.1rem, 1.7vw, 1.6rem); }
-.hear { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 16px; font-weight: 750; color: var(--cream); background: var(--navy); border-radius: var(--cut); }
+.hear { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 16px; font-weight: 750; color: var(--cream); background: var(--navy); border-radius: var(--cut); }
 .says { cursor: default; }
 .scene:hover .hear { background: var(--red); }
 
 /* The four labels */
 .his-box { display: grid; gap: clamp(22px, 4vh, 40px); padding: clamp(80px, 12vh, 140px) 0 clamp(60px, 9vh, 110px); background: var(--sun); overflow: clip; }
-.his-words, .tongues, .four-line { margin-inline: clamp(24px, 6vw, 110px); }
+.his-words, .four-line { margin-inline: clamp(24px, 6vw, 110px); }
 .his-words { display: grid; gap: 18px; }
-.his-words h2 { max-width: 10em; }
-.tongues { display: inline-flex; justify-self: start; border: var(--line) solid var(--navy); border-radius: var(--cut); background: var(--paper); }
+.his-words h2 { max-width: 8em; }
+.tongues { display: inline-flex; margin-inline: clamp(24px, 6vw, 110px); justify-self: start; border: var(--line) solid var(--navy); border-radius: var(--cut); background: var(--paper); }
 .tongues button { min-height: 48px; padding: 6px 20px; font: inherit; font-weight: 750; color: var(--navy); background: none; border: 0; cursor: pointer; }
 .tongues [aria-pressed='true'] { color: var(--lion); background: var(--navy); }
 .four-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 20px clamp(14px, 3vw, 60px); }
@@ -363,20 +372,37 @@ button.figure { cursor: pointer; }
     .t-yours::before { animation: drawn-round linear backwards; animation-timeline: view(); animation-range: entry 30% cover 45%; }
     .foot-mark { animation: rise linear backwards; animation-timeline: view(); animation-range: entry 0% entry 100%; }
     @keyframes rise { from { transform: translateY(55%); } }
-    @media (min-width: 821px) and (min-height: 620px) {
+    @media (min-width: 1001px) and (min-height: 620px) {
       .journey { height: 290vh; view-timeline: --journey; }
       .journey-stay { position: sticky; top: 0; height: 100vh; padding-block: 90px 40px; }
       .journey .open-box { aspect-ratio: auto; height: min(46vh, 30vw); }
       .lid { animation-timeline: --journey; animation-range: contain 4% contain 26%; }
+      .one-line svg { animation: thread linear both; animation-timeline: --journey; animation-range: contain 0% contain 88%; }
+      @keyframes thread { from { clip-path: inset(-9px 100% -9px -9px); } to { clip-path: inset(-9px -9px -9px -9px); } }
       .b2 .lid { animation-range: contain 36% contain 58%; }
       .b3 .lid { animation-range: contain 68% contain 90%; }
     }
-    @media (max-width: 820px), (max-height: 619px) {
+    @media (max-width: 1000px), (max-height: 619px) {
       .lid { animation-timeline: view(); animation-range: entry 70% cover 48%; }
     }
   }
 }
 
+/* He draws the ending: the labels fall from the left, and the words stand in the corner they leave free. */
+@media (min-width: 821px) {
+  .his-box { grid-template-columns: minmax(0, 1fr) auto; gap: 24px 0; }
+  .his-words { grid-column: 2; justify-items: end; text-align: right; }
+  .his-words h2 { max-width: 7em; font-size: clamp(3rem, 6.7vw, 7rem); }
+  .his-words .lead { max-width: 21em; }
+  .his-box .tongues { grid-column: 2; justify-self: end; }
+  .his-box .four-cards, .his-box .four-line { grid-column: 1 / -1; }
+  /* What they say stands in the other free corner, under the first two labels. */
+  .his-box .four-line { grid-row: 3; align-self: end; justify-self: start; z-index: 1; width: 40vw; min-height: 0; justify-items: start; text-align: left; pointer-events: none; }
+  .four-line .acts > p:not(.second) { font-size: clamp(1.7rem, 3vw, 3rem); }
+  /* The printed borders of the outer two run off the page. Their words stay on it. */
+  .four-cards { grid-row: 3; margin: 0; padding: 20px 0 0; }
+  .four-cards li:nth-child(1) { translate: 0 -62%; } .four-cards li:nth-child(2) { translate: 0 -32%; } .four-cards li:nth-child(3) { translate: 0 0; } .four-cards li:nth-child(4) { translate: 0 7%; }
+}
 @media (max-width: 1020px) {
   .topbar .links { display: none; }
   .topbar .button { margin-left: auto; }
@@ -409,6 +435,7 @@ button.figure { cursor: pointer; }
   /* First the question, then the button, as wide as a thumb needs it. The story behind it can wait. */
   .label[data-step^='ready'] .row { display: contents; }
   .label .tap-too { width: 100%; min-height: 60px; }
+  .label .slip { display: contents; }
   .label .told-first, .label .second-way { order: 1; }
   .same-top { grid-template-columns: minmax(0, 1fr); }
   .kings { grid-template-columns: repeat(2, minmax(0, 1fr)); height: auto; --s: min(62vw, 400px); }
@@ -425,7 +452,6 @@ button.figure { cursor: pointer; }
   .king .king-line > p { font-size: min(7.6vw, 2.6rem); }
   .king .as-whisper > p { font-size: min(6.4vw, 2.2rem); }
   .kings:has([aria-pressed='true']) .king:not([aria-pressed='true']) .king-line > p { transform: none; }
-  .journey ol { grid-template-columns: minmax(0, 1fr); gap: 46px; max-width: 460px; }
   .four-cards { display: flex; gap: 6px; padding: 24px 24px 30px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .four-cards li { flex: 0 0 72%; margin: 0; scroll-snap-align: center; }
   .four-cards li:nth-child(n) { translate: none; }
@@ -446,3 +472,13 @@ button.figure { cursor: pointer; }
 @media (prefers-reduced-motion: no-preference) { .missing .scribble .paper::before { animation: drawn-round .7s ease-in-out .15s backwards; } }
 @media (max-width: 900px) { .missing { grid-template-columns: minmax(0, 1fr); padding: 112px 22px 64px; } }
 .same-wait { min-height: 1000px; }
+@media (min-width: 641px) and (max-width: 1000px) {
+  .journey ol { grid-template-columns: minmax(0, 1fr); gap: 34px; }
+  .step-box { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 10px 34px; align-content: center; }
+  .step-box .open-box { grid-row: 1 / 3; }
+  .step-box h3 { align-self: end; }
+}
+@media (max-width: 640px) {
+  .journey h2 { font-size: clamp(2.6rem, 13.2cqi, 4.6rem); white-space: normal; }
+  .journey ol { grid-template-columns: minmax(0, 1fr); gap: 46px; }
+}

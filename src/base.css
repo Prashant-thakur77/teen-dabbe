@@ -53,6 +53,15 @@ h1, h2, h3 { font-weight: 800; font-stretch: 85%; line-height: 1.02; letter-spac
 p { max-width: 34em; text-wrap: pretty; }
 h1, h2, h3, p, .button, .quiet { overflow-wrap: anywhere; }
 a { color: inherit; }
+/* Under a pointer the line below a link is drawn again, in crayon. */
+@media (hover: hover) {
+  :is(main, footer) :is(a:not([class]), .second-way, .link) { background: url('./print/crayon-red.svg') 0 100% / 0 .36em no-repeat; transition: background-size .2s var(--out); }
+  :is(main, footer) :is(a:not([class]), .second-way, .link):hover { text-decoration-color: transparent; background-size: 100% .36em; }
+  :where(main, footer) :where(a:not([class]), .link) { padding-bottom: .14em; }
+  /* These have room round them, for a finger. */
+  :is(main, footer) :is(.second-way, nav a, .row > a, .foot a):not(.button) { background-position: 0 calc(50% + .74em); }
+  :is(.calls, .journey, .site-foot, [data-night]) :is(a:not([class]), .second-way, .link) { background-image: url('./print/crayon-sun.svg'); }
+}
 b, strong, th { font-weight: 750; }
 :focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
 h1[tabindex='-1']:focus-visible { outline: none; }

@@ -186,6 +186,18 @@ test('the four labels play in his language and in hers', async ({ page }) => {
   await expect(page.locator('.four-line [lang^=hi]')).toHaveText('अब मैं क्या खाऊँ?')
 })
 
+test('the outer labels bleed off the page, their words do not', async ({ page }) => {
+  await open(page, '/')
+  await page.locator('.four-cards').scrollIntoViewIfNeeded()
+  const wide = page.viewportSize()!.width
+  for (const width of wide > 820 ? [821, 1000, 1280, 1440, 1920, 2560] : [wide]) {
+    await page.setViewportSize({ width, height: 900 })
+    const words = await page.locator('.four-cards .light path').evaluateAll((all) => all.map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.right] }))
+    expect(words).toHaveLength(16)
+    if (width > 820) expect(words.filter(([l, r]) => l! < 6 || r! > width - 6), `at ${width}`).toEqual([])
+  }
+})
+
 test('nothing sticks out sideways', async ({ page }) => {
   await open(page, '/')
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)

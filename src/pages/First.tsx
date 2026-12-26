@@ -24,8 +24,10 @@ export function First() {
           <Label ink="king" step="ready" figure={king} band={<Band at={0} heard={[]} />}>
             <h1>{HERO}</h1>
             <div className="panel">
-              <p className="lead told-first">{FIRST_TOLD}</p>
-              <p className="lead ask-first">{FIRST_ASK}</p>
+              <div className="slip">
+                <p className="lead told-first">{FIRST_TOLD}</p>
+                <p className="lead ask-first">{FIRST_ASK}</p>
+              </div>
               <div className="row">
                 <span className="button big tap-too">Tap the king <span lang="hi" className="print">छुओ</span></span>
                 <a className="second-way" href="/make">Make one with your child</a>

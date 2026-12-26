@@ -121,8 +121,10 @@ export function Game() {
         <div className="panel" aria-live="polite">
           {step === 'ready' && (at === 0 ? (
             <>
-              <p className="lead told-first">{FIRST_TOLD}</p>
-              <p className="lead ask-first">{FIRST_ASK}</p>
+              <div className="slip">
+                <p className="lead told-first">{FIRST_TOLD}</p>
+                <p className="lead ask-first">{FIRST_ASK}</p>
+              </div>
               <div className="row">
                 {tap}
                 <a className="second-way" href="/make">Make one with your child</a>
