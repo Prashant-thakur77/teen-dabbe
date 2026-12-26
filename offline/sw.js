@@ -36,7 +36,8 @@ async function keptPage(path) {
 async function keptOrFetched(request, url) {
   const kept = await caches.match(request, FIND)
   if (kept) return kept
-  const res = await fetch(request)
+  // Without internet the page gets an answer all the same: a promise that breaks is an error on the page in some browsers.
+  const res = await fetch(request).catch(() => new Response('', { status: 504 }))
   // Names under /assets/ change with their content, so they can be kept without asking again.
   if (res.status === 200 && url.pathname.startsWith('/assets/')) {
     const copy = res.clone()
