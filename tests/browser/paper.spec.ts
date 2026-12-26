@@ -152,3 +152,15 @@ test('what is missing on the paper is asked on the screen', async ({ page, brows
   await expect(page.getByText('Nothing is drawn here.')).toBeVisible()
   await pageIsFine(page)
 })
+
+test('once the sheet is printed, the photo is the next step, also on the next visit', async ({ page }) => {
+  await page.addInitScript(() => { window.print = () => {} })
+  await open(page, '/paper')
+  const print = page.getByRole('button', { name: 'Print the sheet' })
+  await expect(print).not.toHaveClass(/white/)
+  await print.click()
+  await expect(print).toHaveClass(/white/)
+  await page.reload()
+  await expect(print).toHaveClass(/white/)
+  await pageIsFine(page)
+})

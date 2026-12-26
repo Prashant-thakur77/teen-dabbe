@@ -4,7 +4,6 @@ import { LANGUAGES } from '../../shared/languages.ts'
 import { MITHI, MITHI_MOUTH } from '../../shared/mithi.ts'
 import { NANA, NANA_MOUTH } from '../../shared/nana.ts'
 import { LANGS, type Drawing, type Point } from '../../shared/types.ts'
-import { Rays, Sun } from '../print/Label.tsx'
 import { Performer } from '../stage/Performer.tsx'
 import { Icon } from '../ui/icons.tsx'
 import './asked.css'
@@ -53,8 +52,7 @@ export const Asked = () => (
       {BOXES.map((b) => (
         <details key={b.name}>
           <summary data-ink={b.ink}>
-            <Rays />
-            <span className="figure"><Sun /><Performer drawing={b.drawing} mouth={b.mouth} face={null} playing={null} drawIn /></span>
+            <span className="figure"><Performer drawing={b.drawing} mouth={b.mouth} face={null} playing={null} drawIn /></span>
             <h3>{b.name}</h3>
             <span className="thumb"><Icon name="next" /></span>
           </summary>

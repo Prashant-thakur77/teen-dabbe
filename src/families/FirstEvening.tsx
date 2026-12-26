@@ -18,14 +18,16 @@ export function FirstEvening() {
     <div className="evening-play">
       <ol className="evening-boxes" aria-hidden="true">
         <li><Performer {...KINGS.angry} face={null} playing={null} /></li>
-        <li className={said?.on ? 'on' : 'empty'}>{said?.on ? <Performer key={at} drawing={DRAWINGS.cat} mouth={MOUTHS.cat} face={null} playing={null} drawIn /> : 2}</li>
-        <li className="empty">3</li>
+        <li className={said?.on ? 'on' : said ? 'empty lost' : 'empty'}>{said?.on ? <Performer key={at} drawing={DRAWINGS.cat} mouth={MOUTHS.cat} face={null} playing={null} drawIn /> : 2}</li>
+        <li className={said && !said.on ? 'empty lost' : 'empty'}>3</li>
       </ol>
-      <p className="lead" id="you-say">She has drawn a king who lost his mango. Now she looks at you. You say:</p>
-      <div className="chips" role="group" aria-labelledby="you-say">
-        {ANSWERS.map((a, i) => <button key={a.say} type="button" aria-pressed={at === i} onClick={() => setAt(i)}>{a.say}</button>)}
+      <div className="evening-talk">
+        <p className="lead" id="you-say">She has drawn a king who lost his mango. Now she looks at you. You say:</p>
+        <div className="replies" role="group" aria-labelledby="you-say">
+          {ANSWERS.map((a, i) => <button key={a.say} type="button" aria-pressed={at === i} data-ends={a.on ? undefined : ''} onClick={() => setAt(i)}>{a.say}</button>)}
+        </div>
+        <p className="evening-so" role="status">{said?.so ?? 'Two of these keep the story going. Two of them end it.'}</p>
       </div>
-      <p className={`evening-so${said ? (said.on ? ' yes' : ' no') : ''}`} role="status">{said?.so ?? 'Two of these keep the story going. Two of them end it.'}</p>
     </div>
   )
 }

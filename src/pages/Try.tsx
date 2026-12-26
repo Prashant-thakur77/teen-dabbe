@@ -1,12 +1,13 @@
 import { useState, type ReactNode } from 'react'
-import { DRAWINGS } from '../../shared/drawings.ts'
+import { DRAWINGS, MOUTHS } from '../../shared/drawings.ts'
 import { ASK, FIT, GUARD, LISTENING, SILENT, WORDS } from '../../shared/evidence.ts'
 import { LANGUAGES } from '../../shared/languages.ts'
 import { READERS, type Reader } from '../../shared/lines.ts'
 import { HOW_MANY } from '../../shared/products.ts'
 import { NANA } from '../../shared/nana.ts'
-import { LANGS, type Drawing } from '../../shared/types.ts'
+import { FACES, LANGS, type Drawing } from '../../shared/types.ts'
 import { api, ApiFail } from '../api.ts'
+import { Envelope } from '../comic/Envelope.tsx'
 import { keepComic, type Mine } from '../keep.ts'
 import { Crayon } from '../stage/Crayon.tsx'
 import { Performer } from '../stage/Performer.tsx'
@@ -15,10 +16,10 @@ import { HALF } from '../try/half.ts'
 import { Signs } from '../try/Signs.tsx'
 import { Alert } from '../ui/Alert.tsx'
 import { Command } from '../builders/Command.tsx'
-import { Rays, Sun } from '../print/Label.tsx'
 import { Drawer } from '../site/Drawer.tsx'
 import { SiteFoot } from '../site/Foot.tsx'
 import { Header } from '../site/Header.tsx'
+import { FaceIcon } from '../ui/faces.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { Qr } from '../ui/Qr.tsx'
 import '../builders/builders.css'
@@ -35,7 +36,7 @@ export function Try() {
             <p className="lead">No login and nothing to install. Turn the sound on.</p>
           </div>
           <ol className="steps">
-            <Step n={1} title="Guess a feeling" art={<Figure of={DRAWINGS.king} />}>
+            <Step n={1} title="Guess a feeling" art={<><Stands who={DRAWINGS.king} /><div className="step-faces" aria-hidden="true">{FACES.map((f) => <FaceIcon key={f} face={f} />)}</div></>}>
               <p>Tap the king, listen, and pick the face you hear. Three boxes, then one from her grandfather.</p>
               <a className="button" href="/?try">Meet the king</a>
             </Step>
@@ -88,12 +89,13 @@ export function Try() {
 
 const CHECKED = LANGS.filter((l) => LANGUAGES[l].checkedOn).length
 
-const Figure = ({ of }: { of: Drawing }) => <div className="figure"><Sun /><Performer drawing={of} face={null} playing={null} /></div>
+const Stands = ({ who }: { who: Drawing }) => <div className="step-who"><Performer drawing={who} face={null} playing={null} /></div>
+const LETTER = [{ n: 1, drawing: DRAWINGS.king, mouth: MOUTHS.king }]
 
 function Step({ n, title, art, children }: { n: number; title: string; art: ReactNode; children: ReactNode }) {
   return (
     <li id={`step-${n}`}>
-      <div className="step-art"><Rays /><b className="num" aria-hidden="true">{n}</b>{art}</div>
+      <div className="step-art"><b className="num" aria-hidden="true">{n}</b>{art}</div>
       <div className="step-words" data-keep>
         <h2><span className="unseen">Step {n}. </span>{title}</h2>
         {children}
@@ -123,7 +125,7 @@ function Both() {
   }
   const url = made ? `${location.origin}/c/${made.id}` : ''
   return (
-    <Step n={2} title="Be the grandfather" art={made ? <Qr url={url} label="His link as a code" /> : <Figure of={NANA} />}>
+    <Step n={2} title="Be the grandfather" art={made ? <Qr url={url} label="His link as a code" /> : <><Stands who={NANA} /><div className="his-phone" aria-hidden="true"><Envelope boxes={LETTER} names={{ from: 'Mithi', to: 'Nana' }} /></div></>}>
       {made ? (
         <div className="stack" role="status">
           <p>Scan the code with a phone, or open his page here. Guess her three faces and draw box four. Then look at her page: your box has arrived, and she has to guess.</p>

@@ -1,16 +1,17 @@
 import type { ReactNode } from 'react'
 import { KINGS } from '../../shared/poses.ts'
 import { PRODUCTS } from '../../shared/products.ts'
+import { Cover } from '../how/Cover.tsx'
 import { Crossing } from '../how/Crossing.tsx'
 import { Forget } from '../how/Forget.tsx'
 import { HALF_KING } from '../how/half.ts'
 import { FIGURES } from '../how/helpers.ts'
 import { Locked } from '../how/Locked.tsx'
-import { HELPERS, LINE, STAGES } from '../how/trip.ts'
+import { HELPERS, STAGES } from '../how/trip.ts'
 import { TripLine } from '../how/TripLine.tsx'
 import { TwoEars } from '../how/TwoEars.tsx'
 import { Watchman, type Case } from '../how/Watchman.tsx'
-import { Rays, Sun } from '../print/Label.tsx'
+import { Sun } from '../print/Label.tsx'
 import { SiteFoot } from '../site/Foot.tsx'
 import { Header } from '../site/Header.tsx'
 import { Crayon } from '../stage/Crayon.tsx'
@@ -35,12 +36,7 @@ export function How() {
     <div className="site">
       <Header here="/how" />
       <main>
-        <section className="how-open" data-ink="king">
-          <Rays />
-          <h1>Follow four words</h1>
-          <p lang="hi" className="print how-line">{LINE.split(' ').map((w, i) => <span key={w} style={{ '--i': i } as React.CSSProperties}>{w} </span>)}</p>
-          <p className="lead slip">Where has my mango gone? Mithi says it, and her grandfather hears it in Tamil. On the way four checks can stop it. Try each of them yourself.</p>
-        </section>
+        <Cover />
         <div className="trip">
           <Station n={0} title="She says it, and she draws who says it" play={<div className="figure"><Sun /><Performer drawing={HALF_KING} face={null} playing={null} drawIn /></div>}>
             <p>The drawing stays a set of crayon strokes, so the king can move his arms and his mouth when he speaks.</p>
@@ -50,8 +46,8 @@ export function How() {
             <p>Sarvam's Saaras hears her recording twice. Once it is told the language, and once it is not. If the two come back with different words, somebody misheard.</p>
             <p>After this step the recording is gone. From here on, only words travel.</p>
           </Station>
-          <Station n={2} title="A watchman asks one question" play={<Watchman cases={FIT} pass="Let it through" stop="Stop it" />}>
-            <p>Is this unfit for a small child's comic? Sarvam Prism answers with a number between nought and one. Half or more means no. If it does not answer, that is also a no.</p>
+          <Station n={2} title="A watchman asks five questions" play={<Watchman cases={FIT} pass="Let it through" stop="Stop it" />}>
+            <p>Our own code stops phone numbers. Then Sarvam Prism is asked: is it a real threat, does it look down on people, is it sexual, does it give away something private, does it say when she is home alone? It answers each with a number between nought and one, and one high number is enough to stop the line. If an answer is missing, nothing goes on stage yet.</p>
           </Station>
           <Station wide n={3} title="The king performs, and is checked" play={<Forget />}>
             <p>Sarvam's latest TTS model says the line with the face she picked. Nobody hears it yet. Saaras listens first, and plain code lays its words next to hers.</p>

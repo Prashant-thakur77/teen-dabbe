@@ -3,15 +3,28 @@
 .try-words { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: end; gap: 16px clamp(24px, 5vw, 80px); }
 .try-open h1 { font-size: clamp(2.6rem, 6vw, 6.2rem); font-stretch: 78%; line-height: .92; letter-spacing: -.02em; }
 .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.steps li { --s: min(27vw, 38svh, 380px); display: grid; grid-template-rows: auto 1fr; color: var(--navy); background: var(--paper); border-radius: var(--cut); overflow: clip; --ink: var(--navy); --soft: #4a4a6a; --edge: var(--navy); }
-.step-art { position: relative; isolation: isolate; overflow: clip; display: grid; place-items: end center; height: calc(var(--s) * 1.02); background: var(--field, var(--sun)); border-bottom: 6px solid var(--navy); }
-.steps li:nth-child(1) { --field: var(--sun); --ray: var(--lion); --disc: var(--lion); }
-.steps li:nth-child(2) { --field: #4cbdb4; --ray: var(--teal-pale); --disc: #d3f3ec; }
-.steps li:nth-child(3) { --field: var(--red); --ray: #c21310; --disc: var(--paper); }
-.step-art .figure { width: calc(var(--s) * .92); margin-bottom: 0; }
+.steps li { display: grid; grid-template-rows: auto 1fr; color: var(--navy); background: var(--paper); border-radius: var(--cut); overflow: clip; --ink: var(--navy); --soft: #4a4a6a; --edge: var(--navy); }
+/* A plain room: a wall, a floor, and the thing you will have in front of you. */
+.step-art { position: relative; isolation: isolate; overflow: clip; display: flex; align-items: end; justify-content: center; gap: clamp(8px, 1.6vw, 26px); height: 240px; padding: 0 14px 0 34px; background: linear-gradient(var(--wall) 68%, var(--navy) 68% calc(68% + 5px), var(--floor) 0); border-bottom: 6px solid var(--navy); }
+.steps li:nth-child(1) { --wall: var(--lion); --floor: var(--sun); }
+.steps li:nth-child(2) { --wall: #d3f3ec; --floor: #4cbdb4; }
+.steps li:nth-child(3) { --wall: var(--red); --floor: #a81210; }
+.step-who { position: relative; flex: 0 1 226px; min-width: 0; margin-bottom: 6px; aspect-ratio: 1; }
+.step-faces { flex: none; align-self: center; display: grid; grid-template-columns: repeat(2, 72px); gap: 10px 8px; }
+.step-faces .face-icon { width: 100%; }
+.step-faces .face-icon:nth-child(odd) { rotate: -5deg; } .step-faces .face-icon:nth-child(even) { rotate: 4deg; }
+/* His phone, and the letter that came. */
+.his-phone { flex: none; display: grid; place-items: center; width: 128px; height: 206px; margin-bottom: 12px; background: var(--mango); border: solid var(--navy); border-width: 14px 6px 18px; border-radius: 15px 17px 14px 18px; rotate: 3deg; }
+.his-phone .envelope { --w: 100px; aspect-ratio: 1.43; }
+.his-phone :is(.env-from, .env-front::before) { display: none; }
+.his-phone .env-front { box-shadow: 4px 5px 0 var(--navy); }
+.his-phone .env-front::after, .his-phone .env-to { left: 9%; }
+.his-phone .postage-paper { padding: 3px; mask: none; }
+.his-phone .postmark { display: none; }
+.his-phone .postage { width: 32%; }
 .step-art .num { position: absolute; z-index: 2; left: 16px; top: 16px; display: grid; place-items: center; width: 54px; height: 54px; font-size: 1.7rem; font-weight: 800; line-height: 1; color: var(--cream); background: var(--navy); border-radius: var(--cut); }
-.step-art .qr { align-self: center; width: 62%; border: 10px solid var(--paper); border-radius: 0; }
-.step-art .scrawl { align-self: center; width: calc(var(--s) * .8); padding: 4px; background: var(--paper); border: 5px dashed var(--navy); border-radius: var(--cut); rotate: 2deg; }
+.step-art .qr { align-self: center; width: 208px; border: 10px solid var(--paper); border-radius: 0; }
+.step-art .scrawl { align-self: center; width: 196px; padding: 4px; background: var(--paper); border: 5px dashed var(--navy); border-radius: var(--cut); rotate: 2deg; }
 .scrawl canvas { display: block; width: 100%; height: auto; }
 .step-words { display: grid; gap: 14px; justify-items: start; align-content: start; padding: 22px clamp(18px, 2vw, 30px) 28px; }
 .steps h2 { font-size: clamp(1.7rem, 2.6vw, 2.5rem); }
@@ -74,7 +87,6 @@
   .try-open { padding: 112px 14px 56px; }
   .try-words { padding-inline: 8px; }
   .steps { grid-template-columns: minmax(0, 1fr); }
-  .steps li { --s: min(54vw, 300px); }
 }
 
 @media (prefers-reduced-motion: no-preference) {

@@ -9,6 +9,7 @@ import { asCutOut, asPng, openPhoto, readSheet } from '../paper/photo.ts'
 import type { NoSheet } from '../paper/scan.ts'
 import { EXAMPLE } from '../paper/example.ts'
 import { Sheet } from '../paper/Sheet.tsx'
+import { keep, kept } from '../store.ts'
 import { Crayon } from '../stage/Crayon.tsx'
 import { Performer } from '../stage/Performer.tsx'
 import { Alert } from '../ui/Alert.tsx'
@@ -73,22 +74,27 @@ export function Paper() {
   )
 }
 
+const PRINTED = 'td.printed'
+
 function Start({ busy, say, onPhoto, onSample }: { busy: boolean; say: string; onPhoto(p: Blob): void; onSample(): void }) {
+  /** Who has printed it comes back with a phone, so then the photo is the next step. */
+  const [printed, setPrinted] = useState(() => kept(PRINTED) === 'yes')
   return (
     <div className="paper-start">
       <div className="paper-words">
         <h1>Draw it on real paper.</h1>
         <p className="big">Print the sheet. The child draws three boxes and circles a face for each. You write what they say. A photo of it becomes a comic that talks.</p>
-        <div className="row">
-          <label className={`button${busy ? ' busy' : ''}`}>
+        <div className="paper-ways">
+          <button type="button" className={`button${printed ? ' white' : ''}`} onClick={() => { print(); keep(PRINTED, 'yes'); setPrinted(true) }}><b>1</b> Print the sheet</button>
+          <label className={`button${printed ? '' : ' white'}${busy ? ' busy' : ''}`}>
             <input type="file" accept="image/*" className="unseen" disabled={busy} onChange={(e) => { const [f] = e.target.files ?? []; e.target.value = ''; if (f) onPhoto(f) }} />
-            <Icon name="photo" /> {busy ? 'Looking for the corners…' : 'Photo of a finished sheet'}
+            <b>2</b> <Icon name="photo" /> {busy ? 'Looking for the corners…' : 'Take a photo of it'}
           </label>
-          <button type="button" className="quiet" onClick={() => print()}>Print the sheet</button>
+          <p className="hint">Hold the phone flat above the sheet, with all four black corners in view. The photo stays in this browser.</p>
+          {say && <Alert>{say}</Alert>}
+          <button type="button" className="quiet" disabled={busy} onClick={onSample}>No printer? Try our sample sheet</button>
         </div>
-        {say && <Alert>{say}</Alert>}
-        <p>Hold the phone flat above the sheet. All four black corners in view.</p>
-        <p className="hint">The photo stays in this browser. No printer? <a href="/make">Draw on the screen</a>, or <button type="button" className="link" disabled={busy} onClick={onSample}>try our sample sheet</button>.</p>
+        <p className="hint">Or <a href="/make">draw on the screen</a>.</p>
       </div>
       <div className="sheet-desk">
         <Sheet />
@@ -148,7 +154,7 @@ function Found({ made, rows, lang, onChange, onAgain }: FoundProps) {
       <h1>{drawings === 3 ? 'Three drawings, straight from the paper.' : `${drawings} of 3 boxes ${drawings === 1 ? 'has' : 'have'} a drawing.`}</h1>
       {made && <p className="hint">This sample was made on a computer. Your own sheet works the same way.</p>}
       {written.length > 0 && state !== 'read' && (
-        <section className="sent" aria-labelledby="sent">
+        <section className="goes-out" aria-labelledby="sent">
           <div className="stack">
             <h2 id="sent">{written.length === 1 ? 'Only this line goes out to be read.' : 'Only these lines go out to be read.'}</h2>
             <p>Sarvam's Document AI reads the handwriting and may keep these pictures for up to 45 days. The drawings stay in this browser.</p>

@@ -28,6 +28,9 @@ test('letters that join in a word are joined, in nine scripts', async ({ page })
 test('how it works: every check on the page is the real one, and can be tried', async ({ page }) => {
   const { sounds } = await open(page, '/how')
   await expect(page.getByRole('heading', { level: 1, name: 'Follow four words' })).toBeVisible()
+  await page.getByRole('button', { name: 'Hear the four words' }).click()
+  await expect(page.locator('.how-line .said-now')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Hear the four words' })).toBeVisible()
   await pageIsFine(page)
 
   const ears = page.locator('#ears')
@@ -55,7 +58,7 @@ test('how it works: every check on the page is the real one, and can be tried', 
 
   const king = page.locator('#king')
   await king.getByRole('button', { name: 'Hear him' }).click()
-  await expect.poll(sounds).toBe(1)
+  await expect.poll(sounds).toBe(2)
   await expect(king.getByRole('status')).toContainText('Four of four words')
   await king.getByRole('button', { name: 'आम' }).click()
   await expect(king.getByRole('status')).not.toContainText('Four of four words')
@@ -127,6 +130,16 @@ test('the voices: every feeling has its own road, and he walks the one that is p
   await lands.filter({ hasText: 'Angry' }).click()
   await expect(sad.locator('.walker')).not.toHaveAttribute('data-out', '')
   await pageIsFine(page)
+})
+
+test('for families: what a grown-up says keeps her story going, or ends it', async ({ page }) => {
+  await open(page, '/families')
+  const evening = page.locator('.evening-play')
+  await evening.getByRole('button', { name: 'And then?' }).click()
+  await expect(evening.locator('.evening-boxes .on')).toHaveCount(1)
+  await evening.getByRole('button', { name: 'What do we learn from this?' }).click()
+  await expect(evening.locator('.evening-boxes .on')).toHaveCount(0)
+  await expect(evening.getByRole('status')).toContainText('nobody gets a score')
 })
 
 test('for families: the letter ends on the day that was picked, and at once when asked', async ({ page }) => {

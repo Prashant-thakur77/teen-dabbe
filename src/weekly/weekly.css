@@ -28,7 +28,7 @@
 .year-boxes li { position: relative; display: grid; place-items: end center; aspect-ratio: 1; padding-bottom: 2px; background: var(--paper); border: clamp(3px, .32vw, 5px) solid var(--navy); border-radius: 4px 6px 3px 5px; cursor: pointer; transition: scale .25s var(--press), rotate .25s var(--press); }
 .year-boxes b, .year-boxes small { position: absolute; z-index: 1; top: 3px; left: 7px; font-size: clamp(.94rem, 1.3vw, 1.35rem); font-weight: 750; font-stretch: 84%; line-height: 1.1; }
 .year-boxes small { left: auto; right: 7px; }
-.year-boxes .dot { width: 86%; margin-bottom: -4%; }
+.year-boxes .dot { width: 80%; margin-bottom: -9%; }
 .year-boxes li:nth-child(6n + 3) .dot { --n: 1; rotate: 40deg; } .year-boxes li:nth-child(6n + 5) .dot { --n: 2; }
 .year-boxes li:nth-child(6n + 4) .dot { --n: 4; } .year-boxes li:nth-child(6n) .dot { --n: 5; rotate: -30deg; }
 .year-boxes li:nth-child(10n + 7) .dot { rotate: 80deg; } .year-boxes li:nth-child(10n + 2) .dot { rotate: -70deg; }
@@ -52,7 +52,7 @@
   .year-boxes { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 9px; }
   .year-boxes b, .year-boxes small { top: 2px; left: 4px; font-size: .86rem; }
   .year-boxes small { left: auto; right: 3px; font-size: .78rem; font-stretch: 75%; }
-  .year-boxes .dot { width: 78%; }
+  .year-boxes .dot { width: 70%; }
   .year-boxes .open { scale: 1.3; }
   .year-boxes li:nth-child(n) { transform-origin: 50% 70%; } .year-boxes li:nth-child(6n + 1) { transform-origin: 20% 70%; } .year-boxes li:nth-child(6n) { transform-origin: 80% 70%; }
   .year-says { min-height: 2.8em; }
