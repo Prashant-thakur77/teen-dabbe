@@ -121,12 +121,7 @@ button:disabled { opacity: .45; cursor: default; }
   .faces { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* The counted ear game */
-.show { display: grid; grid-template-columns: minmax(300px, 1.02fr) minmax(0, 1fr); grid-template-rows: auto 1fr auto; column-gap: clamp(36px, 6vw, 84px); padding: 14px 0 56px; align-items: start; }
-.show-paper { grid-row: 1 / 4; max-width: 580px; }
-.show-head h1 { font-size: clamp(2rem, 3.9vw, 3.35rem); }
-.show-panel { display: grid; gap: 18px; padding: 24px 0; justify-items: start; min-height: 268px; align-content: start; }
-.show-panel h2, .bench-head h1, .bench-panel h1, .whole h1, .plain h1 { font-size: clamp(1.6rem, 2.6vw, 2.2rem); }
+.bench-head h1, .bench-panel h1, .whole h1, .plain h1 { font-size: clamp(1.6rem, 2.6vw, 2.2rem); }
 /* Waits long enough that on a fast line only the king who draws himself is ever seen. */
 .first { animation: there .2s .7s both; }
 @keyframes there { from { opacity: 0; } }
@@ -378,10 +373,6 @@ input[type='checkbox'], input[type='radio'] { flex: none; width: 26px; height: 2
   .make [data-step='draw'] .bench-panel { grid-template-rows: 1fr auto; }
 }
 @media (max-width: 820px) {
-  .show { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; padding: 4px 0 44px; }
-  .show-paper { grid-row: auto; width: min(100%, 54dvh); margin: 14px auto 0; }
-  .show-head h1 { font-size: clamp(1.5rem, 6.6vw, 2.2rem); }
-  .show-panel { padding: 40px 0 26px; min-height: 0; }
   .paper-start, .sent, .found { grid-template-columns: 1fr; }
   .sheet-desk { max-width: 340px; margin-inline: auto; }
   .found { gap: 44px; max-width: 460px; margin-inline: auto; }

@@ -102,7 +102,7 @@
   .trip-words { grid-column: 1 / -1; }
   .helpers ul { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 262px; gap: 14px; margin-inline: -24px; padding-inline: 24px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 24px; scrollbar-width: none; }
   .helpers li { scroll-snap-align: start; }
-  .watch-desk { margin: 190px 0 0; padding-left: clamp(20px, 2.6vw, 38px); }
-  .guard { right: auto; left: 10px; bottom: calc(100% - 22px); width: 176px; }
+  .watch-desk { margin: 236px 0 0; padding-left: clamp(20px, 2.6vw, 38px); }
+  .guard { right: auto; left: 10px; bottom: calc(100% - 22px); width: 160px; }
   .guard[data-stick='down'] canvas + canvas { transform: rotate(118deg); }
 }

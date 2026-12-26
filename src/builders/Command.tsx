@@ -7,7 +7,7 @@ export function Command({ children }: { children: string }) {
   const copy = () => navigator.clipboard.writeText(children).then(() => setCopied(true), () => {})
   return (
     <div className="command">
-      <pre tabIndex={0} aria-label="Lines for a terminal"><code>{children}</code></pre>
+      <pre aria-label="Lines for a terminal"><code>{children.split('\n').map((line) => <span key={line} className="cmd">{line}</span>)}</code></pre>
       <button type="button" className="quiet" onClick={() => void copy()}><Icon name={copied ? 'yes' : 'copy'} /> <span role="status">{copied ? 'Copied' : 'Copy'}</span></button>
     </div>
   )

@@ -20,7 +20,9 @@
 .plates-pull input::-moz-range-thumb { width: 26px; height: 26px; background: var(--red); border: 4px solid var(--navy); border-radius: 50%; }
 
 .command { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px; width: 100%; max-width: 620px; padding: 8px 14px 8px 22px; color: var(--lion); background: var(--navy); border-radius: var(--cut); }
-.command pre { margin: 0; padding: 12px 0; font-size: .98rem; line-height: 1.7; white-space: pre; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #ffffff66 transparent; background: none; color: inherit; }
+.command pre { margin: 0; padding: 12px 0; font-size: .94rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; background: none; color: inherit; }
+/* A long line goes on below, pushed in, so nobody reads it as the next one. */
+.command .cmd { display: block; padding: 2px 0 2px 1.4em; text-indent: -1.4em; }
 .command .quiet { --ink: var(--cream); --edge: var(--cream); color: var(--cream); background: none; }
 .command .quiet:hover { color: var(--navy); background: var(--cream); }
 .command :focus-visible { outline-color: var(--lion); }
@@ -90,7 +92,7 @@
   .wires-run code { font-size: .78rem; white-space: nowrap; }
   .command { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 6px 16px 14px; }
   .command .quiet { justify-self: start; }
-  .command pre { font-size: .9rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .command pre { font-size: .9rem; }
 }
 
 /* The plates lie on each other, wait a moment, and slide apart. */

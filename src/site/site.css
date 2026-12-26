@@ -420,15 +420,15 @@ button.figure { cursor: pointer; }
   .label-side { display: contents; }
   .label h1 { grid-area: head; z-index: 2; max-width: none; padding: 80px 18px 0; font-size: clamp(2.05rem, 10vw, 3.4rem); }
   .label:not([data-step='ready']) { padding-top: 58px; }
-  .label-figure { padding-top: 8px; }
+  .label-figure { padding-top: 16px; }
   .label[data-step='ready'] .shout { opacity: 0; }
   .label:not([data-step='ready']) .label-figure { padding-top: 12px; }
   .grass { grid-area: figure; height: 46px; }
-  .label-band { min-height: 0; padding: 10px 16px; }
-  .label-band .who { gap: 0 9px; font-size: min(1.24rem, 5.4vw); }
+  .label-band { gap: 10px 14px; min-height: 0; padding: 10px 16px; }
+  .label-band .who { flex: 1; gap: 0 9px; font-size: min(1.24rem, 5vw); white-space: nowrap; }
   .label-band .who b:first-child { flex-basis: 100%; }
-  .progress { gap: 6px; }
-  .progress b, .progress .face-icon { width: 32px; height: 32px; font-size: 1rem; }
+  .progress { flex: none; gap: min(6px, 1.2vw); }
+  .progress b, .progress .face-icon { width: min(32px, 8vw); height: min(32px, 8vw); font-size: 1rem; }
   .progress .his span { display: none; }
   .label .panel { grid-area: panel; z-index: 1; gap: 16px; padding: 18px 18px 26px; color: var(--on); background: var(--told, var(--paper-ground)); }
   .label:not([data-face]) .panel { --on: var(--navy); }
