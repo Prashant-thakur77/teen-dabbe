@@ -11,7 +11,7 @@ import { usePlayer } from '../usePlayer.ts'
 
 const INK: Record<VoiceId, string> = { raja: 'king', billi: 'cat', dost: 'elephant', daadi: 'mango' }
 
-/** Four voices side by side on one strip of grass. Pick one, pick a face, and it speaks that way. */
+/** Four voices side by side. The king has already stepped forward: pick a face, and he speaks that way. */
 export function Stage() {
   const [who, setWho] = useState<VoiceId>('raja')
   const [face, setFace] = useState<Face>('laugh')
@@ -32,7 +32,7 @@ export function Stage() {
           const on = spoke && who === v
           return (
             <li key={v} data-ink={INK[v]} data-face={on ? face : undefined} style={{ '--i': i } as React.CSSProperties}>
-              <button type="button" aria-pressed={on} onClick={() => say(v, face)}>
+              <button type="button" aria-pressed={who === v} onClick={() => say(v, face)}>
                 <Rays />
                 {on && <span key={face} className="reprint" aria-hidden="true"><Rays /></span>}
                 <span className="figure">
@@ -53,7 +53,7 @@ export function Stage() {
               <SpokenLine line={line.line} lang="hi-IN" beats={beatsIn(`${line.id}-${face}`)} playing={playing} />
               <p className="second">{line.english}</p>
             </>
-          ) : <p className="lead">Tap somebody. They say one small sentence, and the face decides how.</p>}
+          ) : <p className="lead">The king has stepped forward. Pick a face, and that is how he says his one small sentence. Or tap somebody else.</p>}
         </div>
         <FacePicker label="How they say it" chosen={spoke ? face : null} onPick={(f) => say(who, f)} />
       </div>

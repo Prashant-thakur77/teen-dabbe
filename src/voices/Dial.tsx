@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { KINGS } from '../../shared/poses.ts'
 import { LANGUAGES, webLang } from '../../shared/languages.ts'
 import { MANGO, MANGO_AS } from '../../shared/voices.ts'
@@ -6,6 +6,7 @@ import { beatsIn, clip } from '../clips.ts'
 import { Shout } from '../print/Shout.tsx'
 import { Performer } from '../stage/Performer.tsx'
 import { Icon } from '../ui/icons.tsx'
+import { lessMotion } from '../ui/motion.ts'
 import { SpokenLine } from '../ui/SpokenLine.tsx'
 import { usePlayer } from '../usePlayer.ts'
 
@@ -16,6 +17,12 @@ export function Dial() {
   const { playing, play } = usePlayer()
   const wait = useRef<ReturnType<typeof setTimeout>>(undefined)
   const now = MANGO[at]!
+  const tape = useRef<HTMLDivElement>(null)
+  // On a phone the tape is wider than the glass, and the station that was picked goes to the middle.
+  useEffect(() => {
+    const box = tape.current, name = box?.querySelector<HTMLElement>('.on')
+    if (box && name) box.scrollTo({ left: name.offsetLeft - (box.clientWidth - name.offsetWidth) / 2, behavior: lessMotion() ? 'instant' : 'smooth' })
+  }, [at])
   const hear = (i: number) => {
     setHeard(true)
     play(clip(MANGO[i]!.id)).catch(() => {})
@@ -43,18 +50,16 @@ export function Dial() {
         <button type="button" className="quiet" onClick={() => hear(at)}><Icon name={heard ? 'again' : 'play'} /> Hear it in {LANGUAGES[now.lang].english}</button>
       </div>
       <div className="dial" style={{ '--at': at / (MANGO.length - 1) } as React.CSSProperties}>
-        <p className="dial-now ask-letters" aria-hidden="true">
-          {[at - 1, at, at + 1].map((i) => {
-            const m = MANGO[i]
-            return <span key={i} lang={m && webLang(m.lang)}>{m && LANGUAGES[m.lang].own}</span>
-          })}
-        </p>
-        <ol aria-hidden="true">
-          {MANGO.map((m, i) => (
-            <li key={m.id} className={i === at ? 'on' : ''} onClick={() => turn(i)}><span lang={webLang(m.lang)}>{LANGUAGES[m.lang].own}</span></li>
-          ))}
-        </ol>
-        <i className="needle" aria-hidden="true" />
+        <div className="tape" ref={tape} aria-hidden="true">
+          <div className="tape-in">
+            <ol>
+              {MANGO.map((m, i) => (
+                <li key={m.id} className={i === at ? 'on' : ''} onClick={() => turn(i)}><span lang={webLang(m.lang)}>{LANGUAGES[m.lang].own}</span></li>
+              ))}
+            </ol>
+            <i className="needle" />
+          </div>
+        </div>
         <input type="range" min={0} max={MANGO.length - 1} step={1} value={at} aria-label="Language" aria-valuetext={LANGUAGES[now.lang].english} onChange={(e) => turn(Number(e.target.value))} />
       </div>
     </section>
