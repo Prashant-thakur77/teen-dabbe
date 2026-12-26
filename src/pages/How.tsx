@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { KINGS } from '../../shared/poses.ts'
 import { PRODUCTS } from '../../shared/products.ts'
+import { Crossing } from '../how/Crossing.tsx'
 import { Forget } from '../how/Forget.tsx'
 import { HALF_KING } from '../how/half.ts'
 import { FIGURES } from '../how/helpers.ts'
@@ -45,17 +46,17 @@ export function How() {
             <p>The drawing stays a set of crayon strokes, so the king can move his arms and his mouth when he speaks.</p>
             <p>She drew on paper? The phone cuts the photo into three pictures by itself. Only the strip with the written line is sent away to be read.</p>
           </Station>
-          <Station n={1} title="Two ears have to agree" play={<TwoEars />}>
+          <Station wide n={1} title="Two ears have to agree" play={<TwoEars />}>
             <p>Sarvam's Saaras hears her recording twice. Once it is told the language, and once it is not. If the two come back with different words, somebody misheard.</p>
             <p>After this step the recording is gone. From here on, only words travel.</p>
           </Station>
           <Station n={2} title="A watchman asks one question" play={<Watchman cases={FIT} pass="Let it through" stop="Stop it" />}>
             <p>Is this unfit for a small child's comic? Sarvam Prism answers with a number between nought and one. Half or more means no. If it does not answer, that is also a no.</p>
           </Station>
-          <Station n={3} title="The king performs, and is checked" play={<Forget />}>
+          <Station wide n={3} title="The king performs, and is checked" play={<Forget />}>
             <p>Sarvam's latest TTS model says the line with the face she picked. Nobody hears it yet. Saaras listens first, and plain code lays its words next to hers.</p>
           </Station>
-          <Station n={4} title="The line crosses into Tamil" play={<Watchman cases={ACROSS} pass="Send it" stop="Stop it" />}>
+          <Station wide n={4} title="The line crosses into Tamil" play={<><Crossing /><Watchman border cases={ACROSS} pass="Send it" stop="Stop it" /></>}>
             <p>Mayura carries it over in everyday speech. Then the watchman asks twice: did it add something, did it lose something?</p>
             <p>If so, a second translator tries. If that is off too, he hears her own Hindi, with a label that says so.</p>
           </Station>
@@ -85,14 +86,14 @@ export function How() {
           <div className="row"><a className="button big" href="/try">Do it yourself in three steps</a><a className="second-way" href="/results">See what was measured</a></div>
         </section>
       </main>
-      <SiteFoot />
+      <SiteFoot short />
     </div>
   )
 }
 
-function Station({ n, title, play, children }: { n: number; title: string; play: ReactNode; children: ReactNode }) {
+function Station({ n, title, play, wide = false, children }: { n: number; title: string; play: ReactNode; wide?: boolean; children: ReactNode }) {
   return (
-    <section id={STAGES[n]!.id} className={`station s${n}`}>
+    <section id={STAGES[n]!.id} className={`station s${n}${wide ? ' wide' : ''}`}>
       <div className="station-words">
         <b className="num" aria-hidden="true">{n + 1}</b>
         <h2>{title}</h2>

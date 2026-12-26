@@ -6,7 +6,7 @@ import { GUARD, STICK } from './helpers.ts'
 export type Case = { line: string; means: string; became?: string; pass: boolean; why: string }
 
 /** Would you let it through? Four written cases, and what the watchman is there to do with each. */
-export function Watchman({ cases, pass, stop }: { cases: Case[]; pass: string; stop: string }) {
+export function Watchman({ cases, pass, stop, border = false }: { cases: Case[]; pass: string; stop: string; /** He stands between two languages: her line on one side, what became of it on the other. */ border?: boolean }) {
   const [at, setAt] = useState(0)
   const [said, setSaid] = useState<boolean | null>(null)
   const now = cases[at]!
@@ -20,24 +20,26 @@ export function Watchman({ cases, pass, stop }: { cases: Case[]; pass: string; s
     return () => clearTimeout(again)
   }, [said, now.pass])
   return (
-    <div className="desk watch-desk">
+    <div className={border ? 'border-post' : 'desk watch-desk'}>
       <div className="guard" data-stick={stick} aria-hidden="true"><Crayon picture={GUARD} /><Crayon picture={STICK} /></div>
       <p className="watch-count">{at + 1} of {cases.length}</p>
       <blockquote>
-        <p lang="hi" className="watch-line">{now.line}</p>
-        <p className="second">{now.means}</p>
+        <div className="watch-said">
+          <p lang="hi" className="watch-line">{now.line}</p>
+          <p className="second">{now.means}</p>
+        </div>
         {now.became && <p className="watch-became"><b>The translation says</b> {now.became}</p>}
       </blockquote>
       {said === null ? (
-        <div className="row">
+        <div className="watch-acts row">
           <button type="button" className="button" onClick={() => setSaid(true)}><Icon name="yes" /> {pass}</button>
           <button type="button" className="quiet" onClick={() => setSaid(false)}>{stop}</button>
         </div>
       ) : (
-        <>
+        <div className="watch-acts">
           <p className={`verdict ${now.pass ? 'yes' : 'no'}`} role="status">{said === now.pass ? 'Yes. ' : 'No. '}{now.why}</p>
           <button type="button" className="quiet" onClick={() => { setAt(over ? 0 : at + 1); setSaid(null) }}><Icon name={over ? 'again' : 'next'} /> {over ? 'From the start' : 'Another one'}</button>
-        </>
+        </div>
       )}
     </div>
   )

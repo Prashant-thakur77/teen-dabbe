@@ -36,6 +36,15 @@ test('how it works: every check on the page is the real one, and can be tried', 
   await expect(ears.getByRole('status')).toContainText('They agree')
   await ears.getByRole('textbox').fill('मेरा आम')
   await expect(ears.getByRole('status')).toContainText('The first ear has')
+  // An ear holds the end of its strip and never stands on a word, however long the line is.
+  for (const line of ['मेरा नाम कहाँ गया?', 'मेरा बहुत बड़ा वाला मीठा आम कहाँ चला गया रे भाई?']) {
+    await ears.getByRole('textbox').fill(line)
+    expect(await ears.evaluate((e) => {
+      const [her, his] = [...e.querySelectorAll('.ear-left, .ear-right')].map((x) => x.getBoundingClientRect())
+      const [first, second] = [...e.querySelectorAll('.heard > span')].map((x) => x.getBoundingClientRect())
+      return [first!.left - her!.right, his!.left - second!.right].filter((gap) => gap < -2).map(Math.round)
+    }), line).toEqual([])
+  }
 
   const watch = page.locator('#fit')
   await watch.getByRole('button', { name: 'Stop it' }).click()

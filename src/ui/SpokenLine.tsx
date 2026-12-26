@@ -20,8 +20,19 @@ type Props = {
 /** A line whose words light up as the voice says them. A word the ear did not find stays unlit. */
 export function SpokenLine({ line, lang, beats, playing, heading = false }: Props) {
   const words = useMemo(() => written(line), [line])
-  const [now, setNow] = useState(-1)
+  const now = useWord(playing, beats)
 
+  const Tag = heading ? 'h1' : 'p'
+  return (
+    <Tag {...(heading ? { id: 'step' } : {})} {...(lang ? { lang: webLang(lang) } : {})}>
+      {words.flatMap((w, i) => [i > 0 && ' ', <span key={i} className={i === now ? 'word said-now' : 'word'}>{w}</span>])}
+    </Tag>
+  )
+}
+
+/** The place in the line of the word that is said at this moment, or -1. */
+export function useWord(playing: Playing | null, beats: Beat[] | undefined): number {
+  const [now, setNow] = useState(-1)
   useEffect(() => {
     if (!playing || !beats) return
     let frame = 0
@@ -37,13 +48,7 @@ export function SpokenLine({ line, lang, beats, playing, heading = false }: Prop
       setNow(-1)
     }
   }, [playing, beats])
-
-  const Tag = heading ? 'h1' : 'p'
-  return (
-    <Tag {...(heading ? { id: 'step' } : {})} {...(lang ? { lang: webLang(lang) } : {})}>
-      {words.flatMap((w, i) => [i > 0 && ' ', <span key={i} className={i === now ? 'word said-now' : 'word'}>{w}</span>])}
-    </Tag>
-  )
+  return now
 }
 
 export function wordAt(beats: Beat[], seconds: number): number {
