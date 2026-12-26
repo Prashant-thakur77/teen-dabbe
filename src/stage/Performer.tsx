@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { figureAt } from '../../shared/figures.ts'
-import { pose } from '../../shared/motion.ts'
+import { pose, standing } from '../../shared/motion.ts'
 import type { Drawing, Face, Point } from '../../shared/types.ts'
 import type { Playing } from '../sound.ts'
 import { growing, MARGIN, paint, prepare, type Scene } from './crayon.ts'
@@ -9,7 +9,9 @@ import { lessMotion } from '../ui/motion.ts'
 
 type Props = {
   drawing: Drawing
-  mouth?: Point
+  mouth?: Point | undefined
+  /** How many of the last strokes are the face it makes. They are drawn on when the feeling comes out. */
+  marks?: number
   /** Null while the face is still a secret. */
   face: Face | null
   playing: Playing | null
@@ -30,15 +32,21 @@ function dotsFor(canvas: HTMLCanvasElement): number {
 }
 
 /** A drawing whose figure moves with the voice. It is painted when it is nearly in sight, unless it has to be there at once. */
-export function Performer({ drawing: whole, mouth, face, playing, waiting = false, tiny = false, drawIn = false, atOnce = false }: Props) {
+export function Performer({ drawing: whole, mouth, marks = 0, face, playing, waiting = false, tiny = false, drawIn = false, atOnce = false }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const [size, setSize] = useState(0)
   const [done, setDone] = useState<{ scene: Scene; size: number } | null>(null)
   const drawnOnce = useRef(false)
+  /** The sheets on show, for the marks that are drawn on top of them. */
+  const shown = useRef<Scene | null>(null)
   const drawing = useMemo(() => (tiny ? { ...whole, strokes: whole.strokes.map((s) => ({ ...s, w: s.w * 1.5 + 14 })) } : whole), [whole, tiny])
   const members = useMemo(
-    () => (mouth && drawing.strokes.length ? figureAt(drawing.strokes, mouth, 1500) : drawing.strokes.map((_, i) => i)),
-    [drawing, mouth],
+    () => {
+      const hers = drawing.strokes.length - marks
+      const all = drawing.strokes.map((_, i) => i)
+      return mouth && hers ? [...figureAt(drawing.strokes.slice(0, hers), mouth, 1500), ...all.slice(hers)] : all
+    },
+    [drawing, mouth, marks],
   )
 
   useEffect(() => {
@@ -72,6 +80,7 @@ export function Performer({ drawing: whole, mouth, face, playing, waiting = fals
       const scene = await prepare(drawing, members, mouth, size)
       if (gone) return
       drawnOnce.current = true
+      shown.current = scene
       setDone({ scene, size })
     }
     // Only on first sight. Fresh data for the same box must not draw it all over again.
@@ -85,12 +94,25 @@ export function Performer({ drawing: whole, mouth, face, playing, waiting = fals
         timer = setTimeout(() => next(i + 1), 900 / drawing.strokes.length)
       }
       next(0)
+    } else if (marks && shown.current && !lessMotion()) {
+      const figure = members.map((i) => drawing.strokes[i]!)
+      const { whole, add } = growing(figure, size, size, size / 1000)
+      const scene: Scene = { ...shown.current, figure: [whole] }
+      const hers = figure.length - marks
+      for (let i = 0; i < hers; i++) add(i)
+      const next = (i: number) => {
+        if (i === figure.length) return void all()
+        add(i)
+        setDone({ scene: { ...scene }, size })
+        timer = setTimeout(() => next(i + 1), 240 / marks)
+      }
+      next(hers)
     } else void all()
     return () => {
       gone = true
       clearTimeout(timer)
     }
-  }, [drawing, members, mouth, size, drawIn])
+  }, [drawing, members, mouth, marks, size, drawIn])
 
   useEffect(() => {
     const g = canvas.current?.getContext('2d')
@@ -102,12 +124,13 @@ export function Performer({ drawing: whole, mouth, face, playing, waiting = fals
       const t = (performance.now() - began) / 1000
       const cough = waiting ? Math.max(0, Math.sin(t * 7)) * (Math.sin(t * 1.9) > 0.2 ? 0.5 : 0) : 0
       const level = playing ? playing.level() : cough
-      paint(g, done.scene, pose(waiting ? null : playing ? face : null, level, t, calm), done.size, playing || waiting ? t : 0, playing ? level : 0, face, calm)
+      const moves = pose(waiting ? null : playing ? face : null, level, t, calm)
+      paint(g, done.scene, marks && face && !waiting ? standing(moves, face, !!playing) : moves, done.size, playing || waiting ? t : 0, playing ? level : 0, face, calm)
       if (playing || waiting) id = requestAnimationFrame(frame)
     }
     frame()
     return () => cancelAnimationFrame(id)
-  }, [done, playing, waiting, face])
+  }, [done, playing, waiting, face, marks])
 
   const full = done ? done.size + 2 * Math.round(done.size * MARGIN) : 1
   return <canvas ref={canvas} width={full} height={full} className="performer" aria-hidden="true" />

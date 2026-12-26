@@ -48,6 +48,8 @@ export function groupStrokes(strokes: Stroke[]): number[] {
 /** Eyes, a mouth or buttons do not touch the outline round them. They still belong to it. */
 const SMALL = 220
 const SHARE = 0.15
+/** A wide mouth in a big round face is long, but flat. */
+const smile = (b: { w: number; h: number }) => b.w <= SMALL * 2 && b.h <= 160 && b.h < b.w * 0.5
 
 function joinFeatures(strokes: Stroke[], groups: number[]): number[] {
   const parts = [...new Set(groups)].map((id) => {
@@ -56,7 +58,7 @@ function joinFeatures(strokes: Stroke[], groups: number[]): number[] {
   })
   const home = new Map<number, number>()
   for (const a of parts) {
-    if (Math.max(a.w, a.h) > SMALL) continue
+    if (Math.max(a.w, a.h) > SMALL && !smile(a)) continue
     const around = parts
       .filter((b) => b.id !== a.id && a.area < b.area * SHARE && a.x >= b.x && a.y >= b.y && a.x + a.w <= b.x + b.w && a.y + a.h <= b.y + b.h)
       .sort((b, c) => b.area - c.area)[0]

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { act } from '../../shared/acting.ts'
 import { DRAWINGS, type Figure } from '../../shared/drawings.ts'
 import type { Posed } from '../../shared/poses.ts'
 import type { Drawing, Face, Point } from '../../shared/types.ts'
@@ -15,8 +16,11 @@ export function readyFigure({ strokes, image }: Drawing): Figure | null {
   return (Object.keys(DRAWINGS) as Figure[]).find(same) ?? null
 }
 
-/** A ready drawing acts in the body of its feeling, once that may be shown. What a child has drawn is never redrawn. */
-export function useBody(drawing: Drawing, mouth: Point | undefined, face: Face | null): { drawing: Drawing; mouth?: Point } {
+/**
+ * A ready drawing acts in the body of its feeling, once that may be shown.
+ * What a child has drawn stays hers: it gets brows and a mouth from her own crayon, and nothing is moved.
+ */
+export function useBody(drawing: Drawing, mouth: Point | undefined, face: Face | null): { drawing: Drawing; mouth?: Point; marks?: number } {
   const figure = useMemo(() => readyFigure(drawing), [drawing])
   const [bodies, setBodies] = useState<Bodies | null>(null)
   useEffect(() => {
@@ -25,5 +29,7 @@ export function useBody(drawing: Drawing, mouth: Point | undefined, face: Face |
     if (figure) import('../../shared/bodies.ts').then((m) => !gone && setBodies(m.BODIES), () => {})
     return () => { gone = true }
   }, [figure])
+  const own = useMemo(() => (!figure && face && mouth ? act(drawing, mouth, face) : null), [figure, drawing, mouth?.x, mouth?.y, face])
+  if (own) return own
   return (figure && face && bodies?.[figure][face]) || { drawing, ...(mouth ? { mouth } : {}) }
 }

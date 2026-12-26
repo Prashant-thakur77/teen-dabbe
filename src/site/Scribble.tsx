@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
+import { likelyMouth } from '../../shared/acting.ts'
 import { DRAWINGS, MOUTHS } from '../../shared/drawings.ts'
 import { AND_THEN, andThenClip } from '../../shared/lines.ts'
 import type { Face, Stroke } from '../../shared/types.ts'
 import { beatsIn, clip } from '../clips.ts'
 import { beginWith } from '../make/draft.ts'
 import { Board } from '../stage/Board.tsx'
-import { Performer } from '../stage/Performer.tsx'
+import { Felt } from '../stage/Felt.tsx'
 import { Sticks } from '../stage/Sticks.tsx'
 import { FacePicker } from '../ui/faces.tsx'
 import { Icon } from '../ui/icons.tsx'
@@ -45,6 +46,7 @@ export function Scribble() {
   /** Nobody drawn yet? Then the cat steps in. */
   const mine = strokes.length > 0
   const drawing = useMemo(() => (mine ? { strokes } : DRAWINGS.cat), [mine, strokes])
+  const mouth = useMemo(() => (mine ? likelyMouth(strokes) : MOUTHS.cat), [mine, strokes])
   const talk = (f: Face) => {
     setFace(f)
     play(clip(andThenClip(f))).catch(() => {})
@@ -61,7 +63,7 @@ export function Scribble() {
     <div className="scribble">
       <div className={`paper${face ? ' talks' : ''}`} data-face={face ?? undefined} onPointerDownCapture={draw}>
         <Board strokes={strokes} colour={colour} width={26} onStroke={(s) => setStrokes((all) => [...all, s])} label="An empty box. Draw in it." />
-        {face && <Performer drawing={drawing} {...(mine ? {} : { mouth: MOUTHS.cat })} face={face} playing={playing} atOnce />}
+        {face && <Felt drawing={drawing} mouth={mouth} face={face} playing={playing} atOnce />}
         {!mine && !face && <><Peek /><span className="scribble-hint">Draw here</span></>}
         {face && <div className={`scribble-says acts print as-${face}`}><SpokenLine line={AND_THEN.line} lang="hi-IN" beats={beatsIn(andThenClip(face))} playing={playing} /></div>}
         {mine && <button type="button" className="tool" aria-label="Take back the last line" onClick={() => { draw(); setStrokes((all) => all.slice(0, -1)) }}><Icon name="undo" /></button>}

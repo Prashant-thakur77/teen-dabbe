@@ -5,6 +5,21 @@ export type Pose = { dx: number; dy: number; sx: number; sy: number; turn: numbe
 
 const STILL: Pose = { dx: 0, dy: 0, sx: 1, sy: 1, turn: 0, bold: 0 }
 
+/** How a child's own drawing stands once its feeling is known. A ready drawing has a body for that already. */
+const STANDS: Record<Face, Pose> = {
+  angry: { ...STILL, sx: 1.08, sy: 1.08, turn: 0.052 },
+  sad: { ...STILL, sx: 0.94, sy: 0.94, turn: -0.105 },
+  laugh: { ...STILL, turn: 0.035 },
+  whisper: { ...STILL, sx: 0.88, sy: 0.88, turn: 0.05 },
+}
+
+/** The same figure, standing in its feeling. While it speaks a sad or whispering one already does. */
+export function standing(p: Pose, face: Face, speaks: boolean): Pose {
+  if (speaks && (face === 'sad' || face === 'whisper')) return p
+  const s = STANDS[face]
+  return { ...p, sx: p.sx * s.sx, sy: p.sy * s.sy, turn: p.turn + s.turn }
+}
+
 /**
  * `face` is null until the guess is made. Then every figure moves the same way, by loudness alone,
  * so the picture never gives the answer away.
