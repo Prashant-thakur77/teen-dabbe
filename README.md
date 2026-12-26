@@ -12,9 +12,9 @@ The voices come from Sarvam's latest TTS model. Take the feeling out of the voic
 
 ## Try it in three steps
 
-No login, nothing to install. The page `/try` walks through the same three.
+The page is not online yet. It goes up when the real voices are recorded. Until then it runs on your own computer with stand-in sounds, see [Run it](#run-it). There is no login. The page `/try` walks through the same three steps.
 
-1. **Guess.** Open the home page and tap the king. Which feeling do you hear? At the foot of every page is an empty box: scribble in it, tap a face, and your own drawing talks.
+1. **Guess.** Open the home page and tap the king. Which feeling do you hear? At the foot of the page is an empty box: scribble in it, tap a face, and your own drawing talks.
 2. **Be the grandfather.** On `/try`, make a private copy of the sample comic. Open his page, guess, draw box four. Then open her page and see it arrive.
 3. **Make your own.** On `/make`, draw anything, touch who is talking, say or type a line, pick a face. Open `/make?curtain` to see "Behind the curtain" under each box: every call to Sarvam that it took, with its result. The grown-up's part has the same list, folded under the words.
 
@@ -76,12 +76,12 @@ A review of five studies with over 300 preschool children found that open questi
 |---|---|---|---|
 | Saaras v4 | Kaan | Writes down her line word for word, twice, to see if both agree. Later it listens to every performance, reports each word that was lost or added, and says when each word was spoken, so the words light up with the voice. | [worker/kaan.ts:10](worker/kaan.ts#L10) |
 | Sarvam's latest TTS model | Natak | Performs one line with one feeling: angry, sad, laughing or whispering. | [worker/natak.ts:28](worker/natak.ts#L28) |
-| Bulbul v4 Flash | Natak | Reads the same lines with no feeling, as the comparison in the listening test. Reads out each question on the page, for a child or a grandparent who cannot read. Steps in when the latest voice is out of reach. | [worker/sarvam.ts:147](worker/sarvam.ts#L147) |
+| Bulbul v4 Flash | Natak | Reads the same lines with no feeling, as the comparison in the listening test. Reads out each question on the page, for a child or a grandparent who cannot read. Steps in when the latest voice is out of reach. | [worker/sarvam.ts:150](worker/sarvam.ts#L150) |
 | Sarvam 105B | Hunkara | Listens to the boxes so far and asks one question about them, so that nobody is stuck before a bare box. It never writes any of the story. A question that tells her something is thrown away. | [worker/hunkara.ts:44](worker/hunkara.ts#L44) |
 | Mayura | Dubhashi | Carries her line into his language, in everyday speech. | [worker/dubhashi.ts:14](worker/dubhashi.ts#L14) |
-| Sarvam Translate | Dubhashi | Tries again when the guard turns the first translation down. | [worker/sarvam.ts:156](worker/sarvam.ts#L156) |
+| Sarvam Translate | Dubhashi | Tries again when the guard turns the first translation down. | [worker/sarvam.ts:159](worker/sarvam.ts#L159) |
 | Sarvam Prism | Pehredaar | Gives the probability of a yes. Does this translation add something, or lose something? Is this line unfit for a small child? Does this question tell her something she has not said? | [worker/pehredaar.ts:62](worker/pehredaar.ts#L62) |
-| Transliterate | Munshi | Turns mera aam, typed in English letters, into मेरा आम. | [worker/sarvam.ts:179](worker/sarvam.ts#L179) |
+| Transliterate | Munshi | Turns mera aam, typed in English letters, into मेरा आम. | [worker/sarvam.ts:182](worker/sarvam.ts#L182) |
 | Document AI | Munshi | Reads the line a grown-up wrote under each box of the paper sheet. | [worker/munshi.ts:8](worker/munshi.ts#L8) |
 <!-- end -->
 
