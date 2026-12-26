@@ -27,14 +27,14 @@ test('the ear game deals six lines and says which voice it was only after the gu
   page.on('response', async (r) => {
     if (r.url().includes('/api/sample/deal')) replies.push(await r.text())
   })
-  await page.getByRole('button', { name: 'Play six lines' }).click()
+  await page.getByRole('button', { name: 'Play line 1 of 6' }).click()
   const ears = page.locator('#ears')
   for (let i = 1; i <= 6; i++) {
     await expect(ears.getByRole('heading', { name: `Line ${i}. Which face?` })).toBeVisible()
     await expect(ears.getByText(/This one was performed|This was the plain voice/)).toHaveCount(0)
     await ears.getByRole('group', { name: 'Which face do you hear?' }).getByRole('button', { name: /Sad/ }).click()
     await expect(ears.getByText(/This one was performed|This was the plain voice/)).toBeVisible()
-    await ears.getByRole('button', { name: /Next line|How did I do/ }).click()
+    await ears.getByRole('button', { name: /Play line \d of 6|How did I do/ }).click()
   }
   await expect(ears.getByRole('heading', { name: /You heard \d of 6/ })).toBeVisible()
   await pageIsFine(page)
@@ -46,10 +46,10 @@ test('the ear game deals six lines and says which voice it was only after the gu
 test('the ear game without the internet says so and keeps the page alive', async ({ page, context }) => {
   await open(page, '/results')
   await context.setOffline(true)
-  await page.getByRole('button', { name: 'Play six lines' }).click()
+  await page.getByRole('button', { name: 'Play line 1 of 6' }).click()
   await expect(page.getByText('The ear game needs the internet.')).toBeVisible()
   await context.setOffline(false)
-  await page.getByRole('button', { name: 'Play six lines' }).click()
+  await page.getByRole('button', { name: 'Play line 1 of 6' }).click()
   await expect(page.getByRole('heading', { name: 'Line 1. Which face?' })).toBeVisible()
 })
 
@@ -57,11 +57,11 @@ test('an answer that never comes is given up on, and the page says so', async ({
   await page.clock.install()
   await open(page, '/results')
   await page.route('**/api/sample/deal', () => {})
-  await page.getByRole('button', { name: 'Play six lines' }).click()
+  await page.getByRole('button', { name: 'Play line 1 of 6' }).click()
   await page.clock.fastForward(21_000)
   await expect(page.getByRole('alert')).toHaveText('The answer took too long. Try again.')
   await page.unroute('**/api/sample/deal')
-  await page.getByRole('button', { name: 'Play six lines' }).click()
+  await page.getByRole('button', { name: 'Play line 1 of 6' }).click()
   await expect(page.getByRole('heading', { name: 'Line 1. Which face?' })).toBeVisible()
 })
 

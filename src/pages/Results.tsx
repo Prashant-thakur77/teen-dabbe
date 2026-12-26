@@ -5,12 +5,12 @@ import { LANGUAGES } from '../../shared/languages.ts'
 import { FACES, LANGS, type Face } from '../../shared/types.ts'
 import { api } from '../api.ts'
 import { FaceIcon, faceWord } from '../ui/faces.tsx'
-import { DRAWINGS, MOUTHS } from '../../shared/drawings.ts'
+import { DRAWINGS } from '../../shared/drawings.ts'
+import { LABELS } from '../../shared/label.ts'
 import { Rays, Sun } from '../print/Label.tsx'
 import { SiteFoot } from '../site/Foot.tsx'
 import { Header } from '../site/Header.tsx'
-import { Performer } from '../stage/Performer.tsx'
-import { EarGame } from './EarGame.tsx'
+import { EarGame } from '../results/EarGame.tsx'
 import '../results/results.css'
 
 const PANEL = readPanel(LISTENING.rows)
@@ -38,55 +38,62 @@ export function Results() {
     <div className="site">
       <Header here="/results" />
       <main className="results">
-        <section className="results-open" data-ink="elephant">
-          <Rays />
-          <div className="results-say">
-            <h1>Can you hear a feeling that nobody told you about?</h1>
-            {tested ? (
-              <>
-                <p className="lead">Listeners knew the face {inTen(PANEL.heard.latest)} times in 10 with the performed voice, and {inTen(PANEL.heard.flat)} times in 10 with the plain voice. Pure guessing gets 2.5.</p>
-                <p>{PANEL.listeners} adults who understand Hindi each heard twelve lines once or twice: six performed, six plain. They were not told which.</p>
-              </>
-            ) : (
-              <p className="lead">The listening test has not run yet. This page will fill itself from the raw guesses when it has. Until then, your own ears can try six lines.</p>
-            )}
-          </div>
-          <div className="figure"><Sun /><Performer drawing={DRAWINGS.elephant} mouth={MOUTHS.elephant} face={null} playing={null} drawIn /></div>
-        </section>
-        {tested && (
-          <section className="tenths" aria-label="In ten guesses">
-            <Ten name="Performed voice" n={share(PANEL.heard.latest) * 10} colour="#7fb0ff" />
-            <Ten name="Plain voice" n={share(PANEL.heard.flat) * 10} colour="var(--orange)" />
-            <Ten name="Pure guessing" n={2.5} colour="#8d93c4" />
-          </section>
-        )}
+        <EarGame title="Can you hear a feeling that nobody told you about?" foot={<><Visits live={live} /><File /></>} />
+        {tested ? <Tested /> : <Proof />}
         {tested && <ByFace title="By feeling" heard={PANEL.heard} />}
         {tested && <Instead heard={PANEL.heard} title="What they heard instead" />}
-        <EarGame />
         <Visitors live={live} />
         <Languages />
         <Checks />
-        <section className="sheet-part">
-          <h2>Everything that did not land, in one file</h2>
-          <p>One row for each miss: the feeling meant, the feeling heard, the language, the voice and the take. Lines are included only when they are our own sample lines.</p>
-          <div className="row">
-            <a className="button" href="/api/report.csv">Download as a spreadsheet</a>
-            <a className="quiet" href="/api/report.json">Read as JSON</a>
-          </div>
-        </section>
       </main>
       <SiteFoot />
     </div>
   )
 }
 
-/** Ten boxes for ten guesses, filled as far as they were right. */
-function Ten({ name, n, colour }: { name: string; n: number; colour: string }) {
+function Tested() {
   return (
-    <div className="tenths-row">
+    <section className="tenths" aria-labelledby="tenths">
+      <h2 id="tenths">Known {inTen(PANEL.heard.latest)} times in 10 when it is performed, {inTen(PANEL.heard.flat)} when it is read</h2>
+      <Ten name="Performed voice" n={share(PANEL.heard.latest) * 10} colour="#7fb0ff" />
+      <Ten name="Plain voice" n={share(PANEL.heard.flat) * 10} colour="var(--orange)" />
+      <Ten name="Pure guessing" n={2.5} colour="#8d93c4" />
+      <p>{PANEL.listeners} adults who understand Hindi each heard twelve lines once or twice: six performed, six plain. They were not told which.</p>
+    </section>
+  )
+}
+
+const OUTLINE = DRAWINGS.elephant.strokes.filter((s) => s.c !== 4 && s.c !== 5).map((s) => `M${s.p.join(' ')}`).join('')
+
+/** Before the test: its label as a printer pulls it first, all lines and no ink. */
+function Proof() {
+  return (
+    <section className="proof" aria-labelledby="proof">
+      <div className="proof-say">
+        <h2 id="proof">Waiting for its ink</h2>
+        <p className="lead">The listening test has not run yet. Adults who understand Hindi will hear twelve lines, six performed and six plain, and nobody tells them which.</p>
+        <p>Then these boxes fill from their raw guesses. Pure guessing already has its ink: with four faces, one in four is luck.</p>
+        <Ten name="Performed voice" n={null} colour="" />
+        <Ten name="Plain voice" n={null} colour="" />
+        <Ten name="Pure guessing" n={2.5} colour="#8d93c4" />
+      </div>
+      <div className="proof-label" aria-hidden="true">
+        <Rays />
+        <Sun />
+        <svg className="proof-figure" viewBox="0 0 1000 1000"><path d={OUTLINE} /></svg>
+        <p lang="hi" className="print">{LABELS.elephant.hi}</p>
+      </div>
+    </section>
+  )
+}
+
+/** Ten boxes for ten guesses, filled as far as they were right. */
+function Ten({ name, n, colour }: { name: string; n: number | null; colour: string }) {
+  return (
+    <div className={`tenths-row${n === null ? ' no-ink' : ''}`}>
       <span>{name}</span>
-      <div className="tenths-boxes" aria-hidden="true">{Array.from({ length: 10 }, (_, i) => <i key={i} style={{ '--full': Math.max(0, Math.min(1, n - i)), '--col': colour } as React.CSSProperties} />)}</div>
-      <b>{n.toFixed(1).replace(/\.0$/, '')}</b>
+      <div className="tenths-boxes" aria-hidden="true">{Array.from({ length: 10 }, (_, i) => <i key={i} style={{ '--full': Math.max(0, Math.min(1, (n ?? 0) - i)), '--col': colour } as React.CSSProperties} />)}</div>
+      <b>{n === null ? '?' : n.toFixed(1).replace(/\.0$/, '')}</b>
     </div>
   )
 }
@@ -170,27 +177,31 @@ function Instead({ heard, title }: { heard: Heard; title: string }) {
   )
 }
 
+/** What other visitors did, in one line beside the six boxes. */
+function Visits({ live }: { live: Live | null | 'away' }) {
+  if (live === null) return <p>Counting the visitors…</p>
+  if (live === 'away') return <p>The live count is out of reach right now. The rest of this page still stands.</p>
+  const { total } = tally(live.visitors)
+  return <p>{total === 0 ? 'No counted guesses yet. Yours will be the first.' : `${total} ${total === 1 ? 'guess' : 'guesses'} by visitors so far.`}</p>
+}
+
+const File = () => <p>Every guess that missed, in one file: <a href="/api/report.csv">spreadsheet</a> or <a href="/api/report.json">JSON</a>.</p>
+
 function Visitors({ live }: { live: Live | null | 'away' }) {
-  if (live === null) return <section className="sheet-part in-mango"><h2>Visitors</h2><p className="hint">Counting…</p></section>
-  if (live === 'away') return <section className="sheet-part in-mango"><h2>Visitors</h2><p>The live count is out of reach right now. The test results on this page are stored with it and still stand.</p></section>
+  if (live === null || live === 'away') return null
   const heard = whatPeopleHeard(live.visitors)
-  const all = tally(live.visitors)
   return (
     <>
-      <section className="sheet-part in-mango">
-        <h2>Visitors to this page</h2>
-        {all.total === 0 ? (
-          <p>No counted guesses yet. <a href="#ears">Play six lines</a> and yours will be the first.</p>
-        ) : (
-          <>
-            <p>{all.total} guesses in the ear game so far. Anyone can play, so this is kept apart from the test.</p>
-            <Key />
-            <Bar of={heard.latest} kind="latest" />
-            <Bar of={heard.flat} kind="flat" />
-            {heard.neutral.total > 0 && <p>With words that fit any feeling, such as "It is raining", performed: {heard.neutral.right} of {heard.neutral.total} heard right.</p>}
-          </>
-        )}
-      </section>
+      {tally(live.visitors).total > 0 && (
+        <section className="sheet-part in-mango">
+          <h2>Visitors to this page</h2>
+          <p>Anyone can play, so this is kept apart from the test.</p>
+          <Key />
+          <Bar of={heard.latest} kind="latest" />
+          <Bar of={heard.flat} kind="flat" />
+          {heard.neutral.total > 0 && <p>With words that fit any feeling, such as "It is raining", performed: {heard.neutral.right} of {heard.neutral.total} heard right.</p>}
+        </section>
+      )}
       <Families counts={live.family} />
     </>
   )
