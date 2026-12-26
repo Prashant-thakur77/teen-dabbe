@@ -2,7 +2,7 @@
 .how-open { position: relative; isolation: isolate; overflow: clip; display: grid; align-content: center; justify-items: center; gap: clamp(18px, 3.4vh, 34px); min-height: min(calc(100svh - 28px), 1000px); margin: 14px; padding: 120px clamp(20px, 5vw, 90px) 70px; text-align: center; background: var(--sun); border: 7px solid var(--navy); border-radius: var(--cut); --s: 0px; --ray: var(--lion); }
 .how-open .rays { bottom: auto; top: 44%; translate: 0 -50%; }
 .how-open h1 { font-size: clamp(2rem, 4.4vw, 4rem); font-stretch: 78%; }
-.how-line { max-width: none; font-size: clamp(3.4rem, 13.5vw, 14rem); font-weight: 800; font-stretch: 92%; line-height: 1.06; letter-spacing: -.02em; }
+.how-line { max-width: none; font-size: clamp(2.6rem, 10.9vw, 12.5rem); font-weight: 800; font-stretch: 92%; line-height: 1.06; letter-spacing: -.02em; }
 .how-open .lead { max-width: 31em; }
 
 .station { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); align-items: center; gap: clamp(28px, 6vw, 110px); min-height: 92svh; padding: clamp(80px, 12vh, 130px) clamp(24px, 6vw, 110px); }
@@ -34,8 +34,11 @@
 .verdict.no { border-color: var(--red); background: #fbdcd5; }
 .verdict b { font-weight: 800; }
 .watch-count { font-weight: 700; color: var(--soft); }
-.watch-desk blockquote { display: grid; gap: 10px; align-content: start; min-height: 12.5rem; }
-.watch-line { font-size: clamp(1.6rem, 2.9vw, 2.6rem); font-weight: 700; line-height: 1.25; }
+.watch-desk { margin-left: clamp(0px, 13vw, 200px); padding-left: 84px; }
+.watch-desk :is(.button, .quiet) { padding-inline: 16px; }
+.watch-desk .row { gap: 12px; }
+.watch-desk blockquote { display: grid; gap: 10px; align-content: start; }
+.watch-line { font-size: clamp(1.6rem, 2.7vw, 2.45rem); font-weight: 700; line-height: 1.25; }
 .watch-became { padding: 10px 14px; font-size: 1.2rem; font-weight: 600; background: var(--lion); border-radius: var(--cut); }
 .watch-became b { display: block; font-size: .92rem; }
 .watch-desk .verdict { min-height: 0; }
@@ -61,15 +64,24 @@
 .trip-line[data-as='gone'] .trip-words { opacity: .28; font-weight: 200; }
 
 .helpers { display: grid; gap: clamp(24px, 4vh, 44px); padding: clamp(80px, 12vh, 140px) clamp(24px, 6vw, 110px); }
-.helpers ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(30px, 5vh, 56px) clamp(24px, 4vw, 70px); padding: 0; list-style: none; }
-.helpers li { display: grid; gap: 8px; align-content: start; padding-top: 20px; border-top: 6px solid var(--navy); }
-.helpers h3 { display: grid; font-size: 1.5rem; }
-.helpers h3 [lang] { font-size: clamp(3rem, 6vw, 5.6rem); line-height: 1.42; }
-.helpers .means { font-weight: 650; }
-.helpers .behind { justify-self: start; margin-top: 6px; padding: 5px 12px; font-size: .95rem; font-weight: 700; background: var(--sun); border-radius: var(--cut); }
-.helpers li:nth-child(2) .behind { background: #ff9a80; } .helpers li:nth-child(3) .behind { background: var(--pink-pale); } .helpers li:nth-child(4) .behind { background: var(--teal-pale); } .helpers li:nth-child(5) .behind { background: #ffc75a; } .helpers li:nth-child(6) .behind { background: #a9cbe6; }
+.helpers ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 4.5vh, 48px) clamp(18px, 2vw, 32px); padding: 0; list-style: none; }
+.helpers li { display: grid; align-content: start; }
+.helpers canvas { display: block; width: 100%; border: 6px solid var(--navy); border-bottom: 0; border-radius: var(--cut) var(--cut) 0 0; }
+.helpers h3 { display: grid; padding: 2px 20px 12px; font-size: 1.12rem; font-weight: 650; font-stretch: 100%; line-height: 1.25; letter-spacing: 0; color: var(--cream); background: var(--navy); }
+.helpers h3 [lang] { font-size: clamp(2.6rem, 4.6vw, 4.2rem); font-weight: 800; line-height: 1.62; }
+.helpers li > p { padding: 12px 6px 0; }
+.helpers .behind { padding-top: 4px; font-size: .95rem; color: var(--soft); }
 
+/* The watchman stands at the edge of the desk. Up means through, down means stop. */
+.guard { position: absolute; z-index: 1; right: calc(100% - 74px); bottom: -10px; width: 300px; pointer-events: none; }
+/* His stick comes down under the words, so they can still be read. */
+.watch-desk > :not(.guard) { position: relative; z-index: 2; }
+.guard canvas { display: block; width: 100%; }
+.guard canvas + canvas { position: absolute; left: 49%; bottom: 0; width: 57.7%; transform-origin: 10% 69%; transition: transform .3s var(--press); }
+.guard[data-stick='up'] canvas + canvas { transform: translateY(-9%) rotate(-9deg); }
+.guard[data-stick='down'] canvas + canvas { transform: rotate(76deg); transition: transform .12s cubic-bezier(.6, 0, 1, .8); }
 @media (prefers-reduced-motion: no-preference) {
+  .how-line span { display: inline-block; white-space: pre; animation: stamped-on .24s var(--press) calc(.16s + var(--i) * .14s) backwards; }
   .trip-words { animation: next-line .4s var(--press); }
   @keyframes next-line { from { transform: translateX(-.7em); } }
   .station .num { animation: stamped .32s var(--press) both; }
@@ -88,5 +100,9 @@
   .trip-boxes i { width: 17px; height: 15px; }
   .trip-name { order: -1; font-size: .95rem; }
   .trip-words { grid-column: 1 / -1; }
-  .helpers ul { grid-template-columns: minmax(0, 1fr); }
+  .helpers ul { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 262px; gap: 14px; margin-inline: -24px; padding-inline: 24px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 24px; scrollbar-width: none; }
+  .helpers li { scroll-snap-align: start; }
+  .watch-desk { margin: 190px 0 0; padding-left: clamp(20px, 2.6vw, 38px); }
+  .guard { right: auto; left: 10px; bottom: calc(100% - 22px); width: 176px; }
+  .guard[data-stick='down'] canvas + canvas { transform: rotate(118deg); }
 }

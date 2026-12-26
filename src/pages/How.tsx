@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { DRAWINGS, MOUTHS } from '../../shared/drawings.ts'
 import { PRODUCTS } from '../../shared/products.ts'
 import { Forget } from '../how/Forget.tsx'
+import { FIGURES } from '../how/helpers.ts'
 import { Locked } from '../how/Locked.tsx'
 import { HELPERS, LINE, STAGES } from '../how/trip.ts'
 import { TripLine } from '../how/TripLine.tsx'
@@ -10,6 +11,7 @@ import { Watchman, type Case } from '../how/Watchman.tsx'
 import { Rays, Sun } from '../print/Label.tsx'
 import { SiteFoot } from '../site/Foot.tsx'
 import { Header } from '../site/Header.tsx'
+import { Crayon } from '../stage/Crayon.tsx'
 import { Performer } from '../stage/Performer.tsx'
 import '../how/how.css'
 
@@ -34,7 +36,7 @@ export function How() {
         <section className="how-open" data-ink="king">
           <Rays />
           <h1>Follow four words</h1>
-          <p lang="hi" className="print how-line">{LINE}</p>
+          <p lang="hi" className="print how-line">{LINE.split(' ').map((w, i) => <span key={w} style={{ '--i': i } as React.CSSProperties}>{w} </span>)}</p>
           <p className="lead">Where has my mango gone? Mithi says it, and her grandfather hears it in Tamil. On the way four checks can stop it. Try each of them yourself.</p>
         </section>
         <div className="trip">
@@ -68,13 +70,14 @@ export function How() {
         <section className="helpers" aria-labelledby="helpers">
           <h2 id="helpers">Six helpers, one job each</h2>
           <p className="lead">Models read, speak and advise. Whether a clip plays, what counts and when a comic is deleted is decided by plain code.</p>
-          <ul>
+          {/* On a phone the labels stand in a row that is pushed sideways, so the keys have to reach it. */}
+          <ul tabIndex={0} aria-label="The six helpers">
             {HELPERS.map((h) => (
               <li key={h.who}>
-                <h3><span lang="hi" className="print">{h.hi}</span> {h.who}</h3>
-                <p className="means">{h.means}</p>
+                <Crayon picture={FIGURES[h.who]!} />
+                <h3><span lang="hi" className="print">{h.hi}</span> <span>{h.who}, {h.means}</span></h3>
                 <p>{h.job}</p>
-                <p className="behind">{PRODUCTS.filter((p) => p.who === h.who).map((p) => p.product).join(' and ')}</p>
+                <p className="behind">Works with {PRODUCTS.filter((p) => p.who === h.who).map((p) => p.product).join(' and ')}</p>
               </li>
             ))}
           </ul>

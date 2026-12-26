@@ -1,5 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { Crayon } from '../stage/Crayon.tsx'
 import { Icon } from '../ui/icons.tsx'
+import { GUARD, STICK } from './helpers.ts'
 
 export type Case = { line: string; means: string; became?: string; pass: boolean; why: string }
 
@@ -9,8 +11,17 @@ export function Watchman({ cases, pass, stop }: { cases: Case[]; pass: string; s
   const [said, setSaid] = useState<boolean | null>(null)
   const now = cases[at]!
   const over = at === cases.length - 1
+  /** He does what the visitor says. If that was wrong, he thinks again a moment later. */
+  const [stick, setStick] = useState<'up' | 'down' | 'still'>('still')
+  useEffect(() => {
+    if (said === null) return setStick('still')
+    setStick(said ? 'up' : 'down')
+    const again = setTimeout(() => setStick(now.pass ? 'up' : 'down'), 750)
+    return () => clearTimeout(again)
+  }, [said, now.pass])
   return (
     <div className="desk watch-desk">
+      <div className="guard" data-stick={stick} aria-hidden="true"><Crayon picture={GUARD} /><Crayon picture={STICK} /></div>
       <p className="watch-count">{at + 1} of {cases.length}</p>
       <blockquote>
         <p lang="hi" className="watch-line">{now.line}</p>
