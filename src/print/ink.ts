@@ -75,12 +75,12 @@ export function disc(cx: number, cy: number, r: number, seed = 9): string {
 }
 
 const RAYS = Array.from({ length: 44 }, (_, i) => ((i * 7919) % 97) / 97)
-/** Ink strokes around the disc. Quiet, they are short; the louder he is, the further they shoot, less so on the left, where the words are. `at` is the time in seconds. */
+/** Teeth of ink around the disc. The louder he is, the broader they get. They never reach further than a sixth of the disc, so they stay off the words beside it. `at` is the time in seconds. */
 export function shout(loud: number, at: number, r = 100): string {
   return RAYS.map((own, i) => {
     const a = ((i + own * 0.3) / RAYS.length) * Math.PI * 2
     const beat = loud * (0.45 + 0.55 * Math.abs(Math.sin(at * 9 + own * 21)))
-    const [from, to, w] = [r * 1.05, r * (1.12 + own * 0.05 + beat * (0.22 + own * 0.34) * (Math.cos(a) < -0.4 ? 0.55 : 1)), 0.009 + beat * 0.022]
+    const [from, to, w] = [r * 1.04, r * Math.min(1.16, 1.09 + own * 0.03 + beat * 0.07), 0.021 + beat * 0.03]
     const p = (angle: number, far: number) => `${f(Math.cos(angle) * far)} ${f(Math.sin(angle) * far)}`
     return `M${p(a - w, from)}L${p(a, to)}L${p(a + w, from)}Z`
   }).join('')

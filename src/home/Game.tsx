@@ -15,6 +15,7 @@ import { usePlayer } from '../usePlayer.ts'
 import { Band } from './Band.tsx'
 import { whenCalm } from './calm.ts'
 import { usePoses } from './usePoses.ts'
+import { Whole } from './Whole.tsx'
 import { BOXES, FIRST_ASK, FIRST_TOLD, HERO, HERS, INKS, NAME } from './words.ts'
 import { lessMotion } from '../ui/motion.ts'
 
@@ -50,7 +51,7 @@ export function Game() {
   const guess = guesses[at] ?? null
   /** Known to the guesser by now. */
   const told = step === 'answer' ? box.face : null
-  const known = step === 'answer' || step === 'end' || step === 'last'
+  const known = step === 'answer' || step === 'end'
   /** The answer shows in the whole body, so the figure stands still until there is a guess. */
   const shown = (known && poses[box.id]) || { drawing: box.drawing, mouth: MOUTHS[box.figure] }
   const right = BOXES.filter((b, i) => i < HERS && guesses[i] === b.face).length
@@ -95,8 +96,12 @@ export function Game() {
       setOpen(false)
     })
   }
-  const go = () => (at === HERS - 1 ? setStep('end') : his ? setStep('last') : openBox(at + 1))
-  const over = step === 'end' || step === 'last'
+  const showAll = () => {
+    stop()
+    slide(() => setStep('last'))
+  }
+  const go = () => (at === HERS - 1 ? setStep('end') : his ? showAll() : openBox(at + 1))
+  const over = step === 'end'
 
   const tap = <button type="button" className="button big tap-too" onClick={() => void listen()}>Tap {NAME[box.figure]} <span lang="hi" className="print">छुओ</span></button>
   const figure = (
@@ -108,6 +113,14 @@ export function Game() {
     </button>
   )
 
+  if (step === 'last') {
+    return (
+      <section aria-labelledby="hero">
+        <Whole poses={poses} onAgain={() => { setGuesses([]); openBox(0) }}><BackToSteps /></Whole>
+      </section>
+    )
+  }
+
   return (
     <section aria-labelledby="hero">
       <Label
@@ -115,7 +128,7 @@ export function Game() {
         face={told}
         step={at === 0 ? step : `${step} later`}
         figure={figure}
-        band={<Band at={at} over={over && !his} heard={BOXES.map((_, i) => (i < at || told || over ? guesses[i] ?? null : null))} />}
+        band={<Band at={at} over={over} heard={BOXES.map((_, i) => (i < at || told || over ? guesses[i] ?? null : null))} />}
       >
         <h1 id="hero">{HERO}</h1>
         <div className="panel" aria-live="polite">
@@ -155,7 +168,7 @@ export function Game() {
                 <p className="second">{box.english}</p>
               </blockquote>
               <div className="row">
-                <button ref={next} type="button" className="button" onClick={go}>{at === HERS - 1 ? 'How did I do?' : his ? 'My turn' : 'Next box'} <Icon name="next" /></button>
+                <button ref={next} type="button" className="button" onClick={go}>{at === HERS - 1 ? 'How did I do?' : his ? 'See all four boxes' : 'Next box'} <Icon name="next" /></button>
                 <button type="button" className="quiet" onClick={() => { setInTamil(false); play(clip(box.id)).catch(() => {}) }}><Icon name="again" /> {his ? 'In her Hindi' : 'Hear it again'}</button>
                 {his && <button type="button" className="quiet" onClick={() => { setInTamil(true); play(clip('h4-ta')).catch(() => {}) }}><Icon name="play" /> In his Tamil</button>}
               </div>
@@ -168,17 +181,6 @@ export function Game() {
               <div className="row">
                 {HAS_HIS && <button type="button" className="button" onClick={() => openBox(HERS)}>Open his box <Icon name="next" /></button>}
                 <a className={HAS_HIS ? 'quiet' : 'button'} href="/make">Make yours</a>
-                <BackToSteps />
-              </div>
-            </>
-          )}
-          {step === 'last' && (
-            <>
-              <h2>Now a real one.</h2>
-              <p className="lead">Sit with a child. Three boxes, one line each, one feeling each. Then send the link to someone who loves them.</p>
-              <div className="row">
-                <a className="button" href="/make">Make yours <Icon name="next" /></a>
-                <button type="button" className="quiet" onClick={() => { setGuesses([]); openBox(0) }}><Icon name="again" /> Start again</button>
                 <BackToSteps />
               </div>
             </>

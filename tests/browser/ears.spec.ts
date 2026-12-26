@@ -17,8 +17,37 @@ test("her grandfather's box comes after her three, in two languages", async ({ p
   const before = await sounds()
   await page.locator('.label').getByRole('button', { name: 'In his Tamil' }).click()
   await expect.poll(sounds).toBe(before + 1)
-  await page.getByRole('button', { name: 'My turn' }).click()
-  await expect(page.getByRole('main').getByRole('link', { name: 'Make yours' })).toHaveAttribute('href', '/make')
+  await page.getByRole('button', { name: 'See all four boxes' }).click()
+
+  // The finished comic plays from the first line to the last, and only then asks for the next one.
+  const boxes = page.locator('.whole-box')
+  await expect(boxes).toHaveCount(4)
+  await expect(page.getByRole('link', { name: 'Now make yours' })).toHaveCount(0)
+  await page.evaluate(() => {
+    const order: string[] = []
+    ;(window as unknown as { order: string[] }).order = order
+    new MutationObserver(() => {
+      const now = [...document.querySelectorAll('.whole-box')].findIndex((b) => b.getAttribute('aria-pressed') === 'true')
+      if (now >= 0 && order.at(-1) !== String(now + 1)) order.push(String(now + 1))
+    }).observe(document.querySelector('.whole-boxes')!, { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] })
+  })
+  const heard = await sounds()
+  await page.getByRole('button', { name: 'Play the whole story' }).click()
+  await expect(page.locator('.whole-line')).toContainText('मेरा आम कहाँ गया?')
+  await pageIsFine(page)
+  const make = page.getByRole('link', { name: 'Now make yours' })
+  await expect(make).toBeVisible({ timeout: 25_000 })
+  await expect(make).toBeFocused()
+  await expect(make).toHaveAttribute('href', '/make')
+  expect(await page.evaluate(() => (window as unknown as { order: string[] }).order)).toEqual(['1', '2', '3', '4'])
+  expect(await sounds()).toBe(heard + 4)
+
+  // One box can be heard alone, and a story that was stopped stays stopped.
+  await boxes.nth(2).click()
+  await expect.poll(sounds).toBe(heard + 5)
+  await page.getByRole('button', { name: 'Play it again' }).click()
+  await page.getByRole('button', { name: 'Stop' }).click()
+  await expect(page.getByRole('link', { name: 'Now make yours' })).toBeVisible()
 })
 
 test('the ear game deals six lines and says which voice it was only after the guess', async ({ page }) => {
