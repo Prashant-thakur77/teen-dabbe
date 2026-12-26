@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { DRAWINGS, MOUTHS } from '../../shared/drawings.ts'
 import { ASK, FIT, GUARD, LISTENING, SILENT, WORDS } from '../../shared/evidence.ts'
 import { LANGUAGES } from '../../shared/languages.ts'
-import { READERS, type Reader } from '../../shared/lines.ts'
+import { IN_ENGLISH_LETTERS, READERS, type Reader } from '../../shared/lines.ts'
 import { HOW_MANY } from '../../shared/products.ts'
 import { NANA } from '../../shared/nana.ts'
 import { FACES, LANGS, type Drawing } from '../../shared/types.ts'
@@ -43,7 +43,7 @@ export function Try() {
             </Step>
             <Both />
             <Step n={3} title="Make your own" art={<div className="scrawl"><Crayon picture={HALF} wait={400} /></div>}>
-              <p>Draw anything and touch who is talking. Say a line, or type <b>mera aam kahan hai</b> and see it turn into Hindi letters. Then pick a face.</p>
+              <p>Draw anything and touch who is talking. Say a line, or type <b>{IN_ENGLISH_LETTERS[0]}</b> and see it turn into Hindi letters. Then pick a face.</p>
               <p>From here, each finished box also has a "Behind the curtain" list with every call to Sarvam it took.</p>
               <a className="button" href="/make?curtain">Draw box one</a>
             </Step>
@@ -51,7 +51,7 @@ export function Try() {
         </section>
 
         <section className="try-part models" aria-labelledby="models">
-          <h2 id="models">{HOW_MANY} Sarvam models, six helpers</h2>
+          <h2 id="models">{HOW_MANY} Sarvam models and services, six helpers</h2>
           <Crew />
           <p>You meet the same six behind the curtain. <a href="/builders#calls">See which one works when</a>, or <a href="/how">try four of them</a>.</p>
         </section>

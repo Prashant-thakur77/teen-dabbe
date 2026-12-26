@@ -74,8 +74,8 @@ function Proof() {
   return (
     <section className="proof" aria-labelledby="proof">
       <div className="proof-say">
-        <h2 id="proof">Waiting for its ink</h2>
-        <p className="lead">The listening test has not run yet. Adults who understand Hindi will hear twelve lines, six performed and six plain, and nobody tells them which.</p>
+        <h2 id="proof">Still to come: the listening test</h2>
+        <p className="lead">It has not run yet. Adults who understand Hindi will hear twelve lines, six performed and six plain, and nobody tells them which.</p>
         <p>Then these boxes fill from their raw guesses. Pure guessing already has its ink: with four faces, one in four is luck.</p>
         <Ten name="Performed voice" n={null} colour="" />
         <Ten name="Plain voice" n={null} colour="" />

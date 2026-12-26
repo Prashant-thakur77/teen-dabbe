@@ -26,8 +26,10 @@ else {
     }
   }
 }
+const newest = (dir: string) => Math.max(...readdirSync(at(dir), { recursive: true, encoding: 'utf8' }).map((f) => statSync(at(`${dir}${f}`)).mtimeMs))
 if (!existsSync(at('dist/'))) wrong.push('There is no build. Run: npm run build')
 else {
+  if (Math.max(...['src/', 'shared/', 'worker/', 'public/'].map(newest)) > newest('dist/')) wrong.push('The build is older than the code. Run: npm run build')
   for (const f of readdirSync(at('dist/'), { recursive: true, encoding: 'utf8' })) {
     const path = at(`dist/${f}`)
     if (/(^|\/)\.(env|dev\.vars)/.test(f)) wrong.push(`dist/${f} must not be shipped.`)

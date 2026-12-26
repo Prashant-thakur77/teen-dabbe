@@ -93,7 +93,10 @@ const stageOf = (env: Env): Stage => ({
 
 /** What happened for a box, for "Behind the curtain". Without a key nothing was called, and it says so. */
 const told = (env: Env, trace: Trace[]): Trace[] =>
-  env.STANDIN === '1' ? trace.map((t) => ({ ...t, product: `stand-in for ${t.product}` })) : trace
+  env.STANDIN === '1' ? trace.map((t) => ({ ...t, product: `stand-in for ${t.product}` }))
+    // Plain code really ran. Only an answer of Sarvam's was read from the disk.
+    : env.REPLAY === '1' ? trace.map((t) => (/plain code|our own code/.test(t.product) ? t : { ...t, product: `${t.product}, saved answer` }))
+      : trace
 
 const ledger = (env: Env) => env.LEDGER.get(env.LEDGER.idFromName('main'))
 const room = (env: Env, id: string) => env.COMICS.get(env.COMICS.idFromName(id))

@@ -9,6 +9,7 @@ import { Icon } from '../ui/icons.tsx'
 import { Marked } from '../ui/Marked.tsx'
 import type { Box } from './draft.ts'
 import { differs } from './HearStep.tsx'
+import { NO_KEY, SampleLines, savedVoice } from './SampleLines.tsx'
 
 type Props = {
   box: Box
@@ -114,7 +115,7 @@ export function SayStep({ box, lang, adult = false, speaks, play, stop, onChange
     }
   }
 
-  const use = (line: string, spoken: boolean) => onChange({ line, lang: langOf(line, lang), spoken, own: spoken ? (tape?.clip ?? box.own) : null, take: null, trace: steps.current, step: 'face', plays: 'performed' })
+  const use = (line: string, spoken: boolean) => onChange({ line, lang: langOf(line, lang), spoken, own: spoken ? (tape?.clip ?? box.own) : null, take: null, trace: steps.current, step: 'face', plays: 'performed', ...savedVoice(line) })
 
   /** Writes a line in the letters of its language. Nothing back means it did not work, and the page says why. */
   const turn = async (line: string): Promise<string> => {
@@ -240,6 +241,7 @@ export function SayStep({ box, lang, adult = false, speaks, play, stop, onChange
           <button type="button" className="quiet" onClick={() => void start()}><Icon name="mic" /> {t.sayInstead}</button>
         </div>
         {speaks}
+        {NO_KEY && <SampleLines lang={lang} onPick={(line) => use(line, false)} />}
       </form>
     )
   }
@@ -247,6 +249,7 @@ export function SayStep({ box, lang, adult = false, speaks, play, stop, onChange
     <>
       <Ask of="what" />
       {say && <p className="hint" role="status">{say}</p>}
+      {NO_KEY && <SampleLines lang={lang} onPick={(line) => use(line, false)} />}
       <div className="row says">
         <button type="button" className="mic" aria-label={t.sayIt} onClick={() => void start()}><Icon name="mic" /></button>
         <div className="stack">

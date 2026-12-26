@@ -8,11 +8,11 @@ Her grandfather lives in another city and speaks another language. He opens a pr
 
 ![Four phone screens. She picks a face for the king's line in Hindi. Her grandfather opens the comic in Tamil, chooses between four faces, and sees that it was angry.](docs/images/family.png)
 
-Her own drawing does the acting. The page finds the head and the mouth in her crayon lines, and when a face is picked it lends them the brows, eyes and mouth of that feeling. What she drew is kept as it is.
+Her own drawing does the acting. She touches the mouth, and when she picks a face the page draws brows, eyes and a mouth for that feeling around the place, with her own crayon. The small line she drew for a mouth rests while the new one shows. The drawing that is kept has every line of hers.
 
 <img src="docs/images/drawing.gif" width="380" alt="A stick figure in a green dress and an orange crown is drawn with a crayon. A tap on the angry face, and it swells, bares its teeth and shouts. A tap on the laughing face, and it laughs.">
 
-The voices come from Sarvam's latest TTS model. Take the feeling out of the voice and he has only the words to go on. How much the voice adds is what [our listening test](docs/EVAL.md) counts.
+The voices come from Sarvam's latest TTS model. Take the feeling out of the voice and he has only the words to go on. How much the voice adds is what [our listening test](docs/EVAL.md) will count. It has not been run yet.
 
 ## Try it in three steps
 
@@ -20,7 +20,7 @@ The page is not online yet, so for now it runs on your own computer: `npm run de
 
 1. **Guess.** Open the home page and tap the king. Which feeling do you hear? At the foot of the page is an empty box: scribble in it, tap a face, and your own drawing talks.
 2. **Be the grandfather.** On `/try`, make a private copy of the sample comic. Open his page, guess, draw box four. Then open her page and see it arrive.
-3. **Make your own.** On `/make`, draw anything, touch who is talking, say or type a line, pick a face. Open `/make?curtain` to see "Behind the curtain" under each box: every call to Sarvam that it took, with its result. The grown-up's part has the same list, folded under the words.
+3. **Make your own.** On `/make`, draw anything, touch the mouth and pick a face. Without a key the page offers four lines that were performed and saved in all four feelings. With one, say or type any line you like. On `/make?curtain`, "Behind the curtain" under each box lists the steps it took, with their results, and marks each saved answer as saved.
 
 On paper instead: print the sheet at `/paper`, draw with real crayons, write a line under each box, take one photo.
 
@@ -37,7 +37,7 @@ npm install
 npm run demo
 ```
 
-This needs no key: the replies from Sarvam for the sample story were saved and are played back. Lines of your own need one. For those, copy `.env.example` to `.env`, put in a key from [indus.sarvam.ai](https://indus.sarvam.ai), and run `npm run dev`. The key is the only line it needs.
+This needs no key: the replies from Sarvam for the sample story were saved and are played back. Lines of your own need one. For those, copy `.env.example` to `.env`, put in a key from [indus.sarvam.ai](https://indus.sarvam.ai), and run `npm run dev`. The key is the only line it needs, and then Bulbul v4 Flash reads the lines. If your account has Sarvam's latest TTS model, its name goes on the second line, and the boxes are acted.
 
 | Command | What it does |
 |---|---|
@@ -55,39 +55,11 @@ So the child's page and the grandparent's page both come in eleven languages, an
 
 ## It asks. It never tells
 
-Many small children stop after the first box. In storytelling at home there is a listener who says "hmm, and then?", and in Hindi that is called giving *hunkara*. Here Sarvam 105B is that listener. When box one has been performed, it asks one question about it: where the mango was last seen, or what made them so angry. She answers with a drawing.
+Many small children stop after the first box. In storytelling at home there is a listener who says "hmm, and then?", and in Hindi that is called giving *hunkara*. Here Sarvam 105B is that listener. When box one has been performed, it asks one question about it. In our test it was told about a goat that ate the homework, and asked why the goat did it. She answers with a drawing.
 
 It may do nothing else. Plain code lets through one short question in her language and no other text. Then Sarvam Prism is asked if the question tells her something she has not said, or if she could answer it with only yes or no. If so, it is thrown away. After two tries the page uses its own question, "And then what happened?", which was there from the start.
 
 A review of five studies with over 300 preschool children found that open questions while sharing a picture book had positive effects on spoken language ([What Works Clearinghouse](https://ies.ed.gov/ncee/wwc/Docs/InterventionReports/WWC_Dialogic_Reading_020807.pdf)). Those were books and trained adults. We have not tested ours with children.
-
-## What happens to one line
-
-1. She draws, and touches who is talking. Only that figure will move.
-2. She says the line, or somebody types it. Typed in English letters, it is first shown in her own. It is heard twice, and the two hearings have to agree on every word. If they do not, the page says it is not sure and marks the words. A grown-up then says yes to it, has it said again, or types it. Her own recording can also play instead.
-3. She picks a face. The line goes to the voice as text, with the feeling. Recordings of people never do.
-4. The finished performance is listened to and compared with her line, word by word. A word that was lost, added or came out as another one, such as खोया for खाया, means one more take, and if it is still off, the box says which word. A word in another spelling, such as cycle for साइकिल, gets a dotted line for the grown-up to look at.
-5. A grown-up checks the words, picks a language and makes the link. Each line is carried across, and a guard asks if the translation adds or loses anything. In doubt he hears her own language, with a label. The names they call each other can go on the page too. They travel in the part of the link after `#`, which a browser never sends to a website, so we never get them.
-6. He guesses before he sees any face. The server holds the answer until then.
-7. When the guesses are in, the comic can be kept: as a film that their phone makes by itself, or on paper. The film is never uploaded.
-8. The story can go on. The last box of this comic stands before box one of the next, drawn by the other one of the two. To make a habit of it, the family picks a day and an hour, and a reminder for 52 weeks goes into their own calendar. Their phone makes the file, so we never learn the day or the names.
-9. The comic deletes itself after 1, 7 or 30 days. Whoever made it can do it sooner, and then the guesses that the family let us count go too.
-
-## Where Sarvam does the work
-
-<!-- figures:products -->
-| Sarvam product | In the story | What it does here | Where |
-|---|---|---|---|
-| Saaras v4 | Kaan | Writes down her line word for word, twice, to see if both agree. Later it listens to every performance, reports each word that was lost or added, and says when each word was spoken, so the words light up with the voice. | [worker/kaan.ts:11](worker/kaan.ts#L11) |
-| Sarvam's latest TTS model | Natak | Performs one line with one feeling: angry, sad, laughing or whispering. | [worker/natak.ts:28](worker/natak.ts#L28) |
-| Bulbul v4 Flash | Natak | Reads the same lines with no feeling, as the comparison in the listening test. Reads out each question on the page, for a child or a grandparent who cannot read. Steps in when the latest voice is out of reach. | [worker/sarvam.ts:150](worker/sarvam.ts#L150) |
-| Sarvam 105B | Hunkara | Listens to the boxes so far and asks one question about them, so that nobody is stuck before a bare box. It never writes any of the story. A question that tells her something is thrown away. | [worker/hunkara.ts:44](worker/hunkara.ts#L44) |
-| Mayura | Dubhashi | Carries her line into his language, in everyday speech. | [worker/dubhashi.ts:14](worker/dubhashi.ts#L14) |
-| Sarvam Translate | Dubhashi | Tries again when the guard turns the first translation down. | [worker/sarvam.ts:159](worker/sarvam.ts#L159) |
-| Sarvam Prism | Pehredaar | Gives the probability of a yes. Does this translation add something, or lose something? Is this line unfit for a small child? Does this question tell her something she has not said? | [worker/pehredaar.ts:84](worker/pehredaar.ts#L84) |
-| Transliterate | Munshi | Turns mera aam, typed in English letters, into मेरा आम. | [worker/sarvam.ts:182](worker/sarvam.ts#L182) |
-| Document AI | Munshi | Reads the line a grown-up wrote under each box of the paper sheet. | [worker/munshi.ts:8](worker/munshi.ts#L8) |
-<!-- end -->
 
 ## What we measured
 
@@ -104,6 +76,34 @@ A review of five studies with over 300 preschool children found that open questi
 <!-- end -->
 
 The methods were written before the runs, and the first runs of the last two went badly: [docs/EVAL.md](docs/EVAL.md) has both. Each figure with its raw rows: [docs/CLAIMS.md](docs/CLAIMS.md). Visitors' guesses are counted live on `/results`, apart from the test. They prove little, because the answers can be looked up in this repo. Every feeling that did not land can be downloaded there as a file.
+
+## What happens to one line
+
+1. She draws, and touches who is talking. Only that figure will move.
+2. She says the line, or somebody types it. Typed in English letters, it is first shown in her own. It is heard twice, and the two hearings have to agree on every word. If they do not, the page says it is not sure and marks the words. A grown-up then says yes to it, has it said again, or types it. Her own recording can also play instead.
+3. She picks a face. The line goes to the voice as text, with the feeling. Recordings of people never do.
+4. The finished performance is listened to and compared with her line, word by word. A word that was lost, added or came out as another one, such as खोया for खाया, means one more take, and if it is still off, the box says which word. A word in another spelling, such as cycle for साइकिल, gets a dotted line for the grown-up to look at.
+5. A grown-up checks the words, picks a language and makes the link. Each line is carried across, and a guard asks if the translation adds or loses anything. In doubt he hears her own language, with a label. The names they call each other can go on the page too. They travel in the part of the link after `#`, which a browser never sends to a website, so we never get them.
+6. He guesses before he sees any face. The server holds the answer until then.
+7. When the guesses are in, the comic can be kept: as a film that their phone makes by itself, or on paper. The film is never uploaded.
+8. The story can go on. The last box of this comic stands before box one of the next, drawn by the other one of the two. To make a habit of it, the family picks a day and an hour, and a reminder for 52 weeks goes into their own calendar. Their phone makes the file, so we never learn the day or the names.
+9. The comic deletes itself after 1, 7 or 30 days. Whoever made it can do it sooner, and then the guesses that the family let us count go too. When it ends by itself, those counts stay. They have no words, names or drawings in them.
+
+## Where Sarvam does the work
+
+<!-- figures:products -->
+| Sarvam product | In the story | What it does here | Where |
+|---|---|---|---|
+| Saaras v4 | Kaan | Writes down her line word for word, twice, to see if both agree. Later it listens to every performance, reports each word that was lost or added, and says when each word was spoken, so the words light up with the voice. | [worker/kaan.ts:11](worker/kaan.ts#L11) |
+| Sarvam's latest TTS model | Natak | Performs one line with one feeling: angry, sad, laughing or whispering. | [worker/natak.ts:28](worker/natak.ts#L28) |
+| Bulbul v4 Flash | Natak | Reads the same lines with no feeling, as the comparison in the listening test. Reads out each question on the page, for a child or a grandparent who cannot read. Steps in when the latest voice is out of reach. | [worker/sarvam.ts:150](worker/sarvam.ts#L150) |
+| Sarvam 105B | Hunkara | Listens to the boxes so far and asks one question about them, so that nobody is stuck before a bare box. It never writes any of the story. A question that tells her something is thrown away. | [worker/hunkara.ts:44](worker/hunkara.ts#L44) |
+| Mayura | Dubhashi | Carries her line into his language, in everyday speech. | [worker/dubhashi.ts:14](worker/dubhashi.ts#L14) |
+| Sarvam Translate | Dubhashi | Tries again when the guard turns the first translation down. | [worker/sarvam.ts:159](worker/sarvam.ts#L159) |
+| Sarvam Prism | Pehredaar | Gives the probability of a yes. Does this translation add something, or lose something? Is this line unfit for a small child? Does this question tell her something she has not said? | [worker/pehredaar.ts:84](worker/pehredaar.ts#L84) |
+| Transliterate | Munshi | Turns mera aam, typed in English letters, into मेरा आम. | [worker/sarvam.ts:182](worker/sarvam.ts#L182) |
+| Document AI | Munshi | Reads the line a grown-up wrote under each box of the paper sheet. | [worker/munshi.ts:8](worker/munshi.ts#L8) |
+<!-- end -->
 
 ## What it does not do
 

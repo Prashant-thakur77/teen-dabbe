@@ -13,5 +13,5 @@ console.log(replies ? 'Replay: real voices, for the sample lines only.' : 'No sa
 spawn(process.execPath, ['node_modules/vite/bin/vite.js', ...process.argv.slice(2)], {
   cwd: root,
   stdio: 'inherit',
-  env: { ...process.env, CLOUDFLARE_INCLUDE_PROCESS_ENV: 'true', [replies ? 'REPLAY' : 'STANDIN']: '1' },
+  env: { ...process.env, CLOUDFLARE_INCLUDE_PROCESS_ENV: 'true', [replies ? 'REPLAY' : 'STANDIN']: '1', ...(replies ? { VITE_SAMPLE_LINES: '1' } : {}) },
 }).on('exit', (code) => process.exit(code ?? 0))

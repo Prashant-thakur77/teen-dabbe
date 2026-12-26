@@ -20,7 +20,7 @@ describe('replay mode', () => {
     }
     const t = replay(assets, 'latest')
     expect(await speakLatest(t, 'latest', line, 'hi-IN', 'ashok_hi_character')).toMatchObject({ b64: 'QUFB' })
-    await expect(speakLatest(t, 'latest', '<sad>कुछ और।', 'hi-IN', 'ashok_hi_character')).rejects.toThrow('Replay mode knows only the sample lines.')
+    await expect(speakLatest(t, 'latest', '<sad>कुछ और।', 'hi-IN', 'ashok_hi_character')).rejects.toThrow('Without a key only the four sample lines')
     expect(network).not.toHaveBeenCalled()
     vi.unstubAllGlobals()
   })

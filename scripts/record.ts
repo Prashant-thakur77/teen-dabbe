@@ -1,12 +1,12 @@
 // Saves every reply the sample story needs, so the whole app runs without a key (REPLAY=1).
 // The four sample lines, in all four faces, in Hindi and carried into Tamil. Nobody's own words are ever saved.
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
-import { HOME, HOME_FOUR } from '../shared/lines.ts'
+import { HOME, HOME_FOUR, IN_ENGLISH_LETTERS } from '../shared/lines.ts'
 import { FACES, type Lang, type VoiceId } from '../shared/types.ts'
 import { dubhashiCarries } from '../worker/dubhashi.ts'
 import { natakPerforms } from '../worker/natak.ts'
 import { fitForChildren } from '../worker/pehredaar.ts'
-import { callKey, type Transport } from '../worker/sarvam.ts'
+import { callKey, transliterate, type Transport } from '../worker/sarvam.ts'
 import { at, clean, latestModel, secret, studio, why } from './studio.ts'
 
 const live = studio()
@@ -37,6 +37,7 @@ async function path(line: string, lang: Lang, voice: VoiceId, to: Lang) {
 try {
   for (const b of HOME) await path(b.line, 'hi-IN', b.voice, 'ta-IN')
   await path(HOME_FOUR.tamil, 'ta-IN', HOME_FOUR.voice, 'hi-IN')
+  for (const typed of IN_ENGLISH_LETTERS) console.log(`${typed}  ->  ${await transliterate(saving, typed, 'hi-IN')}`)
   // Only when all of it went well: half a recording would leave the app without some of its lines.
   rmSync(dir, { recursive: true, force: true })
   mkdirSync(dir, { recursive: true })
