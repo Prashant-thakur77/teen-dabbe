@@ -73,7 +73,7 @@ export function GuessBox({ box, onGuess, onNext, next, elsewhere = false }: Prop
 
   return (
     <section className="bench guess" aria-labelledby="step">
-      <Mood face={meant} />
+      <Mood face={meant} mouth={box.mouth} />
       <div className="bench-paper">
         <button type="button" className={`paper tap${started || !sound ? '' : ' waiting'}`} disabled={!sound} onClick={listen}>
           <span className="unseen">{fill(t.box, { n: box.n })}. </span>

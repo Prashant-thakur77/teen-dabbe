@@ -1,0 +1,16 @@
+/* The answer: the page fills with the ink of the feeling, out of the figure's mouth. Her drawing stays on white paper. */
+.mood { position: fixed; z-index: -1; inset: 0; pointer-events: none; background: var(--felt); animation: flood .45s cubic-bezier(.3, .7, .3, 1) both; }
+@keyframes flood { from { clip-path: circle(0 at var(--from, 32% 46%)); } to { clip-path: circle(150% at var(--from, 32% 46%)); } }
+@media screen {
+  html:not([data-night]):has(.mood) { --ground: var(--felt); --soft: var(--ink); animation: dry .45s; }
+  /* The page behind it changes when the ink has reached the edges. */
+  @keyframes dry { from, to { background-color: var(--mango); } }
+  html:not([data-night]):has(.mood-angry) { --felt: #da1a17; --glow: #97100e; }
+  html:not([data-night]):has(.mood-sad) { --felt: #27559a; --glow: #14356a; }
+  html:not([data-night]):has(.mood-laugh) { --felt: #ffb000; --glow: #fff27a; }
+  html:not([data-night]):has(.mood-whisper) { --felt: #c98ac4; --glow: #f3d3ef; }
+  /* On the two dark inks everything is written in white, and the main button is cream. */
+  html:not([data-night]):has(.mood-angry, .mood-sad) { --ink: #fffdf6; --btn: var(--cream); --btn-on: var(--navy); --line-on: var(--ink); }
+  html:not([data-night]):has(.mood-angry, .mood-sad) :is(.paper, .tile, .tool, .face-icon, .face-art, .listener, .voice-art) { --ink: var(--navy); color: var(--navy); }
+  html:not([data-night]):has(.mood-angry, .mood-sad) .quiet:is(:hover, [aria-pressed='true']) { background: var(--glow); }
+}
