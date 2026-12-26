@@ -1,5 +1,6 @@
 import lasting from '../docs/evidence/lasting.json' with { type: 'json' }
 import held from '../docs/evidence/lasting-held.json' with { type: 'json' }
+import whisper from '../docs/evidence/lasting-whisper.json' with { type: 'json' }
 import { ACTED, changesOf, nearest, type ActedRow, type Clip } from './acted.ts'
 import type { Tally } from './count.ts'
 import { FACES, type Face } from './types.ts'
@@ -13,6 +14,8 @@ type Rows = { ran: string | null; rows: LastingRow[] }
 export const LASTING = lasting as Rows
 /** The same on nine other lines, written after the first run and before the second. */
 export const LASTING_HELD = held as Rows
+/** Whispered lines only, eighteen more. */
+export const LASTING_WHISPER = whisper as Rows
 export const PARTS = [1, 2, 3] as const
 
 /** A third of a clip is as long as it is, so length says nothing here and is left out. */
@@ -28,6 +31,7 @@ export function readLasting(rows = LASTING_HELD.rows, short = ACTED.rows): Lasti
     const parts = PARTS.map((part) => changesOf(rows.filter((r) => r.part === part && (r.ask === ask || r.face === null))).map(withoutLength).map((c) => ({ face: c.face, right: nearest(c, known, FACES) === c.face })))
     const count = (list: { right: boolean }[]): Tally => ({ right: list.filter((c) => c.right).length, total: list.length })
     const clips = rows.filter((r) => r.ask === ask && r.part === 1)
-    return { ask, named: parts.map(count), byFace: FACES.map((face) => ({ face, named: parts.map((p) => count(p.filter((c) => c.face === face))) })), whole: { right: clips.filter((r) => r.lost === 0).length, total: clips.length } }
+    const faces = FACES.filter((face) => clips.some((r) => r.face === face))
+    return { ask, named: parts.map(count), byFace: faces.map((face) => ({ face, named: parts.map((p) => count(p.filter((c) => c.face === face))) })), whole: { right: clips.filter((r) => r.lost === 0).length, total: clips.length } }
   })
 }

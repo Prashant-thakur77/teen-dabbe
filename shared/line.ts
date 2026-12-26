@@ -56,7 +56,7 @@ export function partsOf(line: string): string[] {
   return parts.length > 1 && wordsIn(end) < SHORT ? [...parts.slice(0, -2), `${parts.at(-2)} ${end}`] : parts
 }
 
-/** Text for Sarvam's latest TTS model, with the feeling asked for in each sentence. */
+/** Text for Sarvam's latest TTS model, with the feeling asked for in each sentence. Asking again did no measurable good or harm: docs/EVAL.md, part 4. */
 export function withFeeling(line: string, face: Face): string {
   const directed = sentencesOf(line).map((s) => FEELING[face] + s).join(' ')
   return face === 'laugh' ? `${directed} [LAUGH]` : directed

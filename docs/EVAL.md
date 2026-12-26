@@ -138,6 +138,35 @@ Named right by the rule. Luck gets 9 of 36.
 **The second run.** Nine other lines, the same three languages ([evidence/long-held-set.json](evidence/long-held-set.json)), written after the first run. One line in each language opens with a cry of one or two words, because children do that. Such a cry is spoken together with the sentence after it. Written before this run: the app changes to the third way only if it is named right in the last third at least 4 times of 36 more often than asking in each sentence, and if it does not lose words in more than 2 clips more. Otherwise the app stays as it is.
 
 <!-- figures:lastingHeld -->
+| The feeling was asked for | First third | Middle | Last third | Every word came back |
+|---|---|---|---|---|
+| once, at the start | 24 of 36 | 22 of 36 | 20 of 36 | 24 of 36 |
+| in each sentence | 24 of 36 | 18 of 36 | 19 of 36 | 24 of 36 |
+| part by part, each spoken by itself | 25 of 36 | 21 of 36 | 22 of 36 | 23 of 36 |
+
+| Picked face | Asked for | First third | Middle | Last third |
+|---|---|---|---|---|
+| angry | once, at the start | 4 of 9 | 5 of 9 | 3 of 9 |
+| angry | in each sentence | 2 of 9 | 4 of 9 | 5 of 9 |
+| angry | part by part, each spoken by itself | 4 of 9 | 6 of 9 | 3 of 9 |
+| sad | once, at the start | 8 of 9 | 6 of 9 | 8 of 9 |
+| sad | in each sentence | 9 of 9 | 7 of 9 | 8 of 9 |
+| sad | part by part, each spoken by itself | 8 of 9 | 6 of 9 | 8 of 9 |
+| laughing | once, at the start | 4 of 9 | 5 of 9 | 5 of 9 |
+| laughing | in each sentence | 4 of 9 | 3 of 9 | 3 of 9 |
+| laughing | part by part, each spoken by itself | 6 of 9 | 3 of 9 | 4 of 9 |
+| whispering | once, at the start | 8 of 9 | 6 of 9 | 4 of 9 |
+| whispering | in each sentence | 9 of 9 | 4 of 9 | 3 of 9 |
+| whispering | part by part, each spoken by itself | 7 of 9 | 6 of 9 | 7 of 9 |
+
+Named right by the rule. Luck gets 9 of 36.
+<!-- end -->
+
+**What came of it.** The third way was named right more often in the last third, but by 3 and not by 4. By our own rule that is not enough, so the app still sends a line in one piece. The clear lead of the first run did not come back on new lines, which is why we had kept some.
+
+**One face, asked again.** Whispering is the one that faded clearly in both runs, and the one that the third way kept up in both. We saw that after the fact, so it needs lines of its own: eighteen new ones ([evidence/long-whisper-set.json](evidence/long-whisper-set.json)), whispered only, in Hindi, English and Tamil. Written before this run: whispered lines of more than one sentence are spoken part by part if that is named right in the last third at least 5 times of 18 more often than asking in each sentence, and if it does not lose words in more than 2 clips more. The other three faces stay as they are whatever comes out, and this is the last run of this test.
+
+<!-- figures:lastingWhisper -->
 Not measured yet.
 <!-- end -->
 

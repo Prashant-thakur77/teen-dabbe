@@ -1,5 +1,5 @@
 // Does a feeling last to the end of a long line? Nine lines of three sentences, four faces, asked for once, in each sentence, or with each part spoken by itself.
-// `--held` runs the nine lines that were kept back. About 300 calls. Finished clips are saved, so a second run costs nothing.
+// `--held` runs the nine lines that were kept back, `--whisper` eighteen more that are only whispered. About 300 calls. Finished clips are saved, so a second run costs nothing.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { CAST } from '../shared/cast.ts'
 import { PARTS, readLasting, type Ask, type LastingRow } from '../shared/lasting.ts'
@@ -12,8 +12,9 @@ import { decode, measure } from './measure.ts'
 import { at, latestModel, studio, why } from './studio.ts'
 
 const t = studio()
-const held = process.argv.includes('--held')
-const set = JSON.parse(readFileSync(at(`docs/evidence/${held ? 'long-held-set' : 'long-set'}.json`), 'utf8')) as { lang: Lang; lines: string[] }[]
+const which = process.argv.includes('--whisper') ? '-whisper' : process.argv.includes('--held') ? '-held' : ''
+const faces: readonly Face[] = which === '-whisper' ? ['whisper'] : FACES
+const set = JSON.parse(readFileSync(at(`docs/evidence/long${which}-set.json`), 'utf8')) as { lang: Lang; lines: string[] }[]
 const round = (n: number | null, by: number) => (n === null ? null : Math.round(n * by) / by)
 
 /** The laugh at the very end would sit in the last third alone and give it away, so all ways of asking go without it. */
@@ -23,7 +24,7 @@ const once = (line: string, face: Face) => each(line, face).replace(/(?<=.)<\w+>
 
 const jobs = set.flatMap(({ lang, lines }) => lines.flatMap((line, i) => [
   { lang, line, n: i + 1, face: null, ask: null },
-  ...FACES.flatMap((face) => (['once', 'each', 'apart'] as Ask[]).map((ask) => ({ lang, line, n: i + 1, face, ask }))),
+  ...faces.flatMap((face) => (['once', 'each', 'apart'] as Ask[]).map((ask) => ({ lang, line, n: i + 1, face, ask }))),
 ]))
 
 async function together(clips: ReturnType<typeof speakPlain>[]) {
@@ -60,5 +61,5 @@ if (failed.length) {
   process.exit(1)
 }
 const rows = done.flatMap((d) => (d.status === 'fulfilled' ? d.value : []))
-writeFileSync(at(`docs/evidence/${held ? 'lasting-held' : 'lasting'}.json`), JSON.stringify({ ran: new Date().toISOString().slice(0, 10), rows }, null, 1) + '\n')
+writeFileSync(at(`docs/evidence/lasting${which}.json`), JSON.stringify({ ran: new Date().toISOString().slice(0, 10), rows }, null, 1) + '\n')
 for (const a of readLasting(rows)!) console.log(`${a.ask}: named right in each third ${a.named.map((x) => `${x.right}/${x.total}`).join(', ')}; every word in ${a.whole.right}/${a.whole.total}. ${a.byFace.map((f) => `${f.face} ${f.named.map((x) => x.right).join('-')}`).join(', ')}`)
