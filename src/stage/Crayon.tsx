@@ -10,9 +10,9 @@ export type Picture = { w: number; h: number; ground: string; floor: [colour: st
 const TURNS = 3
 const PAPER = '#fffdf6'
 
-/** Draws itself, line by line, once it is in sight. Its lines shiver when a pointer comes near. */
-export function Crayon({ picture, wait = 0 }: { picture: Picture; wait?: number }) {
-  const [ref, seen] = useSeen<HTMLCanvasElement>(0.4)
+/** Draws itself, line by line, once enough of it is in sight. Its lines shiver when a pointer comes near. */
+export function Crayon({ picture, wait = 0, share = 0.4 }: { picture: Picture; wait?: number; share?: number }) {
+  const [ref, seen] = useSeen<HTMLCanvasElement>(share)
   const [width, setWidth] = useState(0)
   const done = useRef(false)
   const shiver = useRef<() => void>(undefined)

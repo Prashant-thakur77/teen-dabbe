@@ -1,11 +1,10 @@
-import kitPage from '../../kit/page.png'
 import { REPO } from '../../shared/repo.ts'
 import { Command } from '../builders/Command.tsx'
+import { KitScreens } from '../builders/KitScreens.tsx'
 import { Plates } from '../builders/Plates.tsx'
 import { Wires } from '../builders/Wires.tsx'
 import { SiteFoot } from '../site/Foot.tsx'
 import { Header } from '../site/Header.tsx'
-import { Icon } from '../ui/icons.tsx'
 import '../builders/builders.css'
 
 const THOUGHT = [
@@ -53,13 +52,14 @@ export function Builders() {
             <Command>{'node kit/run.ts make kit/lines.csv\nnode kit/run.ts serve kit/lines.csv\nnode kit/run.ts report kit/lines.csv --mark 0.6'}</Command>
             <p>The first line makes the clips. The second opens a page for every phone in your Wi-Fi. The third counts, and gives no verdict until each side has 60 guesses.</p>
           </div>
-          <img src={kitPage} width={1500} height={648} loading="lazy" alt="The three screens a listener sees: a question about the language, a line to play with four feelings to choose from, and a thank-you" />
+          <KitScreens />
         </section>
 
         <section className="thought" aria-labelledby="thought">
-          <h2 id="thought">What we thought, and how it is</h2>
+          <h2 id="thought">Six things we had wrong</h2>
           <dl>
-            {THOUGHT.map(([was, is]) => <div key={was}><dt><Icon name="no" /> <s>{was}</s></dt><dd><Icon name="yes" /> <span>{is}</span></dd></div>)}
+            <div className="heads" aria-hidden="true"><b>We thought</b><b>It is like this</b></div>
+            {THOUGHT.map(([was, is]) => <div key={was}><dt>{was}</dt><dd>{is}</dd></div>)}
           </dl>
         </section>
 

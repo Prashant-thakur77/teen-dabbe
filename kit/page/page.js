@@ -26,7 +26,9 @@ async function start(understands) {
   $('feelings').replaceChildren(
     ...seat.feelings.map((f) => {
       const b = document.createElement('button')
-      b.textContent = f
+      // The four feelings of this app have a face. Any other word stands alone.
+      if (['angry', 'sad', 'laugh', 'whisper'].includes(f)) b.append(Object.assign(document.createElement('img'), { src: `/face/${f}.svg`, alt: '' }))
+      b.append(f)
       b.onclick = () => guess(f)
       return b
     }),

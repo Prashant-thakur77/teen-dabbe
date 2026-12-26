@@ -3,14 +3,16 @@ import { DRAWINGS } from '../../shared/drawings.ts'
 import { ASK, FIT, GUARD, LISTENING, SILENT, WORDS } from '../../shared/evidence.ts'
 import { LANGUAGES } from '../../shared/languages.ts'
 import { READERS, type Reader } from '../../shared/lines.ts'
-import { HOW_MANY, PRODUCTS } from '../../shared/products.ts'
+import { HOW_MANY } from '../../shared/products.ts'
 import { NANA } from '../../shared/nana.ts'
 import { LANGS, type Drawing } from '../../shared/types.ts'
 import { api, ApiFail } from '../api.ts'
 import { keepComic, type Mine } from '../keep.ts'
 import { Crayon } from '../stage/Crayon.tsx'
 import { Performer } from '../stage/Performer.tsx'
+import { Crew } from '../try/Crew.tsx'
 import { HALF } from '../try/half.ts'
+import { Signs } from '../try/Signs.tsx'
 import { Alert } from '../ui/Alert.tsx'
 import { Command } from '../builders/Command.tsx'
 import { Rays, Sun } from '../print/Label.tsx'
@@ -46,14 +48,10 @@ export function Try() {
           </ol>
         </section>
 
-        <section className="try-part" aria-labelledby="models">
-          <h2 id="models">{HOW_MANY} Sarvam models, one job each</h2>
-          <ul className="crew">
-            {PRODUCTS.map((p) => (
-              <li key={p.id}><b>{p.product}</b><span>{p.who}</span><code><i>worker/</i>{p.file.replace('worker/', '')}:{p.line}</code></li>
-            ))}
-          </ul>
-          <p>Each works under a helper's name, and you meet those names behind the curtain. <a href="/builders#calls">See which one works when</a>, or <a href="/how">try four of them</a>.</p>
+        <section className="try-part models" aria-labelledby="models">
+          <h2 id="models">{HOW_MANY} Sarvam models, six helpers</h2>
+          <Crew />
+          <p>You meet the same six behind the curtain. <a href="/builders#calls">See which one works when</a>, or <a href="/how">try four of them</a>.</p>
         </section>
 
         <section className="try-part decides" aria-labelledby="decides">
@@ -73,12 +71,12 @@ export function Try() {
         <section className="try-part not" aria-labelledby="not">
           <div>
             <h2 id="not">What it does not do</h2>
-            <ul className="crosses">
-              <li><Cross n={0} />Write a story, correct a word or give a child a score.</li>
-              <li><Cross n={1} />Copy anybody's voice. Recordings of people never go to a voice model.</li>
-              <li><Cross n={2} />Listen to a small child without a parent's signed consent. We have not tested it with the speech of five-year-olds.</li>
-              <li><Cross n={3} />Pretend that a page was checked. {CHECKED === 0 ? 'No' : CHECKED} native {CHECKED === 1 ? 'speaker has' : 'speakers have'} read the translated pages so far, and each page says so.</li>
-            </ul>
+            <Signs boards={[
+              'Write a story, correct a word or give a child a score.',
+              "Copy anybody's voice. Recordings of people never go to a voice model.",
+              "Listen to a small child without a parent's signed consent. We have not tested it with the speech of five-year-olds.",
+              `Pretend that a page was checked. ${CHECKED === 0 ? 'No' : CHECKED} native ${CHECKED === 1 ? 'speaker has' : 'speakers have'} read the translated pages so far, and each page says so.`,
+            ]} />
           </div>
           <Count />
         </section>
@@ -91,10 +89,6 @@ export function Try() {
 const CHECKED = LANGS.filter((l) => LANGUAGES[l].checkedOn).length
 
 const Figure = ({ of }: { of: Drawing }) => <div className="figure"><Sun /><Performer drawing={of} face={null} playing={null} /></div>
-
-/** Two strokes of red wax. No two are alike. */
-const CROSSES = ['M7 8q14 12 27 25M34 6q-12 13-28 29', 'M6 10q12 9 28 22M31 5q-9 16-24 30', 'M9 5q9 14 24 29M35 9q-14 10-29 25', 'M5 7q15 11 30 24M32 8q-13 12-24 27']
-const Cross = ({ n }: { n: number }) => <svg viewBox="0 0 40 40" className="cross" aria-hidden="true"><path pathLength={1} d={CROSSES[n]} /></svg>
 
 function Step({ n, title, art, children }: { n: number; title: string; art: ReactNode; children: ReactNode }) {
   return (

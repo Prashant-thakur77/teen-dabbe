@@ -172,6 +172,13 @@ test('for builders: a moment opens the boxes of the models it needs, in their or
   await expect(steps.first()).toContainText('Document AI')
   await page.getByRole('button', { name: 'Somebody types "mera aam"' }).click()
   await expect(steps.first()).toContainText('Transliterate')
+  // The strip of paper goes in as Mithi's father typed it, and comes out in Hindi letters.
+  await expect(page.locator('.strip-line')).toHaveText('मेरा आम कहाँ गया?')
+  await page.getByRole('button', { name: 'It crosses into Tamil' }).click()
+  await expect(page.locator('.strip-line')).toHaveText('என் மாம்பழம் எங்கே போச்சு?')
+  await expect(page.locator('.strip-line')).toHaveClass(/angry/)
+  await page.getByRole('group', { name: 'What a listener sees' }).getByRole('button', { name: 'After' }).click()
+  await expect(page.locator('.kit-screens img')).toHaveAttribute('alt', /thank you/)
   await pageIsFine(page)
 })
 

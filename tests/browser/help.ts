@@ -54,10 +54,16 @@ export async function touchMouth(page: Page): Promise<void> {
 
 /** No accessibility error, and nothing that runs off the side of the screen. */
 export async function pageIsFine(page: Page): Promise<void> {
-  // What is still sliding in is measured where it comes to rest.
-  await page.evaluate(() => Promise.allSettled(document.getAnimations()
-    .filter((a) => a.timeline instanceof DocumentTimeline && Number.isFinite(a.effect?.getComputedTiming().endTime))
-    .map((a) => a.finished)))
+  // What is still sliding in is measured where it comes to rest. A picture that was put in a moment ago starts to move one frame later.
+  await page.evaluate(async () => {
+    const moving = () => document.getAnimations().filter((a) => a.timeline instanceof DocumentTimeline && a.playState !== 'finished' && Number.isFinite(a.effect?.getComputedTiming().endTime))
+    for (let still = 0; still < 2;) {
+      await new Promise((r) => requestAnimationFrame(r))
+      const left = moving()
+      still = left.length ? 0 : still + 1
+      await Promise.allSettled(left.map((a) => a.finished))
+    }
+  })
   const cut = await page.evaluate(() =>
     [...document.querySelectorAll('main *, header *, footer *')]
       .filter((e) => !e.closest('.performer, .stands, .unseen, .wide-table, pre, svg, [aria-hidden=true]') && e.getClientRects().length > 0)

@@ -3,6 +3,7 @@ import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs
 import { createServer, type IncomingMessage, type Server } from 'node:http'
 import { networkInterfaces } from 'node:os'
 import { join } from 'node:path'
+import { FEATURES, HEAD, SKIN } from '../src/ui/faceArt.ts'
 import { feelingsOf, sideFor, ticket, type Answer, type Line, type Seat, type Side } from './listening.ts'
 
 /** Where one test keeps its clips, its listeners and their answers. */
@@ -34,8 +35,17 @@ export class Folder {
   }
 }
 
-const TYPES: Record<string, string> = { mp3: 'audio/mpeg', wav: 'audio/wav', m4a: 'audio/mp4', ogg: 'audio/ogg', html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css' }
-const PAGE: Record<string, string> = { '/': 'index.html', '/page.js': 'page.js', '/style.css': 'style.css' }
+const TYPES: Record<string, string> = { mp3: 'audio/mpeg', wav: 'audio/wav', m4a: 'audio/mp4', ogg: 'audio/ogg', html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', woff2: 'font/woff2' }
+const PAGE: Record<string, string> = { '/': './page/index.html', '/page.js': './page/page.js', '/style.css': './page/style.css', '/anek.woff2': '../src/fonts/anek-latin.woff2' }
+
+/** The same drawn faces as in the app. */
+function faceSvg(name: string): string | null {
+  if (!(name in FEATURES)) return null
+  const face = name as keyof typeof FEATURES
+  const look = { dot: 'stroke-width="11"', mouth: 'fill="#da1a17"', tear: 'fill="#2467d6" stroke-width="3"', 'mouth-dots': 'stroke-width="6"' }
+  const lines = FEATURES[face].map(({ d, kind }) => `<path d="${d}" ${kind ? look[kind] : ''}/>`).join('')
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="#0b1457" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path fill="${SKIN[face]}" d="${HEAD}"/>${lines}</svg>`
+}
 
 async function json(req: IncomingMessage): Promise<Record<string, unknown>> {
   let text = ''
@@ -61,7 +71,11 @@ export function pages(lines: Line[], folder: Folder): Server {
     try {
       const path = new URL(req.url ?? '/', 'http://kit').pathname
       if (req.method === 'GET' && PAGE[path]) {
-        return send(200, readFileSync(new URL(`./page/${PAGE[path]}`, import.meta.url)), TYPES[PAGE[path]!.split('.')[1]!])
+        return send(200, readFileSync(new URL(PAGE[path]!, import.meta.url)), TYPES[PAGE[path]!.split('.').at(-1)!])
+      }
+      if (req.method === 'GET' && path.startsWith('/face/')) {
+        const face = faceSvg(path.slice(6).replace('.svg', ''))
+        return face ? send(200, face, 'image/svg+xml') : send(404, '{}')
       }
       if (req.method === 'GET' && path.startsWith('/clip/')) {
         const hit = clips.get(path.slice(6))
