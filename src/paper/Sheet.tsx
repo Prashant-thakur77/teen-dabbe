@@ -1,8 +1,11 @@
+import { SITE } from '../../shared/repo.ts'
 import { ROWS, SHEET } from '../../shared/sheet.ts'
 import { FACES } from '../../shared/types.ts'
 import { en } from '../text/en.ts'
 import { FaceIcon, HINDI } from '../ui/faces.tsx'
 
+/** Printed at home from a copy that runs on this computer, the sheet names the public address. */
+const HOST = /^(localhost|127\.)/.test(location.host) ? SITE : location.host
 const square = (x: number, y: number, size: number) => <rect key={`${x},${y}`} x={x - size / 2} y={y - size / 2} width={size} height={size} />
 
 /** The page to print. The black squares let a photo of it be straightened. */
@@ -34,7 +37,7 @@ export function Sheet() {
           })}
         </g>
       ))}
-      <text x={SHEET.w / 2} y="1698" className="under-face">Then take a photo of the whole sheet at {location.host}/paper</text>
+      <text x={SHEET.w / 2} y="1698" className="under-face">Then take a photo of the whole sheet at {HOST}/paper</text>
     </svg>
   )
 }

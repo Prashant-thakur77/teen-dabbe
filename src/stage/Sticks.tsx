@@ -13,7 +13,7 @@ export function Sticks({ colour, onPick }: { colour: number; onPick(n: number): 
             <path className="wax" d="M8 34 13 8q5-7 10 0l5 26z" />
             <path className="wax" d="M4 34h28v88H4z" />
             <path className="wrap" d="M4 44h28v66H4z" />
-            <path className="band" d="M4 52h28M4 60h28" />
+            <path className="stripes" d="M4 52h28M4 60h28" />
           </svg>
         </button>
       ))}

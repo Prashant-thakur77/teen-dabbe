@@ -142,9 +142,10 @@ test('for builders: a moment opens the boxes of the models it needs, in their or
   await page.getByRole('slider', { name: 'Pull the plates apart' }).fill('0')
   await expect(page.locator('.plates')).toHaveAttribute('style', /--apart:\s*0/)
 
-  const steps = page.locator('.wires-steps li')
+  const steps = page.locator('.wires-run li')
   await expect(steps.nth(1)).toContainText("Sarvam's latest TTS model")
-  await expect(page.locator('.wires-boxes .open')).toHaveCount(3)
+  await expect(steps).toHaveCount(3)
+  await expect(page.locator('.wires-rest li')).toHaveCount(6)
   await page.getByRole('button', { name: 'She drew on paper' }).click()
   await expect(steps.first()).toContainText('Document AI')
   await page.getByRole('button', { name: 'Somebody types "mera aam"' }).click()

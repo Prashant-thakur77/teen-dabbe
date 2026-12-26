@@ -163,7 +163,11 @@ button.tile { cursor: pointer; }
 .paper-start { display: grid; grid-template-columns: 1fr minmax(260px, 440px); gap: clamp(32px, 7vw, 96px); align-items: center; padding: 24px 0 72px; }
 .paper-words { display: grid; gap: 20px; justify-items: start; }
 .paper-start h1, .paper-found h1 { font-size: clamp(2rem, 4.2vw, 3.4rem); }
-.sheet { width: 100%; font-size: 24px; font-weight: 500; fill: var(--ink); rotate: 1.6deg; box-shadow: 0 2px 0 rgb(91 74 32 / .5), 0 22px 40px -14px rgb(91 74 32 / .55); }
+.sheet { width: 100%; font-size: 24px; font-weight: 500; fill: var(--ink); box-shadow: 10px 10px 0 var(--navy); }
+.sheet-desk { position: relative; rotate: 1.6deg; }
+.example { position: absolute; inset: 0 0 auto; pointer-events: none; }
+.example canvas { display: block; width: 100%; }
+.sheet-desk .hint { margin-top: 26px; text-align: center; }
 .sheet .bare { fill: #fff; }
 .sheet .marks { fill: #000; }
 .sheet .frame { fill: none; stroke: #000; stroke-width: 5; }
@@ -379,7 +383,7 @@ input[type='checkbox'], input[type='radio'] { flex: none; width: 26px; height: 2
   .show-head h1 { font-size: clamp(1.5rem, 6.6vw, 2.2rem); }
   .show-panel { padding: 40px 0 26px; min-height: 0; }
   .paper-start, .sent, .found { grid-template-columns: 1fr; }
-  .paper-start .sheet { max-width: 340px; margin-inline: auto; }
+  .sheet-desk { max-width: 340px; margin-inline: auto; }
   .found { gap: 44px; max-width: 460px; margin-inline: auto; }
   .bench { grid-template: 'boxes' 'head' 'paper' 'panel' / minmax(0, 1fr); gap: 0; padding-bottom: 44px; }
   .bench .three { margin-bottom: 14px; }
@@ -456,7 +460,9 @@ input[type='checkbox'], input[type='radio'] { flex: none; width: 26px; height: 2
   .paper-page > :not(main), .paper-words { display: none; }
   .paper-page main { width: 100%; }
   .paper-page .paper-start { display: block; padding: 0; }
-  .paper-page .sheet { display: block; width: 210mm; height: 296mm; max-width: none; rotate: none; box-shadow: none; }
+  .paper-page .sheet { display: block; width: 210mm; height: 296mm; max-width: none; box-shadow: none; }
+  .sheet-desk { rotate: none; }
+  .example, .sheet-desk .hint { display: none; }
   .page:has(.finished) > :not(main), .finished > :not(.names, .strip) { display: none; }
   .page:has(.finished) main { width: 100%; padding: 14mm 12mm; }
   .finished .names { width: 100%; text-align: center; font-size: 26pt; }

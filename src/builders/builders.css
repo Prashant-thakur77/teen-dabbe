@@ -25,27 +25,32 @@
 .command .quiet:hover { color: var(--navy); background: var(--cream); }
 .command :focus-visible { outline-color: var(--lion); }
 
-/* Nine matchboxes. The ones in use slide open and show their turn. */
-.calls { display: grid; gap: clamp(30px, 5vh, 56px); padding: clamp(80px, 13vh, 150px) clamp(24px, 6vw, 110px); color: var(--cream); background: var(--teal); }
-.wires { display: grid; grid-template-columns: minmax(0, .78fr) minmax(0, 1.3fr); gap: 34px clamp(28px, 4.5vw, 80px); }
-.wires-when { display: grid; gap: 8px; align-content: start; }
-.wires-when button { padding: 13px 18px; font: inherit; font-size: 1.16rem; font-weight: 750; line-height: 1.2; text-align: left; color: var(--cream); background: none; border: 3px solid #ffffff66; border-radius: var(--cut); cursor: pointer; }
+/* One matchbox for each call, tied together in the order they run. The others lie below, shut. */
+.calls { display: grid; gap: clamp(26px, 4.4vh, 44px); padding: clamp(80px, 13vh, 150px) clamp(24px, 6vw, 110px); color: var(--cream); background: var(--teal); }
+.wires { display: grid; gap: clamp(34px, 6vh, 60px); }
+.wires-when { display: flex; flex-wrap: wrap; gap: 8px; }
+.wires-when button { min-height: 48px; padding: 9px 14px; font: inherit; font-size: 1.05rem; font-weight: 750; line-height: 1.2; color: var(--cream); background: none; border: 3px solid #ffffff66; border-radius: var(--cut); cursor: pointer; }
 .wires-when button:hover { border-color: var(--cream); }
 .wires-when [aria-pressed='true'] { color: var(--navy); background: var(--sun); border-color: var(--navy); }
-.wires-boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px calc(var(--out-by) * 2 + 6px); padding: 0 var(--out-by); --out-by: 21px; list-style: none; }
-.wires-boxes li { --col: var(--sun); position: relative; min-height: 104px; }
-.wires-boxes [data-who='Natak'] { --col: #ff9a80; } .wires-boxes [data-who='Hunkara'] { --col: var(--pink-pale); } .wires-boxes [data-who='Dubhashi'] { --col: var(--teal-pale); } .wires-boxes [data-who='Pehredaar'] { --col: #ffc75a; } .wires-boxes [data-who='Munshi'] { --col: #a9cbe6; }
-.wires-boxes i, .wires-boxes span { position: absolute; inset: 0; border: 4px solid var(--navy); border-radius: var(--cut); color: var(--navy); transition: translate .42s var(--tray); }
-.wires-boxes i { display: grid; justify-items: end; align-items: center; padding-right: 3px; width: auto; font-size: 1.35rem; letter-spacing: -.02em; word-spacing: -.12em; font-weight: 800; font-style: normal; line-height: 1; background: var(--paper); }
-.wires-boxes span { display: grid; align-items: end; padding: 10px 12px; font-size: clamp(1rem, 1.35vw, 1.24rem); font-weight: 750; font-stretch: 88%; line-height: 1.1; background: color-mix(in oklab, var(--col) 30%, #7ea9a6); }
-.wires-boxes .open span { translate: calc(var(--out-by) * -1) 0; background: var(--col); transition-delay: calc(var(--turn) * 70ms); }
-.wires-boxes .open i { translate: var(--out-by) 0; transition-delay: calc(var(--turn) * 70ms); }
-.wires-steps { grid-column: 2; display: grid; gap: 18px; align-content: start; min-height: 15.5rem; }
-.wires-steps ol { counter-reset: turn; display: grid; gap: 10px; }
-.wires-steps li { counter-increment: turn; position: relative; padding-left: 44px; font-size: 1.1rem; }
-.wires-steps li::before { content: counter(turn); position: absolute; left: 0; top: .08em; width: 28px; font-weight: 800; line-height: 26px; text-align: center; color: var(--navy); background: var(--lion); border-radius: var(--cut); }
-.wires-steps code { font-size: .86rem; opacity: .92; }
-.wires-steps p { padding-left: 44px; }
+.wires-now { display: grid; gap: 26px; align-content: start; min-height: 21rem; }
+.wires-run { --gap: clamp(26px, 3.4vw, 60px); display: grid; grid-template-columns: repeat(3, minmax(0, 330px)); gap: var(--gap); isolation: isolate; }
+.wires-run:has(li:nth-child(4)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.wires-run:has(li:nth-child(5)) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.wires-run li { --col: var(--sun); position: relative; display: grid; gap: 18px; align-content: start; }
+.wires-run [data-who='Natak'] { --col: #ff9a80; } .wires-run [data-who='Hunkara'] { --col: var(--pink-pale); } .wires-run [data-who='Dubhashi'] { --col: var(--teal-pale); } .wires-run [data-who='Pehredaar'] { --col: #ffc75a; } .wires-run [data-who='Munshi'] { --col: #a9cbe6; }
+.matchbox { --out: 40px; position: relative; height: 132px; color: var(--navy); }
+.matchbox :is(i, b) { position: absolute; inset: 0; border: 4px solid var(--navy); border-radius: var(--cut); }
+.matchbox i { left: 24px; display: grid; justify-items: end; align-items: center; padding-right: 11px; font-size: 1.7rem; font-weight: 800; font-style: normal; line-height: 1; background: var(--paper); }
+.matchbox b { right: var(--out); display: grid; align-items: end; padding: 10px 12px; font-size: clamp(1.1rem, 1.5vw, 1.4rem); font-weight: 780; font-stretch: 86%; line-height: 1.08; background: var(--col); }
+.wire { position: absolute; z-index: 1; right: 100%; top: 51px; width: calc(var(--gap) + 8px); height: 30px; margin-right: -4px; overflow: visible; fill: none; stroke: var(--sun); stroke-width: 6; stroke-linecap: round; }
+.wire path { vector-effect: non-scaling-stroke; }
+.wires-run p { font-size: 1.08rem; line-height: 1.4; }
+.wires-run code { display: block; margin-top: 6px; font-size: .86rem; opacity: .92; }
+.wires-or { max-width: 46em; padding: 14px 0 0; border-top: 3px solid #ffffff59; }
+.wires-rest { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+.wires-rest > p { font-weight: 750; }
+.wires-rest ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.wires-rest li { padding: 7px 14px 8px; font-size: .98rem; font-weight: 700; font-stretch: 88%; color: var(--navy); background: var(--cream); border: 3px solid var(--navy); border-radius: var(--cut); }
 
 .kit { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: 40px clamp(28px, 5vw, 90px); padding: clamp(80px, 13vh, 150px) clamp(24px, 6vw, 110px); background: var(--mango); --soft: #4d3c14; }
 .kit h2 { font-size: clamp(2rem, 4.2vw, 3.9rem); }
@@ -68,20 +73,24 @@
 .read code { font-size: 1.12rem; font-weight: 700; }
 
 @media (max-width: 900px) {
-  .builders-open, .wires, .kit, .thought dl > div, .read { grid-template-columns: minmax(0, 1fr); }
+  .builders-open, .kit, .thought dl > div, .read { grid-template-columns: minmax(0, 1fr); }
   .builders-open { padding: 112px 22px 56px; }
   .plates { --s: min(54vw, 340px); }
-  .wires { gap: 22px; }
-  .wires-when { display: flex; flex-wrap: wrap; }
+  .wires-when { gap: 8px; }
   .wires-when button { padding: 9px 13px; font-size: 1rem; }
-  .wires-boxes { --out-by: 11px; row-gap: 9px; margin-inline: -8px; }
-  .wires-boxes li { min-height: 78px; }
-  .wires-boxes span { padding: 7px 6px; font-size: .86rem; font-stretch: 80%; }
-  .wires-boxes i { padding-right: 2px; font-size: .95rem; }
-  .wires-steps { grid-column: 1; min-height: 25rem; }
+  /* The chain hangs down the left side, and the words stand beside it. */
+  .wires-now { min-height: 0; }
+  .wires-run:is(*, :has(li:nth-child(4)), :has(li:nth-child(5))) { --gap: 26px; grid-template-columns: minmax(0, 1fr); }
+  .wires-run li { grid-template-columns: 138px minmax(0, 1fr); gap: 16px; align-items: center; }
+  .matchbox { --out: 28px; height: 96px; }
+  .matchbox b { padding: 7px 8px; font-size: 1.02rem; font-stretch: 80%; }
+  .matchbox i { padding-right: 6px; font-size: 1.3rem; }
+  .wire { display: none; }
+  .wires-run li + li::before { content: ''; position: absolute; z-index: -1; left: 60px; bottom: 50%; width: 6px; height: calc(50% + var(--gap) + 48px); background: var(--sun); }
+  .wires-run code { font-size: .78rem; white-space: nowrap; }
   .command { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 6px 16px 14px; }
   .command .quiet { justify-self: start; }
-  .command pre { font-size: .9rem; }
+  .command pre { font-size: .9rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 }
 
 /* The plates lie on each other, wait a moment, and slide apart. */
@@ -89,4 +98,9 @@
 @media (prefers-reduced-motion: no-preference) {
   .plates { animation: come-apart .6s var(--out) .45s backwards; }
   @keyframes come-apart { from { --apart: 0; } }
+  /* Each box slides open when its turn comes, and the line runs on to the next. */
+  .matchbox b { animation: lid-slides .34s var(--tray) calc(var(--turn) * .16s) backwards; }
+  @keyframes lid-slides { from { right: 0; } }
+  .wire { animation: wire-runs .18s linear calc(var(--turn) * .16s) backwards; }
+  @keyframes wire-runs { from { clip-path: inset(-9px 100% -9px 0); } to { clip-path: inset(-9px -9px -9px 0); } }
 }

@@ -7,7 +7,9 @@ import { api, ApiFail } from '../api.ts'
 import { emptyBox, hasInk, loadDraft, saveDraft } from '../make/draft.ts'
 import { asCutOut, asPng, openPhoto, readSheet } from '../paper/photo.ts'
 import type { NoSheet } from '../paper/scan.ts'
+import { EXAMPLE } from '../paper/example.ts'
 import { Sheet } from '../paper/Sheet.tsx'
+import { Crayon } from '../stage/Crayon.tsx'
 import { Performer } from '../stage/Performer.tsx'
 import { Alert } from '../ui/Alert.tsx'
 import { Curtain } from '../ui/Curtain.tsx'
@@ -88,7 +90,11 @@ function Start({ busy, say, onPhoto, onSample }: { busy: boolean; say: string; o
         <p>Hold the phone flat above the sheet. All four black corners in view.</p>
         <p className="hint">The photo stays in this browser. No printer? <a href="/make">Draw on the screen</a>, or <button type="button" className="link" disabled={busy} onClick={onSample}>try our sample sheet</button>.</p>
       </div>
-      <Sheet />
+      <div className="sheet-desk">
+        <Sheet />
+        <div className="example" aria-hidden="true"><Crayon picture={EXAMPLE} wait={500} /></div>
+        <p className="hint">The first box is an example. The printed sheet is empty.</p>
+      </div>
     </div>
   )
 }
