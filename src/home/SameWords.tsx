@@ -12,6 +12,7 @@ import { Icon } from '../ui/icons.tsx'
 import { SpokenLine } from '../ui/SpokenLine.tsx'
 import { useSeen } from '../ui/useSeen.ts'
 import { usePlayer } from '../usePlayer.ts'
+import { RollingMango } from './Mango.tsx'
 
 const LINE = NEUTRAL[0]!
 const faces = FACES.filter((f) => hasClip(`n1-${f}`))
@@ -37,6 +38,7 @@ export function SameWords() {
         <h2 id="same"><span>Same three words.</span> <span>Four faces.</span></h2>
         <p className="lead">“{LINE.english}” Only the voice changes. Tap a king and hear him say it.</p>
       </div>
+      <RollingMango />
       <div ref={row} className={`kings${seen ? ' seen' : ''}`} role="group" aria-label="Say it with this face" style={{ '--cols': faces.map((_, i) => `${wide(i, on)}fr`).join(' ') } as React.CSSProperties}>
         {faces.map((f, i) => (
           <button key={f} type="button" className="king" data-face={f} aria-pressed={face === f} onClick={() => say(f)} style={{ '--x': begins(i, on), '--w': wide(i, on), '--i': i } as React.CSSProperties}>

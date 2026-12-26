@@ -198,6 +198,36 @@ test('the outer labels bleed off the page, their words do not', async ({ page })
   }
 })
 
+test('the lost mango rolls over the kings and is found in his hat', async ({ page }) => {
+  const { sounds } = await open(page, '/')
+  const mango = page.locator('.rolls-on')
+  const at = async (share: number) => {
+    await expect(mango).toBeAttached()
+    await page.evaluate((s) => scrollTo(0, document.querySelector('.kings')!.getBoundingClientRect().top + scrollY - innerHeight * s), share)
+    await page.waitForTimeout(150)
+    return (await mango.boundingBox())!
+  }
+  const [low, high] = [await at(0.8), await at(0.4)]
+  expect(high.x).toBeGreaterThan(low.x + 60)
+  // It touches the line it rolls on, and it can be asked for.
+  const line = (await page.locator('.kings').boundingBox())!.y
+  expect(Math.abs(high.y + high.height - line)).toBeLessThan(3)
+  await page.mouse.click(high.x + high.width / 2, high.y + high.height / 2)
+  await expect.poll(sounds).toBe(1)
+  const hat = page.locator('.falls')
+  await expect(hat).not.toHaveClass(/seen/)
+  await hat.scrollIntoViewIfNeeded()
+  await expect(hat).toHaveClass(/seen/)
+
+  // With less motion it lies still, and the hat is never empty.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.reload()
+  const [one, two] = [await at(0.8), await at(0.4)]
+  expect(one.x).toBe(two.x)
+  expect(one.x + one.width).toBeLessThanOrEqual(page.viewportSize()!.width)
+  await expect(hat.locator('> span')).toHaveCSS('opacity', '1')
+})
+
 test('nothing sticks out sideways', async ({ page }) => {
   await open(page, '/')
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)

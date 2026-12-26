@@ -143,10 +143,18 @@ button.figure { cursor: pointer; }
 .as-whisper > p:not(.second) { font-weight: 220; font-stretch: 78%; font-size: clamp(1.7rem, 3.4vw, 3.2rem); }
 
 /* Same words, four labels: the one that speaks opens wide and the others make room */
-.same { display: grid; gap: clamp(28px, 5vh, 54px); padding-block: clamp(70px, 11vh, 130px); }
+.same { --gap: clamp(28px, 5vh, 54px); display: grid; gap: var(--gap); padding-block: clamp(70px, 11vh, 130px); }
 .same-top, .same-foot { margin-inline: clamp(24px, 6vw, 110px); }
 .same-top h2 span { display: inline-block; }
 .same-top { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: end; gap: 18px clamp(28px, 6vw, 110px); }
+/* The mango rolls on the line over their heads, as far as it turns. With less motion it lies still over the last of them. */
+.rolls { --m: 6.4vw; --turn: 976deg; position: relative; z-index: 1; height: calc(var(--m) - var(--gap) * .2); margin-bottom: calc(var(--gap) * -1); }
+.rolls-on { position: absolute; bottom: 0; left: 84%; width: var(--m); height: var(--m); border-radius: 50%; cursor: pointer; }
+.rolls-turn { position: absolute; left: 50%; top: 50%; width: 155%; aspect-ratio: 1; margin: -82.5% 0 0 -78.6%; transform-origin: 50.7% 53.2%; pointer-events: none; }
+.rolls-turn::before { content: ''; position: absolute; inset: 21% 17.5% 14.5% 19%; background: var(--mango); border-radius: 50%; }
+.rolls-hop { position: absolute; inset: 0; }
+@keyframes hop { 45% { transform: translateY(-46%); animation-timing-function: ease-in; } }
+.hops .rolls-hop { animation: hop .5s cubic-bezier(.2, .6, .4, 1); }
 /* The keys and the pointer meet a plain grid. The labels lie over it and slide. */
 .kings { position: relative; display: grid; grid-template-columns: var(--cols); height: clamp(480px, 76svh, 690px); overflow: clip; border-block: 7px solid var(--navy); --s: min(42vw, 76svh - 150px, 540px); }
 .king { padding: 0; font: inherit; color: var(--on); background: none; border: 0; cursor: pointer; }
@@ -239,6 +247,7 @@ button.figure { cursor: pointer; }
 .card-label[data-ink='cat'] .head { fill: var(--navy); }
 .card-label[data-ink='elephant'] .head { fill: var(--leaf); }
 .card-figure { position: absolute; left: 12%; top: 17%; width: 76%; aspect-ratio: 1; }
+.falls, .falls > span { position: absolute; inset: 0; pointer-events: none; }
 
 /* Tonight: one evening on a comic page. The last box is still empty. */
 .tonight { display: grid; gap: clamp(34px, 6vh, 64px); padding: clamp(80px, 13vh, 150px) clamp(24px, 6vw, 110px); }
@@ -360,6 +369,15 @@ button.figure { cursor: pointer; }
 
 /* Moves that follow the scroll. Without this, everything already stands where it ends. */
 @media (prefers-reduced-motion: no-preference) {
+  .falls:not(.seen) > span { opacity: 0; }
+  .falls.seen > span { animation: falls .95s .35s backwards; }
+  @keyframes falls {
+    from { transform: translateY(-105%); animation-timing-function: cubic-bezier(.5, 0, .9, .6); }
+    46% { transform: none; animation-timing-function: cubic-bezier(.1, .5, .4, 1); }
+    64% { transform: translateY(-13%); animation-timing-function: cubic-bezier(.6, 0, .9, .6); }
+    82% { transform: none; animation-timing-function: cubic-bezier(.1, .5, .4, 1); }
+    90% { transform: translateY(-3%); animation-timing-function: ease-in; }
+  }
   .kings:not(.seen) .king-label { opacity: 0; }
   .kings.seen .king-label { animation: printed .2s var(--out) calc(var(--i) * 90ms) backwards; }
   @keyframes printed { from { opacity: 0; transform: scale(1.07); } 60% { opacity: 1; } }
@@ -369,6 +387,12 @@ button.figure { cursor: pointer; }
     .scene:focus-visible + .lid, .open-box:focus-within .lid { animation: none; }
     .four-cards li { animation: land linear backwards; animation-timeline: view(); animation-range: entry 0% entry 90%; }
     @keyframes land { from { transform: translateY(46%) rotate(9deg); } }
+    .rolls { view-timeline: --rolls; }
+    .rolls-on { left: 0; animation: rolls-on linear both; }
+    .rolls-turn { animation: rolls-turn linear both; }
+    .rolls-on, .rolls-turn { animation-timeline: --rolls; animation-range: cover 4% cover 90%; }
+    @keyframes rolls-on { from { transform: translateX(calc(var(--m) * -1.2)); } to { transform: translateX(calc(100vw + var(--m) * .2)); } }
+    @keyframes rolls-turn { from { transform: rotate(calc(var(--turn) * -1)); } to { transform: rotate(var(--turn)); } }
     .t-yours::before { animation: drawn-round linear backwards; animation-timeline: view(); animation-range: entry 30% cover 45%; }
     .foot-mark { animation: rise linear backwards; animation-timeline: view(); animation-range: entry 0% entry 100%; }
     @keyframes rise { from { transform: translateY(55%); } }
@@ -438,6 +462,7 @@ button.figure { cursor: pointer; }
   .label .slip { display: contents; }
   .label .told-first, .label .second-way { order: 1; }
   .same-top { grid-template-columns: minmax(0, 1fr); }
+  .rolls { --m: 15vw; --turn: 462deg; }
   .kings { grid-template-columns: repeat(2, minmax(0, 1fr)); height: auto; --s: min(62vw, 400px); }
   .king { position: relative; height: min(78vw, 480px); }
   .king-label { width: auto; right: 0; translate: none; }

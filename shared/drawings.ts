@@ -93,12 +93,12 @@ export const STROKES: Record<Figure, Stroke[]> = {
 }
 
 /** The mango that was in the king's hat all along. Drawn in for box three. */
-const MANGO: Stroke[] = [
+export const HAT_MANGO: Stroke[] = [
   { c: 2, w: 44, p: [418, 130, 400, 162, 406, 196, 432, 212, 458, 196, 464, 164, 448, 134, 424, 128, 424, 168, 440, 188, 440, 150] },
   { c: 0, w: 13, p: [428, 96, 400, 112, 380, 146, 380, 184, 398, 216, 430, 230, 464, 216, 484, 184, 482, 146, 460, 112, 430, 96] },
   { c: 0, w: 12, p: [430, 98, 434, 78, 444, 62] },
   { c: 3, w: 17, p: [446, 66, 470, 48, 500, 46, 482, 66, 450, 72] },
 ]
-export const withMango = (d: Drawing): Drawing => ({ ...d, strokes: [...d.strokes, ...MANGO] })
+export const withMango = (d: Drawing): Drawing => ({ ...d, strokes: [...d.strokes, ...HAT_MANGO] })
 
 export const DRAWINGS: Record<Figure, Drawing> = { king: { strokes: STROKES.king }, cat: { strokes: STROKES.cat }, elephant: { strokes: STROKES.elephant } }
