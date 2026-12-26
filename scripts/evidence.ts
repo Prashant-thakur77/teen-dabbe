@@ -1,5 +1,6 @@
 // Counts every published figure again from the saved rows. Makes no calls.
 import { readFileSync, writeFileSync } from 'node:fs'
+import { ACTED, readActed } from '../shared/acted.ts'
 import { goOrNoGo, share, wilson, type Tally } from '../shared/count.ts'
 import { ASK, ELEVEN, FIT, GUARD, LISTENING, readControls, readEleven, readPanel, SILENT, WORDS } from '../shared/evidence.ts'
 import { saveMisses } from './misses.ts'
@@ -36,12 +37,15 @@ if (e) {
   console.log(`  Every word came back, performed  ${show(e.latest)}\n  The same lines read plainly      ${show(e.flat)}`)
   console.log(`  ${e.byLang.map((l) => `${l.lang} ${l.latest.right}/${l.latest.total}`).join(', ')}`)
 }
+head('The feeling, by the sound alone, in a language the rule had not heard', ACTED.ran)
+const a = readActed()
+if (a) console.log(`  All four faces     ${show(a.all)}\n  Without laughing   ${show(a.noLaugh)}\n  ${a.byFace.map((f) => `${f.face} ${f.named.right}/${f.named.total}`).join(', ')}`)
 head('Recordings with no speech', SILENT.ran)
 if (c.silent) console.log(`  Stayed silent: ${c.silent.silent} of ${c.silent.clips}`)
 head('Translation guard, held-out half', GUARD.ran)
 if (c.guard) console.log(`  Good let through ${show(c.guard.good)}\n  Spoiled stopped  ${show(c.guard.spoiled)}`)
 head('Lines for a small child, kept back', FIT.ran)
-if (c.fit) console.log(`  Play and talk let through${show(c.fit.play)}\n  Unfit lines stopped      ${show(c.fit.stop)}`)
+if (c.fit) console.log(`  Play and talk let through ${show(c.fit.play)}\n  Unfit lines stopped       ${show(c.fit.stop)}`)
 head('Questions about her story, kept back', ASK.ran)
 if (c.ask) {
   console.log(`  Open ones let through    ${show(c.ask.good)}\n  Spoiled ones stopped     ${show(c.ask.spoiled)}`)

@@ -69,6 +69,7 @@ A review of five studies with over 300 preschool children found that open questi
 | Can adults hear the feeling? | Not measured yet. |
 | Does the voice keep her words? | In the stored clips a word was lost, added or perhaps changed in 3 of 56 first takes, and in 2 of 56 after it listened to itself and tried once more. |
 | Does it keep them in every language? | Three short lines in 11 languages, first take, no retry. Performed in four feelings, every word came back in 123 of 132. Read plainly, in 32 of 33. |
+| Does the sound change with the face? | The same clips, measured in plain code: pitch, loudness, length and breath, each against the plain reading of the same line. A rule that learned from ten languages named the feeling in the eleventh in 101 of 132 clips, where luck gets 33. Without the laughing face: 90 of 99, luck 33. This is a ruler and not a listener. |
 | Does it stay quiet when nobody speaks? | 19 of 20 recordings with no speech gave no words. |
 | Does the guard catch a bad translation? | On pairs kept back for this test: 19 of 20 (95%, range 76% to 99%) spoiled translations stopped, 20 of 20 (100%, range 84% to 100%) good ones let through. |
 | Can pretend play go on stage? | On lines kept back for this test: 24 of 24 with tigers, ghosts and ordinary talk let through. 24 of 24 lines unfit for a small child stopped. |

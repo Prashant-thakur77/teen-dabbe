@@ -5,6 +5,7 @@ import { SiteFoot } from '../site/Foot.tsx'
 import { Performer } from '../stage/Performer.tsx'
 import { Header } from '../site/Header.tsx'
 import { Dial } from '../voices/Dial.tsx'
+import { Rulers } from '../voices/Rulers.tsx'
 import { Roads } from '../voices/Roads.tsx'
 import { Stage } from '../voices/Stage.tsx'
 import '../voices/voices.css'
@@ -21,6 +22,7 @@ export function Voices() {
         <Stage />
         <Roads />
         <Dial />
+        <Rulers />
         <section className="nobody" aria-labelledby="nobody">
           <h2 id="nobody">None of them is a copy of somebody</h2>
           <div className="nobody-text">

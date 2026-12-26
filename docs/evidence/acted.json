@@ -1,0 +1,1655 @@
+{
+ "ran": "2026-12-26",
+ "rows": [
+  {
+   "lang": "hi-IN",
+   "n": 1,
+   "face": "angry",
+   "seconds": 1.82,
+   "loudness": -11.6,
+   "pitch": 222.2,
+   "spread": 3.59,
+   "voiced": 0.688
+  },
+  {
+   "lang": "hi-IN",
+   "n": 1,
+   "face": "sad",
+   "seconds": 1.97,
+   "loudness": -14.5,
+   "pitch": 101.9,
+   "spread": 5.13,
+   "voiced": 0.934
+  },
+  {
+   "lang": "hi-IN",
+   "n": 1,
+   "face": "laugh",
+   "seconds": 2.62,
+   "loudness": -13.5,
+   "pitch": 123.1,
+   "spread": 5.96,
+   "voiced": 0.737
+  },
+  {
+   "lang": "hi-IN",
+   "n": 1,
+   "face": "whisper",
+   "seconds": 2.14,
+   "loudness": -21.4,
+   "pitch": 123.1,
+   "spread": 1.62,
+   "voiced": 0.107
+  },
+  {
+   "lang": "hi-IN",
+   "n": 1,
+   "face": null,
+   "seconds": 1.01,
+   "loudness": -14.4,
+   "pitch": 97,
+   "spread": 8.54,
+   "voiced": 0.756
+  },
+  {
+   "lang": "hi-IN",
+   "n": 2,
+   "face": "angry",
+   "seconds": 2.3,
+   "loudness": -13.4,
+   "pitch": 313.7,
+   "spread": 12.24,
+   "voiced": 0.802
+  },
+  {
+   "lang": "hi-IN",
+   "n": 2,
+   "face": "sad",
+   "seconds": 2.86,
+   "loudness": -14.7,
+   "pitch": 250,
+   "spread": 11.34,
+   "voiced": 0.847
+  },
+  {
+   "lang": "hi-IN",
+   "n": 2,
+   "face": "laugh",
+   "seconds": 2.86,
+   "loudness": -13.9,
+   "pitch": 326.5,
+   "spread": 10.79,
+   "voiced": 0.677
+  },
+  {
+   "lang": "hi-IN",
+   "n": 2,
+   "face": "whisper",
+   "seconds": 2.54,
+   "loudness": -24,
+   "pitch": 254,
+   "spread": 3.73,
+   "voiced": 0.07
+  },
+  {
+   "lang": "hi-IN",
+   "n": 2,
+   "face": null,
+   "seconds": 2.14,
+   "loudness": -15.2,
+   "pitch": 333.3,
+   "spread": 8.04,
+   "voiced": 0.821
+  },
+  {
+   "lang": "hi-IN",
+   "n": 3,
+   "face": "angry",
+   "seconds": 2.54,
+   "loudness": -13.7,
+   "pitch": 188.2,
+   "spread": 10.18,
+   "voiced": 0.569
+  },
+  {
+   "lang": "hi-IN",
+   "n": 3,
+   "face": "sad",
+   "seconds": 2.45,
+   "loudness": -17.2,
+   "pitch": 101.9,
+   "spread": 7.38,
+   "voiced": 0.795
+  },
+  {
+   "lang": "hi-IN",
+   "n": 3,
+   "face": "laugh",
+   "seconds": 3.34,
+   "loudness": -15.6,
+   "pitch": 144.1,
+   "spread": 12.83,
+   "voiced": 0.677
+  },
+  {
+   "lang": "hi-IN",
+   "n": 3,
+   "face": "whisper",
+   "seconds": 2.3,
+   "loudness": -24.7,
+   "pitch": 470.6,
+   "spread": 2.51,
+   "voiced": 0.182
+  },
+  {
+   "lang": "hi-IN",
+   "n": 3,
+   "face": null,
+   "seconds": 1.97,
+   "loudness": -16.8,
+   "pitch": 101.3,
+   "spread": 6.8,
+   "voiced": 0.689
+  },
+  {
+   "lang": "en-IN",
+   "n": 1,
+   "face": "angry",
+   "seconds": 2.06,
+   "loudness": -13.9,
+   "pitch": 158.4,
+   "spread": 10.47,
+   "voiced": 0.638
+  },
+  {
+   "lang": "en-IN",
+   "n": 1,
+   "face": "sad",
+   "seconds": 2.3,
+   "loudness": -13.4,
+   "pitch": 106.7,
+   "spread": 5.84,
+   "voiced": 0.89
+  },
+  {
+   "lang": "en-IN",
+   "n": 1,
+   "face": "laugh",
+   "seconds": 3.17,
+   "loudness": -14.5,
+   "pitch": 115.1,
+   "spread": 7.13,
+   "voiced": 0.748
+  },
+  {
+   "lang": "en-IN",
+   "n": 1,
+   "face": "whisper",
+   "seconds": 1.58,
+   "loudness": -20.8,
+   "pitch": 381,
+   "spread": 5.12,
+   "voiced": 0.242
+  },
+  {
+   "lang": "en-IN",
+   "n": 1,
+   "face": null,
+   "seconds": 1.58,
+   "loudness": -15.5,
+   "pitch": 106.7,
+   "spread": 4.95,
+   "voiced": 0.742
+  },
+  {
+   "lang": "en-IN",
+   "n": 2,
+   "face": "angry",
+   "seconds": 2.38,
+   "loudness": -14.9,
+   "pitch": 296.3,
+   "spread": 11.13,
+   "voiced": 0.98
+  },
+  {
+   "lang": "en-IN",
+   "n": 2,
+   "face": "sad",
+   "seconds": 2.78,
+   "loudness": -15.1,
+   "pitch": 266.7,
+   "spread": 5.06,
+   "voiced": 0.888
+  },
+  {
+   "lang": "en-IN",
+   "n": 2,
+   "face": "laugh",
+   "seconds": 2.78,
+   "loudness": -16.4,
+   "pitch": 333.3,
+   "spread": 6.76,
+   "voiced": 0.901
+  },
+  {
+   "lang": "en-IN",
+   "n": 2,
+   "face": "whisper",
+   "seconds": 2.54,
+   "loudness": -21,
+   "pitch": 213.3,
+   "spread": 1.85,
+   "voiced": 0.653
+  },
+  {
+   "lang": "en-IN",
+   "n": 2,
+   "face": null,
+   "seconds": 1.97,
+   "loudness": -14.8,
+   "pitch": 296.3,
+   "spread": 13.26,
+   "voiced": 0.79
+  },
+  {
+   "lang": "en-IN",
+   "n": 3,
+   "face": "angry",
+   "seconds": 2.21,
+   "loudness": -13.7,
+   "pitch": 195.1,
+   "spread": 13.41,
+   "voiced": 0.859
+  },
+  {
+   "lang": "en-IN",
+   "n": 3,
+   "face": "sad",
+   "seconds": 2.06,
+   "loudness": -15.5,
+   "pitch": 113.5,
+   "spread": 10.62,
+   "voiced": 0.911
+  },
+  {
+   "lang": "en-IN",
+   "n": 3,
+   "face": "laugh",
+   "seconds": 2.93,
+   "loudness": -14.6,
+   "pitch": 132.2,
+   "spread": 10.88,
+   "voiced": 0.837
+  },
+  {
+   "lang": "en-IN",
+   "n": 3,
+   "face": "whisper",
+   "seconds": 1.82,
+   "loudness": -23.6,
+   "pitch": 101.3,
+   "spread": 28.45,
+   "voiced": 0.538
+  },
+  {
+   "lang": "en-IN",
+   "n": 3,
+   "face": null,
+   "seconds": 1.58,
+   "loudness": -14.9,
+   "pitch": 140.4,
+   "spread": 6.55,
+   "voiced": 0.963
+  },
+  {
+   "lang": "bn-IN",
+   "n": 1,
+   "face": "angry",
+   "seconds": 2.78,
+   "loudness": -12.2,
+   "pitch": 235.3,
+   "spread": 7.33,
+   "voiced": 0.643
+  },
+  {
+   "lang": "bn-IN",
+   "n": 1,
+   "face": "sad",
+   "seconds": 2.3,
+   "loudness": -15.5,
+   "pitch": 106,
+   "spread": 4.85,
+   "voiced": 0.783
+  },
+  {
+   "lang": "bn-IN",
+   "n": 1,
+   "face": "laugh",
+   "seconds": 3.98,
+   "loudness": -13.4,
+   "pitch": 152.4,
+   "spread": 6.95,
+   "voiced": 0.752
+  },
+  {
+   "lang": "bn-IN",
+   "n": 1,
+   "face": "whisper",
+   "seconds": 2.86,
+   "loudness": -20.5,
+   "pitch": 484.8,
+   "spread": 23.31,
+   "voiced": 0.202
+  },
+  {
+   "lang": "bn-IN",
+   "n": 1,
+   "face": null,
+   "seconds": 1.42,
+   "loudness": -16.3,
+   "pitch": 88.9,
+   "spread": 5.23,
+   "voiced": 0.644
+  },
+  {
+   "lang": "bn-IN",
+   "n": 2,
+   "face": "angry",
+   "seconds": 2.78,
+   "loudness": -13.1,
+   "pitch": 400,
+   "spread": 11.45,
+   "voiced": 0.839
+  },
+  {
+   "lang": "bn-IN",
+   "n": 2,
+   "face": "sad",
+   "seconds": 3.5,
+   "loudness": -14.7,
+   "pitch": 275.9,
+   "spread": 2.67,
+   "voiced": 0.847
+  },
+  {
+   "lang": "bn-IN",
+   "n": 2,
+   "face": "laugh",
+   "seconds": 3.41,
+   "loudness": -14,
+   "pitch": 301.9,
+   "spread": 8.14,
+   "voiced": 0.765
+  },
+  {
+   "lang": "bn-IN",
+   "n": 2,
+   "face": "whisper",
+   "seconds": 2.69,
+   "loudness": -19.8,
+   "pitch": 275.9,
+   "spread": 4.98,
+   "voiced": 0.236
+  },
+  {
+   "lang": "bn-IN",
+   "n": 2,
+   "face": null,
+   "seconds": 2.14,
+   "loudness": -14.5,
+   "pitch": 363.6,
+   "spread": 10.12,
+   "voiced": 0.763
+  },
+  {
+   "lang": "bn-IN",
+   "n": 3,
+   "face": "angry",
+   "seconds": 2.62,
+   "loudness": -14.5,
+   "pitch": 258.1,
+   "spread": 17.61,
+   "voiced": 0.531
+  },
+  {
+   "lang": "bn-IN",
+   "n": 3,
+   "face": "sad",
+   "seconds": 2.45,
+   "loudness": -16.1,
+   "pitch": 148.1,
+   "spread": 6.28,
+   "voiced": 0.814
+  },
+  {
+   "lang": "bn-IN",
+   "n": 3,
+   "face": "laugh",
+   "seconds": 2.86,
+   "loudness": -15,
+   "pitch": 172,
+   "spread": 13.75,
+   "voiced": 0.765
+  },
+  {
+   "lang": "bn-IN",
+   "n": 3,
+   "face": "whisper",
+   "seconds": 2.3,
+   "loudness": -24.2,
+   "pitch": 421.1,
+   "spread": 1.87,
+   "voiced": 0.185
+  },
+  {
+   "lang": "bn-IN",
+   "n": 3,
+   "face": null,
+   "seconds": 1.58,
+   "loudness": -16.1,
+   "pitch": 139.1,
+   "spread": 13.43,
+   "voiced": 0.462
+  },
+  {
+   "lang": "gu-IN",
+   "n": 1,
+   "face": "angry",
+   "seconds": 1.97,
+   "loudness": -12.1,
+   "pitch": 313.7,
+   "spread": 6.89,
+   "voiced": 0.822
+  },
+  {
+   "lang": "gu-IN",
+   "n": 1,
+   "face": "sad",
+   "seconds": 2.62,
+   "loudness": -12.5,
+   "pitch": 109.6,
+   "spread": 4.34,
+   "voiced": 0.859
+  },
+  {
+   "lang": "gu-IN",
+   "n": 1,
+   "face": "laugh",
+   "seconds": 1.9,
+   "loudness": -14.2,
+   "pitch": 112.7,
+   "spread": 10.37,
+   "voiced": 0.725
+  },
+  {
+   "lang": "gu-IN",
+   "n": 1,
+   "face": "whisper",
+   "seconds": 2.38,
+   "loudness": -19.9,
+   "pitch": null,
+   "spread": null,
+   "voiced": 0
+  },
+  {
+   "lang": "gu-IN",
+   "n": 1,
+   "face": null,
+   "seconds": 1.49,
+   "loudness": -15.7,
+   "pitch": 102.6,
+   "spread": 6.04,
+   "voiced": 0.78
+  },
+  {
+   "lang": "gu-IN",
+   "n": 2,
+   "face": "angry",
+   "seconds": 2.45,
+   "loudness": -15.1,
+   "pitch": 290.9,
+   "spread": 10.91,
+   "voiced": 0.76
+  },
+  {
+   "lang": "gu-IN",
+   "n": 2,
+   "face": "sad",
+   "seconds": 2.06,
+   "loudness": -13.6,
+   "pitch": 347.8,
+   "spread": 2.21,
+   "voiced": 0.923
+  },
+  {
+   "lang": "gu-IN",
+   "n": 2,
+   "face": "laugh",
+   "seconds": 3.02,
+   "loudness": -14.7,
+   "pitch": 296.3,
+   "spread": 9.51,
+   "voiced": 0.659
+  },
+  {
+   "lang": "gu-IN",
+   "n": 2,
+   "face": "whisper",
+   "seconds": 2.62,
+   "loudness": -25.1,
+   "pitch": 135.6,
+   "spread": 16.69,
+   "voiced": 0.042
+  },
+  {
+   "lang": "gu-IN",
+   "n": 2,
+   "face": null,
+   "seconds": 2.38,
+   "loudness": -15.5,
+   "pitch": 280.7,
+   "spread": 12.47,
+   "voiced": 0.587
+  },
+  {
+   "lang": "gu-IN",
+   "n": 3,
+   "face": "angry",
+   "seconds": 2.54,
+   "loudness": -13.8,
+   "pitch": 242.4,
+   "spread": 13.32,
+   "voiced": 0.766
+  },
+  {
+   "lang": "gu-IN",
+   "n": 3,
+   "face": "sad",
+   "seconds": 2.06,
+   "loudness": -17.5,
+   "pitch": 106.7,
+   "spread": 4.64,
+   "voiced": 0.8
+  },
+  {
+   "lang": "gu-IN",
+   "n": 3,
+   "face": "laugh",
+   "seconds": 3.02,
+   "loudness": -14.7,
+   "pitch": 160,
+   "spread": 7.49,
+   "voiced": 0.909
+  },
+  {
+   "lang": "gu-IN",
+   "n": 3,
+   "face": "whisper",
+   "seconds": 2.3,
+   "loudness": -25.1,
+   "pitch": 444.4,
+   "spread": 1.46,
+   "voiced": 0.123
+  },
+  {
+   "lang": "gu-IN",
+   "n": 3,
+   "face": null,
+   "seconds": 1.66,
+   "loudness": -14.9,
+   "pitch": 124,
+   "spread": 11.71,
+   "voiced": 0.742
+  },
+  {
+   "lang": "kn-IN",
+   "n": 1,
+   "face": "angry",
+   "seconds": 2.93,
+   "loudness": -13.1,
+   "pitch": 195.1,
+   "spread": 14.44,
+   "voiced": 0.673
+  },
+  {
+   "lang": "kn-IN",
+   "n": 1,
+   "face": "sad",
+   "seconds": 2.69,
+   "loudness": -11.9,
+   "pitch": 114.3,
+   "spread": 4.07,
+   "voiced": 0.955
+  },
+  {
+   "lang": "kn-IN",
+   "n": 1,
+   "face": "laugh",
+   "seconds": 2.93,
+   "loudness": -14.3,
+   "pitch": 130.1,
+   "spread": 6.31,
+   "voiced": 0.837
+  },
+  {
+   "lang": "kn-IN",
+   "n": 1,
+   "face": "whisper",
+   "seconds": 2.86,
+   "loudness": -14.5,
+   "pitch": 100,
+   "spread": 4.01,
+   "voiced": 0.625
+  },
+  {
+   "lang": "kn-IN",
+   "n": 1,
+   "face": null,
+   "seconds": 1.58,
+   "loudness": -15.1,
+   "pitch": 108.8,
+   "spread": 4.81,
+   "voiced": 0.919
+  },
+  {
+   "lang": "kn-IN",
+   "n": 2,
+   "face": "angry",
+   "seconds": 2.06,
+   "loudness": -13.8,
+   "pitch": 381,
+   "spread": 9.69,
+   "voiced": 0.839
+  },
+  {
+   "lang": "kn-IN",
+   "n": 2,
+   "face": "sad",
+   "seconds": 2.69,
+   "loudness": -15.5,
+   "pitch": 313.7,
+   "spread": 3.71,
+   "voiced": 0.899
+  },
+  {
+   "lang": "kn-IN",
+   "n": 2,
+   "face": "laugh",
+   "seconds": 2.69,
+   "loudness": -15.8,
+   "pitch": 333.3,
+   "spread": 7.91,
+   "voiced": 0.798
+  },
+  {
+   "lang": "kn-IN",
+   "n": 2,
+   "face": "whisper",
+   "seconds": 2.45,
+   "loudness": -24.2,
+   "pitch": 246.2,
+   "spread": 7.28,
+   "voiced": 0.077
+  },
+  {
+   "lang": "kn-IN",
+   "n": 2,
+   "face": null,
+   "seconds": 2.38,
+   "loudness": -15.2,
+   "pitch": 271.2,
+   "spread": 6.65,
+   "voiced": 0.716
+  },
+  {
+   "lang": "kn-IN",
+   "n": 3,
+   "face": "angry",
+   "seconds": 2.38,
+   "loudness": -13.5,
+   "pitch": 242.4,
+   "spread": 8.17,
+   "voiced": 0.786
+  },
+  {
+   "lang": "kn-IN",
+   "n": 3,
+   "face": "sad",
+   "seconds": 2.38,
+   "loudness": -16.7,
+   "pitch": 111.1,
+   "spread": 4.95,
+   "voiced": 0.953
+  },
+  {
+   "lang": "kn-IN",
+   "n": 3,
+   "face": "laugh",
+   "seconds": 3.1,
+   "loudness": -14.8,
+   "pitch": 158.4,
+   "spread": 13.02,
+   "voiced": 0.776
+  },
+  {
+   "lang": "kn-IN",
+   "n": 3,
+   "face": "whisper",
+   "seconds": 2.21,
+   "loudness": -28.5,
+   "pitch": 390.2,
+   "spread": 21.61,
+   "voiced": 0.175
+  },
+  {
+   "lang": "kn-IN",
+   "n": 3,
+   "face": null,
+   "seconds": 1.82,
+   "loudness": -14.3,
+   "pitch": 136.8,
+   "spread": 10.64,
+   "voiced": 0.855
+  },
+  {
+   "lang": "ml-IN",
+   "n": 1,
+   "face": "angry",
+   "seconds": 2.14,
+   "loudness": -13.4,
+   "pitch": 202.5,
+   "spread": 7.85,
+   "voiced": 0.873
+  },
+  {
+   "lang": "ml-IN",
+   "n": 1,
+   "face": "sad",
+   "seconds": 2.62,
+   "loudness": -12.6,
+   "pitch": 113.5,
+   "spread": 4.73,
+   "voiced": 1
+  },
+  {
+   "lang": "ml-IN",
+   "n": 1,
+   "face": "laugh",
+   "seconds": 3.65,
+   "loudness": -14,
+   "pitch": 112.7,
+   "spread": 6.97,
+   "voiced": 0.862
+  },
+  {
+   "lang": "ml-IN",
+   "n": 1,
+   "face": "whisper",
+   "seconds": 2.93,
+   "loudness": -21.8,
+   "pitch": 116.8,
+   "spread": 28.71,
+   "voiced": 0.47
+  },
+  {
+   "lang": "ml-IN",
+   "n": 1,
+   "face": null,
+   "seconds": 1.58,
+   "loudness": -13.9,
+   "pitch": 115.9,
+   "spread": 7.02,
+   "voiced": 0.938
+  },
+  {
+   "lang": "ml-IN",
+   "n": 2,
+   "face": "angry",
+   "seconds": 2.78,
+   "loudness": -14.3,
+   "pitch": 390.2,
+   "spread": 10.79,
+   "voiced": 0.772
+  },
+  {
+   "lang": "ml-IN",
+   "n": 2,
+   "face": "sad",
+   "seconds": 1.97,
+   "loudness": -15.4,
+   "pitch": 313.7,
+   "spread": 3.41,
+   "voiced": 0.882
+  },
+  {
+   "lang": "ml-IN",
+   "n": 2,
+   "face": "laugh",
+   "seconds": 2.62,
+   "loudness": -17.1,
+   "pitch": 355.6,
+   "spread": 12.46,
+   "voiced": 0.72
+  },
+  {
+   "lang": "ml-IN",
+   "n": 2,
+   "face": "whisper",
+   "seconds": 3.34,
+   "loudness": -23.6,
+   "pitch": 231.9,
+   "spread": 15.68,
+   "voiced": 0.091
+  },
+  {
+   "lang": "ml-IN",
+   "n": 2,
+   "face": null,
+   "seconds": 1.66,
+   "loudness": -16.4,
+   "pitch": 290.9,
+   "spread": 11.34,
+   "voiced": 0.846
+  },
+  {
+   "lang": "ml-IN",
+   "n": 3,
+   "face": "angry",
+   "seconds": 3.02,
+   "loudness": -14,
+   "pitch": 242.4,
+   "spread": 11.24,
+   "voiced": 0.843
+  },
+  {
+   "lang": "ml-IN",
+   "n": 3,
+   "face": "sad",
+   "seconds": 2.93,
+   "loudness": -16.9,
+   "pitch": 106.7,
+   "spread": 5.92,
+   "voiced": 0.944
+  },
+  {
+   "lang": "ml-IN",
+   "n": 3,
+   "face": "laugh",
+   "seconds": 3.74,
+   "loudness": -15.4,
+   "pitch": 150.9,
+   "spread": 10.72,
+   "voiced": 0.783
+  },
+  {
+   "lang": "ml-IN",
+   "n": 3,
+   "face": "whisper",
+   "seconds": 2.38,
+   "loudness": -18.1,
+   "pitch": 103.9,
+   "spread": 24.52,
+   "voiced": 0.938
+  },
+  {
+   "lang": "ml-IN",
+   "n": 3,
+   "face": null,
+   "seconds": 1.73,
+   "loudness": -15.2,
+   "pitch": 127,
+   "spread": 9.88,
+   "voiced": 0.77
+  },
+  {
+   "lang": "mr-IN",
+   "n": 1,
+   "face": "angry",
+   "seconds": 2.3,
+   "loudness": -13.1,
+   "pitch": 242.4,
+   "spread": 16.84,
+   "voiced": 0.483
+  },
+  {
+   "lang": "mr-IN",
+   "n": 1,
+   "face": "sad",
+   "seconds": 2.21,
+   "loudness": -14.5,
+   "pitch": 94.1,
+   "spread": 3.01,
+   "voiced": 0.824
+  },
+  {
+   "lang": "mr-IN",
+   "n": 1,
+   "face": "laugh",
+   "seconds": 2.86,
+   "loudness": -13.9,
+   "pitch": 121.2,
+   "spread": 9.16,
+   "voiced": 0.9
+  },
+  {
+   "lang": "mr-IN",
+   "n": 1,
+   "face": "whisper",
+   "seconds": 2.21,
+   "loudness": -20.5,
+   "pitch": 347.8,
+   "spread": 27.97,
+   "voiced": 0.162
+  },
+  {
+   "lang": "mr-IN",
+   "n": 1,
+   "face": null,
+   "seconds": 1.73,
+   "loudness": -14.6,
+   "pitch": 110.3,
+   "spread": 7.3,
+   "voiced": 0.792
+  },
+  {
+   "lang": "mr-IN",
+   "n": 2,
+   "face": "angry",
+   "seconds": 2.21,
+   "loudness": -13.5,
+   "pitch": 347.8,
+   "spread": 13.51,
+   "voiced": 0.656
+  },
+  {
+   "lang": "mr-IN",
+   "n": 2,
+   "face": "sad",
+   "seconds": 2.14,
+   "loudness": -14.5,
+   "pitch": 266.7,
+   "spread": 5.06,
+   "voiced": 0.747
+  },
+  {
+   "lang": "mr-IN",
+   "n": 2,
+   "face": "laugh",
+   "seconds": 3.26,
+   "loudness": -14.7,
+   "pitch": 313.7,
+   "spread": 10.82,
+   "voiced": 0.842
+  },
+  {
+   "lang": "mr-IN",
+   "n": 2,
+   "face": "whisper",
+   "seconds": 2.21,
+   "loudness": -22.7,
+   "pitch": 296.3,
+   "spread": 0,
+   "voiced": 0.07
+  },
+  {
+   "lang": "mr-IN",
+   "n": 2,
+   "face": null,
+   "seconds": 1.97,
+   "loudness": -14.4,
+   "pitch": 296.3,
+   "spread": 9.75,
+   "voiced": 0.695
+  },
+  {
+   "lang": "mr-IN",
+   "n": 3,
+   "face": "angry",
+   "seconds": 2.62,
+   "loudness": -13.7,
+   "pitch": 216.2,
+   "spread": 11.28,
+   "voiced": 0.719
+  },
+  {
+   "lang": "mr-IN",
+   "n": 3,
+   "face": "sad",
+   "seconds": 1.82,
+   "loudness": -15.4,
+   "pitch": 103.9,
+   "spread": 8.81,
+   "voiced": 0.754
+  },
+  {
+   "lang": "mr-IN",
+   "n": 3,
+   "face": "laugh",
+   "seconds": 2.45,
+   "loudness": -15.8,
+   "pitch": 137.9,
+   "spread": 10.02,
+   "voiced": 0.733
+  },
+  {
+   "lang": "mr-IN",
+   "n": 3,
+   "face": "whisper",
+   "seconds": 2.62,
+   "loudness": -25.6,
+   "pitch": 432.4,
+   "spread": 2.67,
+   "voiced": 0.227
+  },
+  {
+   "lang": "mr-IN",
+   "n": 3,
+   "face": null,
+   "seconds": 1.73,
+   "loudness": -15.6,
+   "pitch": 131.1,
+   "spread": 13.93,
+   "voiced": 0.615
+  },
+  {
+   "lang": "od-IN",
+   "n": 1,
+   "face": "angry",
+   "seconds": 2.93,
+   "loudness": -12.5,
+   "pitch": 186,
+   "spread": 7.68,
+   "voiced": 0.743
+  },
+  {
+   "lang": "od-IN",
+   "n": 1,
+   "face": "sad",
+   "seconds": 2.78,
+   "loudness": -12.9,
+   "pitch": 122.1,
+   "spread": 4.8,
+   "voiced": 0.876
+  },
+  {
+   "lang": "od-IN",
+   "n": 1,
+   "face": "laugh",
+   "seconds": 3.98,
+   "loudness": -14.7,
+   "pitch": 135.6,
+   "spread": 7.54,
+   "voiced": 0.605
+  },
+  {
+   "lang": "od-IN",
+   "n": 1,
+   "face": "whisper",
+   "seconds": 2.3,
+   "loudness": -19.8,
+   "pitch": 381,
+   "spread": 27.14,
+   "voiced": 0.154
+  },
+  {
+   "lang": "od-IN",
+   "n": 1,
+   "face": null,
+   "seconds": 1.66,
+   "loudness": -16.4,
+   "pitch": 99.4,
+   "spread": 6.03,
+   "voiced": 0.741
+  },
+  {
+   "lang": "od-IN",
+   "n": 2,
+   "face": "angry",
+   "seconds": 3.34,
+   "loudness": -13.2,
+   "pitch": 372.1,
+   "spread": 7.48,
+   "voiced": 0.788
+  },
+  {
+   "lang": "od-IN",
+   "n": 2,
+   "face": "sad",
+   "seconds": 2.93,
+   "loudness": -16.5,
+   "pitch": 280.7,
+   "spread": 4.81,
+   "voiced": 0.83
+  },
+  {
+   "lang": "od-IN",
+   "n": 2,
+   "face": "laugh",
+   "seconds": 3.41,
+   "loudness": -13.8,
+   "pitch": 421.1,
+   "spread": 6.52,
+   "voiced": 0.831
+  },
+  {
+   "lang": "od-IN",
+   "n": 2,
+   "face": "whisper",
+   "seconds": 2.38,
+   "loudness": -24.1,
+   "pitch": 381,
+   "spread": 8.53,
+   "voiced": 0.072
+  },
+  {
+   "lang": "od-IN",
+   "n": 2,
+   "face": null,
+   "seconds": 2.3,
+   "loudness": -14.6,
+   "pitch": 313.7,
+   "spread": 9.19,
+   "voiced": 0.895
+  },
+  {
+   "lang": "od-IN",
+   "n": 3,
+   "face": "angry",
+   "seconds": 2.14,
+   "loudness": -14.5,
+   "pitch": 216.2,
+   "spread": 12.28,
+   "voiced": 0.544
+  },
+  {
+   "lang": "od-IN",
+   "n": 3,
+   "face": "sad",
+   "seconds": 2.54,
+   "loudness": -17,
+   "pitch": 121.2,
+   "spread": 9.3,
+   "voiced": 0.754
+  },
+  {
+   "lang": "od-IN",
+   "n": 3,
+   "face": "laugh",
+   "seconds": 2.45,
+   "loudness": -15,
+   "pitch": 166.7,
+   "spread": 6.45,
+   "voiced": 0.778
+  },
+  {
+   "lang": "od-IN",
+   "n": 3,
+   "face": "whisper",
+   "seconds": 2.14,
+   "loudness": -21.7,
+   "pitch": 432.4,
+   "spread": 2.25,
+   "voiced": 0.113
+  },
+  {
+   "lang": "od-IN",
+   "n": 3,
+   "face": null,
+   "seconds": 1.73,
+   "loudness": -15.6,
+   "pitch": 124,
+   "spread": 10.53,
+   "voiced": 0.672
+  },
+  {
+   "lang": "pa-IN",
+   "n": 1,
+   "face": "angry",
+   "seconds": 1.9,
+   "loudness": -13.6,
+   "pitch": 210.5,
+   "spread": 8.1,
+   "voiced": 0.683
+  },
+  {
+   "lang": "pa-IN",
+   "n": 1,
+   "face": "sad",
+   "seconds": 2.14,
+   "loudness": -14.1,
+   "pitch": 121.2,
+   "spread": 8.94,
+   "voiced": 0.882
+  },
+  {
+   "lang": "pa-IN",
+   "n": 1,
+   "face": "laugh",
+   "seconds": 2.45,
+   "loudness": -14.8,
+   "pitch": 133.3,
+   "spread": 8.05,
+   "voiced": 0.757
+  },
+  {
+   "lang": "pa-IN",
+   "n": 1,
+   "face": "whisper",
+   "seconds": 1.97,
+   "loudness": -22.8,
+   "pitch": 108.8,
+   "spread": 26.86,
+   "voiced": 0.131
+  },
+  {
+   "lang": "pa-IN",
+   "n": 1,
+   "face": null,
+   "seconds": 1.1,
+   "loudness": -17.5,
+   "pitch": 89.4,
+   "spread": 4.61,
+   "voiced": 0.8
+  },
+  {
+   "lang": "pa-IN",
+   "n": 2,
+   "face": "angry",
+   "seconds": 2.45,
+   "loudness": -13.6,
+   "pitch": 280.7,
+   "spread": 10.05,
+   "voiced": 0.703
+  },
+  {
+   "lang": "pa-IN",
+   "n": 2,
+   "face": "sad",
+   "seconds": 1.97,
+   "loudness": -15.3,
+   "pitch": 313.7,
+   "spread": 4.8,
+   "voiced": 0.963
+  },
+  {
+   "lang": "pa-IN",
+   "n": 2,
+   "face": "laugh",
+   "seconds": 3.89,
+   "loudness": -15.6,
+   "pitch": 275.9,
+   "spread": 11.04,
+   "voiced": 0.664
+  },
+  {
+   "lang": "pa-IN",
+   "n": 2,
+   "face": "whisper",
+   "seconds": 2.45,
+   "loudness": -23.8,
+   "pitch": 484.8,
+   "spread": 5.9,
+   "voiced": 0.271
+  },
+  {
+   "lang": "pa-IN",
+   "n": 2,
+   "face": null,
+   "seconds": 1.97,
+   "loudness": -15.7,
+   "pitch": 222.2,
+   "spread": 7.85,
+   "voiced": 0.806
+  },
+  {
+   "lang": "pa-IN",
+   "n": 3,
+   "face": "angry",
+   "seconds": 2.21,
+   "loudness": -13.1,
+   "pitch": 238.8,
+   "spread": 11.13,
+   "voiced": 0.804
+  },
+  {
+   "lang": "pa-IN",
+   "n": 3,
+   "face": "sad",
+   "seconds": 2.38,
+   "loudness": -15,
+   "pitch": 131.1,
+   "spread": 8.63,
+   "voiced": 0.949
+  },
+  {
+   "lang": "pa-IN",
+   "n": 3,
+   "face": "laugh",
+   "seconds": 3.34,
+   "loudness": -14.9,
+   "pitch": 161.6,
+   "spread": 9.21,
+   "voiced": 0.708
+  },
+  {
+   "lang": "pa-IN",
+   "n": 3,
+   "face": "whisper",
+   "seconds": 2.45,
+   "loudness": -29,
+   "pitch": 242.4,
+   "spread": 28.35,
+   "voiced": 0.385
+  },
+  {
+   "lang": "pa-IN",
+   "n": 3,
+   "face": null,
+   "seconds": 1.9,
+   "loudness": -14.8,
+   "pitch": 139.1,
+   "spread": 13.28,
+   "voiced": 0.825
+  },
+  {
+   "lang": "ta-IN",
+   "n": 1,
+   "face": "angry",
+   "seconds": 2.86,
+   "loudness": -12.7,
+   "pitch": 219.2,
+   "spread": 9.98,
+   "voiced": 0.716
+  },
+  {
+   "lang": "ta-IN",
+   "n": 1,
+   "face": "sad",
+   "seconds": 2.45,
+   "loudness": -14.3,
+   "pitch": 101.9,
+   "spread": 2.36,
+   "voiced": 0.924
+  },
+  {
+   "lang": "ta-IN",
+   "n": 1,
+   "face": "laugh",
+   "seconds": 3.65,
+   "loudness": -14.2,
+   "pitch": 161.6,
+   "spread": 11.27,
+   "voiced": 0.702
+  },
+  {
+   "lang": "ta-IN",
+   "n": 1,
+   "face": "whisper",
+   "seconds": 3.17,
+   "loudness": -24.4,
+   "pitch": 390.2,
+   "spread": 12.27,
+   "voiced": 0.253
+  },
+  {
+   "lang": "ta-IN",
+   "n": 1,
+   "face": null,
+   "seconds": 1.42,
+   "loudness": -15.1,
+   "pitch": 111.9,
+   "spread": 6.54,
+   "voiced": 0.825
+  },
+  {
+   "lang": "ta-IN",
+   "n": 2,
+   "face": "angry",
+   "seconds": 2.54,
+   "loudness": -12.9,
+   "pitch": 355.6,
+   "spread": 5.09,
+   "voiced": 0.792
+  },
+  {
+   "lang": "ta-IN",
+   "n": 2,
+   "face": "sad",
+   "seconds": 4.7,
+   "loudness": -15.2,
+   "pitch": 285.7,
+   "spread": 13.15,
+   "voiced": 0.98
+  },
+  {
+   "lang": "ta-IN",
+   "n": 2,
+   "face": "laugh",
+   "seconds": 3.17,
+   "loudness": -15.9,
+   "pitch": 307.7,
+   "spread": 10.35,
+   "voiced": 0.748
+  },
+  {
+   "lang": "ta-IN",
+   "n": 2,
+   "face": "whisper",
+   "seconds": 3.1,
+   "loudness": -23.4,
+   "pitch": 262.3,
+   "spread": 2.67,
+   "voiced": 0.351
+  },
+  {
+   "lang": "ta-IN",
+   "n": 2,
+   "face": null,
+   "seconds": 1.66,
+   "loudness": -15.7,
+   "pitch": 275.9,
+   "spread": 10.31,
+   "voiced": 0.815
+  },
+  {
+   "lang": "ta-IN",
+   "n": 3,
+   "face": "angry",
+   "seconds": 2.62,
+   "loudness": -13.5,
+   "pitch": 271.2,
+   "spread": 19.36,
+   "voiced": 0.676
+  },
+  {
+   "lang": "ta-IN",
+   "n": 3,
+   "face": "sad",
+   "seconds": 2.93,
+   "loudness": -16.3,
+   "pitch": 108.8,
+   "spread": 7.26,
+   "voiced": 0.821
+  },
+  {
+   "lang": "ta-IN",
+   "n": 3,
+   "face": "laugh",
+   "seconds": 2.78,
+   "loudness": -15.6,
+   "pitch": 153.8,
+   "spread": 11.05,
+   "voiced": 0.872
+  },
+  {
+   "lang": "ta-IN",
+   "n": 3,
+   "face": "whisper",
+   "seconds": 2.69,
+   "loudness": -26.1,
+   "pitch": 152.4,
+   "spread": 24.56,
+   "voiced": 0.33
+  },
+  {
+   "lang": "ta-IN",
+   "n": 3,
+   "face": null,
+   "seconds": 1.82,
+   "loudness": -15.4,
+   "pitch": 102.6,
+   "spread": 8.44,
+   "voiced": 0.727
+  },
+  {
+   "lang": "te-IN",
+   "n": 1,
+   "face": "angry",
+   "seconds": 2.21,
+   "loudness": -13.6,
+   "pitch": 216.2,
+   "spread": 12.38,
+   "voiced": 0.788
+  },
+  {
+   "lang": "te-IN",
+   "n": 1,
+   "face": "sad",
+   "seconds": 3.26,
+   "loudness": -14.4,
+   "pitch": 111.9,
+   "spread": 2.82,
+   "voiced": 0.98
+  },
+  {
+   "lang": "te-IN",
+   "n": 1,
+   "face": "laugh",
+   "seconds": 4.61,
+   "loudness": -14,
+   "pitch": 153.8,
+   "spread": 12.69,
+   "voiced": 0.711
+  },
+  {
+   "lang": "te-IN",
+   "n": 1,
+   "face": "whisper",
+   "seconds": 3.89,
+   "loudness": -23.3,
+   "pitch": 164.9,
+   "spread": 23.73,
+   "voiced": 0.462
+  },
+  {
+   "lang": "te-IN",
+   "n": 1,
+   "face": null,
+   "seconds": 1.66,
+   "loudness": -15,
+   "pitch": 101.3,
+   "spread": 9.05,
+   "voiced": 0.831
+  },
+  {
+   "lang": "te-IN",
+   "n": 2,
+   "face": "angry",
+   "seconds": 3.74,
+   "loudness": -13.2,
+   "pitch": 400,
+   "spread": 5.34,
+   "voiced": 0.758
+  },
+  {
+   "lang": "te-IN",
+   "n": 2,
+   "face": "sad",
+   "seconds": 2.3,
+   "loudness": -17,
+   "pitch": 307.7,
+   "spread": 6.14,
+   "voiced": 0.917
+  },
+  {
+   "lang": "te-IN",
+   "n": 2,
+   "face": "laugh",
+   "seconds": 3.17,
+   "loudness": -16.4,
+   "pitch": 355.6,
+   "spread": 13.46,
+   "voiced": 0.754
+  },
+  {
+   "lang": "te-IN",
+   "n": 2,
+   "face": "whisper",
+   "seconds": 3.58,
+   "loudness": -29.3,
+   "pitch": 258.1,
+   "spread": 10.49,
+   "voiced": 0.233
+  },
+  {
+   "lang": "te-IN",
+   "n": 2,
+   "face": null,
+   "seconds": 1.73,
+   "loudness": -15.6,
+   "pitch": 258.1,
+   "spread": 8.61,
+   "voiced": 0.859
+  },
+  {
+   "lang": "te-IN",
+   "n": 3,
+   "face": "angry",
+   "seconds": 2.38,
+   "loudness": -13.5,
+   "pitch": 290.9,
+   "spread": 5.44,
+   "voiced": 0.743
+  },
+  {
+   "lang": "te-IN",
+   "n": 3,
+   "face": "sad",
+   "seconds": 2.54,
+   "loudness": -16.5,
+   "pitch": 137.9,
+   "spread": 10.85,
+   "voiced": 0.947
+  },
+  {
+   "lang": "te-IN",
+   "n": 3,
+   "face": "laugh",
+   "seconds": 3.98,
+   "loudness": -15.6,
+   "pitch": 150.9,
+   "spread": 8.97,
+   "voiced": 0.8
+  },
+  {
+   "lang": "te-IN",
+   "n": 3,
+   "face": "whisper",
+   "seconds": 3.02,
+   "loudness": -26.6,
+   "pitch": 457.1,
+   "spread": 26.98,
+   "voiced": 0.375
+  },
+  {
+   "lang": "te-IN",
+   "n": 3,
+   "face": null,
+   "seconds": 1.73,
+   "loudness": -15.2,
+   "pitch": 127,
+   "spread": 11.91,
+   "voiced": 0.81
+  }
+ ]
+}

@@ -1,0 +1,50 @@
+/* Four school rulers. The plain reading is nought, and each feeling stands where its clips are. */
+.rulers { display: grid; gap: clamp(30px, 5vh, 54px); padding: var(--air) clamp(24px, 6vw, 110px); background: #fffdf6; }
+.rulers-top { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; gap: 20px clamp(28px, 6vw, 110px); }
+.rulers-sum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; margin-top: 18px; font-size: 1.2rem; font-weight: 600; }
+.rulers-sum b { font-size: clamp(2.6rem, 5.4vw, 5rem); font-weight: 800; font-stretch: 82%; line-height: 1; white-space: nowrap; }
+
+.rulers-faces { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.rulers-faces button { display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 8px 16px; font: inherit; text-align: left; color: var(--navy); background: var(--disc); border: var(--line) solid var(--navy); border-radius: var(--cut); cursor: pointer; transition: translate .14s, box-shadow .14s; }
+.rulers-faces button:hover { translate: 0 -2px; box-shadow: 0 4px 0 var(--navy); }
+.rulers-faces [aria-pressed='true'] { color: var(--on); background: var(--told); }
+.rulers-faces .face-icon { flex: none; width: 52px; --ink: var(--navy); }
+.rulers-faces button > span { display: grid; line-height: 1.2; }
+.rulers-faces b { font-size: 1.25rem; font-weight: 800; }
+.rulers-faces b + span { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.rulers-all { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(34px, 6vh, 64px) clamp(28px, 5vw, 80px); }
+.ruler { display: grid; grid-template-rows: auto 1fr auto; margin: 0; --side: 27px; --head: 44px; }
+.ruler figcaption { margin-bottom: 12px; font-size: 1.45rem; font-weight: 800; line-height: 1.1; }
+.ruler figcaption span { margin-left: 6px; font-size: 1.05rem; font-weight: 600; }
+.lanes { position: relative; display: grid; align-content: end; gap: 4px; margin-inline: var(--side); }
+/* A thread hangs at nought through all the lanes. */
+.lanes::before { content: ''; position: absolute; left: calc(var(--nought) * 100% - 1.5px); inset-block: 0; width: 3px; background: repeating-linear-gradient(var(--navy) 0 7px, transparent 7px 13px); }
+.lanes > p { display: flex; align-items: center; gap: 10px; height: 44px; margin-left: calc(var(--nought) * 100% + 20px); font-size: 1rem; line-height: 1.2; transition: opacity .2s; }
+.lanes > p .face-icon { flex: none; width: var(--head); --ink: var(--navy); }
+.lane { position: relative; height: 44px; transition: opacity .2s; }
+.lane i { position: absolute; left: calc(var(--from) * 100%); width: calc((var(--to) - var(--from)) * 100%); top: 13px; height: 18px; background: var(--told); border: var(--line) solid var(--navy); border-radius: 5px 8px 4px 7px; }
+.lane .face-icon { position: absolute; left: calc(var(--at) * 100% - var(--head) / 2); top: calc((100% - var(--head)) / 2); width: var(--head); --ink: var(--navy); }
+.stepped-back { opacity: .16; }
+.wood { position: relative; height: 58px; margin-top: 8px; background: var(--sun); border: 4px solid var(--navy); border-radius: 4px 6px 5px 7px; box-shadow: 6px 6px 0 var(--navy); }
+.wood span { position: absolute; left: calc((100% - 2 * (var(--side) - 4px)) * var(--at) + var(--side) - 4px); bottom: 4px; translate: -50% 0; font-size: 1rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; white-space: nowrap; }
+.wood span::before { content: ''; position: absolute; left: 50%; bottom: calc(100% + 5px); width: 3px; height: 21px; margin-left: -1.5px; background: var(--navy); }
+.rulers-note { max-width: 46em; }
+
+@media (max-width: 820px) {
+  .rulers-top, .rulers-all { grid-template-columns: minmax(0, 1fr); }
+  .rulers-faces { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .rulers-faces button { gap: 8px; padding: 8px; }
+  .rulers-faces .face-icon { width: 40px; }
+  .rulers-faces b { font-size: 1.0625rem; font-stretch: 85%; }
+  .ruler { --head: 36px; }
+  .wood span { font-size: .9rem; }
+}
+
+/* Every feeling starts at the plain reading and is pushed out to its own place. */
+@media (prefers-reduced-motion: no-preference) {
+  .rulers-all:not(.laid) .lane i { left: calc(var(--nought) * 100%); width: 0; }
+  .rulers-all:not(.laid) .lane .face-icon { left: calc(var(--nought) * 100% - var(--head) / 2); }
+  .lane i, .lane .face-icon { transition: left .7s var(--out), width .7s var(--out); }
+  .lane:nth-child(2) > * { transition-delay: 80ms; } .lane:nth-child(3) > * { transition-delay: 160ms; } .lane:nth-child(4) > * { transition-delay: 240ms; }
+}

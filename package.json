@@ -26,6 +26,7 @@
     "cast": "node scripts/cast.ts",
     "controls": "node scripts/controls.ts",
     "eleven": "node scripts/eleven.ts",
+    "acted": "node scripts/acted.ts",
     "record": "node scripts/record.ts",
     "kit": "node kit/run.ts",
     "evidence": "node scripts/evidence.ts",

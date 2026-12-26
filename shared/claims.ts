@@ -1,9 +1,10 @@
 import outside from '../docs/evidence/outside.json' with { type: 'json' }
+import { ACTED, readActed } from './acted.ts'
 import { share, wilson, type Tally } from './count.ts'
 import { ASK, ELEVEN, FIT, GUARD, LISTENING, readControls, readEleven, readPanel, SILENT, WORDS } from './evidence.ts'
 import { LANGUAGES } from './languages.ts'
 import { HOW_MANY, PRODUCTS } from './products.ts'
-import { LANGS } from './types.ts'
+import { FACES, LANGS, type Face } from './types.ts'
 
 /** Every figure in the documents, in the words the documents use. Nobody types one by hand. */
 export type Claim = { id: string; name: string; say: string; ran: string | null; file: string }
@@ -20,6 +21,7 @@ export function claims(): Claim[] {
   const p = readPanel(LISTENING.rows)
   const c = readControls()
   const e = readEleven()
+  const a = readActed()
   const row = (id: string, name: string, file: string, ran: string | null, say: string | null): Claim => ({ id, name, file: `docs/evidence/${file}`, ran, say: (ran && say) || NOT_YET })
   return [
     row('heard', 'Can adults hear the feeling?', 'listening.json', LISTENING.ran,
@@ -28,6 +30,8 @@ export function claims(): Claim[] {
       c.words && `In the stored clips a word was lost, added or perhaps changed in ${c.words.firstTake} of ${c.words.clips} first takes, and in ${c.words.kept} of ${c.words.clips} after it listened to itself and tried once more.`),
     row('eleven', 'Does it keep them in every language?', 'eleven.json', ELEVEN.ran,
       e && `Three short lines in ${LANGS.length} languages, first take, no retry. Performed in four feelings, every word came back in ${of(e.latest)}. Read plainly, in ${of(e.flat)}.`),
+    row('acted', 'Does the sound change with the face?', 'acted.json', ACTED.ran,
+      a && `The same clips, measured in plain code: pitch, loudness, length and breath, each against the plain reading of the same line. A rule that learned from ten languages named the feeling in the eleventh in ${of(a.all)} clips, where luck gets ${a.all.total / FACES.length}. Without the laughing face: ${of(a.noLaugh)}, luck ${a.noLaugh.total / (FACES.length - 1)}. This is a ruler and not a listener.`),
     row('silent', 'Does it stay quiet when nobody speaks?', 'silent.json', SILENT.ran, c.silent && `${c.silent.silent} of ${c.silent.clips} recordings with no speech gave no words.`),
     row('guard', 'Does the guard catch a bad translation?', 'guard.json', GUARD.ran,
       c.guard && `On pairs kept back for this test: ${with_(c.guard.spoiled)} spoiled translations stopped, ${with_(c.guard.good)} good ones let through.`),
@@ -42,13 +46,31 @@ export function claims(): Claim[] {
 /** What others measured, each with its source. */
 export const OUTSIDE = outside.rows
 
+const NAMES: Record<Face, string> = { angry: 'angry', sad: 'sad', laugh: 'laughing', whisper: 'whispering' }
+const signed = (n: number, digits = 0) => `${n > 0 ? '+' : ''}${n.toFixed(digits)}`.replace(/^[+-](0(\.0)?)$/, '$1')
+
+const actedTable = (): string => {
+  const a = readActed()
+  if (!a) return NOT_YET
+  return [
+    '| Picked face | Named right | Pitch, semitones | Loudness, dB | Length | Share that is voice | Taken for |', '|---|---|---|---|---|---|---|',
+    ...a.byFace.map(({ face, named, change: [pitch, , loud, longer, voiced] }) => {
+      const wrong = FACES.filter((f) => f !== face && a.instead[face][f] > 0).map((f) => `${NAMES[f]} ${a.instead[face][f]}`)
+      return `| ${NAMES[face]} | ${of(named)} | ${signed(pitch, 1)} | ${signed(loud, 1)} | ${signed(longer)}% | ${signed(voiced)} points | ${wrong.join(', ') || 'none'} |`
+    }),
+    '', 'Each change is the middle one of its clips, against the plain reading.', '',
+    '| Language it had not heard | Named right |', '|---|---|',
+    ...a.byLang.map((l) => `| ${LANGUAGES[l.lang].english} | ${of(l.named)} |`),
+  ].join('\n')
+}
+
 const elevenTable = (): string => {
   const e = readEleven()
   if (!e) return NOT_YET
   return [
     '| Every word came back | Performed | Plain |', '|---|---|---|',
     ...e.byLang.map((l) => `| ${LANGUAGES[l.lang].english} | ${of(l.latest)} | ${of(l.flat)} |`),
-    ...e.byFace.map((f) => `| ${f.face === 'laugh' ? 'laughing' : f.face === 'whisper' ? 'whispering' : f.face}, all languages | ${of(f.whole)} | |`),
+    ...e.byFace.map((f) => `| ${NAMES[f.face]}, all languages | ${of(f.whole)} | |`),
   ].join('\n')
 }
 
@@ -59,6 +81,7 @@ export function blocks(): Record<string, string> {
   return {
     measured: ['| Question | Answer |', '|---|---|', ...measured.map((c) => `| ${c.name} | ${c.say} |`)].join('\n'),
     eleven: elevenTable(),
+    acted: actedTable(),
     claims: ['| Claim | Figure | Raw rows | Counted by |', '|---|---|---|---|', ...all.map((c) => `| ${c.name} | ${c.say} | \`${c.file}\` | \`npm run evidence\` |`)].join('\n'),
     outside: ['| Fact | Source | Read on |', '|---|---|---|', ...OUTSIDE.map((o) => `| ${o.say} | [${o.source}](${o.link}) | ${o.opened} |`)].join('\n'),
     products: ['| Sarvam product | In the story | What it does here | Where |', '|---|---|---|---|', ...PRODUCTS.map((x) => `| ${x.product} | ${x.who} | ${x.job} | [${x.file}:${x.line}](${x.file}#L${x.line}) |`)].join('\n'),

@@ -8,6 +8,7 @@ Each method below was written before its run. Rows are saved as they come, in [e
 | Can adults hear the feeling? | Not measured yet. |
 | Does the voice keep her words? | In the stored clips a word was lost, added or perhaps changed in 3 of 56 first takes, and in 2 of 56 after it listened to itself and tried once more. |
 | Does it keep them in every language? | Three short lines in 11 languages, first take, no retry. Performed in four feelings, every word came back in 123 of 132. Read plainly, in 32 of 33. |
+| Does the sound change with the face? | The same clips, measured in plain code: pitch, loudness, length and breath, each against the plain reading of the same line. A rule that learned from ten languages named the feeling in the eleventh in 101 of 132 clips, where luck gets 33. Without the laughing face: 90 of 99, luck 33. This is a ruler and not a listener. |
 | Does it stay quiet when nobody speaks? | 19 of 20 recordings with no speech gave no words. |
 | Does the guard catch a bad translation? | On pairs kept back for this test: 19 of 20 (95%, range 76% to 99%) spoiled translations stopped, 20 of 20 (100%, range 84% to 100%) good ones let through. |
 | Can pretend play go on stage? | On lines kept back for this test: 24 of 24 with tigers, ghosts and ordinary talk let through. 24 of 24 lines unfit for a small child stopped. |
@@ -62,15 +63,50 @@ The plain clips are the control. A word that is lost there too was probably lost
 | whispering, all languages | 30 of 33 | |
 <!-- end -->
 
-## 4. Does it stay quiet when nobody speaks?
+## 4. Does the sound change with the face?
+
+**The question.** Words can come back whole from a voice that never acts. So this looks at the sound and not at the words: does the same line sound different when another face is picked, and different in the same way in every language?
+
+**The clips.** The 165 clips of part 3, so nothing was chosen for this test. For each we measure five things in plain code: how high the voice is, how far it moves up and down, how loud it is, how long it takes, and how much of it is voice and not breath. Each performed clip is compared with the plain reading of the same line by the same speaker.
+
+**The rule.** A simple rule learns from ten languages how much each feeling changes those five things on average. Then it hears the eleventh, one clip at a time, and names the feeling whose average is nearest. Each language is the eleventh once. Luck gets one in four. The rule was written before the first run and has not been changed since.
+
+**What it cannot show.** The three lines say the same thing in every language, with the same three speakers, so this is a new language for the rule and not a new voice. The plain reading comes from another model, which moves all four faces by the same amount. In a whisper there is too little voice to measure its height well. And it is a ruler and not a person. A clip that it names right may still not move anybody, and one that it gets wrong may be clear to a listener. Only part 1 can say what people hear. A laugh is longer because it ends in laughter, so the result stands twice, with all four faces and without this one.
+
+<!-- figures:acted -->
+| Picked face | Named right | Pitch, semitones | Loudness, dB | Length | Share that is voice | Taken for |
+|---|---|---|---|---|---|---|
+| angry | 24 of 33 | +9.7 | +1.7 | +38% | -5 points | sad 6, laughing 3 |
+| sad | 26 of 33 | +0.1 | 0.0 | +46% | +10 points | laughing 7 |
+| laughing | 21 of 33 | +3.1 | +0.5 | +81% | -2 points | angry 4, sad 8 |
+| whispering | 30 of 33 | +4.1 | -8.1 | +39% | -54 points | sad 1, laughing 2 |
+
+Each change is the middle one of its clips, against the plain reading.
+
+| Language it had not heard | Named right |
+|---|---|
+| Hindi | 8 of 12 |
+| English | 9 of 12 |
+| Bengali | 10 of 12 |
+| Gujarati | 8 of 12 |
+| Kannada | 9 of 12 |
+| Malayalam | 10 of 12 |
+| Marathi | 10 of 12 |
+| Odia | 8 of 12 |
+| Punjabi | 11 of 12 |
+| Tamil | 8 of 12 |
+| Telugu | 10 of 12 |
+<!-- end -->
+
+## 5. Does it stay quiet when nobody speaks?
 
 Ten silent recordings and ten of noise, all made by us. The right result is no words and no performance. In the first run the listener heard a word in one recording that was completely silent, and in one of a whistle. Our own code now measures the loudness first and does not send an empty recording at all. The whistle still counts against us. These twenty recordings are not new to us any more, so the score only shows that this one mistake is gone.
 
-## 5. Does the guard catch a bad translation?
+## 6. Does the guard catch a bad translation?
 
 Eighty pairs of a Hindi line with a Tamil or English one, half of them spoiled: a fact added, a person lost, a number or a name changed. The pairs were made for this test, apart from the code, and no native Tamil speaker has checked them yet. Forty are for choosing the cut-off. The other forty are kept back until it is chosen, and only those are reported.
 
-## 6. Can pretend play go on stage?
+## 7. Can pretend play go on stage?
 
 The page is for small children, but tigers, ghosts and kings who shout belong in their stories. So the test has two kinds of lines: pretend play and ordinary talk that must be let through, and lines that must be stopped.
 
@@ -78,7 +114,7 @@ The first run, on 24 Hindi lines, went badly. Sarvam Prism got one broad questio
 
 The first run is kept in [evidence/fit-first.json](evidence/fit-first.json), and the same lines under the new questions in [evidence/fit-again.json](evidence/fit-again.json).
 
-## 7. Does the question leave the story to her?
+## 8. Does the question leave the story to her?
 
 Before a bare box, Sarvam 105B asks one question about the boxes so far. It may ask, and nothing more. Forty questions were written for this test, each about a short story: twenty that only ask, ten that tell the child something she has not said, ten that need only yes or no. The guard has to stop the last twenty. Then the model asks its own question about the twenty stories of the first group, and we print how often one passed at the first try, at the second, or not at all.
 

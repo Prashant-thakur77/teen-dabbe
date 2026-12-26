@@ -115,6 +115,17 @@ test('the voices: tap somebody, change the face, turn the dial', async ({ page }
   await pageIsFine(page)
 })
 
+test('the voices: one feeling can be followed along all four rulers', async ({ page }) => {
+  await open(page, '/voices')
+  const whisper = page.getByRole('group', { name: 'Follow one feeling along the rulers' }).getByRole('button', { name: /Whispering/ })
+  await expect(page.locator('.ruler')).toHaveCount(4)
+  await whisper.click()
+  await expect(whisper).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.rulers .stepped-back')).toHaveCount(12)
+  await whisper.click()
+  await expect(page.locator('.rulers .stepped-back')).toHaveCount(0)
+})
+
 test('the voices: every feeling has its own road, and he walks the one that is played', async ({ page }) => {
   const { sounds } = await open(page, '/voices')
   const lands = page.getByRole('group', { name: 'Hear it and see its road' }).getByRole('button')
