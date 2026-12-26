@@ -122,13 +122,38 @@ test('an answer that never comes is given up on, and the page says so', async ({
   await expect(page.getByRole('heading', { name: 'Line 1. Which face?' })).toBeVisible()
 })
 
-test('the listening test refuses stand-in sounds', async ({ page }) => {
+test('the page counts your guess at once, and offers its files only when somebody was there before you', async ({ page }) => {
+  let before = 0
+  await page.route('**/api/results', (r) => r.fulfill({ json: { visitors: before ? [{ set: 'home', lang: 'hi-IN', voice: 'expressive', arm: 'latest', meant: 'sad', heard: 'sad', n: before }] : [], family: [], misses: 0, updated: 0 } }))
+  await open(page, '/results')
+  const band = page.locator('.results-notes')
+  await expect(band).toHaveText('No counted guesses yet. Yours will be the first.')
+  await page.getByRole('button', { name: 'Play line 1 of 6' }).click()
+  // One that did not arrive is not counted.
+  await page.route('**/api/sample/guess', (r) => r.fulfill({ status: 500, json: {} }), { times: 1 })
+  const sad = page.getByRole('group', { name: 'Which face do you hear?' }).getByRole('button', { name: /Sad/ })
+  await sad.click()
+  await expect(page.getByRole('alert')).toBeVisible()
+  await expect(band).toContainText('No counted guesses yet.')
+  await sad.click()
+  await expect(band).toHaveText('1 guess counted so far, and it is yours.')
+  before = 4
+  await page.reload()
+  await expect(band).toContainText('4 guesses counted so far.')
+  await expect(band.getByRole('link')).toHaveCount(2)
+})
+
+test('the real listening test begins with twelve lines and gives no answer away', async ({ page }) => {
   await open(page, '/listen/a')
   await pageIsFine(page)
   await page.getByRole('group', { name: /understand Hindi/ }).getByLabel('Yes').check()
   await page.getByRole('group', { name: /first time/ }).getByLabel('Yes').check()
+  const start = page.waitForResponse('**/api/listen/a/start')
   await page.getByRole('button', { name: 'Start' }).click()
-  await expect(page.getByRole('alert')).toContainText('The test is not ready')
+  await expect(page.getByText('Line 1 of 12')).toBeVisible()
+  const { rounds } = (await (await start).json()) as { rounds: object[] }
+  expect(rounds).toHaveLength(12)
+  for (const r of rounds) expect(Object.keys(r).sort()).toEqual(['clip', 'round'])
 })
 
 test('a listener hears twelve lines, never sees an answer, and can come back after a reload', async ({ page }) => {
@@ -177,6 +202,7 @@ test('a listener who comes back too late can start again', async ({ page }) => {
 })
 
 test('the results page is honest before the test has run', async ({ page }) => {
+  await page.route('**/api/results', (r) => r.fulfill({ json: { visitors: [], family: [], misses: 0, updated: 0 } }))
   await open(page, '/results')
   await expect(page.getByText('The listening test has not run yet.')).toBeVisible()
   await expect(page.getByText('No counted guesses yet.')).toBeVisible()

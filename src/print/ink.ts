@@ -57,8 +57,8 @@ export function grass(x0: number, x1: number, y: number, step = 26, tall = 26, s
 /** A round shape cut by hand. */
 export function disc(cx: number, cy: number, r: number, seed = 9): string {
   const go = hand(seed)
-  const n = 10
-  const at = Array.from({ length: n }, (_, i) => [((i + (go() - 0.5) * 0.2) / n) * Math.PI * 2, r * (0.988 + go() * 0.024)] as const)
+  const n = 16
+  const at = Array.from({ length: n }, (_, i) => [((i + (go() - 0.5) * 0.2) / n) * Math.PI * 2, r * (0.976 + go() * 0.046)] as const)
   const point = ([a, far]: readonly [number, number]) => [cx + Math.cos(a) * far, cy + Math.sin(a) * far] as const
   const reach = (4 / 3) * Math.tan(Math.PI / (2 * n))
   let d = `M${point(at[0]!).map(f).join(' ')}`
@@ -75,10 +75,11 @@ export function disc(cx: number, cy: number, r: number, seed = 9): string {
 }
 
 const RAYS = Array.from({ length: 44 }, (_, i) => ((i * 7919) % 97) / 97)
-/** Teeth of ink around the disc. The louder he is, the broader they get. They never reach further than a sixth of the disc, so they stay off the words beside it. `at` is the time in seconds. */
+/** Teeth of ink around the disc, except where he stands. The louder he is, the broader they get. They never reach further than a sixth of the disc, so they stay off the words beside it. `at` is the time in seconds. */
 export function shout(loud: number, at: number, r = 100): string {
   return RAYS.map((own, i) => {
     const a = ((i + own * 0.3) / RAYS.length) * Math.PI * 2
+    if (a > Math.PI / 6 && a < (Math.PI * 5) / 6) return ''
     const beat = loud * (0.45 + 0.55 * Math.abs(Math.sin(at * 9 + own * 21)))
     const [from, to, w] = [r * 1.04, r * Math.min(1.16, 1.09 + own * 0.03 + beat * 0.07), 0.021 + beat * 0.03]
     const p = (angle: number, far: number) => `${f(Math.cos(angle) * far)} ${f(Math.sin(angle) * far)}`

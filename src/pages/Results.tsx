@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { share, wilson, type Tally } from '../../shared/count.ts'
 import { LISTENING, mostMixedUp, readControls, readEleven, readPanel, tally, whatPeopleHeard, type Count, type Heard } from '../../shared/evidence.ts'
 import { LANGUAGES } from '../../shared/languages.ts'
@@ -30,6 +30,8 @@ type Live = Awaited<ReturnType<typeof api.results>>
 
 export function Results() {
   const [live, setLive] = useState<Live | null | 'away'>(null)
+  const [mine, setMine] = useState(0)
+  const onCounted = useCallback(() => setMine((n) => n + 1), [])
   useEffect(() => {
     api.results().then(setLive, () => setLive('away'))
   }, [])
@@ -38,7 +40,7 @@ export function Results() {
     <div className="site">
       <Header here="/results" />
       <main className="results">
-        <EarGame title="Can you hear a feeling that nobody told you about?" foot={<><Visits live={live} /><File /></>} />
+        <EarGame title="Can you hear a feeling that nobody told you about?" onCounted={onCounted} foot={<Visits live={live} mine={mine} />} />
         {tested ? <Tested /> : <Proof />}
         {tested && <ByFace title="By feeling" heard={PANEL.heard} />}
         {tested && <Instead heard={PANEL.heard} title="What they heard instead" />}
@@ -177,12 +179,20 @@ function Instead({ heard, title }: { heard: Heard; title: string }) {
   )
 }
 
-/** What other visitors did, in one line beside the six boxes. */
-function Visits({ live }: { live: Live | null | 'away' }) {
+/** How many guesses there are, in one line beside the six boxes. `mine` came in after the count was read. */
+function Visits({ live, mine }: { live: Live | null | 'away'; mine: number }) {
   if (live === null) return <p>Counting the visitors…</p>
   if (live === 'away') return <p>The live count is out of reach right now. The rest of this page still stands.</p>
-  const { total } = tally(live.visitors)
-  return <p>{total === 0 ? 'No counted guesses yet. Yours will be the first.' : `${total} ${total === 1 ? 'guess' : 'guesses'} by visitors so far.`}</p>
+  const before = tally(live.visitors).total
+  const total = before + mine
+  if (total === 0) return <p>No counted guesses yet. Yours will be the first.</p>
+  const yours = mine === 0 ? '' : mine < total ? `, ${mine} of them yours` : total === 1 ? ', and it is yours' : ', all of them yours'
+  return (
+    <>
+      <p>{total} {total === 1 ? 'guess' : 'guesses'} counted so far{yours}.</p>
+      {before > 0 && <File />}
+    </>
+  )
 }
 
 const File = () => <p>Every guess that missed, in one file: <a href="/api/report.csv">spreadsheet</a> or <a href="/api/report.json">JSON</a>.</p>

@@ -23,8 +23,8 @@ type Dealt = Awaited<ReturnType<typeof api.deal>>
 type Answer = Awaited<ReturnType<typeof api.guess>> & { heard: Face }
 type Bodies = typeof import('../../shared/bodies.ts').BODIES
 
-/** Six lines, performed or flat. The visitor learns which only after the guess. `foot` stands beside the six boxes. */
-export function EarGame({ title, foot }: { title: ReactNode; foot: ReactNode }) {
+/** Six lines, performed or flat. The visitor learns which only after the guess. `foot` stands beside the six boxes. `onCounted` is called when a guess has arrived. */
+export function EarGame({ title, foot, onCounted }: { title: ReactNode; foot: ReactNode; onCounted?: () => void }) {
   const [step, setStep] = useState<'ready' | 'dealing' | 'guess' | 'answer' | 'end'>('ready')
   const [round, setRound] = useState<Dealt | null>(null)
   const [open, setOpen] = useState(false)
@@ -73,6 +73,7 @@ export function EarGame({ title, foot }: { title: ReactNode; foot: ReactNode }) 
       try {
         const answer = await api.guess({ round: round.round, face, heardMs: performance.now() - began.current, player: myEar().player })
         markHeard(answer.lineId)
+        onCounted?.()
         setLeft(LINES - myEar().seen.length)
         setAnswers((all) => [...all, { ...answer, heard: face }])
         setStep('answer')
@@ -87,7 +88,7 @@ export function EarGame({ title, foot }: { title: ReactNode; foot: ReactNode }) 
         } else setOpen(true)
       }
     },
-    [round, play, stop],
+    [round, play, stop, onCounted],
   )
 
   const next = () => {

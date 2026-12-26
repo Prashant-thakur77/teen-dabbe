@@ -18,9 +18,18 @@ function Peek() {
   const [ref, seen] = useSeen<SVGSVGElement>(0.6)
   return (
     <svg ref={ref} className={`peek${seen ? ' seen' : ''}`} viewBox="0 0 1000 1000" aria-hidden="true">
+      {/* Wax on rough paper: the same grain as every other drawing here. */}
+      <filter id="wax" x="-.2" y="-.3" width="1.4" height="1.6">
+        <feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="4" result="grain" />
+        <feColorMatrix in="grain" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -9 5.8" result="holes" />
+        <feDisplacementMap in="SourceGraphic" in2="grain" scale="22" result="rough" />
+        <feComposite in="rough" in2="holes" operator="in" />
+      </filter>
+      <g filter="url(#wax)">
       <path pathLength={1} className="eye" d="M352 392q-6 26 2 54" />
       <path pathLength={1} className="eye" d="M618 386q8 28 0 56" />
       <path pathLength={1} d="M330 610q74 96 176 92 104-6 166-104" />
+      </g>
     </svg>
   )
 }

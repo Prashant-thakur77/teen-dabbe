@@ -23,8 +23,10 @@
 .topbar { position: sticky; z-index: 20; top: 0; display: flex; align-items: center; gap: clamp(14px, 2vw, 30px); height: 104px; margin-bottom: -104px; padding: 14px clamp(24px, 4vw, 64px) 0; color: var(--navy); pointer-events: none; transition: transform .3s var(--out); view-transition-name: bar; }
 .topbar > * { pointer-events: auto; }
 .topbar .links { display: flex; gap: clamp(14px, 2vw, 30px); margin-left: auto; }
-.topbar .links a { padding: 12px 0; font-weight: 700; font-stretch: 92%; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 calc(100% - 9px) / 0 3px no-repeat; transition: background-size .25s var(--out); }
-.topbar .links a:hover, .topbar .links a[aria-current] { background-size: 100% 3px; }
+.topbar .links a { position: relative; padding: 12px 0; font-weight: 700; font-stretch: 92%; text-decoration: none; }
+/* One stroke of crayon under the page one is on, and under the one that is meant next. */
+.topbar .links a::after { content: ''; position: absolute; left: -3px; right: -3px; bottom: 5px; height: 8px; background: currentColor; mask: url('../print/crayon-red.svg') 0 0 / 100% 100% no-repeat; clip-path: inset(0 100% 0 0); transition: clip-path .25s var(--out); }
+.topbar .links a:is(:hover, [aria-current])::after { clip-path: inset(0); }
 .topbar .mark { width: clamp(158px, 16vw, 224px); }
 /* On a dark ink the bar is printed light. */
 .site:has(.label:is([data-face='angry'], [data-face='sad'])) .topbar.at-top, .site:has(> main > :is(.cast, .try-open)) .topbar.at-top { color: var(--cream); }
@@ -170,7 +172,7 @@ button.figure { cursor: pointer; }
 .king .rays { bottom: calc(118px + var(--s) * .45 - 1600px); fill: var(--told-ray); }
 .king .figure { margin-bottom: calc(var(--s) * -.055); transition: transform .3s var(--press); }
 .king .disc { bottom: 1%; width: 84%; }
-.king .shout { opacity: 0; }
+.king .shout { top: 57%; width: 143%; opacity: 0; }
 .king[aria-pressed='true'] .shout { opacity: 1; }
 .king .grass { position: absolute; left: 0; right: 0; bottom: 112px; height: 48px; }
 .king-name { position: absolute; z-index: 1; left: 22px; top: 18px; display: grid; justify-items: start; padding: 5px 13px 3px; font-size: clamp(1.2rem, 1.7vw, 1.55rem); line-height: 1.15; text-align: left; color: var(--navy); background: var(--paper); border: var(--line) solid var(--navy); border-radius: var(--cut); rotate: -2deg; }
@@ -372,7 +374,7 @@ button.scene { cursor: pointer; }
   .site-foot .scribble > .button { grid-area: go; align-self: end; }
   .site-foot .scribble > .hint { grid-column: 1 / -1; }
 }
-.peek { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #6a6f9c; stroke-width: 30; stroke-linecap: round; opacity: .3; pointer-events: none; }
+.peek { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #6a6f9c; stroke-width: 30; stroke-linecap: round; opacity: .55; pointer-events: none; }
 .peek .eye { stroke-width: 44; transform-box: fill-box; transform-origin: center; }
 @media (prefers-reduced-motion: no-preference) {
   .peek:not(.seen) { opacity: 0; }
@@ -482,6 +484,7 @@ button.scene { cursor: pointer; }
   .label h1 { grid-area: head; z-index: 2; max-width: none; padding: 80px 18px 0; font-size: clamp(2.05rem, 10vw, 3.4rem); }
   .label:not([data-step='ready']) { padding-top: 58px; }
   .label-figure { padding-top: 16px; }
+  .label-figure :is(.performer, .under) { scale: 1.08; }
   .label[data-step='ready'] .shout { opacity: 0; }
   .label:not([data-step='ready']) .label-figure { padding-top: 12px; }
   .grass { grid-area: figure; height: 46px; }
