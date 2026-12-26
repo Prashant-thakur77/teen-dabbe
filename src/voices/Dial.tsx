@@ -18,10 +18,15 @@ export function Dial() {
   const wait = useRef<ReturnType<typeof setTimeout>>(undefined)
   const now = MANGO[at]!
   const tape = useRef<HTMLDivElement>(null)
+  const turned = useRef(false)
   // On a phone the tape is wider than the glass, and the station that was picked goes to the middle.
   useEffect(() => {
     const box = tape.current, name = box?.querySelector<HTMLElement>('.on')
-    if (box && name) box.scrollTo({ left: name.offsetLeft - (box.clientWidth - name.offsetWidth) / 2, behavior: lessMotion() ? 'instant' : 'smooth' })
+    if (box && name) {
+      const a = box.getBoundingClientRect(), b = name.getBoundingClientRect()
+      box.scrollTo({ left: box.scrollLeft + b.left + b.width / 2 - a.left - a.width / 2, behavior: lessMotion() || !turned.current ? 'instant' : 'smooth' })
+      turned.current = true
+    }
   }, [at])
   const hear = (i: number) => {
     setHeard(true)

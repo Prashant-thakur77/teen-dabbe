@@ -123,7 +123,10 @@
   .dial { overflow: clip; padding: 10px 10px 0; }
   .tape { overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; padding-bottom: 16px; }
   .tape::-webkit-scrollbar { display: none; }
-  .tape-in { width: calc(100% / 4.5 * 11); }
+  /* The first and the last station can stand in the middle too, and the glass gets dark at both ends. */
+  .tape::before, .tape::after { content: ''; flex: 0 0 calc(50% - 100% / 9); }
+  .tape { display: flex; mask-image: linear-gradient(to right, transparent, #000 16% 84%, transparent); }
+  .tape-in { flex: none; width: calc(100% / 4.5 * 11); }
   .dial li { scroll-snap-align: center; align-content: center; height: 88px; padding: 0 0 32px; font-size: 1.12rem; }
   .dial .on { font-size: 1.3rem; }
   .dial input { pointer-events: none; }
