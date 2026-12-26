@@ -78,10 +78,14 @@ export function EarGame({ title, foot }: { title: ReactNode; foot: ReactNode }) 
         requestAnimationFrame(() => main.current?.focus({ preventScroll: true }))
       } catch (e) {
         setSay(e instanceof ApiFail ? e.message : 'That guess did not arrive. Try again.')
-        setOpen(true)
+        // A round that was left lying for half an hour is over. The button for the next one comes back.
+        if (e instanceof ApiFail && e.code === 'gone') {
+          stop()
+          setStep('ready')
+        } else setOpen(true)
       }
     },
-    [round, play],
+    [round, play, stop],
   )
 
   const next = () => {

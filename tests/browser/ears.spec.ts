@@ -13,7 +13,7 @@ test("her grandfather's box comes after her three, in two languages", async ({ p
   await page.getByRole('button', { name: "Play the elephant's line" }).click()
   await page.getByRole('group', { name: 'Which face did he pick?' }).getByRole('button', { name: /Angry/ }).click()
   await expect(page.getByRole('heading', { name: 'He picked sad. You heard angry.' })).toBeVisible()
-  await expect(page.getByText('இப்போ நான் என்ன சாப்பிடுவேன்?')).toBeVisible()
+  await expect(page.getByRole('blockquote').getByText('இப்போ நான் என்ன சாப்பிடுவேன்?')).toBeVisible()
   const before = await sounds()
   await page.locator('.label').getByRole('button', { name: 'In his Tamil' }).click()
   await expect.poll(sounds).toBe(before + 1)
@@ -80,6 +80,20 @@ test('the ear game without the internet says so and keeps the page alive', async
   await context.setOffline(false)
   await page.getByRole('button', { name: 'Play line 1 of 6' }).click()
   await expect(page.getByRole('heading', { name: 'Line 1. Which face?' })).toBeVisible()
+})
+
+test('a round that lay open too long is over, and the next one can be played', async ({ page }) => {
+  await open(page, '/results')
+  await page.getByRole('button', { name: 'Play line 1 of 6' }).click()
+  await page.route('**/api/sample/guess', (r) => r.fulfill({ status: 410, json: { error: { code: 'gone', say: 'That round is over. Take another.', retry: false } } }))
+  const faces = page.getByRole('group', { name: 'Which face do you hear?' })
+  await faces.getByRole('button', { name: /Sad/ }).click()
+  await expect(page.getByRole('alert')).toHaveText('That round is over. Take another.')
+  await page.unroute('**/api/sample/guess')
+  await page.getByRole('button', { name: 'Play line 1 of 6' }).click()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  await faces.getByRole('button', { name: /Sad/ }).click()
+  await expect(page.getByText(/This one was performed|This was the plain voice/)).toBeVisible()
 })
 
 test('an answer that never comes is given up on, and the page says so', async ({ page }) => {

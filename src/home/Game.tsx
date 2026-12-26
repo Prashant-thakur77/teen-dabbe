@@ -21,6 +21,8 @@ import { lessMotion } from '../ui/motion.ts'
 
 /** Faces open a moment after the voice starts, so a guess is always about something heard. */
 const LISTEN_FIRST = 700
+/** A clip that has not come by now may still come, but nobody has to wait for it. */
+const TOO_LATE = 8000
 const HAS_HIS = hasClip(HOME_FOUR.id)
 /** On a slow phone the king is already on the page when this script comes. He is not drawn a second time. */
 const still = document.getElementById('first')
@@ -47,6 +49,9 @@ export function Game() {
   const { playing, play, stop } = usePlayer()
   const next = useRef<HTMLButtonElement>(null)
   const poses = usePoses()
+  /** The newest tap, and what it is waiting for. */
+  const tapped = useRef(0)
+  const wait = useRef<ReturnType<typeof setTimeout>>(undefined)
   const box = BOXES[at]!
   const guess = guesses[at] ?? null
   /** Known to the guesser by now. */
@@ -67,14 +72,19 @@ export function Game() {
     setQuiet(false)
     setInTamil(false)
     if (step === 'ready') setStep('guess')
-    const unlock = setTimeout(() => setOpen(true), LISTEN_FIRST)
-    try {
-      if (await play(clip(box.id))) setHeardOnce(true)
-    } catch {
-      clearTimeout(unlock)
-      setQuiet(true)
-      setOpen(true)
+    const mine = ++tapped.current
+    const openIn = (ms: number, silent: boolean) => {
+      if (mine !== tapped.current) return
+      clearTimeout(wait.current)
+      wait.current = setTimeout(() => {
+        setQuiet(silent)
+        setOpen(true)
+      }, ms)
     }
+    openIn(TOO_LATE, true)
+    const came = clip(box.id)
+    came.then(() => openIn(LISTEN_FIRST, false), () => openIn(0, true))
+    if (await play(came).catch(() => false)) setHeardOnce(true)
   }, [box.id, play, step])
 
   const pick = useCallback(
@@ -88,8 +98,10 @@ export function Game() {
   )
 
   const openBox = (n: number) => {
-    // The last box may still be talking.
+    // The last box may still be talking, or its clip may still be on the way.
     stop()
+    tapped.current++
+    clearTimeout(wait.current)
     slide(() => {
       setAt(n)
       setStep('ready')

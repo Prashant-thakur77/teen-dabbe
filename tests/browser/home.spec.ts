@@ -37,6 +37,33 @@ test('a slow phone sees the king before the script has come, and only on the hom
   expect(await (await request.get('/make')).text()).not.toContain('id="first"')
 })
 
+test('on a slow line the faces stay shut until his voice is there', async ({ page }) => {
+  let letGo = () => {}
+  const held = new Promise<void>((r) => (letGo = r))
+  await page.route('**/sample/home/h1*', async (r) => { await held; await r.continue() })
+  const { sounds } = await open(page, '/')
+  await page.getByRole('button', { name: "Play the king's line" }).click()
+  const angry = page.getByRole('group', { name: 'Which face did she pick?' }).getByRole('button', { name: /Angry/ })
+  await expect(angry).toBeDisabled()
+  await page.waitForTimeout(1500)
+  await expect(angry).toBeDisabled()
+  expect(await sounds()).toBe(0)
+  letGo()
+  await expect(angry).toBeEnabled()
+  expect(await sounds()).toBe(1)
+})
+
+test('a voice that never comes does not hold anybody up', async ({ page }) => {
+  await page.clock.install()
+  await page.route('**/sample/home/h1*', () => {})
+  await open(page, '/')
+  await page.getByRole('button', { name: "Play the king's line" }).click()
+  await page.clock.fastForward(9000)
+  await expect(page.getByText('This clip did not load. Take a guess, or go on.')).toBeVisible()
+  await page.getByRole('group', { name: 'Which face did she pick?' }).getByRole('button', { name: /Angry/ }).click()
+  await expect(page.getByRole('heading', { name: 'Yes. She picked angry.' })).toBeVisible()
+})
+
 test('the words light up one after another while he says them', async ({ page }) => {
   await open(page, '/')
   await page.getByRole('button', { name: "Play the king's line" }).click()
@@ -169,6 +196,7 @@ test('the boxes at the foot of the page say three in one language after another'
   await expect.poll(sounds).toBe(1)
   await foot.getByRole('button', { name: 'Three in Hindi' }).click()
   await expect(foot.getByRole('status')).toHaveText('Moodu. Three in Telugu.')
+  await expect.poll(sounds).toBe(2)
   // The first box goes on from where it was, past everything the others show.
   await foot.getByRole('button', { name: 'Three in Bengali' }).click()
   await expect(foot.getByRole('status')).toHaveText('Tinn. Three in Punjabi.')

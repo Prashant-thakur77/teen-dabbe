@@ -108,7 +108,7 @@ export function GuessBox({ box, onGuess, onNext, next, elsewhere = false }: Prop
             <button type="button" className="button go" onClick={onNext}>{next} <Icon name="next" /></button>
             <div className="row">
               <button type="button" className="quiet" onClick={listen}><Icon name="again" /> {t.again}</button>
-              {box.original && <button type="button" className="quiet" onClick={() => { setOther(true); void play(loadClip(box.original!)) }}><Icon name="play" /> {t.hearFirst}</button>}
+              {box.original && <button type="button" className="quiet" onClick={() => { setOther(true); void play(loadClip(box.original!)).catch(() => {}) }}><Icon name="play" /> {t.hearFirst}</button>}
             </div>
           </>
         ) : (
