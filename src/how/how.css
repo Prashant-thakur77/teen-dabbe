@@ -22,6 +22,14 @@
 }
 @media (min-width: 1100px) and (min-height: 481px) and (max-height: 760px) { .how-open { gap: 14px; padding-block: 74px 76px; } .how-line { font-size: min(10.9vw, 21svh); } }
 @media (max-height: 480px) { :is(.how-king, .how-halo) { display: none; } .how-open .lead { max-width: 44em; text-wrap: balance; } }
+/* A phone on its side: the line, what it means and the button that says it, all in the first screen. */
+@media (min-width: 640px) and (max-height: 480px) {
+  .how-open { grid-template-columns: minmax(0, 1fr) auto; align-content: start; gap: 8px 22px; padding: 66px 26px 74px; }
+  .how-open > * { grid-column: 1 / -1; } .how-open h1 { font-size: 1.6rem; }
+  .how-line { font-size: 4rem; }
+  .how-open > .lead { grid-column: 1; align-self: center; font-size: 1.05rem; } .how-open > .how-hear { grid-column: 2; align-self: center; }
+  @media (max-width: 820px) { .how-open { padding-top: 16px; } .how-open > .lead { font-size: .95rem; } }
+}
 
 .station { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); align-items: center; gap: clamp(28px, 6vw, 110px); padding: 96px clamp(24px, 6vw, 110px); }
 .station:nth-of-type(even):not(.wide) .station-words { order: 1; }
@@ -202,14 +210,14 @@
   .trip-words { animation: next-line .4s var(--press); }
   @keyframes next-line { from { transform: translateX(-.7em); } }
   @supports (animation-timeline: view()) {
-    .side span { animation: crosses linear both; animation-timeline: view(); animation-range: cover 10% cover 40%; }
+    .side .goes { animation: crosses linear both; animation-timeline: view(); animation-range: cover 10% cover 40%; }
     @keyframes crosses { from { --gone: calc(-1 * var(--far)); } to { --gone: var(--far); } }
   }
-  .station .num { animation: stamped .32s var(--press) both; }
+  /* The number lies in its place from the start, and is pressed once as it comes in. */
   @supports (animation-timeline: view()) {
-    .station .num { animation: stamped linear both; animation-timeline: view(); animation-range: entry 10% cover 30%; }
+    .station .num { animation: pressed-in linear both; animation-timeline: view(); animation-range: entry 100% cover 26%; }
   }
-  @keyframes stamped { from { transform: scale(2.2) rotate(-14deg); } }
+  @keyframes pressed-in { 45%, 60% { transform: scale(.92) rotate(-3deg); } }
 }
 @media (max-width: 820px) {
   .how-open { min-height: 0; margin: 72px 8px 8px; padding: 48px 18px calc(clamp(200px, 36vw, 300px) * 1.12 + 26px); border-width: 5px; }
@@ -241,10 +249,11 @@
   .shouts-check { grid-template-columns: minmax(0, 1fr); padding-inline: 14px; }
   .s4 { background: #f0a0bd; } .s4::before { display: none; }
   /* There is no room for two sides, so the border lies across the page and the strip goes over it from above. */
-  .wide .crossing { --side: 22px; --strip: calc(100vw - 44px); --far: 54px; --high: 76px; height: 200px; background: linear-gradient(#f0a0bd 50%, #4cbdb4 0); }
+  .wide .crossing { --side: 22px; --strip: calc(100vw - 44px); --far: 62px; --high: 76px; height: 216px; background: linear-gradient(#f0a0bd 50%, #4cbdb4 0); }
   .crossing::after { content: ''; position: absolute; z-index: -1; inset: calc(50% - 3px) 0 auto; height: 6px; background: var(--navy); }
   .crossing .side { inset: 0 0 50%; } .crossing .side + .side { inset: 50% 0 0; }
-  .crossing .side span { left: 22px; right: auto; top: 100%; font-size: 10vw; border-width: 4px; animation-range: cover 26% cover 40%; transform: translateY(calc(-50% + var(--gone))); }
+  .crossing .side .goes { animation-range: cover 26% cover 40%; }
+  .crossing .side span { left: 22px; right: auto; top: 100%; font-size: 10vw; border-width: 4px; transform: translateY(calc(-50% + var(--gone))); }
   .crossing .side + .side span { top: 0; font-size: 6vw; }
   .station.s4 { gap: 0; padding: 46px 24px 0; }
   .border-post { margin-inline: -24px; padding: 0 24px 46px; background: #4cbdb4; grid-template: 'guard guard' auto 'said said' auto 'became became' auto 'acts acts' auto / minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
