@@ -251,9 +251,11 @@ html:has(.elder) { font-size: 131.25%; }
 .gate { --blue: #d3e5f2; position: relative; gap: 12px; width: min(100%, 400px); padding: 26px 24px 24px; color: var(--navy); background: var(--blue); border: var(--line) solid var(--navy); box-shadow: 8px 9px 0 var(--shade); rotate: -1.2deg; }
 .gate::before { content: ''; position: absolute; inset: 9px; border: 2px solid #23508e; pointer-events: none; }
 .gate h2 { max-width: calc(100% - 96px); min-height: 104px; font-size: 1.6rem; line-height: 1.14; }
+.gate h2:is(:lang(ta), :lang(ml)) { font-size: clamp(1.18rem, 5.6vw, 1.5rem); line-height: 1.24; }
 .gate .postage { position: absolute; right: 18px; top: 18px; width: 88px; margin: 0; }
 .gate .postage-paper { height: 106px; padding: 9px; }
 .gate .postmark { right: 52%; width: 128%; }
+.gate:is(:lang(ta), :lang(ml)) .postmark { right: 26%; width: 100%; }
 .gate .hold { --ink: var(--navy); --paper: #fff; position: relative; z-index: 1; width: 100%; background: var(--paper, #fff); }
 [data-night] .gate { --blue: #b7cddd; }
 /* Both ways on stand beside each other under the comic. */

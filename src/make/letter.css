@@ -28,6 +28,7 @@
   .letter-sheet .env-to { bottom: 37.5%; font-size: min(11cqi, 81cqi / var(--wide)); }
   .env-tongue { left: 9%; bottom: 22%; font-size: 5.6cqi; }
   .env-ends { max-width: 40%; font-size: 13px; padding-inline: 8px; }
+  .env-ends:lang(ml) { max-width: 47%; }
   .letter-desk form { gap: 15px; }
   .letter-desk .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
   .letter-desk .pair .field:only-of-type { grid-column: 1 / -1; }
