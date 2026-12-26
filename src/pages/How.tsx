@@ -47,8 +47,16 @@ export function How() {
             <p>Sarvam's Saaras hears her recording twice. Once it is told the language, and once it is not. If the two come back with different words, somebody misheard.</p>
             <p>After this step the recording is gone. From here on, only words travel.</p>
           </Station>
-          <Station n={2} title="A watchman asks five questions" play={<Watchman cases={FIT} pass="Let it through" stop="Stop it" />}>
-            <p>Our own code stops phone numbers. Then Sarvam Prism is asked: is it a real threat, does it look down on people, is it sexual, does it give away something private, does it say when she is home alone? It answers each with a number between nought and one, and one high number is enough to stop the line. If an answer is missing, nothing goes on stage yet.</p>
+          <Station n={2} title="A watchman asks five questions" play={(
+            <Watchman cases={FIT} pass="Let it through" stop="Stop it">
+              <details className="watch-asks">
+                <summary>What he asks</summary>
+                <ol><li>Is it a real threat?</li><li>Does it look down on people?</li><li>Is it sexual?</li><li>Does it give away something private?</li><li>Does it say when she is home alone?</li></ol>
+                <p>Each answer is a number between nought and one. If an answer is missing, nothing goes on stage yet.</p>
+              </details>
+            </Watchman>
+          )}>
+            <p>Our own code stops phone numbers. Then Sarvam Prism answers five questions about the line, and one bad answer is enough to stop it.</p>
           </Station>
           <Station wide n={3} title="The king performs, and is checked" play={<Forget />}>
             <p>Sarvam's latest TTS model says the line with the face she picked. Nobody hears it yet. Saaras listens first, and plain code lays its words next to hers.</p>

@@ -95,15 +95,6 @@
 .walker { position: absolute; z-index: 2; left: calc(var(--start) - var(--him) / 2); bottom: calc(var(--deep) - var(--him) * .07); width: var(--him); height: var(--him); pointer-events: none; translate: calc(var(--him) * -.42) 0; }
 .walker[data-out] { translate: calc(var(--far) * var(--run)) calc(var(--high) * var(--tall) * -1); }
 
-.nobody { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: end; gap: clamp(28px, 6vw, 110px); padding: calc(var(--air) * 1.2) clamp(24px, 6vw, 110px); background: var(--teal); color: var(--cream); --soft: var(--cream); }
-.nobody h2 { font-size: clamp(2.6rem, 6.6vw, 6.4rem); }
-.nobody-text { display: grid; gap: 18px; }
-.kept-words { display: grid; gap: clamp(30px, 5vh, 60px); padding: var(--air) clamp(24px, 6vw, 110px); }
-.kept-words dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px clamp(24px, 4vw, 70px); }
-.kept-words dl > div { display: grid; gap: 10px; align-content: start; padding-top: 18px; border-top: 6px solid var(--navy); }
-.kept-words dt { font-size: 1.35rem; font-weight: 800; line-height: 1.15; }
-.kept-words dd { margin: 0; }
-.kept-words dd b { display: block; font-size: clamp(2.4rem, 4.6vw, 4.2rem); font-weight: 800; font-stretch: 82%; line-height: 1; }
 
 @media (max-width: 820px) {
   .cast { min-height: 0; }
@@ -145,7 +136,6 @@
   .stone { left: calc(var(--start) + var(--run) + 14px); width: 48px; padding-top: 14px; background: linear-gradient(var(--sun) 9px, var(--navy) 9px 12px, var(--paper) 12px); border-width: 4px; }
   .stone b { font-size: 1.12rem; }
   .stone span { font-size: .78rem; }
-  .nobody, .kept-words dl { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* The four come up behind their labels, one after another. */

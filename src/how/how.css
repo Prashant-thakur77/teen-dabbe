@@ -78,23 +78,27 @@
 /* Two languages, a border between them, and the watchman on it */
 .s4::before { content: ''; position: absolute; z-index: -1; inset: 0 auto 0 50%; width: 7px; margin-left: -3.5px; background: var(--navy); }
 /* Before it moves, and where it cannot move, the Hindi strip lies on its own side and the Tamil one on the other. */
-.wide .crossing { --side: clamp(24px, 6vw, 110px); --strip: calc(50vw - 32px - var(--side)); --far: calc(32px + var(--strip) / 2); position: relative; z-index: 2; height: 138px; margin-inline: calc(clamp(24px, 6vw, 110px) * -1); }
+.wide .crossing { --high: 104px; --side: clamp(24px, 6vw, 110px); --strip: calc(50vw - 32px - var(--side)); --far: calc(32px + var(--strip) / 2); position: relative; z-index: 2; height: 116px; margin-inline: calc(clamp(24px, 6vw, 110px) * -1); }
 .side { --gone: calc(-1 * var(--far)); position: absolute; inset: 0 50% 0 0; overflow: clip; }
 .side + .side { --gone: var(--far); inset: 0 0 0 50%; }
-.side span { position: absolute; top: 50%; right: 0; display: grid; place-items: center; width: var(--strip); height: 112px; padding-top: 8px; font-size: min(4.6rem, 4.6vw); font-weight: 800; white-space: nowrap; color: var(--navy); background: var(--paper); border: 5px solid var(--navy); transform: translate(calc(50% + var(--gone)), -50%); }
+.side span { position: absolute; top: 50%; right: 0; display: grid; place-items: center; width: var(--strip); height: var(--high); padding-top: 8px; font-size: min(4.6rem, 4.6vw); font-weight: 800; white-space: nowrap; color: var(--navy); background: var(--paper); border: 5px solid var(--navy); transform: translate(calc(50% + var(--gone)), -50%); }
 .side [lang='ta'] { padding-top: 0; font-size: min(3.3rem, 2.8vw); font-stretch: 84%; }
 .side + .side span { right: auto; left: 0; transform: translate(calc(-50% + var(--gone)), -50%); }
-.border-post { display: grid; grid-template: 'said guard became' auto 'acts acts acts' auto / minmax(0, 1fr) 300px minmax(0, 1fr); align-items: center; gap: 26px clamp(18px, 3vw, 48px); --btn: var(--red); --btn-on: var(--cream); --shade: var(--navy); --edge: var(--navy); --on: var(--navy); }
-.border-post .guard { position: relative; right: auto; bottom: auto; grid-area: guard; justify-self: center; width: 292px; margin-top: -34px; }
-.border-post .watch-count { grid-area: acts; align-self: start; justify-self: start; padding-top: 14px; color: var(--navy); }
+.border-post { display: grid; grid-template: 'said guard became' auto 'acts acts acts' auto / minmax(0, 1fr) var(--guard) minmax(0, 1fr); --guard: clamp(170px, 27svh, 262px); align-items: center; gap: 20px clamp(18px, 2.4vw, 36px); --btn: var(--red); --btn-on: var(--cream); --shade: var(--navy); --edge: var(--navy); --on: var(--navy); }
+.border-post .guard { position: relative; right: auto; bottom: auto; grid-area: guard; justify-self: center; width: 100%; margin-top: -18px; }
+.border-post .watch-count { grid-area: acts; align-self: start; justify-self: start; padding-top: 16px; color: var(--navy); }
 .border-post blockquote { display: contents; }
 :is(.watch-said, .border-post .watch-became) { max-width: none; }
 .border-post :is(.watch-said, .watch-became) { padding: 18px 24px; font-size: 1.3rem; font-weight: 700; color: var(--navy); background: var(--paper); border: 5px solid var(--navy); border-radius: var(--cut); }
-.border-post .watch-said { grid-area: said; rotate: -.8deg; } .border-post .watch-became { grid-area: became; rotate: .9deg; }
+.border-post :is(.watch-said, .watch-became) { display: grid; align-content: center; width: min(100%, 520px); min-height: 132px; }
+.border-post .watch-said { grid-area: said; justify-self: end; rotate: -.8deg; } .border-post .watch-became { grid-area: became; font-size: 1.5rem; line-height: 1.25; rotate: .9deg; }
 .border-post .watch-line { font-size: clamp(1.8rem, 3.1vw, 2.9rem); font-weight: 800; }
 .border-post .second { font-size: 1.05rem; font-weight: 450; }
 .watch-acts:not(.row) { display: grid; gap: 16px; justify-items: start; }
-.border-post .watch-acts { grid-area: acts; justify-self: center; justify-items: center; align-content: start; min-height: 152px; }
+.border-post .watch-acts { grid-area: acts; justify-self: center; justify-items: center; align-content: start; min-height: 96px; }
+.border-post .watch-acts:not(.row) { grid-template-columns: minmax(0, 32em) auto; align-items: center; gap: 24px; }
+.border-post .verdict { min-height: 0; }
+.station.s4 { gap: 22px; padding: 64px clamp(24px, 6vw, 110px) 40px; }
 .border-post .watch-acts .quiet { background: var(--paper); }
 
 /* What the visitor works on */
@@ -111,6 +115,9 @@
 .watch-became { padding: 10px 14px; font-size: 1.2rem; font-weight: 600; background: var(--lion); border-radius: var(--cut); }
 .watch-became b { display: block; font-size: .92rem; }
 .watch-desk .verdict { min-height: 0; }
+.watch-asks { width: 100%; border-top: 3px solid var(--navy); }
+.watch-asks summary { min-height: 44px; padding-top: 12px; font-weight: 700; cursor: pointer; }
+.watch-asks ol { margin: 4px 0 12px; padding-left: 1.3em; list-style: decimal; }
 /* He holds the shut box. A strip of paper comes out of its side with all that reaches him. */
 .lock { --s: min(100%, 560px); container-type: inline-size; justify-self: center; display: grid; gap: 18px; width: var(--s); color: var(--navy); }
 .lock-him { position: relative; height: 70cqi; }
@@ -214,14 +221,16 @@
   .shouts-check { grid-template-columns: minmax(0, 1fr); padding-inline: 14px; }
   .s4 { background: #f0a0bd; } .s4::before { display: none; }
   /* There is no room for two sides, so the border lies across the page and the strip goes over it from above. */
-  .wide .crossing { --side: 22px; --strip: calc(100vw - 44px); --far: 54px; height: 218px; background: linear-gradient(#f0a0bd 50%, #4cbdb4 0); }
+  .wide .crossing { --side: 22px; --strip: calc(100vw - 44px); --far: 54px; --high: 76px; height: 218px; background: linear-gradient(#f0a0bd 50%, #4cbdb4 0); }
   .crossing::after { content: ''; position: absolute; z-index: -1; inset: calc(50% - 3px) 0 auto; height: 6px; background: var(--navy); }
   .crossing .side { inset: 0 0 50%; } .crossing .side + .side { inset: 50% 0 0; }
-  .crossing .side span { left: 22px; right: auto; top: 100%; height: 76px; font-size: 10vw; border-width: 4px; animation-range: cover 26% cover 40%; transform: translateY(calc(-50% + var(--gone))); }
+  .crossing .side span { left: 22px; right: auto; top: 100%; font-size: 10vw; border-width: 4px; animation-range: cover 26% cover 40%; transform: translateY(calc(-50% + var(--gone))); }
   .crossing .side + .side span { top: 0; font-size: 6vw; }
-  .station.s4 { gap: 0; padding-bottom: 0; }
+  .station.s4 { gap: 0; padding: 64px 24px 0; }
   .border-post { margin-inline: -24px; padding: 10px 24px 64px; background: #4cbdb4; grid-template: 'guard guard' auto 'said said' auto 'became became' auto 'acts acts' auto / minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
   .border-post .guard { width: 164px; margin: 22px 0 -20px; }
+  .border-post :is(.watch-said, .watch-became) { width: 100%; min-height: 0; justify-self: stretch; }
+  .border-post .watch-acts:not(.row) { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .border-post .watch-count { grid-area: guard; align-self: end; padding: 0; } .border-post .watch-acts { min-height: 120px; }
   .lock-reply pre { padding: 14px; font-size: max(12px, min(.9rem, 3.3vw)); white-space: pre-wrap; }
   .trip-line { grid-template-columns: 1fr auto; padding-block: 8px 10px; }

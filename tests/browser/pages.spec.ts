@@ -126,6 +126,16 @@ test('the voices: one feeling can be followed along all four rulers', async ({ p
   await expect(page.locator('.rulers .stepped-back')).toHaveCount(0)
 })
 
+test('the voices: a recording of a child does not go into the box', async ({ page }) => {
+  await open(page, '/voices')
+  const tape = page.getByRole('button', { name: 'A recording of your child' })
+  for (let i = 0; i < 2; i++) {
+    await tape.click()
+    await expect(page.getByRole('status').filter({ hasText: 'It comes back.' })).toBeVisible()
+  }
+  await pageIsFine(page)
+})
+
 test('the voices: every feeling has its own road, and he walks the one that is played', async ({ page }) => {
   const { sounds } = await open(page, '/voices')
   const lands = page.getByRole('group', { name: 'Hear it and see its road' }).getByRole('button')
