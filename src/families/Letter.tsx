@@ -42,7 +42,7 @@ export function Letter() {
             </ol>
           )}
       </article>
-      <div className="letter-tools">
+      <div className="letter-tools" data-keep>
         <fieldset className="letter-days">
           <legend>The link lives</legend>
           {LIVES.map((d) => (

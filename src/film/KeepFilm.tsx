@@ -18,6 +18,7 @@ export function KeepFilm({ scenes, names }: Props) {
   const [film, setFilm] = useState<{ file: File; url: string } | null>(null)
   const [failed, setFailed] = useState(false)
   const work = useRef<AbortController | null>(null)
+  const said = `${names?.from ?? ''}|${names?.to ?? ''}`
 
   useEffect(() => {
     let gone = false
@@ -28,6 +29,12 @@ export function KeepFilm({ scenes, names }: Props) {
     }
   }, [])
   useEffect(() => () => void (film && URL.revokeObjectURL(film.url)), [film])
+  // The names stand in the film. Other names, another film.
+  useEffect(() => () => {
+    work.current?.abort()
+    setFilm(null)
+    setPart(null)
+  }, [said])
 
   const make = async () => {
     const mine = (work.current = new AbortController())
@@ -50,7 +57,8 @@ export function KeepFilm({ scenes, names }: Props) {
   if (!can) return null
   const share = film && navigator.canShare?.({ files: [film.file] })
   return (
-    <div className="film">
+    <div className="film" data-keep>
+      <p className="unseen" role="status">{part !== null ? fill(t.filmMaking, { n: 0 }) : film ? t.filmSave : ''}</p>
       {film ? (
         <>
           <video src={film.url} controls playsInline aria-label={t.keepFilm} />
@@ -61,7 +69,7 @@ export function KeepFilm({ scenes, names }: Props) {
         </>
       ) : (
         <button type="button" className="quiet" disabled={part !== null} onClick={() => void make()}>
-          <Icon name="film" /> <span className="count" aria-live="polite">{part === null ? t.keepFilm : fill(t.filmMaking, { n: Math.round(part * 100) })}</span>
+          <Icon name="film" /> <span className="count">{part === null ? t.keepFilm : fill(t.filmMaking, { n: Math.round(part * 100) })}</span>
         </button>
       )}
       {failed && <Alert>{t.filmFail}</Alert>}

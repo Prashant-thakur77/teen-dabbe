@@ -48,6 +48,15 @@ test("her grandfather's box comes after her three, in two languages", async ({ p
   await page.getByRole('button', { name: 'Play it again' }).click()
   await page.getByRole('button', { name: 'Stop' }).click()
   await expect(page.getByRole('link', { name: 'Now make yours' })).toBeVisible()
+
+  // Another sound on the page ends the story, and nothing speaks over it.
+  await page.getByRole('button', { name: 'Play it again' }).click()
+  await expect(boxes.first()).toHaveAttribute('aria-pressed', 'true')
+  const told = await sounds()
+  await page.getByRole('group', { name: 'Say it with this face' }).getByRole('button', { name: /Sad/ }).click()
+  await expect(page.getByRole('link', { name: 'Now make yours' })).toBeVisible()
+  await page.waitForTimeout(2500)
+  expect(await sounds()).toBeLessThanOrEqual(told + 2)
 })
 
 test('the ear game deals six lines and says which voice it was only after the guess', async ({ page }) => {
@@ -58,11 +67,16 @@ test('the ear game deals six lines and says which voice it was only after the gu
   })
   await page.getByRole('button', { name: 'Play line 1 of 6' }).click()
   const ears = page.locator('#ears')
+  // The first guess is lost on the way. What is said about it goes away with the next one.
+  await page.route('**/api/sample/guess', (r) => r.fulfill({ status: 500, json: {} }), { times: 1 })
+  await ears.getByRole('group', { name: 'Which face do you hear?' }).getByRole('button', { name: /Sad/ }).click()
+  await expect(ears.getByRole('alert')).toBeVisible()
   for (let i = 1; i <= 6; i++) {
     await expect(ears.getByRole('heading', { name: `Line ${i}. Which face?` })).toBeVisible()
     await expect(ears.getByText(/This one was performed|This was the plain voice/)).toHaveCount(0)
     await ears.getByRole('group', { name: 'Which face do you hear?' }).getByRole('button', { name: /Sad/ }).click()
     await expect(ears.getByText(/This one was performed|This was the plain voice/)).toBeVisible()
+    await expect(ears.getByRole('alert')).toHaveCount(0)
     await ears.getByRole('button', { name: /Play line \d of 6|How did I do/ }).click()
   }
   await expect(ears.getByRole('heading', { name: /You heard \d of 6/ })).toBeVisible()

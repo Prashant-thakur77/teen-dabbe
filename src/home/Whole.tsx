@@ -58,7 +58,13 @@ export function Whole({ poses, onAgain, children }: { poses: Record<string, Pose
     setFed(false)
     spread(i)
     try {
-      await play(clip(BOXES[i]!.id))
+      const heard = await play(clip(BOXES[i]!.id))
+      // Another sound was started on the page. It goes on, and the story stops here.
+      if (!heard && mine === run.current) {
+        run.current++
+        setRunning(false)
+        return false
+      }
     } catch {
       await pause(READ)
     }

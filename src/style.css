@@ -68,7 +68,7 @@ button.paper { cursor: pointer; }
 .button:active:not(:disabled) { transform: translate(5px, 5px); box-shadow: 0 0 0 var(--shade); }
 .quiet:active, .face:active { transform: translateY(2px); }
 .button.small { min-height: 48px; padding: 6px 20px; font-size: 1rem; box-shadow: 4px 4px 0 var(--shade); }
-button:disabled { opacity: .45; cursor: default; }
+button:is(:disabled, [aria-disabled='true']) { opacity: .45; cursor: default; }
 .face:disabled { opacity: 1; }
 .icon { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .icon-play, .icon-stop { fill: currentColor; }
@@ -369,7 +369,7 @@ button.words { min-height: 48px; padding: 0; font: inherit; font-weight: 650; co
 
 /* The maker on a wide screen: a big sheet, and the story in three boxes beside it. */
 @media (min-width: 821px) {
-  .make { --board: clamp(320px, 100svh - 282px, 640px); }
+  .make { --board: clamp(300px, 100svh - 304px, 640px); }
   .make :is(.top, main, .foot) { width: min(1268px, 100% - 48px); }
   .make .bench { grid-template-columns: var(--board) minmax(0, 1fr); column-gap: clamp(32px, 4.6vw, 64px); padding-top: 8px; }
   .make .bench-paper { max-width: none; }
@@ -393,6 +393,12 @@ button.words { min-height: 48px; padding: 0; font: inherit; font-weight: 650; co
   .make .bare:has(.back) .ready-made { align-self: start; gap: 8px 10px; }
   .make .bare .back { max-width: 210px; }
   .make [data-step='draw'] .bench-panel { grid-template-rows: 1fr auto; }
+}
+/* A short laptop window: the button that goes on stays in sight. */
+@media (min-width: 821px) and (max-height: 700px) {
+  .make .top { padding: 10px 0 6px; }
+  .make [data-step='draw'] .three:not(:has(.was)) { --box: 16svh; margin-bottom: 6px; }
+  .make [data-step='draw'] .bench-panel { gap: 10px; }
 }
 @media (max-width: 820px) {
   .paper-start, .sent, .found { grid-template-columns: 1fr; }

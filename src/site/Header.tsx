@@ -27,7 +27,8 @@ export function Header({ here }: { here?: string }) {
       else if (Math.abs(y - last) > 6) setBar(y > last ? 'away' : 'back')
       last = y
     }
-    look()
+    // Somebody can arrive in the middle: by a link to a part of the page, or by loading it again.
+    if (last >= 80) setBar('back')
     addEventListener('scroll', look, { passive: true })
     return () => removeEventListener('scroll', look)
   }, [])

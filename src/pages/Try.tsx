@@ -94,7 +94,7 @@ function Step({ n, title, art, children }: { n: number; title: string; art: Reac
   return (
     <li id={`step-${n}`}>
       <div className="step-art"><Rays /><b className="num" aria-hidden="true">{n}</b>{art}</div>
-      <div className="step-words">
+      <div className="step-words" data-keep>
         <h2><span className="unseen">Step {n}. </span>{title}</h2>
         {children}
       </div>
@@ -142,7 +142,7 @@ function Both() {
               {READERS.map((l) => <option key={l} value={l}>{l === 'en-IN' ? 'English' : `${LANGUAGES[l].own} (${LANGUAGES[l].english})`}</option>)}
             </select>
           </label>
-          <button type="button" className="button" disabled={busy} onClick={() => void make()}>{busy ? 'Working…' : 'Make the copy'} {!busy && <Icon name="next" />}</button>
+          <button type="button" className="button" aria-disabled={busy} onClick={() => !busy && void make()}>{busy ? 'Working…' : 'Make the copy'} {!busy && <Icon name="next" />}</button>
           {say && <Alert>{say}</Alert>}
         </>
       )}

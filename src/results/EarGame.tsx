@@ -43,6 +43,7 @@ export function EarGame({ title, foot }: { title: ReactNode; foot: ReactNode }) 
 
   useEffect(() => whenCalm(() => void import('../../shared/bodies.ts').then((m) => setBodies(m.BODIES)).catch(() => {})), [])
 
+  const dealing = step === 'dealing'
   const deal = useCallback(async () => {
     setStep('dealing')
     setOpen(false)
@@ -68,6 +69,7 @@ export function EarGame({ title, foot }: { title: ReactNode; foot: ReactNode }) 
     async (face: Face) => {
       if (!round) return
       setOpen(false)
+      setSay('')
       try {
         const answer = await api.guess({ round: round.round, face, heardMs: performance.now() - began.current, player: myEar().player })
         markHeard(answer.lineId)
@@ -139,8 +141,8 @@ export function EarGame({ title, foot }: { title: ReactNode; foot: ReactNode }) 
           <>
             <div className="row">
               {waiting
-                ? <button type="button" className="button big" disabled={step === 'dealing'} onClick={() => void deal()}><Icon name="play" /> Play line {nth} of {rounds}</button>
-                : <button type="button" className="button big quiet-big" disabled={step === 'dealing'} onClick={again}><Icon name="again" /> Hear it again</button>}
+                ? <button type="button" className="button big" aria-disabled={dealing} onClick={() => !dealing && void deal()}><Icon name="play" /> Play line {nth} of {rounds}</button>
+                : <button type="button" className="button big quiet-big" aria-disabled={dealing} onClick={() => !dealing && again()}><Icon name="again" /> Hear it again</button>}
               {waiting && <p className="hint">Your guesses are counted without your name.</p>}
             </div>
             <FacePicker label="Which face do you hear?" locked={!open} onPick={(f) => void pick(f)} />

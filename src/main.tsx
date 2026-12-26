@@ -1,5 +1,5 @@
 import '@fontsource-variable/baloo-2'
-import { StrictMode, type ReactNode } from 'react'
+import { StrictMode, useEffect, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { titleOf } from '../shared/pages.ts'
 import { takePass } from './keep.ts'
@@ -34,6 +34,15 @@ async function page(path: string): Promise<ReactNode> {
   }
   return make((await import('./pages/Missing.tsx')).Missing)
 }
+/** A link to a part of a page is followed before that part is drawn. So it is followed once more when it is there. */
+function Arrived({ children }: { children: ReactNode }) {
+  useEffect(() => {
+    const fresh = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'navigate'
+    const part = /^#[\w-]+$/.test(location.hash) && document.getElementById(location.hash.slice(1))
+    if (fresh && part) location.replace(location.hash)
+  }, [])
+  return children
+}
 const make = (Page: () => ReactNode) => <Page />
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
@@ -51,4 +60,4 @@ document.title = titleOf(location.pathname)
 const root = createRoot(document.getElementById('app')!)
 void page(location.pathname.replace(/\/+$/, '') || '/')
   .catch(() => <main className="plain"><h1>This page did not load.</h1><a className="button" href={location.pathname}>Try again</a></main>)
-  .then((shown) => root.render(<StrictMode><Unbroken>{shown}</Unbroken></StrictMode>))
+  .then((shown) => root.render(<StrictMode><Unbroken><Arrived>{shown}</Arrived></Unbroken></StrictMode>))

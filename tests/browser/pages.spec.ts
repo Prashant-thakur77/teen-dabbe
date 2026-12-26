@@ -67,6 +67,23 @@ test('how it works: every check on the page is the real one, and can be tried', 
   await pageIsFine(page)
 })
 
+test('with the keyboard nobody loses their place, and a link to a part of a page arrives there', async ({ page }) => {
+  await open(page, '/how')
+  const watch = page.locator('#fit')
+  await watch.getByRole('button', { name: 'Let it through' }).press('Enter')
+  await expect(watch.getByRole('button', { name: 'Another one' })).toBeFocused()
+  await page.goto('/families')
+  await page.getByRole('button', { name: 'Delete it now' }).press('Enter')
+  await expect(page.getByRole('button', { name: 'Back to today' })).toBeFocused()
+
+  for (const [path, title] of [['/builders#calls', 'Which model works when'], ['/try#step-2', /./]] as const) {
+    await page.goto(path)
+    const part = page.locator(path.slice(path.indexOf('#')))
+    await expect(part).toContainText(title)
+    await expect.poll(async () => Math.abs((await part.boundingBox())!.y)).toBeLessThan(200)
+  }
+})
+
 test('the voices: tap somebody, change the face, turn the dial', async ({ page }) => {
   const { sounds } = await open(page, '/voices')
   await pageIsFine(page)

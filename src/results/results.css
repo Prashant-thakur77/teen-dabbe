@@ -31,7 +31,12 @@
 .results-notes { display: grid; gap: 4px; max-width: 34em; }
 .results-notes a { color: inherit; }
 
-/* The menu lies over the figure's half, so it changes with it. */
+/* All of the menu lies over the figure's half, so it changes with it. */
+@media (min-width: 1021px) { .results-open { grid-template-columns: minmax(0, 1fr) max(51%, min(712px, 100% - 520px)); } }
+@media (min-width: 640px) and (max-height: 480px) {
+  .results-say { gap: 8px; padding: 72px 20px 44px 24px; }
+  .results-say h1 { max-width: none; font-size: 1.9rem; }
+}
 @media (min-width: 821px) { .site:has(.results-figure:is([data-face='angry'], [data-face='sad'])) .topbar.at-top nav { color: var(--cream); } }
 
 @media (max-width: 820px) { .site:has(.results-figure:is([data-face='angry'], [data-face='sad'])) .topbar.at-top { color: var(--cream); } }
