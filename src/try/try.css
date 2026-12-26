@@ -1,6 +1,7 @@
 /* Three steps on three labels, side by side */
-.try-open { display: grid; gap: clamp(26px, 5vh, 54px); padding: 128px clamp(20px, 4vw, 72px) clamp(60px, 9vh, 110px); color: var(--cream); background: var(--navy); --soft: #c9c7e4; }
+.try-open { display: grid; gap: clamp(26px, 5vh, 54px); padding: 128px clamp(20px, 6vw, 110px) clamp(60px, 9vh, 110px); color: var(--cream); background: var(--navy); --soft: #c9c7e4; }
 .try-words { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: end; gap: 16px clamp(24px, 5vw, 80px); }
+.try-words .lead { text-wrap: balance; }
 .try-open h1 { font-size: clamp(2.6rem, 6vw, 6.2rem); font-stretch: 78%; line-height: .92; letter-spacing: -.02em; }
 .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .steps li { display: grid; grid-template-rows: auto 1fr; color: var(--navy); background: var(--paper); border-radius: var(--cut); overflow: clip; --ink: var(--navy); --soft: #4a4a6a; --edge: var(--navy); }

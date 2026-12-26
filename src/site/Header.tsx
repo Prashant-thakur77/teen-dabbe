@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { TRAYS } from '../../shared/label.ts'
 import { Brand } from '../ui/Brand.tsx'
 import { LINKS } from './links.ts'
+import { movesItself } from './moveTo.ts'
 
 const MENU = [{ href: '/', name: 'Guess the feeling', ink: 'paper' }, ...LINKS.filter((l) => l.href !== '/try'), { href: '/make', name: 'Make yours', ink: 'red' }] as const
 /** The short way for whoever has three minutes. It stands under the six trays on a phone. */
@@ -28,6 +29,7 @@ export function Header({ here }: { here?: string }) {
     const look = () => {
       const y = scrollY
       if (y < 80) setBar('at-top')
+      else if (movesItself()) setBar('away')
       else if (Math.abs(y - last) > 6) setBar(y > last ? 'away' : 'back')
       last = y
     }

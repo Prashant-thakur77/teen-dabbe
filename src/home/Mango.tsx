@@ -26,8 +26,8 @@ export function KingUnderMango({ playing }: { playing: Playing | null }) {
   const [box, seen] = useSeen<HTMLSpanElement>(0.6)
   return (
     <>
-      <span ref={box} className={`falls${seen ? ' seen' : ''}`}><span><Performer drawing={IN_THE_HAT} face={null} playing={null} /></span></span>
       <Performer printed {...KINGS.laugh} face="laugh" playing={playing} />
+      <span ref={box} className={`falls${seen ? ' seen' : ''}`}><span className="to-rim"><span><Performer drawing={IN_THE_HAT} face={null} playing={null} /></span></span></span>
     </>
   )
 }

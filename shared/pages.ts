@@ -7,7 +7,7 @@ const PAGES: [RegExp, string][] = [
   [/^\/voices$/, 'The voices'],
   [/^\/families$/, 'For families'],
   [/^\/builders$/, 'For builders'],
-  [/^\/results$/, 'What people heard'],
+  [/^\/results$/, 'What we measured'],
   [/^\/(?:try|judges)$/, 'Three steps for judges'],
   [/^\/listen\/[a-z0-9-]{1,24}$/, 'Listening test'],
   [/^\/c\/[\w-]{22}$/, 'A comic for you'],

@@ -1,5 +1,5 @@
 /* Four printing plates of one label */
-.builders-open { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: 30px clamp(28px, 5vw, 90px); min-height: 100svh; padding: 120px clamp(24px, 5vw, 96px) 60px; background: var(--paper-ground); overflow: clip; }
+.builders-open { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: 30px clamp(28px, 5vw, 90px); min-height: 100svh; padding: 120px clamp(24px, 6vw, 110px) 60px; background: var(--paper-ground); overflow: clip; }
 .builders-words, .kit-words { display: grid; gap: 22px; justify-items: start; align-content: center; }
 .builders-words h1 { font-size: clamp(3.2rem, 9.4vw, 9.6rem); font-stretch: 76%; line-height: .86; letter-spacing: -.025em; }
 .plates-desk { display: grid; gap: 18px; justify-items: center; }

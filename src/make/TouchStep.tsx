@@ -8,7 +8,7 @@ import { Icon } from '../ui/icons.tsx'
 import { VoiceArt } from '../ui/VoiceArt.tsx'
 import type { Box } from './draft.ts'
 
-const CAST_NAMES: Record<VoiceId, string> = { raja: 'Raja', billi: 'Billi', dost: 'Dost', daadi: 'Daadi' }
+const CAST_NAMES: Record<VoiceId, string> = { raja: 'Raja', billi: 'Billi', dost: 'Dost', daadi: 'Nani' }
 /** On other pages a voice is called by what it sounds like, in the letters of that page. */
 export const nameOf = (v: VoiceId, t: Text): string => (t === en ? CAST_NAMES[v] : t.voices[v])
 

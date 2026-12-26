@@ -12,7 +12,7 @@ export const TRAYS = {
   '/how': 'कैसे चलता है',
   '/voices': 'आवाज़ें',
   '/families': 'घरवालों के लिए',
-  '/results': 'लोगों ने क्या सुना',
+  '/results': 'हमने क्या नापा',
   '/make': 'अपनी बनाओ',
   '/try': 'तीन क़दम',
 } as const

@@ -53,7 +53,7 @@ export function Results() {
         <Languages />
         <Checks />
       </main>
-      <SiteFoot short asks={<Asks who="elephant" name="The elephant" means="Who else will listen?" note={<><span className="second foot-means">Who else will listen?</span><Strokes n={counted} /></>} ground="var(--teal-pale)">{(p) => <Performer printed drawing={DRAWINGS.elephant} mouth={MOUTHS.elephant} face={null} playing={p} />}</Asks>} />
+      <SiteFoot short asks={<Asks who="elephant" name="The elephant" means="Who else will listen?" note={<Strokes n={counted} />} ground="var(--teal-pale)">{(p) => <Performer printed drawing={DRAWINGS.elephant} mouth={MOUTHS.elephant} face={null} playing={p} />}</Asks>} />
     </div>
   )
 }

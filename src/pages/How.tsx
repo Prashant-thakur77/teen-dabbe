@@ -91,7 +91,7 @@ export function How() {
           <div className="row"><a className="button big" href="/try">Do it yourself in three steps</a><a className="second-way" href="/results">See what was measured</a></div>
         </section>
       </main>
-      <SiteFoot short asks={<Asks who="guard" name="The watchman" means="Stay awake!" note={<span className="second foot-means">Stay awake!</span>}>{(p) => <span className="guard at-end" data-stick={p ? 'thump' : 'still'}><Crayon picture={GUARD} share={0.2} /><Crayon picture={STICK} share={0.2} /></span>}</Asks>} />
+      <SiteFoot short asks={<Asks who="guard" name="The watchman" means="Stay awake!">{(p) => <span className="guard at-end" data-stick={p ? 'thump' : 'still'}><Crayon picture={GUARD} share={0.2} /><Crayon picture={STICK} share={0.2} /></span>}</Asks>} />
     </div>
   )
 }

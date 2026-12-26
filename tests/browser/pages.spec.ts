@@ -309,7 +309,7 @@ test('an address with nothing behind it is a box to draw in', async ({ page }) =
 })
 
 test('at the foot of a page somebody from it says a line of their own', async ({ page }) => {
-  for (const [path, name, line] of [['/how', /Stay awake!/, 'जागते रहो!'], ['/families', /And then\?/, 'அப்புறம்'], ['/results', /Who else will listen\?/, 'और कौन सुनेगा?'], ['/try', /And then\?/, 'फिर']] as const) {
+  for (const [path, name, line] of [['/how', /Stay awake!/, 'जागते रहो!'], ['/families', /And then what happened\?/, 'அப்புறம்'], ['/results', /Who else will listen\?/, 'और कौन सुनेगा?'], ['/try', /And then what happened\?/, 'फिर']] as const) {
     const { sounds } = await open(page, path)
     await page.locator('.foot-meadow').getByRole('button', { name }).click()
     await expect.poll(sounds, path).toBeGreaterThan(0)

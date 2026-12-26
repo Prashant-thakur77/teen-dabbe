@@ -33,7 +33,7 @@ export function SiteFoot({ bare = false, short = false, asks }: { /** The page a
         <div>
           <h2>For judges and builders</h2>
           <a href="/try">Three steps for judges</a>
-          <a href="/results">What people heard</a>
+          <a href="/results">What we measured</a>
           <a href="/builders">For builders</a>
         </div>
       </nav>

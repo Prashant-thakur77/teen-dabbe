@@ -22,7 +22,7 @@ export function Watchman({ cases, pass, stop, border = false, children }: { case
   return (
     <div className={border ? 'border-post' : 'desk watch-desk'} data-keep>
       <div className="guard" data-stick={stick} aria-hidden="true"><Crayon picture={GUARD} /><Crayon picture={STICK} /></div>
-      <p className="watch-count">{at + 1} of {cases.length}</p>
+      <p className="watch-count">Line {at + 1} of {cases.length}</p>
       <blockquote>
         <div className="watch-said">
           <p lang="hi" className="watch-line">{now.line}</p>

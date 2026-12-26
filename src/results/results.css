@@ -1,6 +1,6 @@
 /* What people heard: first six lines for your own ears, then the counts */
 .results-open { --s: min(44vw, 72svh, 720px); --soft: var(--navy); --on: var(--navy); position: relative; isolation: isolate; overflow: clip; display: grid; grid-template: 'say figure' minmax(min(calc(100svh - 150px), 880px), auto) 'band band' auto / minmax(0, 1fr) minmax(0, 1.04fr); color: var(--navy); background: #ffc75a; }
-.results-say { grid-area: say; z-index: 2; align-self: center; display: grid; gap: clamp(14px, 2.4svh, 24px); padding: 104px clamp(20px, 3vw, 48px) 84px clamp(24px, 5vw, 96px); }
+.results-say { grid-area: say; z-index: 2; align-self: center; display: grid; gap: clamp(14px, 2.4svh, 24px); padding: 104px clamp(20px, 3vw, 48px) 84px clamp(24px, 6vw, 110px); }
 .results-say h1 { max-width: 9.6em; font-size: clamp(2.4rem, min(5vw, 8.4svh), 5.2rem); font-stretch: 78%; line-height: .93; letter-spacing: -.02em; }
 .results-say h2 { font-size: clamp(1.7rem, 3vw, 2.7rem); }
 .results-say .panel { display: grid; gap: 10px; min-height: 3.6rem; align-content: end; }
@@ -30,7 +30,7 @@
 .results-figure .figure .shout { top: 49%; width: 160%; }
 .results-figure .performer { scale: 1.1; transform-origin: 50% 85%; }
 .results-open .grass { grid-area: 1 / 1 / 2 / -1; }
-.results-band { grid-area: band; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 48px; padding: 16px clamp(24px, 5vw, 96px) 26px; color: var(--cream); background: var(--navy); --soft: var(--cream); }
+.results-band { grid-area: band; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 48px; padding: 16px clamp(24px, 6vw, 110px) 26px; color: var(--cream); background: var(--navy); --soft: var(--cream); }
 .six { display: flex; gap: clamp(8px, 1vw, 14px); }
 .six li { position: relative; display: grid; place-items: center; width: clamp(46px, 6.7vw, 96px); aspect-ratio: 1; font-size: clamp(1.3rem, 2.6vw, 2.3rem); font-weight: 800; border: 4px dashed #8d93c4; border-radius: var(--cut); }
 .six .on { color: var(--navy); background: var(--sun); border: 4px solid var(--sun); }
