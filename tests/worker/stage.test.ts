@@ -148,7 +148,7 @@ describe('performing', () => {
   })
 
   it('checks a line for a child’s page on the way to another language too', async () => {
-    fakeSarvam((c) => (c.path === '/v2/systemone' && 'unfit' in (c.json!.questions as object) ? { body: { answers: { unfit: { noul: 0.93 } } } } : undefined))
+    fakeSarvam((c) => (c.path === '/v2/systemone' && 'threat' in (c.json!.questions as object) ? { body: { answers: { threat: { noul: 0.93 } } } } : undefined))
     const res = await post('/api/carry', { ...king, to: 'ta-IN' })
     expect(await res.json()).toMatchObject({ error: { code: 'not_for_children' } })
   })
@@ -165,7 +165,7 @@ describe('performing', () => {
   })
 
   it('stops a line that does not belong in a child’s comic', async () => {
-    fakeSarvam((c) => (c.path === '/v2/systemone' ? { body: { answers: { unfit: { noul: 0.93 } } } } : undefined))
+    fakeSarvam((c) => (c.path === '/v2/systemone' ? { body: { answers: { hateful: { noul: 0.93 } } } } : undefined))
     const res = await post('/api/perform', king)
     expect(res.status).toBe(422)
     expect(await res.json()).toMatchObject({ error: { code: 'not_for_children' } })

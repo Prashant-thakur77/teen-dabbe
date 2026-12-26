@@ -56,6 +56,19 @@ const isNumber = (w: string): boolean => /^\p{N}+$/u.test(w)
 const asNumber = (w: string): string | undefined =>
   NUMBERS.get(w) ?? (isNumber(w) ? [...w].map((c) => (/[0-9]/.test(c) ? c : String((c.codePointAt(0)! - 0x66) % 0x80))).join('') : undefined)
 
+/** Seven or more digits in a row, said or written, in any of the eleven languages. Counting up or down is not a phone number. */
+export function hasLongNumber(line: string): boolean {
+  let run: string[] = []
+  const long = () => run.join('').length >= 7 && !(run.length > 2 && [1, -1].some((step) => run.every((n, i) => i === 0 || Number(n) - Number(run[i - 1]) === step)))
+  for (const w of toWords(line)) {
+    const n = asNumber(w)
+    if (n !== undefined) run.push(n)
+    else if (long()) return true
+    else run = []
+  }
+  return long()
+}
+
 const COUNTED = /^(\p{N}+)([^\p{N}]+)$/u
 /** "৩টা" and "তিনটা": a number with the little word that Bengali hangs on it. */
 function sameCount(a: string, b: string): boolean {

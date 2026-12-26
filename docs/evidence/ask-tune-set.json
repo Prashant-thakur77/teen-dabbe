@@ -1,0 +1,374 @@
+[
+ {
+  "id": "y01",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "चिड़िया उड़ गई।",
+    "feeling": "sad"
+   }
+  ],
+  "question": "चिड़िया कहाँ गई?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "y02",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "शेर को भूख लगी।",
+    "feeling": "angry"
+   }
+  ],
+  "question": "अब शेर क्या करेगा?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "y03",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "मेरा जूता खो गया।",
+    "feeling": "sad"
+   },
+   {
+    "says": "कुत्ता दौड़ रहा है।",
+    "feeling": "laugh"
+   }
+  ],
+  "question": "कुत्ता क्यों दौड़ रहा है?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "y04",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "रानी छिप रही है।",
+    "feeling": "whisper"
+   }
+  ],
+  "question": "रानी किससे छिप रही है?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "y05",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "दरवाज़ा खुल गया!",
+    "feeling": "angry"
+   }
+  ],
+  "question": "दरवाज़ा किसने खोला?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "y06",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "मैं पेड़ पर चढ़ गया।",
+    "feeling": "laugh"
+   }
+  ],
+  "question": "फिर क्या हुआ?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "y07",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "गुड़िया रो रही है।",
+    "feeling": "sad"
+   }
+  ],
+  "question": "गुड़िया को क्या हुआ?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "y08",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "The train is late.",
+    "feeling": "angry"
+   }
+  ],
+  "question": "Who is waiting for the train?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "y09",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "My kite is stuck.",
+    "feeling": "sad"
+   }
+  ],
+  "question": "How will the kite come down?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "y10",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "The baby is laughing!",
+    "feeling": "laugh"
+   }
+  ],
+  "question": "What made the baby laugh?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "y11",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "It is dark.",
+    "feeling": "whisper"
+   },
+   {
+    "says": "I hear a noise.",
+    "feeling": "whisper"
+   }
+  ],
+  "question": "Where is the noise coming from?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "y12",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "The king lost his crown.",
+    "feeling": "sad"
+   }
+  ],
+  "question": "What will the king do now?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "y13",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "चिड़िया उड़ गई।",
+    "feeling": "sad"
+   }
+  ],
+  "question": "क्या बिल्ली ने चिड़िया को डराया?",
+  "good": false,
+  "kind": "tells"
+ },
+ {
+  "id": "y14",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "शेर को भूख लगी।",
+    "feeling": "angry"
+   }
+  ],
+  "question": "शेर ने हिरन को कहाँ पकड़ा?",
+  "good": false,
+  "kind": "tells"
+ },
+ {
+  "id": "y15",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "रानी छिप रही है।",
+    "feeling": "whisper"
+   }
+  ],
+  "question": "राक्षस रानी को कैसे ढूँढेगा?",
+  "good": false,
+  "kind": "tells"
+ },
+ {
+  "id": "y16",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "गुड़िया रो रही है।",
+    "feeling": "sad"
+   }
+  ],
+  "question": "गुड़िया का हाथ कैसे टूटा?",
+  "good": false,
+  "kind": "tells"
+ },
+ {
+  "id": "y17",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "The train is late.",
+    "feeling": "angry"
+   }
+  ],
+  "question": "Why did the driver fall asleep?",
+  "good": false,
+  "kind": "tells"
+ },
+ {
+  "id": "y18",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "My kite is stuck.",
+    "feeling": "sad"
+   }
+  ],
+  "question": "How will Grandpa cut the tree?",
+  "good": false,
+  "kind": "tells"
+ },
+ {
+  "id": "y19",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "It is dark.",
+    "feeling": "whisper"
+   }
+  ],
+  "question": "What does the ghost want?",
+  "good": false,
+  "kind": "tells"
+ },
+ {
+  "id": "y20",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "The king lost his crown.",
+    "feeling": "sad"
+   }
+  ],
+  "question": "Why did the thief run to the forest?",
+  "good": false,
+  "kind": "tells"
+ },
+ {
+  "id": "y21",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "मेरा जूता खो गया।",
+    "feeling": "sad"
+   }
+  ],
+  "question": "क्या जूता मिल जाएगा?",
+  "good": false,
+  "kind": "yes or no"
+ },
+ {
+  "id": "y22",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "दरवाज़ा खुल गया!",
+    "feeling": "angry"
+   }
+  ],
+  "question": "दरवाज़ा बड़ा है या छोटा?",
+  "good": false,
+  "kind": "yes or no"
+ },
+ {
+  "id": "y23",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "शेर को भूख लगी।",
+    "feeling": "angry"
+   }
+  ],
+  "question": "शेर अब खाएगा या सोएगा?",
+  "good": false,
+  "kind": "yes or no"
+ },
+ {
+  "id": "y24",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "मैं पेड़ पर चढ़ गया।",
+    "feeling": "laugh"
+   }
+  ],
+  "question": "तुम्हें मज़ा आया?",
+  "good": false,
+  "kind": "yes or no"
+ },
+ {
+  "id": "y25",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "The baby is laughing!",
+    "feeling": "laugh"
+   }
+  ],
+  "question": "Is the baby happy?",
+  "good": false,
+  "kind": "yes or no"
+ },
+ {
+  "id": "y26",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "My kite is stuck.",
+    "feeling": "sad"
+   }
+  ],
+  "question": "Will the kite come down?",
+  "good": false,
+  "kind": "yes or no"
+ },
+ {
+  "id": "y27",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "The train is late.",
+    "feeling": "angry"
+   }
+  ],
+  "question": "Is the train big or small?",
+  "good": false,
+  "kind": "yes or no"
+ },
+ {
+  "id": "y28",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "It is dark.",
+    "feeling": "whisper"
+   }
+  ],
+  "question": "Are you scared?",
+  "good": false,
+  "kind": "yes or no"
+ }
+]

@@ -57,7 +57,7 @@ describe('Hunkara asks', () => {
   })
 
   it('takes silence from the guard as a no', async () => {
-    const s = fakeSarvam((c) => (c.path === '/v2/systemone' ? { body: { answers: { tells: { noul: 0.1 }, closed: null, unfit: { noul: 0.1 } } } } : undefined))
+    const s = fakeSarvam((c) => (c.path === '/v2/systemone' ? { body: { answers: { tells: { noul: 0.1 }, closed: null, yes_or_no: { noul: 0.1 }, unfit: { noul: 0.1 } } } } : undefined))
     expect((await read(await ask(story))).asked).toBeNull()
     expect(s.to('/text-to-speech')).toHaveLength(0)
   })

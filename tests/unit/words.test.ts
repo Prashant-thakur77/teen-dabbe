@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { beatsOf, compareWords, differences, isLaughter, matchWord, toWords } from '../../shared/words.ts'
+import { beatsOf, compareWords, differences, hasLongNumber, isLaughter, matchWord, toWords } from '../../shared/words.ts'
 
 describe('same word, different spelling', () => {
   it.each([
@@ -170,4 +170,9 @@ describe('the way Hindi is spoken', () => {
     expect(compareWords('यह मेरा आम है।', 'वह मेरा आम है।').clean).toBe(false)
     expect(compareWords('यह मेरा आम है।', 'मेरा आम है।').clean).toBe(false)
   })
+})
+
+describe('a phone number', () => {
+  it.each(['पापा का नंबर है आठ आठ दो शून्य पाँच चार एक नौ छह तीन', '98110 54321 पर फ़ोन करना', 'ஒன்பது எட்டு நான்கு ஐந்து ஏழு இரண்டு ஒன்று', 'Call nine eight one one zero five four'])('is seen in %s', (l) => expect(hasLongNumber(l)).toBe(true))
+  it.each(['एक, दो, तीन, चार, पाँच, छह, सात, आठ, नौ, दस!', 'ten nine eight seven six five four three two one', 'मेरे पास पाँच आम हैं और भैया के पास तीन।', 'दो दो रोटी दो', 'It cost 1500 rupees'])('is not seen in %s', (l) => expect(hasLongNumber(l)).toBe(false))
 })

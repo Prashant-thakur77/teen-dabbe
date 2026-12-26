@@ -24,7 +24,7 @@ export type WordRow = { line: string; lang: Lang; face: Face; voice: VoiceId; ar
 export type SilentRow = { clip: string; kind: 'silence' | 'noise'; heard: string; silent: boolean }
 export type GuardRow = { id: string; to: Lang; half: 'tune' | 'held'; good: boolean; adds: number | null; loses: number | null; passed: boolean }
 /** `answer` is the chance that the line does not suit a small child's page. */
-export type FitRow = { id: string; fit: boolean; answer: number | null; passed: boolean }
+export type FitRow = { id: string; fit: boolean; kind?: string; answer: number | null; why?: string | null; passed: boolean }
 /** A question written for the test. Good ones only ask. The others tell the child something, or need only yes or no. */
 export type AskRow = { id: string; good: boolean; kind: string; tells: number | null; closed: number | null; unfit: number | null; passed: boolean }
 /** What the model asked by itself about the same stories. `tries` is 0 when the page had to use its own question. */

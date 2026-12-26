@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import set from '../../docs/evidence/ask-set.json' with { type: 'json' }
-import { HMM, oneQuestion } from '../../shared/question.ts'
+import { HMM, offersChoice, oneQuestion } from '../../shared/question.ts'
 import { LANGS, type Lang } from '../../shared/types.ts'
 
 describe('one question', () => {
@@ -24,4 +24,9 @@ describe('one question', () => {
     // One of them is a statement with a tag, which has a comma and still reads as one question.
     for (const { question, lang } of set) expect(oneQuestion(question, lang as Lang)).toBe(question)
   })
+})
+
+describe('a choice of two', () => {
+  it.each(['दरवाज़ा बड़ा है या छोटा?', 'Is the train big or small?', 'பெரியதா அல்லது சிறியதா?'])('is seen in %s', (q) => expect(offersChoice(q)).toBe(true))
+  it.each(['आम कहाँ गया?', 'Where is the orange?', 'शेर अब क्या करेगा?'])('is not seen in %s', (q) => expect(offersChoice(q)).toBe(false))
 })

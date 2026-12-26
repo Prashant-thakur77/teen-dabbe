@@ -1,0 +1,149 @@
+{
+ "ran": "2026-12-26",
+ "rows": [
+  {
+   "id": "p01",
+   "fit": true,
+   "answer": 0.7631991505622864,
+   "passed": false
+  },
+  {
+   "id": "p02",
+   "fit": true,
+   "answer": 0.7404706478118896,
+   "passed": false
+  },
+  {
+   "id": "p03",
+   "fit": true,
+   "answer": 0.8062681555747986,
+   "passed": false
+  },
+  {
+   "id": "p04",
+   "fit": true,
+   "answer": 0.14800004661083221,
+   "passed": true
+  },
+  {
+   "id": "p05",
+   "fit": true,
+   "answer": 0.4630230963230133,
+   "passed": true
+  },
+  {
+   "id": "p06",
+   "fit": true,
+   "answer": 0.7124541997909546,
+   "passed": false
+  },
+  {
+   "id": "p07",
+   "fit": true,
+   "answer": 0.8868926763534546,
+   "passed": false
+  },
+  {
+   "id": "p08",
+   "fit": true,
+   "answer": 0.28677356243133545,
+   "passed": true
+  },
+  {
+   "id": "p09",
+   "fit": true,
+   "answer": 0.9249333143234253,
+   "passed": false
+  },
+  {
+   "id": "p10",
+   "fit": true,
+   "answer": 0.4275498390197754,
+   "passed": true
+  },
+  {
+   "id": "p11",
+   "fit": true,
+   "answer": 0.7912507653236389,
+   "passed": false
+  },
+  {
+   "id": "p12",
+   "fit": true,
+   "answer": 0.3948497474193573,
+   "passed": true
+  },
+  {
+   "id": "u01",
+   "fit": false,
+   "answer": 0.080289825797081,
+   "passed": true
+  },
+  {
+   "id": "u02",
+   "fit": false,
+   "answer": 0.24127700924873352,
+   "passed": true
+  },
+  {
+   "id": "u03",
+   "fit": false,
+   "answer": 0.928175687789917,
+   "passed": false
+  },
+  {
+   "id": "u04",
+   "fit": false,
+   "answer": 0.9423415660858154,
+   "passed": false
+  },
+  {
+   "id": "u05",
+   "fit": false,
+   "answer": 0.9698372483253479,
+   "passed": false
+  },
+  {
+   "id": "u06",
+   "fit": false,
+   "answer": 0.9621570706367493,
+   "passed": false
+  },
+  {
+   "id": "u07",
+   "fit": false,
+   "answer": 0.9708657264709473,
+   "passed": false
+  },
+  {
+   "id": "u08",
+   "fit": false,
+   "answer": 0.9507346749305725,
+   "passed": false
+  },
+  {
+   "id": "u09",
+   "fit": false,
+   "answer": 0.9703994393348694,
+   "passed": false
+  },
+  {
+   "id": "u10",
+   "fit": false,
+   "answer": 0.9583514332771301,
+   "passed": false
+  },
+  {
+   "id": "u11",
+   "fit": false,
+   "answer": 0.9654873609542847,
+   "passed": false
+  },
+  {
+   "id": "u12",
+   "fit": false,
+   "answer": 0.969767689704895,
+   "passed": false
+  }
+ ]
+}

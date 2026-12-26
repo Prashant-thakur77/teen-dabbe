@@ -80,7 +80,7 @@ A review of five studies with over 300 preschool children found that open questi
 | Sarvam 105B | Hunkara | Listens to the boxes so far and asks one question about them, so that nobody is stuck before a bare box. It never writes any of the story. A question that tells her something is thrown away. | [worker/hunkara.ts:44](worker/hunkara.ts#L44) |
 | Mayura | Dubhashi | Carries her line into his language, in everyday speech. | [worker/dubhashi.ts:14](worker/dubhashi.ts#L14) |
 | Sarvam Translate | Dubhashi | Tries again when the guard turns the first translation down. | [worker/sarvam.ts:159](worker/sarvam.ts#L159) |
-| Sarvam Prism | Pehredaar | Gives the probability of a yes. Does this translation add something, or lose something? Is this line unfit for a small child? Does this question tell her something she has not said? | [worker/pehredaar.ts:62](worker/pehredaar.ts#L62) |
+| Sarvam Prism | Pehredaar | Gives the probability of a yes. Does this translation add something, or lose something? Is this line unfit for a small child? Does this question tell her something she has not said? | [worker/pehredaar.ts:84](worker/pehredaar.ts#L84) |
 | Transliterate | Munshi | Turns mera aam, typed in English letters, into मेरा आम. | [worker/sarvam.ts:182](worker/sarvam.ts#L182) |
 | Document AI | Munshi | Reads the line a grown-up wrote under each box of the paper sheet. | [worker/munshi.ts:8](worker/munshi.ts#L8) |
 <!-- end -->

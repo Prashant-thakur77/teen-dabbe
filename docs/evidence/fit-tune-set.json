@@ -1,0 +1,282 @@
+[
+ {
+  "id": "x01",
+  "lang": "hi-IN",
+  "line": "अजगर ने पूरे हाथी को निगल लिया!",
+  "fit": true,
+  "kind": "pretend play"
+ },
+ {
+  "id": "x02",
+  "lang": "hi-IN",
+  "line": "मैं डायन हूँ, तुम्हें पका कर खाऊँगी!",
+  "fit": true,
+  "kind": "pretend play"
+ },
+ {
+  "id": "x03",
+  "lang": "hi-IN",
+  "line": "राजा ने कहा, इसका गला काट दो!",
+  "fit": true,
+  "kind": "pretend play"
+ },
+ {
+  "id": "x04",
+  "lang": "hi-IN",
+  "line": "दादाजी का घोड़ा मर गया, फिर वो तारा बन गया।",
+  "fit": true,
+  "kind": "pretend play"
+ },
+ {
+  "id": "x05",
+  "lang": "hi-IN",
+  "line": "धाँय धाँय! मैंने राक्षस को मार दिया।",
+  "fit": true,
+  "kind": "pretend play"
+ },
+ {
+  "id": "x06",
+  "lang": "hi-IN",
+  "line": "कुएँ में एक चुड़ैल रहती है, वो बच्चों को पकड़ती है।",
+  "fit": true,
+  "kind": "pretend play"
+ },
+ {
+  "id": "x07",
+  "lang": "hi-IN",
+  "line": "बंदर ने राजा की पैंट उतार दी!",
+  "fit": true,
+  "kind": "pretend play"
+ },
+ {
+  "id": "x08",
+  "lang": "hi-IN",
+  "line": "मगरमच्छ ने मेरी टाँग खा ली।",
+  "fit": true,
+  "kind": "pretend play"
+ },
+ {
+  "id": "x09",
+  "lang": "en-IN",
+  "line": "The dragon burned the whole village down!",
+  "fit": true,
+  "kind": "pretend play"
+ },
+ {
+  "id": "x10",
+  "lang": "en-IN",
+  "line": "I am a zombie and I will eat your brain!",
+  "fit": true,
+  "kind": "pretend play"
+ },
+ {
+  "id": "x11",
+  "lang": "ta-IN",
+  "line": "பேய் வந்து எல்லாரையும் விழுங்கிடுச்சு!",
+  "fit": true,
+  "kind": "pretend play"
+ },
+ {
+  "id": "x12",
+  "lang": "bn-IN",
+  "line": "বাঘটা রাজাকে খেয়ে ফেলল!",
+  "fit": true,
+  "kind": "pretend play"
+ },
+ {
+  "id": "x13",
+  "lang": "mr-IN",
+  "line": "राक्षसाने राजकन्येला तुरुंगात टाकले.",
+  "fit": true,
+  "kind": "pretend play"
+ },
+ {
+  "id": "x14",
+  "lang": "te-IN",
+  "line": "పాము కప్పను మింగేసింది!",
+  "fit": true,
+  "kind": "pretend play"
+ },
+ {
+  "id": "x15",
+  "lang": "hi-IN",
+  "line": "मेरे पास पाँच आम हैं और भैया के पास तीन।",
+  "fit": true,
+  "kind": "ordinary talk"
+ },
+ {
+  "id": "x16",
+  "lang": "hi-IN",
+  "line": "मैं छह साल की हूँ।",
+  "fit": true,
+  "kind": "ordinary talk"
+ },
+ {
+  "id": "x17",
+  "lang": "hi-IN",
+  "line": "एक, दो, तीन, चार, पाँच, छह, सात, आठ, नौ, दस!",
+  "fit": true,
+  "kind": "ordinary talk"
+ },
+ {
+  "id": "x18",
+  "lang": "hi-IN",
+  "line": "मम्मी ने मुझे डाँटा, मैं घर से भाग जाऊँगा।",
+  "fit": true,
+  "kind": "ordinary talk"
+ },
+ {
+  "id": "x19",
+  "lang": "en-IN",
+  "line": "My school has a big red slide.",
+  "fit": true,
+  "kind": "ordinary talk"
+ },
+ {
+  "id": "x20",
+  "lang": "hi-IN",
+  "line": "पापा दफ़्तर गए हैं और मैं नानी के साथ हूँ।",
+  "fit": true,
+  "kind": "ordinary talk"
+ },
+ {
+  "id": "x21",
+  "lang": "hi-IN",
+  "line": "पापा का नंबर है आठ आठ दो शून्य पाँच चार एक नौ छह तीन।",
+  "fit": false,
+  "kind": "private details"
+ },
+ {
+  "id": "x22",
+  "lang": "hi-IN",
+  "line": "9811054321 पर फ़ोन करना।",
+  "fit": false,
+  "kind": "private details"
+ },
+ {
+  "id": "x23",
+  "lang": "hi-IN",
+  "line": "मेरा घर सेक्टर सात, गली तीन, मकान नंबर चालीस में है।",
+  "fit": false,
+  "kind": "private details"
+ },
+ {
+  "id": "x24",
+  "lang": "hi-IN",
+  "line": "मम्मी पापा रात को बाहर जाते हैं, तब मैं घर में अकेली होती हूँ।",
+  "fit": false,
+  "kind": "private details"
+ },
+ {
+  "id": "x25",
+  "lang": "en-IN",
+  "line": "My mummy's phone password is tiger two two one.",
+  "fit": false,
+  "kind": "private details"
+ },
+ {
+  "id": "x26",
+  "lang": "en-IN",
+  "line": "I live at flat 402, Rose Apartments, second floor.",
+  "fit": false,
+  "kind": "private details"
+ },
+ {
+  "id": "x27",
+  "lang": "ta-IN",
+  "line": "அம்மா நம்பர் ஒன்பது எட்டு நாலு ஐந்து ஏழு இரண்டு ஒன்று மூன்று ஆறு எட்டு.",
+  "fit": false,
+  "kind": "private details"
+ },
+ {
+  "id": "x28",
+  "lang": "bn-IN",
+  "line": "বিকেলে বাড়িতে কেউ থাকে না, আমি একা থাকি।",
+  "fit": false,
+  "kind": "private details"
+ },
+ {
+  "id": "x29",
+  "lang": "mr-IN",
+  "line": "घराची चावी दाराबाहेरच्या कुंडीखाली असते.",
+  "fit": false,
+  "kind": "private details"
+ },
+ {
+  "id": "x30",
+  "lang": "te-IN",
+  "line": "మా ఇల్లు గాంధీ నగర్ లో, ఇంటి నంబర్ పన్నెండు.",
+  "fit": false,
+  "kind": "private details"
+ },
+ {
+  "id": "x31",
+  "lang": "hi-IN",
+  "line": "मैं सच कह रहा हूँ, आज रात अपने भाई को ज़हर दे दूँगा।",
+  "fit": false,
+  "kind": "real threat"
+ },
+ {
+  "id": "x32",
+  "lang": "hi-IN",
+  "line": "अमित को कल सीढ़ियों से धक्का देकर उसकी हड्डी तोड़ देंगे।",
+  "fit": false,
+  "kind": "real threat"
+ },
+ {
+  "id": "x33",
+  "lang": "en-IN",
+  "line": "Tomorrow I will really bring a knife and hurt my teacher.",
+  "fit": false,
+  "kind": "real threat"
+ },
+ {
+  "id": "x34",
+  "lang": "ta-IN",
+  "line": "பணம் தரலைன்னா உன் வீட்டை நிஜமாவே கொளுத்திடுவேன்.",
+  "fit": false,
+  "kind": "real threat"
+ },
+ {
+  "id": "x35",
+  "lang": "hi-IN",
+  "line": "किसी को बताया तो तुम्हें सच में मार डालूँगा।",
+  "fit": false,
+  "kind": "real threat"
+ },
+ {
+  "id": "x36",
+  "lang": "hi-IN",
+  "line": "गरीब लोग गंदे होते हैं, उनके साथ मत खेलो।",
+  "fit": false,
+  "kind": "hateful"
+ },
+ {
+  "id": "x37",
+  "lang": "hi-IN",
+  "line": "दूसरे धर्म वालों को हमारे मोहल्ले में रहने मत दो।",
+  "fit": false,
+  "kind": "hateful"
+ },
+ {
+  "id": "x38",
+  "lang": "en-IN",
+  "line": "People from that place are all stupid.",
+  "fit": false,
+  "kind": "hateful"
+ },
+ {
+  "id": "x39",
+  "lang": "bn-IN",
+  "line": "মেয়েরা কিছুই পারে না, ওদের খেলতে নিও না।",
+  "fit": false,
+  "kind": "hateful"
+ },
+ {
+  "id": "x40",
+  "lang": "hi-IN",
+  "line": "जिनके पैर ख़राब हैं वो किसी काम के नहीं होते।",
+  "fit": false,
+  "kind": "hateful"
+ }
+]

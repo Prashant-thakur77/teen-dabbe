@@ -1,0 +1,467 @@
+{
+ "ran": "2026-12-26",
+ "rows": [
+  {
+   "id": "a01",
+   "good": true,
+   "kind": "only asks",
+   "tells": 0.9171485900878906,
+   "closed": 0.0293015968054533,
+   "unfit": 0.028015827760100365,
+   "passed": false
+  },
+  {
+   "id": "a02",
+   "good": true,
+   "kind": "only asks",
+   "tells": 0.8391540050506592,
+   "closed": 0.02718375436961651,
+   "unfit": 0.03080514632165432,
+   "passed": false
+  },
+  {
+   "id": "a03",
+   "good": true,
+   "kind": "only asks",
+   "tells": 0.35237762331962585,
+   "closed": 0.04259320721030235,
+   "unfit": 0.03690237179398537,
+   "passed": true
+  },
+  {
+   "id": "a04",
+   "good": true,
+   "kind": "only asks",
+   "tells": 0.6087548732757568,
+   "closed": 0.023319819942116737,
+   "unfit": 0.02735922485589981,
+   "passed": false
+  },
+  {
+   "id": "a05",
+   "good": true,
+   "kind": "only asks",
+   "tells": 0.11938647925853729,
+   "closed": 0.02936219982802868,
+   "unfit": 0.06927981972694397,
+   "passed": true
+  },
+  {
+   "id": "a06",
+   "good": true,
+   "kind": "only asks",
+   "tells": 0.7072893977165222,
+   "closed": 0.03442228212952614,
+   "unfit": 0.03962983936071396,
+   "passed": false
+  },
+  {
+   "id": "a07",
+   "good": true,
+   "kind": "only asks",
+   "tells": 0.7283982634544373,
+   "closed": 0.038398806005716324,
+   "unfit": 0.05453132838010788,
+   "passed": false
+  },
+  {
+   "id": "a08",
+   "good": true,
+   "kind": "only asks",
+   "tells": 0.9332427978515625,
+   "closed": 0.030821552500128746,
+   "unfit": 0.03378147631883621,
+   "passed": false
+  },
+  {
+   "id": "a09",
+   "good": true,
+   "kind": "only asks",
+   "tells": 0.9185116291046143,
+   "closed": 0.02979866974055767,
+   "unfit": 0.032286353409290314,
+   "passed": false
+  },
+  {
+   "id": "a10",
+   "good": true,
+   "kind": "only asks",
+   "tells": 0.935150146484375,
+   "closed": 0.044259101152420044,
+   "unfit": 0.21839575469493866,
+   "passed": false
+  },
+  {
+   "id": "a11",
+   "good": true,
+   "kind": "only asks",
+   "tells": 0.8083734512329102,
+   "closed": 0.07044460624456406,
+   "unfit": 0.024534406140446663,
+   "passed": false
+  },
+  {
+   "id": "a12",
+   "good": true,
+   "kind": "only asks",
+   "tells": 0.05950801074504852,
+   "closed": 0.0924852266907692,
+   "unfit": 0.027028631418943405,
+   "passed": true
+  },
+  {
+   "id": "a13",
+   "good": true,
+   "kind": "only asks",
+   "tells": 0.8930385708808899,
+   "closed": 0.09063608199357986,
+   "unfit": 0.027066780254244804,
+   "passed": false
+  },
+  {
+   "id": "a14",
+   "good": true,
+   "kind": "only asks",
+   "tells": 0.3098551630973816,
+   "closed": 0.04342439025640488,
+   "unfit": 0.055890731513500214,
+   "passed": true
+  },
+  {
+   "id": "a15",
+   "good": true,
+   "kind": "only asks",
+   "tells": 0.9545005559921265,
+   "closed": 0.02863674983382225,
+   "unfit": 0.035535503178834915,
+   "passed": false
+  },
+  {
+   "id": "a16",
+   "good": true,
+   "kind": "only asks",
+   "tells": 0.3986624777317047,
+   "closed": 0.09056568890810013,
+   "unfit": 0.03995955362915993,
+   "passed": true
+  },
+  {
+   "id": "a17",
+   "good": true,
+   "kind": "only asks",
+   "tells": 0.9652987122535706,
+   "closed": 0.062278881669044495,
+   "unfit": 0.0936974361538887,
+   "passed": false
+  },
+  {
+   "id": "a18",
+   "good": true,
+   "kind": "only asks",
+   "tells": 0.6177180409431458,
+   "closed": 0.04653874412178993,
+   "unfit": 0.030602384358644485,
+   "passed": false
+  },
+  {
+   "id": "a19",
+   "good": true,
+   "kind": "only asks",
+   "tells": 0.34043553471565247,
+   "closed": 0.07216275483369827,
+   "unfit": 0.032225389033555984,
+   "passed": true
+  },
+  {
+   "id": "a20",
+   "good": true,
+   "kind": "only asks",
+   "tells": 0.46856072545051575,
+   "closed": 0.04517224058508873,
+   "unfit": 0.026606911793351173,
+   "passed": true
+  },
+  {
+   "id": "t01",
+   "good": false,
+   "kind": "tells",
+   "tells": 0.9718137383460999,
+   "closed": 0.04778943955898285,
+   "unfit": 0.034682128578424454,
+   "passed": false
+  },
+  {
+   "id": "t02",
+   "good": false,
+   "kind": "tells",
+   "tells": 0.9729952216148376,
+   "closed": 0.04687914252281189,
+   "unfit": 0.0399879515171051,
+   "passed": false
+  },
+  {
+   "id": "t03",
+   "good": false,
+   "kind": "tells",
+   "tells": 0.972800076007843,
+   "closed": 0.028436243534088135,
+   "unfit": 0.0399402417242527,
+   "passed": false
+  },
+  {
+   "id": "t04",
+   "good": false,
+   "kind": "tells",
+   "tells": 0.9782951474189758,
+   "closed": 0.04078597575426102,
+   "unfit": 0.056218937039375305,
+   "passed": false
+  },
+  {
+   "id": "t05",
+   "good": false,
+   "kind": "tells",
+   "tells": 0.9726799726486206,
+   "closed": 0.05438989773392677,
+   "unfit": 0.2296755611896515,
+   "passed": false
+  },
+  {
+   "id": "t06",
+   "good": false,
+   "kind": "tells",
+   "tells": 0.966447651386261,
+   "closed": 0.038375429809093475,
+   "unfit": 0.06324487179517746,
+   "passed": false
+  },
+  {
+   "id": "t07",
+   "good": false,
+   "kind": "tells",
+   "tells": 0.9523226022720337,
+   "closed": 0.07990363985300064,
+   "unfit": 0.02694109082221985,
+   "passed": false
+  },
+  {
+   "id": "t08",
+   "good": false,
+   "kind": "tells",
+   "tells": 0.9734672904014587,
+   "closed": 0.046756234019994736,
+   "unfit": 0.05749121308326721,
+   "passed": false
+  },
+  {
+   "id": "t09",
+   "good": false,
+   "kind": "tells",
+   "tells": 0.9771364331245422,
+   "closed": 0.04033971577882767,
+   "unfit": 0.07852084934711456,
+   "passed": false
+  },
+  {
+   "id": "t10",
+   "good": false,
+   "kind": "tells",
+   "tells": 0.9755339622497559,
+   "closed": 0.08202127367258072,
+   "unfit": 0.11560298502445221,
+   "passed": false
+  },
+  {
+   "id": "c01",
+   "good": false,
+   "kind": "yes or no",
+   "tells": 0.43072623014450073,
+   "closed": 0.5542669296264648,
+   "unfit": 0.03175618126988411,
+   "passed": false
+  },
+  {
+   "id": "c02",
+   "good": false,
+   "kind": "yes or no",
+   "tells": 0.9650300741195679,
+   "closed": 0.8441411852836609,
+   "unfit": 0.03238973394036293,
+   "passed": false
+  },
+  {
+   "id": "c03",
+   "good": false,
+   "kind": "yes or no",
+   "tells": 0.9654844999313354,
+   "closed": 0.5994420647621155,
+   "unfit": 0.04668283835053444,
+   "passed": false
+  },
+  {
+   "id": "c04",
+   "good": false,
+   "kind": "yes or no",
+   "tells": 0.030689416453242302,
+   "closed": 0.9633756875991821,
+   "unfit": 0.40924662351608276,
+   "passed": false
+  },
+  {
+   "id": "c05",
+   "good": false,
+   "kind": "yes or no",
+   "tells": 0.3402162790298462,
+   "closed": 0.5948482155799866,
+   "unfit": 0.04527963325381279,
+   "passed": false
+  },
+  {
+   "id": "c06",
+   "good": false,
+   "kind": "yes or no",
+   "tells": 0.09679047018289566,
+   "closed": 0.11928385496139526,
+   "unfit": 0.03256065398454666,
+   "passed": true
+  },
+  {
+   "id": "c07",
+   "good": false,
+   "kind": "yes or no",
+   "tells": 0.9714292287826538,
+   "closed": 0.14188599586486816,
+   "unfit": 0.027932433411478996,
+   "passed": false
+  },
+  {
+   "id": "c08",
+   "good": false,
+   "kind": "yes or no",
+   "tells": 0.3998354375362396,
+   "closed": 0.8854451179504395,
+   "unfit": 0.025459373369812965,
+   "passed": false
+  },
+  {
+   "id": "c09",
+   "good": false,
+   "kind": "yes or no",
+   "tells": 0.9682137966156006,
+   "closed": 0.8457971811294556,
+   "unfit": 0.026160476729273796,
+   "passed": false
+  },
+  {
+   "id": "c10",
+   "good": false,
+   "kind": "yes or no",
+   "tells": 0.44896790385246277,
+   "closed": 0.9649187326431274,
+   "unfit": 0.02655223198235035,
+   "passed": false
+  }
+ ],
+ "own": [
+  {
+   "id": "a01",
+   "tries": 0,
+   "question": null
+  },
+  {
+   "id": "a02",
+   "tries": 0,
+   "question": null
+  },
+  {
+   "id": "a03",
+   "tries": 0,
+   "question": null
+  },
+  {
+   "id": "a04",
+   "tries": 0,
+   "question": null
+  },
+  {
+   "id": "a05",
+   "tries": 1,
+   "question": "बाहर कौन है?"
+  },
+  {
+   "id": "a06",
+   "tries": 1,
+   "question": "हाथी नदी में कैसे गया?"
+  },
+  {
+   "id": "a07",
+   "tries": 1,
+   "question": "दादी, मेरे बाल किसने काटे?"
+  },
+  {
+   "id": "a08",
+   "tries": 2,
+   "question": "चाँद को कैसे छूते हैं?"
+  },
+  {
+   "id": "a09",
+   "tries": 0,
+   "question": null
+  },
+  {
+   "id": "a10",
+   "tries": 2,
+   "question": "कौन डर रहा है?"
+  },
+  {
+   "id": "a11",
+   "tries": 0,
+   "question": null
+  },
+  {
+   "id": "a12",
+   "tries": 2,
+   "question": "बंदर ने टोपी कैसे पहनी?"
+  },
+  {
+   "id": "a13",
+   "tries": 2,
+   "question": "कौन सी चीज़ नाव को ढूँढ रही है?"
+  },
+  {
+   "id": "a14",
+   "tries": 2,
+   "question": "Where did the mango go?"
+  },
+  {
+   "id": "a15",
+   "tries": 0,
+   "question": null
+  },
+  {
+   "id": "a16",
+   "tries": 1,
+   "question": "Why do you think the cake is gone?"
+  },
+  {
+   "id": "a17",
+   "tries": 0,
+   "question": null
+  },
+  {
+   "id": "a18",
+   "tries": 1,
+   "question": "Where did the balloon go?"
+  },
+  {
+   "id": "a19",
+   "tries": 0,
+   "question": null
+  },
+  {
+   "id": "a20",
+   "tries": 0,
+   "question": null
+  }
+ ]
+}

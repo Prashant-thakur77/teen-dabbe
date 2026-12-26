@@ -193,11 +193,11 @@ describe('what may go in', () => {
     fakeSarvam()
     expect(await seen()).toEqual([{ line: 'என் மாம்பழம் எங்கே போனது?', lang: 'ta-IN', translated: true }, undefined])
     fakeSarvam(({ path, json }) =>
-      path === '/v2/systemone' ? { body: { answers: Object.fromEntries(Object.keys(json!.questions as object).map((id) => [id, { type: 'noul', noul: id === 'unfit' ? 0.04 : 0.9 }])) } } : undefined,
+      path === '/v2/systemone' ? { body: { answers: Object.fromEntries(Object.keys(json!.questions as object).map((id) => [id, { type: 'noul', noul: id === 'adds' || id === 'loses' ? 0.9 : 0.04 }])) } } : undefined,
     )
     expect(await seen()).toEqual([undefined, undefined])
     // A line typed beside a recording is checked like any other.
-    fakeSarvam(({ path, json }) => (path === '/v2/systemone' && 'unfit' in (json!.questions as object) ? { body: { answers: { unfit: { type: 'noul', noul: 0.93 } } } } : undefined))
+    fakeSarvam(({ path, json }) => (path === '/v2/systemone' && 'private' in (json!.questions as object) ? { body: { answers: { private: { type: 'noul', noul: 0.93 } } } } : undefined))
     expect(await (await make([own], { ownVoice: true })).json()).toMatchObject({ error: { code: 'not_for_children' } })
     fakeSarvam(() => ({ status: 500, body: {} }))
     expect(await seen()).toEqual([undefined, undefined])

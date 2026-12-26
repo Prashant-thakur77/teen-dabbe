@@ -19,3 +19,8 @@ export function oneQuestion(raw: string, lang: Lang): string | null {
   if (lang !== 'en-IN' && /\p{Script=Latin}/u.test(q)) return null
   return langOf(q, lang) === lang ? q : null
 }
+
+/** The word for "or", where it can mean nothing else. */
+const OR = new Set('या or नाकि নাকি অথবা কিংবা અથવા કે ಅಥವಾ അതോ അല്ലെങ്കിൽ അഥവാ किंवा କିମ୍ବା ਜਾਂ அல்லது లేదా లేక'.split(' '))
+/** "Big or small?" gives her two answers to pick from. */
+export const offersChoice = (question: string): boolean => question.toLowerCase().replace(/[?,]/g, ' ').split(/\s+/).some((w) => OR.has(w))

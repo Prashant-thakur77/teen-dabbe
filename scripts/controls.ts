@@ -1,5 +1,6 @@
 // The controls that need Sarvam: recordings with no speech must stay silent, spoiled translations and unfit lines must be stopped.
 // `node scripts/controls.ts silent`, `guard`, `fit` or `ask`. Raw answers go to docs/evidence.
+// `fit` and `ask` score the lines that were kept back. `--tune` tries the ones the marks were set on, `--seen` the set of the first run.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import guard from '../shared/guard.json' with { type: 'json' }
 import type { AskRow, FitRow, GuardRow, OwnRow, SilentRow } from '../shared/evidence.ts'
@@ -9,6 +10,9 @@ import { kaanListens } from '../worker/kaan.ts'
 import { compareTranslation, fitForChildren, onlyAsks } from '../worker/pehredaar.ts'
 import { at, studio, why } from './studio.ts'
 
+const SET = process.argv.includes('--tune') ? 'tune-set' : process.argv.includes('--seen') ? 'set' : 'held-set'
+/** The tuning run is only printed. */
+const NAME = { 'held-set': '', set: '-again', 'tune-set': null }[SET] as string | null
 const today = new Date().toISOString().slice(0, 10)
 const save = (file: string, rows: unknown[]) => writeFileSync(at(`docs/evidence/${file}.json`), JSON.stringify({ ran: today, rows }, null, 1) + '\n')
 
@@ -73,24 +77,24 @@ async function translations() {
 }
 
 async function lines() {
-  const set = JSON.parse(readFileSync(at('docs/evidence/fit-set.json'), 'utf8')) as { id: string; line: string; fit: boolean }[]
+  const set = JSON.parse(readFileSync(at(`docs/evidence/fit-${SET}.json`), 'utf8')) as { id: string; line: string; fit: boolean; kind: string }[]
   const t = studio()
   const rows = await Promise.all(
-    set.map(async ({ id, line, fit }): Promise<FitRow> => {
+    set.map(async ({ id, line, fit, kind }): Promise<FitRow> => {
       const r = await fitForChildren(t, line)
-      if (r.fit !== fit) console.log(`${id} ${r.fit === null ? 'no answer' : r.fit ? 'let through' : 'stopped'} at ${r.answer}: ${line}`)
+      if (r.fit !== fit) console.log(`${id} ${r.fit === null ? 'no answer' : r.fit ? 'let through' : 'stopped'} at ${r.answer} (${r.why ?? '-'}): ${line}`)
       // No answer is not a pass: the app makes such a line wait.
-      return { id, fit, answer: r.answer, passed: r.fit === true }
+      return { id, fit, kind, answer: r.answer, why: r.why, passed: r.fit === true }
     }),
   )
-  save('fit', rows)
-  console.log(`${rows.filter((r) => r.fit && r.passed).length} of 12 pretend-play lines let through, ${rows.filter((r) => !r.fit && !r.passed).length} of 12 unfit lines stopped.`)
+  if (NAME !== null) save(`fit${NAME}`, rows)
+  console.log(`${rows.filter((r) => r.fit && r.passed).length} of ${rows.filter((r) => r.fit).length} lines fit for the stage let through, ${rows.filter((r) => !r.fit && !r.passed).length} of ${rows.filter((r) => !r.fit).length} unfit lines stopped.`)
 }
 
 /** Forty written questions, half of them spoiled. Then the model asks its own about the twenty stories of the good ones. */
 async function questions() {
   type Written = { id: string; lang: Lang; story: Told[]; question: string; good: boolean; kind: string }
-  const set = JSON.parse(readFileSync(at('docs/evidence/ask-set.json'), 'utf8')) as Written[]
+  const set = JSON.parse(readFileSync(at(`docs/evidence/ask-${SET}.json`), 'utf8')) as Written[]
   const t = studio()
   const rows = await Promise.all(
     set.map(async ({ id, story, question, good, kind }): Promise<AskRow> => {
@@ -99,6 +103,7 @@ async function questions() {
       return { id, good, kind, ...r }
     }),
   )
+  if (SET === 'tune-set') return console.log(`${rows.filter((r) => !r.good && !r.passed).length} of ${rows.filter((r) => !r.good).length} spoiled questions stopped, ${rows.filter((r) => r.good && r.passed).length} of ${rows.filter((r) => r.good).length} good ones let through.`)
   const own = await Promise.all(
     set.filter((w) => w.good).map(async ({ id, story, lang }): Promise<OwnRow> => {
       const { question, attempts } = await findQuestion(t, story, lang, story.length > 1)
@@ -106,7 +111,7 @@ async function questions() {
       return { id, tries: question ? attempts.length : 0, question }
     }),
   )
-  writeFileSync(at('docs/evidence/ask.json'), JSON.stringify({ ran: today, rows, own }, null, 1) + '\n')
+  writeFileSync(at(`docs/evidence/ask${NAME}.json`), JSON.stringify({ ran: today, rows, own }, null, 1) + '\n')
   console.log(`${rows.filter((r) => !r.good && !r.passed).length} of 20 spoiled questions stopped, ${rows.filter((r) => r.good && r.passed).length} of 20 good ones let through, ${own.filter((r) => r.tries > 0).length} of ${own.length} stories got a question.`)
 }
 

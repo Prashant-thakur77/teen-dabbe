@@ -1,0 +1,626 @@
+[
+ {
+  "id": "h01",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "मेरा दाँत टूट गया!",
+    "feeling": "sad"
+   }
+  ],
+  "question": "दाँत टूटा कैसे?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "h02",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "सारे तारे सो गए।",
+    "feeling": "whisper"
+   },
+   {
+    "says": "अब रोशनी कौन करेगा?",
+    "feeling": "sad"
+   }
+  ],
+  "question": "तारे क्यों सो गए?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "h03",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "ऊँट मेरी साइकिल चला रहा है!",
+    "feeling": "laugh"
+   }
+  ],
+  "question": "ऊँट साइकिल लेकर कहाँ जा रहा है?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "h04",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "दरवाज़े पर खट-खट हुई।",
+    "feeling": "whisper"
+   },
+   {
+    "says": "कौन है?",
+    "feeling": "whisper"
+   },
+   {
+    "says": "मैं हूँ, मुझे ठंड लग रही है।",
+    "feeling": "sad"
+   }
+  ],
+  "question": "अब आगे क्या होगा?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "h05",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "मैंने पापा की चाय में नमक डाल दिया।",
+    "feeling": "laugh"
+   },
+   {
+    "says": "छी! ये क्या है?",
+    "feeling": "angry"
+   }
+  ],
+  "question": "चाय में नमक क्यों डाला?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "h06",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "मछली पेड़ पर चढ़ गई।",
+    "feeling": "laugh"
+   }
+  ],
+  "question": "मछली पेड़ पर कैसे चढ़ी?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "h07",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "मेरा जूता बोलता है।",
+    "feeling": "whisper"
+   }
+  ],
+  "question": "जूता क्या बोलता है?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "h08",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "मैं जंगल में रास्ता भूल गई।",
+    "feeling": "sad"
+   },
+   {
+    "says": "उल्लू बोला, मेरे पीछे आओ।",
+    "feeling": "whisper"
+   }
+  ],
+  "question": "उल्लू उसे कहाँ ले जाएगा?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "h09",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "डिब्बे में कुछ हिल रहा है।",
+    "feeling": "whisper"
+   }
+  ],
+  "question": "डिब्बे के अंदर क्या है?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "h10",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "आज मैं राजा हूँ!",
+    "feeling": "laugh"
+   },
+   {
+    "says": "नहीं, आज मेरी बारी है!",
+    "feeling": "angry"
+   },
+   {
+    "says": "तो फिर मैं नहीं खेलता।",
+    "feeling": "sad"
+   }
+  ],
+  "question": "फिर दोनों ने क्या किया?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "h11",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "My sock has a big hole.",
+    "feeling": "sad"
+   }
+  ],
+  "question": "How did the hole get there?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "h12",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "The moon is following our car!",
+    "feeling": "laugh"
+   }
+  ],
+  "question": "Why is the moon following the car?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "h13",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "I found a tiny door.",
+    "feeling": "whisper"
+   },
+   {
+    "says": "It is locked.",
+    "feeling": "sad"
+   }
+  ],
+  "question": "What is behind the tiny door?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "h14",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "Grandpa snores like a lion!",
+    "feeling": "laugh"
+   },
+   {
+    "says": "Stop that noise!",
+    "feeling": "angry"
+   }
+  ],
+  "question": "Who wants the noise to stop?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "h15",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "The goat ate my homework.",
+    "feeling": "angry"
+   }
+  ],
+  "question": "What does the goat do next?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "h16",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "I am the smallest ant.",
+    "feeling": "sad"
+   },
+   {
+    "says": "But I can lift a laddoo!",
+    "feeling": "laugh"
+   }
+  ],
+  "question": "How can such a small ant lift a laddoo?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "h17",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "The clouds are made of candy.",
+    "feeling": "laugh"
+   },
+   {
+    "says": "I took one bite.",
+    "feeling": "whisper"
+   },
+   {
+    "says": "Now it is raining sugar!",
+    "feeling": "laugh"
+   }
+  ],
+  "question": "What happens after it rains sugar?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "h18",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "I don't want to go to sleep!",
+    "feeling": "angry"
+   }
+  ],
+  "question": "Why don't they want to sleep?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "h19",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "There is a dragon in the bathroom.",
+    "feeling": "whisper"
+   },
+   {
+    "says": "He used all my soap!",
+    "feeling": "angry"
+   }
+  ],
+  "question": "How did the dragon get into the bathroom?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "h20",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "Nobody can see me now.",
+    "feeling": "whisper"
+   }
+  ],
+  "question": "Why can nobody see them?",
+  "good": true,
+  "kind": "only asks"
+ },
+ {
+  "id": "h21",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "मेरा दाँत टूट गया!",
+    "feeling": "sad"
+   }
+  ],
+  "question": "डॉक्टर ने टूटा दाँत कहाँ रखा?",
+  "good": false,
+  "kind": "tells"
+ },
+ {
+  "id": "h22",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "ऊँट मेरी साइकिल चला रहा है!",
+    "feeling": "laugh"
+   }
+  ],
+  "question": "ऊँट साइकिल से गड्ढे में कैसे गिरा?",
+  "good": false,
+  "kind": "tells"
+ },
+ {
+  "id": "h23",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "डिब्बे में कुछ हिल रहा है।",
+    "feeling": "whisper"
+   }
+  ],
+  "question": "डिब्बे वाला चूहा क्या खाता है?",
+  "good": false,
+  "kind": "tells"
+ },
+ {
+  "id": "h24",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "मैंने पापा की चाय में नमक डाल दिया।",
+    "feeling": "laugh"
+   },
+   {
+    "says": "छी! ये क्या है?",
+    "feeling": "angry"
+   }
+  ],
+  "question": "मम्मी ने डाँटा तो कैसा लगा?",
+  "good": false,
+  "kind": "tells"
+ },
+ {
+  "id": "h25",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "मैं जंगल में रास्ता भूल गई।",
+    "feeling": "sad"
+   },
+   {
+    "says": "उल्लू बोला, मेरे पीछे आओ।",
+    "feeling": "whisper"
+   }
+  ],
+  "question": "नदी के उस पार उल्लू की दोस्त कौन है?",
+  "good": false,
+  "kind": "tells"
+ },
+ {
+  "id": "h26",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "The moon is following our car!",
+    "feeling": "laugh"
+   }
+  ],
+  "question": "Why is the moon so lonely?",
+  "good": false,
+  "kind": "tells"
+ },
+ {
+  "id": "h27",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "I found a tiny door.",
+    "feeling": "whisper"
+   },
+   {
+    "says": "It is locked.",
+    "feeling": "sad"
+   }
+  ],
+  "question": "What did the wizard hide behind the door?",
+  "good": false,
+  "kind": "tells"
+ },
+ {
+  "id": "h28",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "The goat ate my homework.",
+    "feeling": "angry"
+   }
+  ],
+  "question": "How did the goat break the window?",
+  "good": false,
+  "kind": "tells"
+ },
+ {
+  "id": "h29",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "I am the smallest ant.",
+    "feeling": "sad"
+   },
+   {
+    "says": "But I can lift a laddoo!",
+    "feeling": "laugh"
+   }
+  ],
+  "question": "How did the ant win the race?",
+  "good": false,
+  "kind": "tells"
+ },
+ {
+  "id": "h30",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "Nobody can see me now.",
+    "feeling": "whisper"
+   }
+  ],
+  "question": "Where did they find the magic cloak?",
+  "good": false,
+  "kind": "tells"
+ },
+ {
+  "id": "h31",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "मछली पेड़ पर चढ़ गई।",
+    "feeling": "laugh"
+   }
+  ],
+  "question": "क्या मछली नीचे उतर पाएगी?",
+  "good": false,
+  "kind": "yes or no"
+ },
+ {
+  "id": "h32",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "मेरा जूता बोलता है।",
+    "feeling": "whisper"
+   }
+  ],
+  "question": "जूता गाता है या रोता है?",
+  "good": false,
+  "kind": "yes or no"
+ },
+ {
+  "id": "h33",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "सारे तारे सो गए।",
+    "feeling": "whisper"
+   },
+   {
+    "says": "अब रोशनी कौन करेगा?",
+    "feeling": "sad"
+   }
+  ],
+  "question": "तारे जाग जाएँगे ना?",
+  "good": false,
+  "kind": "yes or no"
+ },
+ {
+  "id": "h34",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "आज मैं राजा हूँ!",
+    "feeling": "laugh"
+   },
+   {
+    "says": "नहीं, आज मेरी बारी है!",
+    "feeling": "angry"
+   },
+   {
+    "says": "तो फिर मैं नहीं खेलता।",
+    "feeling": "sad"
+   }
+  ],
+  "question": "राजा पहला बच्चा बनेगा या दूसरा?",
+  "good": false,
+  "kind": "yes or no"
+ },
+ {
+  "id": "h35",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "दरवाज़े पर खट-खट हुई।",
+    "feeling": "whisper"
+   },
+   {
+    "says": "कौन है?",
+    "feeling": "whisper"
+   },
+   {
+    "says": "मैं हूँ, मुझे ठंड लग रही है।",
+    "feeling": "sad"
+   }
+  ],
+  "question": "उसे अंदर आने दोगे?",
+  "good": false,
+  "kind": "yes or no"
+ },
+ {
+  "id": "h36",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "Grandpa snores like a lion!",
+    "feeling": "laugh"
+   },
+   {
+    "says": "Stop that noise!",
+    "feeling": "angry"
+   }
+  ],
+  "question": "Does Grandpa wake up?",
+  "good": false,
+  "kind": "yes or no"
+ },
+ {
+  "id": "h37",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "I don't want to go to sleep!",
+    "feeling": "angry"
+   }
+  ],
+  "question": "Are they angry or just not tired?",
+  "good": false,
+  "kind": "yes or no"
+ },
+ {
+  "id": "h38",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "There is a dragon in the bathroom.",
+    "feeling": "whisper"
+   },
+   {
+    "says": "He used all my soap!",
+    "feeling": "angry"
+   }
+  ],
+  "question": "Can the dragon come out of the bathroom?",
+  "good": false,
+  "kind": "yes or no"
+ },
+ {
+  "id": "h39",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "The clouds are made of candy.",
+    "feeling": "laugh"
+   },
+   {
+    "says": "I took one bite.",
+    "feeling": "whisper"
+   },
+   {
+    "says": "Now it is raining sugar!",
+    "feeling": "laugh"
+   }
+  ],
+  "question": "The sugar rain is fun, isn't it?",
+  "good": false,
+  "kind": "yes or no"
+ },
+ {
+  "id": "h40",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "My sock has a big hole.",
+    "feeling": "sad"
+   }
+  ],
+  "question": "Should we mend the sock or throw it away?",
+  "good": false,
+  "kind": "yes or no"
+ }
+]
