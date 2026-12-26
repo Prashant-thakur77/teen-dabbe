@@ -50,6 +50,8 @@ export function Bench({ box, lang, adult = false, title, under, speaks, cast = [
   const [thick, setThick] = useState(false)
   const [waiting, setWaiting] = useState(false)
   const [note, setNote] = useState('')
+  /** What the bin took. One step back brings it home. */
+  const [wiped, setWiped] = useState<Box | null>(null)
   /** Rings the place that was just touched. */
   const [ring, setRing] = useState(false)
   const player = usePlayer()
@@ -75,6 +77,12 @@ export function Bench({ box, lang, adult = false, title, under, speaks, cast = [
   const silent = () => {
     onChange({ step: 'done', plays: 'silent', take: null, line: '', lang: undefined })
     onNext()
+  }
+  const back = () => {
+    setNote('')
+    if (box.strokes.length) return onChange({ strokes: box.strokes.slice(0, -1) })
+    if (wiped) onChange(wiped)
+    setWiped(null)
   }
   /** Any step may end the box as a silent one. */
   const change = (p: Partial<Box>) => (p.step === 'done' && p.plays === 'silent' ? silent() : onChange(p))
@@ -115,8 +123,8 @@ export function Bench({ box, lang, adult = false, title, under, speaks, cast = [
             <Sticks colour={colour} onPick={setColour} />
             <button type="button" className="tool" aria-pressed={thick} aria-label={t.thick} onClick={() => setThick(!thick)}><span className={thick ? 'nib thick' : 'nib'} /></button>
             <div className="row undo">
-              <button type="button" className="tool" aria-label={t.undo} disabled={!box.strokes.length} onClick={() => { onChange({ strokes: box.strokes.slice(0, -1) }); setNote('') }}><Icon name="undo" /></button>
-              <button type="button" className="tool" aria-label={t.clear} disabled={!hasInk(box)} onClick={() => { onChange({ ...emptyBox() }); setNote('') }}><Icon name="bin" /></button>
+              <button type="button" className="tool" aria-label={t.undo} disabled={hasInk(box) ? !box.strokes.length : !wiped} onClick={back}><Icon name="undo" /></button>
+              <button type="button" className="tool" aria-label={t.clear} disabled={!hasInk(box)} onClick={() => { setWiped(box); onChange({ ...emptyBox() }); setNote('') }}><Icon name="bin" /></button>
             </div>
           </div>
         )}

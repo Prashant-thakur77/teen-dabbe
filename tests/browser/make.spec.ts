@@ -22,6 +22,21 @@ test('draw, touch, type, pick a face, hear it, and make a comic', async ({ page 
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Three boxes. Your comic.' })).toBeVisible()
   await pageIsFine(page)
+  // A small finger may start a new comic by mistake. The finished one waits above the empty paper.
+  await page.getByRole('button', { name: 'Start a new comic' }).click()
+  const back = page.getByRole('button', { name: 'Undo. Three boxes. Your comic.' })
+  await expect(back.locator('.tile canvas')).toHaveCount(3)
+  await pageIsFine(page)
+  await back.click()
+  await expect(page.getByRole('heading', { name: 'Three boxes. Your comic.' })).toBeVisible()
+  await expect(page.locator('.strip figure')).toHaveCount(3)
+  // Once she draws the next one, it steps aside, and the paper stays where it was.
+  await page.getByRole('button', { name: 'Start a new comic' }).click()
+  const top = async () => (await page.locator('.board').boundingBox())!.y + (await page.evaluate(() => scrollY))
+  const was = await top()
+  await drawMan(page)
+  await expect(back).toBeHidden()
+  expect(await top()).toBe(was)
 })
 
 test('Hunkara asks one question about her story, and says who wrote it', async ({ page }) => {
@@ -125,6 +140,11 @@ test('undo and clear', async ({ page }) => {
   // Bare paper asks for a drawing, not for the next step.
   await expect(page.getByRole('button', { name: 'Done drawing' })).toBeDisabled()
   await expect(page.getByText('The child holds the crayon.')).toBeVisible()
+  // The bin is next to the crayons, so what it took comes back with one tap.
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(page.getByLabel('Box 1. Crayons: 4')).toBeVisible()
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(page.getByLabel('Box 1. Crayons: 3')).toBeVisible()
 })
 
 test('the whole page can be in her language', async ({ page }) => {

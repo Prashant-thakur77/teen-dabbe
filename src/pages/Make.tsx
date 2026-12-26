@@ -74,6 +74,8 @@ function Maker({ lang, onLang }: { lang: Lang; onLang(l: Lang): void }) {
   const [boxes, setBoxes] = useState<Box[]>(draft.boxes)
   const [at, setAt] = useState(draft.at)
   const [about, setAbout] = useState<About>(draft.about)
+  /** The comic that "Start a new comic" put away, until this page is left. */
+  const [old, setOld] = useState<{ boxes: Box[]; about: About } | null>(null)
   const box = boxes[at] ?? null
   useTop(at)
 
@@ -105,6 +107,12 @@ function Maker({ lang, onLang }: { lang: Lang; onLang(l: Lang): void }) {
 
   return (
     <main>
+      {old && at === 0 && box?.step === 'draw' && (
+        <button type="button" className="quiet put-away" aria-label={`${t.undo}. ${t.threeBoxes}`} disabled={hasInk(box)} onClick={() => { setBoxes(old.boxes); setAbout(old.about); setOld(null); goTo(3) }}>
+          <Icon name="undo" /> {t.undo}
+          {old.boxes.map((b, i) => <span key={i} className="tile" aria-hidden="true">{hasInk(b) && <Still {...drawingOf(b)} face={feltIn(b)} />}</span>)}
+        </button>
+      )}
       {box ? (
         <Bench
           boxes={<Boxes boxes={boxes} at={at} was={about.before?.last} onOpen={goTo} />}
@@ -142,6 +150,7 @@ function Maker({ lang, onLang }: { lang: Lang; onLang(l: Lang): void }) {
             onOpen={goTo}
             onAgain={() => {
               clearDraft()
+              setOld({ boxes, about })
               setBoxes([emptyBox(), emptyBox(), emptyBox()])
               // The names stay for the next one. Who speaks is asked again.
               setAbout(({ to, names }) => ({ ...(to ? { to } : {}), ...(names ? { names } : {}) }))

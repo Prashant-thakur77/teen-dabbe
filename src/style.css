@@ -166,6 +166,14 @@ button.tile { cursor: pointer; }
 .three button.tile:disabled { opacity: 1; }
 .three .performer { inset: -14% -18% -22%; }
 
+/* The comic that was put away. Once she draws the next one it steps back, and its place stays, so the paper does not jump. */
+.put-away { display: flex; align-items: center; gap: 8px; width: fit-content; margin: 0 0 18px; }
+.put-away .tile { width: 40px; overflow: clip; opacity: 1; }
+.put-away .performer { inset: -14% -18% -22%; }
+.put-away:disabled { visibility: hidden; }
+/* A laptop has no height to spare. There it stands next to the logo. */
+@media (min-width: 901px) { .put-away { height: 48px; min-height: 0; padding-block: 0; margin: -56px 0 8px 220px; } .put-away .tile { width: 36px; } }
+
 /* Paper sheet */
 .other-way { padding: 0 0 40px; }
 .paper-start { display: grid; grid-template-columns: 1fr minmax(260px, 440px); gap: clamp(32px, 7vw, 96px); align-items: center; padding: 24px 0 72px; }
