@@ -49,10 +49,19 @@ const COUNT = [
   'പൂജ്യം ഒന്ന് രണ്ട് മൂന്ന് നാല് അഞ്ച് ആറ് ഏഴ് എട്ട് ഒമ്പത് പത്ത്', 'सिफ़र एक दो तीन चार पाँच छः सात आठ नौ दस', 'शून्य एक दो तीन चार पाँच छे सात आठ नौ दस',
 ]
 const NUMBERS = new Map(COUNT.flatMap((row) => row.split(' ').map((w, n) => [normalise(w), String(n)] as const)))
+// "দুটো": Bengali shortens its two before the word that counts.
+NUMBERS.set('দু', '2')
 const isNumber = (w: string): boolean => /^\p{N}+$/u.test(w)
 /** "३" and "तीन" both become "3". */
 const asNumber = (w: string): string | undefined =>
   NUMBERS.get(w) ?? (isNumber(w) ? [...w].map((c) => (/[0-9]/.test(c) ? c : String((c.codePointAt(0)! - 0x66) % 0x80))).join('') : undefined)
+
+const COUNTED = /^(\p{N}+)([^\p{N}]+)$/u
+/** "৩টা" and "তিনটা": a number with the little word that Bengali hangs on it. */
+function sameCount(a: string, b: string): boolean {
+  const [, digits, rest] = COUNTED.exec(a) ?? []
+  return !!digits && !!rest && b.endsWith(rest) && asNumber(b.slice(0, -rest.length)) === asNumber(digits)
+}
 
 /**
  * `same`: the same word. `spelt`: the same word written another way, which a person may want to look at.
@@ -70,8 +79,18 @@ const NOTS = new Set(
 const NOT = /^(ca|wo|do|does|did|is|are|was|were|has|have|had|must|need|ai|(w|c|sh)ould)nt$/
 export const saysNot = (w: string): boolean => NOTS.has(w) || NOT.test(w)
 
+const known = new Map<string, string>()
 /** Two spellings of one word look the same after this. A vowel inside a word is left alone: "मरा" died and "मारा" hit. */
 function spelling(word: string): string {
+  // Each word of a line meets every word that was heard, so its answer is kept for the next one.
+  let spelt = known.get(word)
+  if (spelt === undefined) {
+    if (known.size > 400) known.clear()
+    known.set(word, (spelt = respell(word)))
+  }
+  return spelt
+}
+function respell(word: string): string {
   if (/^[a-z]+$/.test(word)) return word.replace(/our(?=$|s$|ed$|ful$)/, 'or').replace(/is(?=e$|es$|ed$|ing$)/, 'iz').replace(/ll/g, 'l').replace(/^gray$/, 'grey')
   return toDevanagari(word)
     .replace(/[\u097A-\u097F]/g, (c) => ({ '\u097A': 'ण्', '\u097B': 'न्', '\u097C': 'र्', '\u097D': 'ल्', '\u097E': 'ळ्', '\u097F': 'क्' })[c]!)
@@ -86,6 +105,7 @@ export function matchWord(a: string, b: string): Match {
   if (a === b) return 'same'
   const [n, m] = [asNumber(a), asNumber(b)]
   if (n !== undefined && m !== undefined) return n === m ? 'same' : null
+  if (sameCount(a, b) || sameCount(b, a)) return 'same'
   if (saysNot(a) !== saysNot(b)) return null
   if (/^[a-z]+$/.test(a) !== /^[a-z]+$/.test(b) && !isNumber(a) && !isNumber(b)) return sounds(a) === sounds(b) && sounds(a) !== '' ? 'spelt' : null
   if (spelling(a) === spelling(b)) return 'spelt'
@@ -94,13 +114,17 @@ export function matchWord(a: string, b: string): Match {
   const longer = Math.max(x.length, y.length)
   if (longer < 3) return null
   if (longer <= 4 && x[0] !== y[0]) return null
-  return distance(x, y) <= Math.floor(longer / 3) ? 'near' : null
+  const may = Math.floor(longer / 3)
+  return Math.abs(x.length - y.length) <= may && distance(x, y) <= may ? 'near' : null
 }
 
 /** "मुझसे" against "मुझ से". Both parts have to be there: if the longer word fits one part as well, the other part was lost. */
 function matchJoined(whole: string, first: string, second: string): Match {
   const x = [...whole]
-  const far = distance(x, [...(first + second)])
+  const both = [...(first + second)]
+  // Most pairs end here, long before any counting.
+  if (Math.abs(x.length - both.length) > 1) return null
+  const far = distance(x, both)
   if (far > 1 || far >= Math.min(distance(x, [...first]), distance(x, [...second]))) return null
   return far === 0 ? 'same' : spelling(whole) === spelling(first + second) ? 'spelt' : 'near'
 }
@@ -142,8 +166,23 @@ type Op = { said?: string[]; heard?: string[]; as: Match }
 /** What a match costs. A word that stands alone costs 1, and the truest match always wins. */
 const COST = { same: 0, spelt: 0.05, near: 0.1, alone: 1 } as const
 
-/** Lines up two word lists with the fewest unmatched words. One word may match two joined ones. */
+/** Lines up two word lists with the fewest unmatched words. Equal words at both ends are in place already, and in most lines that is all of them. */
 function align(said: string[], heard: string[]): Op[] {
+  const most = Math.min(said.length, heard.length)
+  let lead = 0
+  while (lead < most && said[lead] === heard[lead]) lead++
+  let tail = 0
+  while (tail < most - lead && said.at(-1 - tail) === heard.at(-1 - tail)) tail++
+  const same = (word: string): Op => ({ said: [word], heard: [word], as: 'same' })
+  return [
+    ...said.slice(0, lead).map(same),
+    ...lineUp(said.slice(lead, said.length - tail), heard.slice(lead, heard.length - tail)),
+    ...said.slice(said.length - tail).map(same),
+  ]
+}
+
+/** One word may match two joined ones. */
+function lineUp(said: string[], heard: string[]): Op[] {
   const n = said.length
   const m = heard.length
   const cost: number[][] = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(Infinity))
