@@ -35,12 +35,11 @@ export function Wires() {
           <ol className="wires-run">
             {now.calls.map((c, i) => {
               const p = of(c.to)
-              const place = `${p.file}:${p.line}`
               return (
                 <li key={i} data-who={p.who} className={i === inside ? 'busy' : undefined} style={{ '--turn': i } as React.CSSProperties}>
                   {i > 0 && <svg className="wire" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 16C14 2 24 2 34 15s22 14 32 1 22-12 34-1" /></svg>}
                   <div className="matchbox"><i aria-hidden="true">{i + 1}</i><b><Crayon picture={ON_BOX[p.who]!} share={0.1} /><span>{p.product}</span></b></div>
-                  <p>{c.does[0]!.toUpperCase() + c.does.slice(1)}{c.does.endsWith('?') ? '' : '.'} {REPO ? <a href={`${REPO}/blob/main/${p.file}#L${p.line}`}><code>{place}</code></a> : <code>{place}</code>}</p>
+                  <p>{c.does[0]!.toUpperCase() + c.does.slice(1)}{c.does.endsWith('?') ? '' : '.'} <a href={`${REPO}/blob/main/${p.file}#L${p.line}`}><code>{`${p.file}:${p.line}`}</code></a></p>
                 </li>
               )
             })}

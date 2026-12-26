@@ -34,7 +34,7 @@ export function Builders() {
             <h1>Take it apart</h1>
             <p className="lead">All of it runs on your own computer, without a key and without an account. The licence is MIT.</p>
             <Command>{'npm install\nnpm run demo'}</Command>
-            {REPO && <a className="button big" href={REPO}>Open the code</a>}
+            <a className="button big" href={REPO}>Open the code</a>
           </div>
           <Plates />
         </section>
@@ -66,11 +66,11 @@ export function Builders() {
         <section className="read" aria-labelledby="read">
           <h2 id="read">Five files to read first</h2>
           <ol>
-            {READ.map(([file, what]) => <li key={file}>{REPO ? <a href={`${REPO}/blob/main/${file}`}><code>{file}</code></a> : <code>{file}</code>}<p>{what}</p></li>)}
+            {READ.map(([file, what]) => <li key={file}><a href={`${REPO}/blob/main/${file}`}><code>{file}</code></a><p>{what}</p></li>)}
           </ol>
         </section>
       </main>
-      <SiteFoot />
+      <SiteFoot short />
     </div>
   )
 }

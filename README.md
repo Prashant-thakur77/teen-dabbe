@@ -27,6 +27,8 @@ At bedtime: the family's screens have a night lamp. The room goes dark and only 
 Node 22.18 or newer.
 
 ```
+git clone https://github.com/Prashant-thakur77/teen-dabbe
+cd teen-dabbe
 npm install
 npm run demo
 ```
