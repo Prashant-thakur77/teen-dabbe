@@ -98,7 +98,7 @@ export function Maker({ id, ownerKey, view, names, reload, switcher }: Props) {
         {all && !four && <>{film}{paper}</>}
         <div className="row">
           <a className="quiet" target="_blank" rel="noreferrer" href={`/c/${id}?look=1${linkTag(view.elderLang, names)}`}>{t.openTheirs}</a>
-          {sure ? remove : <button type="button" className="quiet" onClick={() => setSure(true)}><Icon name="bin" /> {t.deleteNow}</button>}
+          {sure ? remove : <button type="button" className="words" onClick={() => setSure(true)}><Icon name="bin" /> {t.deleteNow}</button>}
         </div>
         <p className="hint">{ends}</p>
         </>}

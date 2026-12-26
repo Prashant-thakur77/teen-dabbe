@@ -111,6 +111,9 @@ test('she sends it, he guesses in Tamil and draws box four, she guesses his face
     await expect(his.locator('.burst')).toHaveCount(1)
     await expect(his.locator('.stamp')).toHaveCount(1)
     await pageIsFine(his)
+    // Nothing lies over his words, however long they are.
+    const [words, on] = await Promise.all(['.said-so', '.bench-panel > .go'].map((q) => his.locator(q).boundingBox()))
+    expect(on!.y).toBeGreaterThanOrEqual(words!.y + words!.height)
     await his.getByRole('button', { name: ta.next }).click()
   }
   await expect(his.getByRole('heading', { name: ta.score.replace('{n}', '2').replace('{of}', '3') })).toBeVisible()

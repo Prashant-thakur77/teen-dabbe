@@ -42,6 +42,20 @@
 .results-notes { display: grid; gap: 4px; max-width: 34em; }
 .results-notes a { color: inherit; }
 
+/* The question, the button, four faces and the six boxes, all on the first screen. */
+@media (min-width: 821px) and (min-height: 481px) {
+  .results-open { grid-template-rows: minmax(min(calc(100svh - 112px), 880px), auto) auto; }
+  .results-say { gap: clamp(10px, 2.2svh, 22px); padding-block: 92px 64px; }
+  .results-say h1 { font-size: clamp(2.3rem, min(4.4vw, 7.2svh), 5rem); }
+  .results-say .row { flex-wrap: nowrap; gap: 18px; }
+  .results-say .row > .button { flex: none; }
+  .results-say .faces { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .results-say .face { grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 4px 2px 6px; text-align: center; }
+  .results-say .faces .face-icon { grid-row: auto; width: clamp(60px, 9svh, 84px); }
+  .results-band { padding-block: 14px 20px; }
+  .six li { width: 64px; font-size: 1.6rem; }
+}
+
 /* All of the menu lies over the figure's half, so it changes with it. */
 @media (min-width: 1021px) { .results-open { grid-template-columns: minmax(0, 1fr) max(51%, min(842px, 100% - 470px)); } }
 @media (min-width: 1021px) and (max-width: 1340px) { .results-say h1 { font-size: clamp(2.4rem, min(4.2vw, 8.4svh), 5.2rem); } }

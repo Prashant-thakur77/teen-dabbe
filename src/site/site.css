@@ -163,7 +163,9 @@ button.figure { cursor: pointer; }
 .label .as-laugh { --part: .92; } .label .as-sad { --part: .84; } .label .as-whisper { --part: .72; }
 .label .acts .second { font-size: 1.35rem; }
 .label .acts .said-now { animation: lands .16s var(--out); }
-@keyframes lands { from { transform: translateY(-.07em) scale(1.2); } }
+@keyframes lands { from { transform: translateY(-.04em) scale(1.14); } }
+/* Two wide lines of Hindi, one over the other: the signs below never reach into the words above. */
+@media (min-width: 821px) { .label .as-angry > p:first-child:lang(hi) { line-height: 1.28; } }
 .as-angry > p:not(.second) { font-weight: 800; font-stretch: 125%; }
 .as-laugh > p:not(.second) { font-weight: 750; font-stretch: 108%; }
 .as-laugh .word:nth-child(odd) { rotate: -4deg; } .as-laugh .word:nth-child(even) { rotate: 3deg; }
@@ -277,6 +279,9 @@ button.scene { cursor: pointer; }
 .card-line .long > p:not(.second) { font-size: 6.6cqi; }
 .card-line .longest > p:not(.second) { font-size: max(.95rem, 6cqi); font-stretch: 77%; line-height: 1.26; }
 .card-line .as-angry > p:not(.second) { font-stretch: 108%; }
+/* Small and tilted, a thin letter is lost. Here quiet is a matter of size. */
+.card-line :is(.as-sad, .as-whisper) > p:not(.second) { font-weight: 520; font-stretch: 90%; }
+.card-line .as-whisper:not(.long, .longest) > p:not(.second) { font-size: 7.4cqi; }
 .card-line .acts > .second { font-size: max(.875rem, 4.9cqi); line-height: 1.15; color: var(--cream); }
 .card-label svg { display: block; width: 100%; }
 .card-label .stock { fill: var(--paper-ground); }
@@ -347,7 +352,7 @@ button.scene { cursor: pointer; }
 @keyframes stuck { 20%, 60% { transform: translateY(26.500%) rotate(.5deg); } 40%, 80% { transform: translateY(23%) rotate(-.5deg); } }
 
 /* The foot: an empty box, and the question every story ends with */
-.site-foot { display: grid; gap: clamp(28px, 4.4vh, 44px); padding: clamp(54px, 8vh, 84px) clamp(24px, 6vw, 110px) clamp(20px, 2.4vw, 34px); position: relative; color: var(--cream); background: var(--navy); --soft: #c9c7e4; --ink: var(--cream); overflow-x: clip; }
+.site-foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(28px, 4.4vh, 44px); padding: clamp(54px, 8vh, 84px) clamp(24px, 6vw, 110px) clamp(20px, 2.4vw, 34px); position: relative; color: var(--cream); background: var(--navy); --soft: #c9c7e4; --ink: var(--cream); overflow-x: clip; }
 /* It grows out of the page above it, like the grass under the king. */
 .site-foot::before { content: ''; position: absolute; left: 0; right: 0; bottom: calc(100% - 2px); z-index: 1; height: 54px; background: var(--navy); mask: url('../print/grass.svg') left bottom / auto 100% repeat-x; pointer-events: none; }
 /* Somebody stands in it, on a strip in the colour of the page above. */
@@ -417,11 +422,11 @@ button.scene { cursor: pointer; }
 .site-foot .button { --shade: #000430; }
 /* Two groups of ways on: one for a family, one for whoever looks under the lid. */
 .foot-ways { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 26px clamp(30px, 5vw, 90px); padding-top: 26px; border-top: 3px solid #39407f; }
-.inner .foot-ways { grid-template-columns: auto minmax(0, 1.3fr) minmax(0, 1fr); padding-top: 0; border-top: 0; }
+.inner .foot-ways { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); justify-content: space-between; padding-top: 0; border-top: 0; }
 .foot-ways > div:not(.foot-make) { display: flex; flex-wrap: wrap; align-content: start; gap: 0 clamp(18px, 2vw, 32px); }
 .site-foot .foot-ways h2 { display: block; flex-basis: 100%; margin-bottom: 4px; font-size: 1.05rem; font-weight: 600; font-stretch: 100%; letter-spacing: 0; line-height: 1.3; color: #c9c7e4; }
-.foot-make { display: grid; gap: 14px; justify-items: start; align-content: start; }
-.foot-make p { max-width: 13em; font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
+.foot-make { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 30px; }
+.foot-make p { order: 1; font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
 .foot-make .button { min-height: 60px; font-size: 1.25rem; }
 .site-foot nav a:not(.button) { padding: 11px 0; font-size: 1.125rem; font-weight: 700; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .site-foot nav a:hover { color: var(--sun); }
@@ -430,7 +435,7 @@ button.scene { cursor: pointer; }
 .foot-last > .fine { max-width: none; text-wrap: pretty; }
 /* The name fills the first page. On the others it signs off, and the small print stands beside it. */
 @media (min-width: 901px) {
-  .inner .foot-last { grid-template-columns: minmax(0, 630px) minmax(0, 1fr); align-items: end; gap: 22px clamp(30px, 5vw, 90px); padding-top: 26px; border-top: 3px solid #39407f; }
+  .inner .foot-last { grid-template-columns: minmax(0, min(760px, 64%)) minmax(0, 1fr); align-items: end; gap: 22px clamp(30px, 5vw, 90px); padding-top: 26px; border-top: 3px solid #39407f; }
 }
 .foot-end { display: grid; gap: 16px; }
 .foot-say { max-width: none; }
@@ -621,8 +626,13 @@ button.scene { cursor: pointer; }
   .site-foot h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .3em; font-size: min(34px, 9vw); }
   .site-foot.inner { gap: 30px; padding-top: 44px; }
   .site-foot:is(*, :has(.foot-who)) { --tall: min(210px, 54vw); } .site-foot:has(.w-elephant) { --tall: min(190px, 49vw); } .w-elephant { --fit: 1.12; }
-  .foot-ways, .inner .foot-ways { grid-template-columns: minmax(0, 1fr); }
-  .foot-make, .foot-make .button { width: 100%; } .foot-make p { max-width: none; }
+  /* Two links in a row, and nothing between the groups but one line of air. */
+  .foot-ways, .inner .foot-ways { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .foot-ways > div:not(.foot-make) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+  .site-foot .foot-ways h2 { grid-column: 1 / -1; margin-bottom: 0; }
+  .site-foot nav a:not(.button) { display: flex; align-items: center; min-height: 44px; padding: 0; font-size: 1.05rem; line-height: 1.2; }
+  .foot-make { gap: 10px; } .foot-make, .foot-make .button { width: 100%; } .foot-make p { order: 0; font-size: 1.1rem; }
+  .site-foot .foot-say { font-size: 15px; } .foot-end { gap: 8px; } .foot-last, .inner .foot-last { gap: 14px; }
   .foot-meadow { height: calc(var(--tall) + 14px); }
   .site-foot:has(.foot-meadow) { margin-top: calc(var(--tall) + 12px); }
   .foot-who { right: 6px; }
@@ -630,7 +640,7 @@ button.scene { cursor: pointer; }
   .foot-who:is(.w-guard, .w-ear, .w-nana) { left: 6px; }
   .foot-asks { padding: 9px 12px 8px; }
   .foot-hear { gap: 6px; font-size: 1rem; }
-  .foot-means, .strokes { font-size: 1rem; } .strokes svg { height: auto; width: 136px; }
+  .foot-means, .strokes { font-size: 1rem; } .strokes svg { width: auto; height: 36px; max-width: 136px; }
   .w-elephant .foot-asks { right: calc(50% + var(--tall) * .45); width: max-content; padding-inline: 10px; } .w-elephant :is(.foot-means, .strokes) { font-size: .94rem; white-space: nowrap; } .w-elephant .foot-asks.acts > p:not(.second) { font-size: 1.15rem; }
   /* Something to do needs the whole width, so it lies above whoever stands there. */
   .site-foot:has(.plays) { --room: 236px; margin-top: calc(var(--tall) + var(--room) + 12px); } .site-foot:has(.w-ear) { --room: 216px; }
