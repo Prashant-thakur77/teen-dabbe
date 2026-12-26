@@ -3,7 +3,7 @@ import { figureAt } from '../../shared/figures.ts'
 import { pose, standing } from '../../shared/motion.ts'
 import type { Drawing, Face, Point } from '../../shared/types.ts'
 import type { Playing } from '../sound.ts'
-import { growing, MARGIN, paint, prepare, type Scene } from './crayon.ts'
+import { flat, growing, MARGIN, paint, paperUnder, prepare, type Scene } from './crayon.ts'
 import { lessMotion } from '../ui/motion.ts'
 
 
@@ -21,6 +21,8 @@ type Props = {
   tiny?: boolean
   /** The strokes appear one after another. */
   drawIn?: boolean
+  /** It stands on printed ink and not on paper, so it brings its own paper along. */
+  printed?: boolean
   /** Painted even when it is far below the screen, because the page may be printed. */
   atOnce?: boolean
 }
@@ -32,7 +34,7 @@ function dotsFor(canvas: HTMLCanvasElement): number {
 }
 
 /** A drawing whose figure moves with the voice. It is painted when it is nearly in sight, unless it has to be there at once. */
-export function Performer({ drawing: whole, mouth, marks = 0, face, playing, waiting = false, tiny = false, drawIn = false, atOnce = false }: Props) {
+export function Performer({ drawing: whole, mouth, marks = 0, face, playing, waiting = false, tiny = false, drawIn = false, printed = false, atOnce = false }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const [size, setSize] = useState(0)
   const [done, setDone] = useState<{ scene: Scene; size: number } | null>(null)
@@ -77,7 +79,7 @@ export function Performer({ drawing: whole, mouth, marks = 0, face, playing, wai
     let gone = false
     let timer: ReturnType<typeof setTimeout> | undefined
     const all = async () => {
-      const scene = await prepare(drawing, members, mouth, size)
+      const scene = await prepare(drawing, members, mouth, size, printed)
       if (gone) return
       drawnOnce.current = true
       shown.current = scene
@@ -86,7 +88,7 @@ export function Performer({ drawing: whole, mouth, marks = 0, face, playing, wai
     // Only on first sight. Fresh data for the same box must not draw it all over again.
     if (drawIn && !drawnOnce.current && !lessMotion() && !drawing.image && drawing.strokes.length > 1) {
       const { whole, add } = growing(drawing.strokes, size, size, size / 1000)
-      const scene: Scene = { figure: [whole], rest: [], foot: { x: 500, y: 980 }, mouth: { x: 500, y: 500 } }
+      const scene: Scene = { ...(printed ? { body: paperUnder(flat(drawing.strokes, size), size) } : {}), figure: [whole], rest: [], foot: { x: 500, y: 980 }, mouth: { x: 500, y: 500 } }
       const next = (i: number) => {
         if (i === drawing.strokes.length) return void all()
         add(i)
@@ -112,7 +114,7 @@ export function Performer({ drawing: whole, mouth, marks = 0, face, playing, wai
       gone = true
       clearTimeout(timer)
     }
-  }, [drawing, members, mouth, marks, size, drawIn])
+  }, [drawing, members, mouth, marks, size, drawIn, printed])
 
   useEffect(() => {
     const g = canvas.current?.getContext('2d')

@@ -21,7 +21,7 @@ export function Cover() {
       {hasClip('h1') && (
         <button type="button" className="button big how-hear" onClick={() => (playing ? stop() : void play(clip('h1')).catch(() => {}))}><Icon name={playing ? 'stop' : 'play'} /> {playing ? 'Stop' : 'Hear the four words'}</button>
       )}
-      <div className="how-king" aria-hidden="true"><Performer {...KINGS[FACE]} face={FACE} playing={playing} /></div>
+      <div className="how-king" aria-hidden="true"><Performer printed {...KINGS[FACE]} face={FACE} playing={playing} /></div>
     </section>
   )
 }

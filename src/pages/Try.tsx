@@ -83,7 +83,7 @@ export function Try() {
           <Count />
         </section>
       </main>
-      <SiteFoot short asks={<Asks who="king" name="The king" ground="var(--pink-pale)">{(p) => <Performer drawing={DRAWINGS.king} mouth={MOUTHS.king} face={null} playing={p} />}</Asks>} />
+      <SiteFoot short asks={<Asks who="king" name="The king" ground="var(--pink-pale)">{(p) => <Performer printed drawing={DRAWINGS.king} mouth={MOUTHS.king} face={null} playing={p} />}</Asks>} />
     </div>
   )
 }

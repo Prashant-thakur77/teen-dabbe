@@ -27,7 +27,7 @@ export function KingUnderMango({ playing }: { playing: Playing | null }) {
   return (
     <>
       <span ref={box} className={`falls${seen ? ' seen' : ''}`}><span><Performer drawing={IN_THE_HAT} face={null} playing={null} /></span></span>
-      <Performer {...KINGS.laugh} face="laugh" playing={playing} />
+      <Performer printed {...KINGS.laugh} face="laugh" playing={playing} />
     </>
   )
 }

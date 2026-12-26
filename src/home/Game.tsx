@@ -120,7 +120,7 @@ export function Game() {
     <button type="button" className={`figure tap${step === 'ready' ? ' waiting' : ''}`} onClick={() => void listen()}>
       <span className="unseen">Play {NAME[box.figure]}'s line. </span>
       <Shout playing={playing} />
-      <Performer key={box.id} drawing={shown.drawing} mouth={shown.mouth} face={known ? box.face : null} playing={playing} drawIn={at > 0 || !WAS_THERE} />
+      <Performer printed key={box.id} drawing={shown.drawing} mouth={shown.mouth} face={known ? box.face : null} playing={playing} drawIn={at > 0 || !WAS_THERE} />
       <Stamp face={told} />
     </button>
   )

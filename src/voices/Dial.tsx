@@ -41,7 +41,7 @@ export function Dial() {
       </div>
       <div className="radio-king">
         <Shout playing={playing} />
-        <Performer {...KINGS[MANGO_AS.face]} face={MANGO_AS.face} playing={playing} />
+        <Performer printed {...KINGS[MANGO_AS.face]} face={MANGO_AS.face} playing={playing} />
       </div>
       <div className="radio-line" aria-live="polite">
         <div key={now.id} className="acts ask-letters">

@@ -48,7 +48,7 @@ export function SameWords() {
                 <span className="figure">
                   <Sun />
                   <Shout playing={face === f ? playing : null} />
-                  <Performer drawing={KINGS[f].drawing} mouth={KINGS[f].mouth} face={f} playing={face === f ? playing : null} />
+                  <Performer printed drawing={KINGS[f].drawing} mouth={KINGS[f].mouth} face={f} playing={face === f ? playing : null} />
                 </span>
               </span>
               <span className="grass" aria-hidden="true" />

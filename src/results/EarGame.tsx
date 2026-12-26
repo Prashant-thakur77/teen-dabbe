@@ -13,6 +13,7 @@ import { FaceIcon, FacePicker, faceWord } from '../ui/faces.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { Stamp } from '../ui/Reveal.tsx'
 import { usePlayer } from '../usePlayer.ts'
+import { SpokenLine } from '../ui/SpokenLine.tsx'
 
 const ROUNDS = 6
 const LISTEN_FIRST = 700
@@ -119,8 +120,8 @@ export function EarGame({ title, foot, onCounted }: { title: ReactNode; foot: Re
           {step === 'answer' && last && (
             <>
               <h2>{last.right ? `Yes, ${faceWord(last.meant)}.` : `It was ${faceWord(last.meant)}. You heard ${faceWord(last.heard)}.`}</h2>
-              <blockquote className="line">
-                <p lang="hi">{last.line}</p>
+              <blockquote className={`acts ${last.arm === 'latest' ? `as-${last.meant}` : 'as-read'}`}>
+                <SpokenLine line={last.line} lang="hi-IN" playing={null} />
                 <p className="second">{last.english}</p>
               </blockquote>
               <p className={`arm ${last.arm}`}>{last.arm === 'latest' ? 'This one was performed.' : 'This was the plain voice. Nobody gave it a feeling.'}</p>
@@ -169,7 +170,7 @@ export function EarGame({ title, foot, onCounted }: { title: ReactNode; foot: Re
         <Sun />
         <div className="figure">
           <Shout playing={playing} />
-          <Performer key={round?.round ?? 'none'} drawing={body.drawing} mouth={body.mouth} face={told} playing={playing} drawIn />
+          <Performer printed key={round?.round ?? 'none'} drawing={body.drawing} mouth={body.mouth} face={told} playing={playing} drawIn />
           <Stamp face={told} />
         </div>
       </div>

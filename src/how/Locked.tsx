@@ -18,7 +18,7 @@ export function Locked() {
   return (
     <div className="lock">
       <div className="lock-him">
-        <div className="lock-nana" aria-hidden="true"><Performer drawing={NANA} mouth={NANA_MOUTH} face={null} playing={null} /></div>
+        <div className="lock-nana" aria-hidden="true"><Performer printed drawing={NANA} mouth={NANA_MOUTH} face={null} playing={null} /></div>
         <div className="lock-strip">
           <span className="lock-king" aria-hidden="true"><Performer drawing={DRAWINGS.king} mouth={MOUTHS.king} face={null} playing={playing} /></span>
           <button type="button" aria-label={playing ? 'Stop' : 'Hear what he hears'} onClick={() => (playing ? stop() : void play(clip('h1-ta')).catch(() => {}))}><Icon name={playing ? 'stop' : 'play'} /></button>

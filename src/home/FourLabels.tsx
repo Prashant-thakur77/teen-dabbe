@@ -53,7 +53,7 @@ export function FourLabels() {
                     <p className="second">{b.english}</p>
                   </div>
                 }>
-                  {b.id === 'h3' ? <KingUnderMango playing={now} /> : <Performer {...POSED[b.id]!} face={b.face} playing={now} />}
+                  {b.id === 'h3' ? <KingUnderMango playing={now} /> : <Performer printed {...POSED[b.id]!} face={b.face} playing={now} />}
                 </Card>
               </button>
             </li>

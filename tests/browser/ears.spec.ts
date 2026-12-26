@@ -204,7 +204,7 @@ test('a listener who comes back too late can start again', async ({ page }) => {
 test('the results page is honest before the test has run', async ({ page }) => {
   await page.route('**/api/results', (r) => r.fulfill({ json: { visitors: [], family: [], misses: 0, updated: 0 } }))
   await open(page, '/results')
-  await expect(page.getByText('The listening test has not run yet.')).toBeVisible()
+  await expect(page.getByText('Still to come: the listening test')).toBeVisible()
   await expect(page.getByText('No counted guesses yet.')).toBeVisible()
   await pageIsFine(page)
 })

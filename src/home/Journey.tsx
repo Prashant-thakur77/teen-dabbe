@@ -53,7 +53,7 @@ function Box({ n, lid, title, who, face, line, strip, playing = null, onPlay, ch
     <li className={`step-box b${n}`} style={{ '--w': place.w, '--h': place.h, '--size': size, '--top': place.h - 12 - STRIP - feet * size } as React.CSSProperties}>
       <div className="open-box">
         <Scene {...(onPlay ? { type: 'button', onClick: onPlay } : {})} className="scene">
-          <span className="stands"><Performer drawing={who.drawing} mouth={who.mouth} face={face ?? null} playing={playing} /></span>
+          <span className="stands"><Performer printed drawing={who.drawing} mouth={who.mouth} face={face ?? null} playing={playing} /></span>
           <Thread of={{ ...place, x: place.x + 6, y: place.y + 6, w: place.w - 12, h: place.h - 12 }} className="thread own" />
           <span className="rides acts print">{line}</span>
           <span className="press">{strip}</span>

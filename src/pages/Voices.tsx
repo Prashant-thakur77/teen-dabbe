@@ -54,7 +54,7 @@ export function Voices() {
           </dl>
         </section>}
       </main>
-      <SiteFoot short asks={<Asks who="nani" name="Nani">{(p) => <Performer drawing={STANDS.daadi.drawing} mouth={STANDS.daadi.mouth} face={null} playing={p} />}</Asks>} />
+      <SiteFoot short asks={<Asks who="nani" name="Nani">{(p) => <Performer printed drawing={STANDS.daadi.drawing} mouth={STANDS.daadi.mouth} face={null} playing={p} />}</Asks>} />
     </div>
   )
 }

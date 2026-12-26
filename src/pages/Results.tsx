@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { readActed } from '../../shared/acted.ts'
 import { share, wilson, type Tally } from '../../shared/count.ts'
 import { LISTENING, mostMixedUp, readEleven, readPanel, tally, whatPeopleHeard, type Count, type Heard } from '../../shared/evidence.ts'
 import { LANGUAGES } from '../../shared/languages.ts'
@@ -18,6 +19,7 @@ import '../results/results.css'
 
 const PANEL = readPanel(LISTENING.rows)
 const ELEVEN = readEleven()
+const ACTED = readActed()
 /** Under this many guesses a share would mislead, so only the counts are shown. */
 const ENOUGH = 20
 
@@ -50,7 +52,7 @@ export function Results() {
         <Languages />
         <Checks />
       </main>
-      <SiteFoot short asks={<Asks who="elephant" name="The elephant" ground="var(--teal-pale)">{(p) => <Performer drawing={DRAWINGS.elephant} mouth={MOUTHS.elephant} face={null} playing={p} />}</Asks>} />
+      <SiteFoot short asks={<Asks who="elephant" name="The elephant" ground="var(--teal-pale)">{(p) => <Performer printed drawing={DRAWINGS.elephant} mouth={MOUTHS.elephant} face={null} playing={p} />}</Asks>} />
     </div>
   )
 }
@@ -246,6 +248,7 @@ function Languages() {
       <h2>Does every word survive the acting?</h2>
       <p className="big">Every word came back in {ELEVEN.latest.right} of {ELEVEN.latest.total} performed clips, and in {ELEVEN.flat.right} of {ELEVEN.flat.total} plain ones.</p>
       <p>Three short lines in eleven languages, first take, no second try. Another model writes down what it hears. A word that is lost in the plain clip too was probably lost by the listener, or by our spelling.</p>
+      {ACTED && <p>And do they sound different? By the sound alone, a simple rule named the feeling in {ACTED.all.right} of the {ACTED.all.total}, where luck gets {ACTED.all.total / FACES.length}. <a href="/voices#rulers">See it on four rulers</a>.</p>}
       </div>
       <div className="wide-table">
         <table className="instead by-lang">

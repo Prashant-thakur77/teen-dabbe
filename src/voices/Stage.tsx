@@ -38,7 +38,7 @@ export function Stage() {
                 <span className="figure">
                   <Sun />
                   <Shout playing={on ? playing : null} />
-                  <Performer drawing={STANDS[v].drawing} mouth={STANDS[v].mouth} face={on ? face : null} playing={on ? playing : null} drawIn />
+                  <Performer printed drawing={STANDS[v].drawing} mouth={STANDS[v].mouth} face={on ? face : null} playing={on ? playing : null} drawIn />
                 </span>
                 <span className="cast-name">{STANDS[v].name}</span>
               </button>

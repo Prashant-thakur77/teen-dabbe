@@ -287,3 +287,16 @@ test('at the foot of every page somebody asks what came next', async ({ page }) 
     await expect(page.locator('.foot-asks'), path).toContainText(ground === 'ta' ? 'அப்புறம்' : 'फिर')
   }
 })
+
+test('a link in the text is only as wide as its words', async ({ page }) => {
+  for (const path of ['/', '/how', '/builders']) {
+    await open(page, path)
+    const wide = await page.locator('main a:is(.second-way, .read a)').evaluateAll((all) => all.flatMap((a) => {
+      const words = document.createRange()
+      words.selectNodeContents(a)
+      const over = a.getBoundingClientRect().width - words.getBoundingClientRect().width
+      return over > 16 ? [`${a.textContent}: ${Math.round(over)} too wide`] : []
+    }))
+    expect(wide, path).toEqual([])
+  }
+})

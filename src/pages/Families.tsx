@@ -51,7 +51,7 @@ export function Families() {
 
         <Asked />
       </main>
-      <SiteFoot short asks={<Asks who="nana" name="Her grandfather" ground="var(--pink-pale)">{(p) => <Performer drawing={NANA} mouth={NANA_MOUTH} face={null} playing={p} />}</Asks>} />
+      <SiteFoot short asks={<Asks who="nana" name="Her grandfather" ground="var(--pink-pale)">{(p) => <Performer printed drawing={NANA} mouth={NANA_MOUTH} face={null} playing={p} />}</Asks>} />
     </div>
   )
 }

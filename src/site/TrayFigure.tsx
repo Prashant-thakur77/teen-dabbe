@@ -12,5 +12,5 @@ const WHO: Record<string, Drawing> = { '/': DRAWINGS.king, '/how': MANGO, '/voic
 
 /** Somebody looks over the edge of a tray in the menu. Fetched when the menu is first opened. */
 export default function TrayFigure({ of }: { of: string }) {
-  return <span className="tray-figure"><Performer drawing={WHO[of]!} face={null} playing={null} atOnce /></span>
+  return <span className="tray-figure"><Performer printed drawing={WHO[of]!} face={null} playing={null} atOnce /></span>
 }

@@ -117,7 +117,7 @@ function Land({ way, road, longest, on, playing, go }: LandProps) {
         {WORDS.flatMap((t, i) => [i > 0 && ' ', <span key={i}><span className={i === word ? 'now' : ''}>{t}</span></span>])}
       </span>
       {road && <span className="stone"><b>{road.seconds.toFixed(1)}</b> <span>sec</span></span>}
-      <span ref={walker} className="walker" aria-hidden="true"><Performer {...(face ? KINGS[face] : STILL)} face={face} playing={playing} /></span>
+      <span ref={walker} className="walker" aria-hidden="true"><Performer printed {...(face ? KINGS[face] : STILL)} face={face} playing={playing} /></span>
     </button>
   )
 }

@@ -130,7 +130,7 @@ button.figure { cursor: pointer; }
 .progress .his.on > b { color: var(--navy); background: var(--sun); border: 0; }
 
 .button.big { min-height: 66px; padding: 10px 30px; font-size: 1.4rem; }
-.second-way { padding: 12px 6px; font-weight: 700; }
+.second-way { width: fit-content; padding: 12px 6px; font-weight: 700; }
 .panel .row { gap: 14px 22px; }
 
 /* Words that act: only after the feeling is known */
@@ -142,12 +142,22 @@ button.figure { cursor: pointer; }
 .acts .word { transition: transform .12s var(--out); }
 .acts .said-now::before { display: none; }
 .acts .said-now { transform: translateY(-.07em) scale(1.09); }
+/* The answer of the game: what she picked in one short line, and then his words as loud as the label allows. Each lands as it is said. */
+.label[data-step^='answer'] h2 { max-width: none; font-size: clamp(1.5rem, 2.5vw, 2.2rem); font-weight: 750; font-stretch: 90%; letter-spacing: -.005em; }
+.label { --loud: clamp(4.4rem, min(7.8vw, 14svh), 8rem); }
+.label .acts { gap: 16px; }
+.label .acts > p:first-child { max-width: none; font-size: calc(var(--loud) * var(--part, 1)); line-height: 1.12; text-wrap: balance; }
+.label .as-laugh { --part: .92; } .label .as-sad { --part: .84; } .label .as-whisper { --part: .72; }
+.label .acts .second { font-size: 1.35rem; }
+.label .acts .said-now { animation: lands .16s var(--out); }
+@keyframes lands { from { transform: translateY(-.07em) scale(1.2); } }
 .as-angry > p:not(.second) { font-weight: 800; font-stretch: 125%; }
 .as-laugh > p:not(.second) { font-weight: 750; font-stretch: 108%; }
 .as-laugh .word:nth-child(odd) { rotate: -4deg; } .as-laugh .word:nth-child(even) { rotate: 3deg; }
 .as-sad > p:not(.second) { font-weight: 330; font-stretch: 92%; }
 .as-sad .word:last-child { rotate: 5deg; translate: 0 .1em; }
-.as-whisper > p:not(.second) { font-weight: 220; font-stretch: 78%; font-size: clamp(1.7rem, 3.4vw, 3.2rem); }
+/* Quiet is small and narrow, but never a hairline that old eyes lose. Only really big letters may be that thin. */
+.as-whisper > p:not(.second) { font-weight: 340; font-stretch: 80%; font-size: clamp(1.7rem, 3.4vw, 3.2rem); }
 
 /* Same words, four labels: the one that speaks opens wide and the others make room */
 .same { --gap: clamp(28px, 5vh, 54px); display: grid; gap: var(--gap); padding-block: var(--air); }
@@ -178,7 +188,7 @@ button.figure { cursor: pointer; }
 .king-name { position: absolute; z-index: 1; left: 22px; top: 18px; display: grid; justify-items: start; padding: 5px 13px 3px; font-size: clamp(1.2rem, 1.7vw, 1.55rem); line-height: 1.15; text-align: left; color: var(--navy); background: var(--paper); border: var(--line) solid var(--navy); border-radius: var(--cut); rotate: -2deg; }
 .king-line { position: absolute; z-index: 2; inset: auto 0 0; display: grid; place-items: center; height: 118px; color: var(--cream); background: linear-gradient(var(--navy), var(--navy)) center / 400% no-repeat; }
 .king .king-line > p { max-width: none; font-size: clamp(2.2rem, 3.75vw, 3.7rem); line-height: 1.2; white-space: nowrap; transition: transform .45s var(--tray); }
-.king .as-whisper > p { font-weight: 300; font-size: clamp(1.7rem, 3vw, 2.9rem); }
+.king .as-whisper > p { font-weight: 340; font-size: clamp(1.7rem, 3vw, 2.9rem); }
 .king .as-angry > p { font-stretch: 108%; }
 .kings:has([aria-pressed='true']) .king:not([aria-pressed='true']) .king-line > p { transform: scale(.76); }
 .king:hover .figure { transform: translateY(-2.5%) rotate(-1.5deg); }
@@ -496,7 +506,14 @@ button.scene { cursor: pointer; }
   .label { --s: min(86vw, 100svh - 430px, 460px); grid-template: 'head' auto 'figure' auto 'band' auto 'panel' auto / minmax(0, 1fr); min-height: 0; margin: 8px; border-width: 5px; }
   .label[data-step='ready'] { --s: min(78vw, 100svh - 440px, 460px); }
   .label[data-step^='guess'] { --s: min(80vw, 100svh - 478px, 460px); }
-  .label[data-step^='answer'] { --s: min(80vw, 100svh - 440px, 460px); }
+  .label { --loud: clamp(2.9rem, 15vw, 5rem); }
+  .label .as-laugh { --part: .84; }
+  .label .acts:has(> :nth-child(3)) > p:nth-child(2) { font-size: min(6.6vw, 2.6rem); }
+  .label[data-step^='answer'] .row { gap: 10px; }
+  .label[data-step^='answer'] .row > * { padding-inline: 16px; }
+  .label .acts { gap: 8px; }
+  .label .acts .second { font-size: 1.1rem; }
+  .label[data-step^='answer'] { --s: min(80vw, 100svh - 496px, 460px); }
   .label-side { display: contents; }
   .label h1 { grid-area: head; z-index: 2; max-width: none; padding: 80px 18px 0; font-size: clamp(2.05rem, 10vw, 3.4rem); }
   .label:not([data-step='ready']) { padding-top: 58px; }
@@ -581,10 +598,12 @@ button.scene { cursor: pointer; }
   .label[data-step^='guess'] .panel > .quiet { grid-area: 3 / 1; }
   .label[data-step^='guess'] .panel > .hint:not(.on-slip) { grid-area: 3 / 2; }
   /* His line in both languages, each on one row, and three buttons on one row under them. */
-  .label .acts:has(> :nth-child(3)) > p:not(.second) { font-size: clamp(1.5rem, 2.7vw, 3rem); white-space: nowrap; }
+  .label .acts:has(> :nth-child(3)) { --part: .5; gap: 6px; }
+  .label .acts:has(> :nth-child(3)) > p:nth-child(2) { font-size: clamp(1.5rem, 2.7vw, 3rem); white-space: nowrap; }
   .label .row:has(> :nth-child(3)) { gap: 12px; flex-wrap: nowrap; white-space: nowrap; }
   .label .row:has(> :nth-child(3)) > * { padding-inline: clamp(8px, 1.2vw, 24px); }
 }
+@media (min-width: 1100px) and (min-height: 761px) { .label .as-whisper > p:first-child { font-weight: 220; font-stretch: 78%; } }
 /* A short laptop window: the label is as tall as the window and stays so through the whole game. */
 @media (min-width: 821px) and (max-height: 760px), (min-width: 640px) and (max-height: 480px) {
   .label { --s: min(42vw, max(100svh - 236px, 250px)); grid-template-columns: minmax(0, 1fr) minmax(0, clamp(420px, 50.98%, 100% - 536px)); }
@@ -597,7 +616,8 @@ button.scene { cursor: pointer; }
   .label .button.big { min-height: 58px; font-size: 1.3rem; }
   .label .faces-room { max-width: 540px; }
   .label .face-icon { width: min(100%, 15.5svh, 112px); }
-  .label .acts > p:not(.second) { font-size: clamp(2rem, min(4.2vw, 8svh), 3.4rem); }
+  .label { --loud: clamp(3rem, min(8.2vw, 14svh), 5.4rem); }
+  .label .as-laugh { --part: .8; }
   .label > .grass { height: 48px; }
   .label-band { min-height: 62px; padding-block: 7px; }
   .label-band .who { font-size: 1.6rem; }
@@ -614,7 +634,10 @@ button.scene { cursor: pointer; }
   .label .slip { padding: 5px 14px 6px; }
   .label .lead { font-size: 1.05rem; }
   .label .panel :is(.button, .quiet) { min-height: 48px; padding-inline: 18px; font-size: 1.05rem; }
-  .label .acts > p:not(.second) { font-size: 1.8rem; }
+  .label { --loud: 2.65rem; }
+  .label .acts { gap: 4px; }
+  .label .acts .second { font-size: 1.05rem; }
+  .label[data-step^='answer'] h2 { font-size: 1.3rem; }
   .label .faces { grid-template-columns: repeat(4, auto); }
   .label .face { grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 0 2px; font-size: 1rem; text-align: center; }
   .label .faces .face-icon { width: 46px; grid-row: auto; }

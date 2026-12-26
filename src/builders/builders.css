@@ -98,6 +98,7 @@
 .read { display: grid; grid-template-columns: minmax(0, .62fr) minmax(0, 1fr); gap: 30px clamp(28px, 6vw, 110px); padding: var(--air) clamp(24px, 6vw, 110px) var(--air); }
 .read ol { display: grid; }
 .read li { display: grid; gap: 4px; padding: 16px 0 18px; border-top: 4px solid var(--navy); }
+.read li a { justify-self: start; }
 .read code { font-size: 1.12rem; font-weight: 700; }
 
 @media (max-width: 900px) {

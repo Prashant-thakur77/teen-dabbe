@@ -55,7 +55,7 @@ export const Asked = () => (
       {BOXES.map((b) => (
         <details key={b.name} {...(SIDE_BY_SIDE() ? { name: 'asked' } : {})}>
           <summary data-ink={b.ink}>
-            <span className="figure"><Performer drawing={b.drawing} mouth={b.mouth} face={null} playing={null} drawIn /></span>
+            <span className="figure"><Performer printed drawing={b.drawing} mouth={b.mouth} face={null} playing={null} drawIn /></span>
             <h3>{b.name}</h3>
             <span className="thumb"><Icon name="next" /></span>
           </summary>

@@ -2,6 +2,7 @@ import { boundsOf } from '../../shared/figures.ts'
 import type { Pose } from '../../shared/motion.ts'
 import type { Drawing, Face, Point, Stroke } from '../../shared/types.ts'
 import { CRAYONS } from './colours.ts'
+import { bodyOf } from './body.ts'
 import { figureInPicture } from './split.ts'
 
 const FRAMES = 3
@@ -128,10 +129,10 @@ const around = (a: Bounds, b: Bounds): Bounds => {
 }
 type Bounds = ReturnType<typeof boundsOf>
 
-export type Scene = { figure: HTMLCanvasElement[]; rest: HTMLCanvasElement[]; foot: Point; mouth: Point }
+export type Scene = { body?: HTMLCanvasElement; figure: HTMLCanvasElement[]; rest: HTMLCanvasElement[]; foot: Point; mouth: Point }
 
 /** Paints the figure and everything else on separate sheets, three slightly different times each. */
-export async function prepare(drawing: Drawing, members: number[], mouth: Point | undefined, size: number): Promise<Scene> {
+export async function prepare(drawing: Drawing, members: number[], mouth: Point | undefined, size: number, printed = false): Promise<Scene> {
   let photo: ReturnType<typeof divide> | undefined
   if (drawing.image) {
     const image = new Image()
@@ -145,13 +146,34 @@ export async function prepare(drawing: Drawing, members: number[], mouth: Point 
   const drawn = boundsOf(figureStrokes)
   const b = !photo?.bounds ? drawn : figureStrokes.length ? around(drawn, photo.bounds) : photo.bounds
   const turns = Array.from({ length: FRAMES }, (_, i) => i)
+  const figure = turns.map((f) => layer(figureStrokes, size, f, photo?.figure))
   return {
-    figure: turns.map((f) => layer(figureStrokes, size, f, photo?.figure)),
+    ...(printed ? { body: paperUnder(figure[0]!, size) } : {}),
+    figure,
     rest: restStrokes.length || photo?.rest ? turns.map((f) => layer(restStrokes, size, f, photo?.rest ?? undefined)) : [],
     foot: { x: b.x + b.w / 2, y: Math.min(980, b.y + b.h) },
     mouth: mouth ?? { x: b.x + b.w * 0.7, y: b.y + b.h * 0.3 },
   }
 }
+
+/** What the lines of a figure close in, cut from white paper and laid a little off the lines, as on a cheap label. */
+export function paperUnder(figure: HTMLCanvasElement, size: number): HTMLCanvasElement {
+  const [small, look] = sheet(SMALL)
+  look.drawImage(figure, 0, 0, SMALL, SMALL)
+  const seen = look.getImageData(0, 0, SMALL, SMALL)
+  bodyOf(new Uint8Array(SMALL * SMALL).map((_, i) => (seen.data[i * 4 + 3]! > 40 ? 1 : 0)), SMALL).forEach((v, i) => {
+    seen.data.set([255, 253, 246, v ? 255 : 0], i * 4)
+  })
+  look.putImageData(seen, 0, 0)
+  const [c, g] = sheet(size)
+  g.imageSmoothingQuality = 'high'
+  const off = size * 0.006
+  g.drawImage(small, off, off, size, size)
+  return c
+}
+
+/** All strokes at once, on one sheet. */
+export const flat = (strokes: Stroke[], size: number): HTMLCanvasElement => layer(strokes, size, 0)
 
 /** A sheet while it is being drawn on. Each stroke is painted once, on top of the ones before it, so a slow phone keeps up. */
 export function growing(strokes: Stroke[], width: number, height: number, k: number, turn = 0, fills: string[] = []) {
@@ -204,6 +226,7 @@ export function paint(g: CanvasRenderingContext2D, scene: Scene, p: Pose, size: 
   g.rotate(p.turn)
   g.scale(p.sx, p.sy)
   g.translate(-x * k, -y * k)
+  if (scene.body) g.drawImage(scene.body, 0, 0)
   const sheetNow = scene.figure[frame % scene.figure.length]!
   if (p.bold > 0.5) {
     const d = (p.bold * k) / 2
