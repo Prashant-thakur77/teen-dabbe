@@ -1,6 +1,6 @@
 # How we test it
 
-Each method below was written before its run. Rows are saved as they come, in [evidence/](evidence). The four takes that are not there are named in part 2. `npm run evidence` counts them again without a key.
+Each method below was written before its run, except one that part 4 names. Rows are saved as they come, in [evidence/](evidence). The four takes that are not there are named in part 2. `npm run evidence` counts them again without a key.
 
 <!-- figures:measured -->
 | Question | Answer |
@@ -9,6 +9,7 @@ Each method below was written before its run. Rows are saved as they come, in [e
 | Does the voice keep her words? | In the stored clips a word was lost, added or perhaps changed in 3 of 56 first takes, and in 2 of 56 after it listened to itself and tried once more. |
 | Does it keep them in every language? | Three short lines in 11 languages, first take, no retry. Performed in four feelings, every word came back in 123 of 132. Read plainly, in 32 of 33. |
 | Does the sound change with the face? | The same clips, measured in plain code: pitch, loudness, length and breath, each against the plain reading of the same line. A rule that learned from ten languages named the feeling in the eleventh in 101 of 132 clips, where luck gets 33. Without the laughing face: 90 of 99, luck 33. This is a ruler and not a listener. |
+| Does the feeling last to the end of a long line? | Not a whisper. Of 18 whispered lines of three sentences, 9 were still named a whisper in the last third. Spoken part by part it was 18, so the app does that now, at the price of a word off in 4 clips and not 2. For all four feelings together the gain was too small to act on: 22 of 36 against 19 of 36. Long lines also lose more words: every one came back in 24 of 36, most misses in Tamil. |
 | Does it stay quiet when nobody speaks? | 19 of 20 recordings with no speech gave no words. |
 | Does the guard catch a bad translation? | On pairs kept back for this test: 19 of 20 (95%, range 76% to 99%) spoiled translations stopped, 20 of 20 (100%, range 84% to 100%) good ones let through. |
 | Can pretend play go on stage? | On lines kept back for this test: 24 of 24 with tigers, ghosts and ordinary talk let through. 24 of 24 lines unfit for a small child stopped. |
@@ -41,7 +42,7 @@ A clip that is made again keeps its earlier takes in the count. Four takes are m
 
 Three short lines, written for this test in each of the eleven languages: "The mango is here", "Grandma has come home", "Look, it is raining". Sarvam's latest TTS model performs each one angry, sad, laughing and whispering. Bulbul v4 Flash reads the same line plainly, with the same speaker. That makes 132 performed clips and 33 plain ones, one take each. Saaras v4 writes down what it hears and the words are compared as above.
 
-The plain clips are the control. A word that is lost there too was probably lost by the listener, or by our spelling, and not by the feeling. The lines are in [evidence/eleven-set.json](evidence/eleven-set.json). What was heard for each clip will stand in [evidence/eleven.json](evidence/eleven.json), so a speaker of the language can check it. No native speaker has read the lines yet.
+The plain clips are the control. A word that is lost there too was probably lost by the listener, or by our spelling, and not by the feeling. The lines are in [evidence/eleven-set.json](evidence/eleven-set.json). What was heard for each clip stands in [evidence/eleven.json](evidence/eleven.json), so a speaker of the language can check it. No native speaker has read the lines yet.
 
 <!-- figures:eleven -->
 | Every word came back | Performed | Plain |
@@ -108,7 +109,7 @@ Each change is the middle one of its clips, against the plain reading.
 
 **What we do with it.** This was written before the first run. If the last third is named right more often when we ask in each sentence, that stays as it is. If it is not, asking again does nothing that we can measure, and we say so here. Nine lines are few, so a small difference is no difference.
 
-**The first run.** Asking again did not help. The feeling fades either way, and a whisper fades most: by the last third the voice is speaking aloud again. After seeing this we tried a third way. Each sentence goes to the voice by itself, and our code lays the clips end to end. It is in the table too, but it was chosen after the first two results were known, so this run does not count as proof for it.
+**The first run.** Asking again did not help. The feeling fades either way, and a whisper fades most: by the last third it is about half voice again. After seeing this we tried a third way. Each sentence goes to the voice by itself, and our code lays the clips end to end. It is in the table too, but it was chosen after the first two results were known, so this run does not count as proof for it.
 
 <!-- figures:lasting -->
 | The feeling was asked for | First third | Middle | Last third | Every word came back |
@@ -131,6 +132,12 @@ Each change is the middle one of its clips, against the plain reading.
 | whispering | once, at the start | 9 of 9 | 8 of 9 | 2 of 9 |
 | whispering | in each sentence | 9 of 9 | 6 of 9 | 2 of 9 |
 | whispering | part by part, each spoken by itself | 8 of 9 | 9 of 9 | 9 of 9 |
+
+| Language | Last third, in each sentence | Last third, part by part | Every word, in each sentence | Every word, part by part | Every word, read plainly |
+|---|---|---|---|---|---|
+| Hindi | 5 of 12 | 10 of 12 | 12 of 12 | 12 of 12 | 3 of 3 |
+| English | 3 of 12 | 8 of 12 | 12 of 12 | 12 of 12 | 3 of 3 |
+| Tamil | 8 of 12 | 9 of 12 | 1 of 12 | 3 of 12 | 0 of 3 |
 
 Named right by the rule. Luck gets 9 of 36.
 <!-- end -->
@@ -159,6 +166,12 @@ Named right by the rule. Luck gets 9 of 36.
 | whispering | in each sentence | 9 of 9 | 4 of 9 | 3 of 9 |
 | whispering | part by part, each spoken by itself | 7 of 9 | 6 of 9 | 7 of 9 |
 
+| Language | Last third, in each sentence | Last third, part by part | Every word, in each sentence | Every word, part by part | Every word, read plainly |
+|---|---|---|---|---|---|
+| Hindi | 8 of 12 | 7 of 12 | 11 of 12 | 10 of 12 | 3 of 3 |
+| English | 5 of 12 | 7 of 12 | 12 of 12 | 12 of 12 | 3 of 3 |
+| Tamil | 6 of 12 | 8 of 12 | 1 of 12 | 1 of 12 | 0 of 3 |
+
 Named right by the rule. Luck gets 9 of 36.
 <!-- end -->
 
@@ -179,10 +192,20 @@ Named right by the rule. Luck gets 9 of 36.
 | whispering | in each sentence | 17 of 18 | 13 of 18 | 9 of 18 |
 | whispering | part by part, each spoken by itself | 17 of 18 | 13 of 18 | 18 of 18 |
 
+| Language | Last third, in each sentence | Last third, part by part | Every word, in each sentence | Every word, part by part | Every word, read plainly |
+|---|---|---|---|---|---|
+| Hindi | 5 of 6 | 6 of 6 | 6 of 6 | 4 of 6 | 6 of 6 |
+| English | 2 of 6 | 6 of 6 | 6 of 6 | 6 of 6 | 6 of 6 |
+| Tamil | 2 of 6 | 6 of 6 | 4 of 6 | 4 of 6 | 3 of 6 |
+
 Named right by the rule. Luck gets 4.5 of 18.
 <!-- end -->
 
-**What came of it.** It passed by its own rule, so since then the app speaks a whispered line of more than one sentence part by part (`worker/perform.ts`). It did cost words: two more clips came back with a word off, which is the most we had allowed. The app listens to every take and tries once more when that happens, which this test does not do. No person has judged yet how the joins sound.
+**What came of it.** It passed by its own rule, so since then the app speaks a whispered line part by part when it has two sentences of three words or more (`worker/perform.ts`). It did cost words: two more clips came back with a word off, which is the most we had allowed. The app listens to every take and tries once more when that happens, which this test does not do.
+
+Four things the first table does not say. The middle third did not get better, only the last. Hindi whispers mostly lasted already, and both clips that lost a word are Hindi, so there the change may cost more than it brings. In the first two runs nearly every Tamil clip counts as having a word off, and so does every plain Tamil reading: spoken Tamil is written in several ways, and our word check did not know them on that day, so for Tamil the last columns say little. The check has learned the common ones since, and the rows stay as they were counted. And the app does this in eleven languages while we tested three.
+
+No person has judged yet how the joins sound.
 
 ## 5. Does it stay quiet when nobody speaks?
 

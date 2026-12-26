@@ -163,8 +163,8 @@ function Count() {
       <p>Each figure on this site is counted from saved rows in <code>docs/evidence</code>. This needs no key and makes no call:</p>
       <Command>{'npm install\nnpm run evidence'}</Command>
       <p>{ran.length === 0
-        ? 'None of the six tests has run on the real voice yet, so the site shows no figure for them.'
-        : `${['', 'One of the six tests has', 'Two of the six tests have', 'Three of the six tests have', 'Four of the six tests have', 'Five of the six tests have', 'All six tests have'][ran.length]} run, the last one on ${DAY.format(new Date(ran.at(-1)!))}.${LISTENING.ran ? '' : ' Listening by adults is still to come.'}`} <a href="/results">See the results</a>.</p>
+        ? 'No test has run on the real voice yet, so the site shows no figure.'
+        : `The last test ran on ${DAY.format(new Date(ran.at(-1)!))}.${LISTENING.ran ? '' : ' Listening by adults is still to come.'}`} <a href="/results">See the results</a>.</p>
     </div>
   )
 }

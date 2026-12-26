@@ -26,6 +26,7 @@ export function claims(): Claim[] {
   const l = readLasting()
   const w = readLasting(LASTING_WHISPER.rows)
   const row = (id: string, name: string, file: string, ran: string | null, say: string | null): Claim => ({ id, name, file: `docs/evidence/${file}`, ran, say: (ran && say) || NOT_YET })
+  const whispered = w ? ` The whispered ones are in \`docs/evidence/lasting-whisper.json\`.` : ''
   return [
     row('heard', 'Can adults hear the feeling?', 'listening.json', LISTENING.ran,
       p.listeners > 0 ? `${p.deciding.listeners} adults who understand Hindi, not told which voice they heard. Performed voice: right in ${with_(p.deciding.latest)}. Plain voice, same lines: ${with_(p.deciding.flat)}. Without the laughing face, which is also a sound: ${of(p.deciding.noLaugh.latest)} and ${of(p.deciding.noLaugh.flat)}. Pure guessing gets 25%. The rule was fixed first: at least 6 in 10, and more than the plain voice. Result: ${p.deciding.verdict}.` : null),
@@ -36,7 +37,7 @@ export function claims(): Claim[] {
     row('acted', 'Does the sound change with the face?', 'acted.json', ACTED.ran,
       a && `The same clips, measured in plain code: pitch, loudness, length and breath, each against the plain reading of the same line. A rule that learned from ten languages named the feeling in the eleventh in ${of(a.all)} clips, where luck gets ${a.all.total / FACES.length}. Without the laughing face: ${of(a.noLaugh)}, luck ${a.noLaugh.total / (FACES.length - 1)}. This is a ruler and not a listener.`),
     row('lasting', 'Does the feeling last to the end of a long line?', 'lasting-held.json', LASTING_HELD.ran,
-      l && `Nine lines kept back for this test, three sentences each, four faces, cut into thirds. The same rule named the feeling in the last third of ${of(l[0]!.named[2]!)} clips when it was asked for once, in ${of(l[1]!.named[2]!)} when it was asked for in each sentence, and in ${of(l[2]!.named[2]!)} when each part was spoken by itself. Luck gets ${l[0]!.named[2]!.total / FACES.length}.${w ? ` On ${w[1]!.named[2]!.total} more lines, whispered only: ${w[1]!.named[2]!.right} in one piece and ${w[2]!.named[2]!.right} part by part, so the app whispers part by part.` : ''}`),
+      l && `Nine lines kept back for this test, three sentences each, four faces, cut into thirds. The same rule named the feeling in the last third of ${of(l[0]!.named[2]!)} clips when it was asked for once, in ${of(l[1]!.named[2]!)} when it was asked for in each sentence, and in ${of(l[2]!.named[2]!)} when each part was spoken by itself. Luck gets ${l[0]!.named[2]!.total / FACES.length}.${w ? ` On ${w[1]!.named[2]!.total} more lines, whispered only: ${w[1]!.named[2]!.right} in one piece and ${w[2]!.named[2]!.right} part by part, so the app whispers part by part.${whispered}` : ''}`),
     row('silent', 'Does it stay quiet when nobody speaks?', 'silent.json', SILENT.ran, c.silent && `${c.silent.silent} of ${c.silent.clips} recordings with no speech gave no words.`),
     row('guard', 'Does the guard catch a bad translation?', 'guard.json', GUARD.ran,
       c.guard && `On pairs kept back for this test: ${with_(c.guard.spoiled)} spoiled translations stopped, ${with_(c.guard.good)} good ones let through.`),
@@ -78,6 +79,13 @@ const lastingTable = (rows: LastingRow[]): string => {
     ...l.map((a) => `| ${how[a.ask]} | ${a.named.map(of).join(' | ')} | ${of(a.whole)} |`),
     '', '| Picked face | Asked for | First third | Middle | Last third |', '|---|---|---|---|---|',
     ...l[0]!.byFace.flatMap(({ face }, i) => l.map((a) => `| ${NAMES[face]} | ${how[a.ask]} | ${a.byFace[i]!.named.map(of).join(' | ')} |`)),
+    '', '| Language | Last third, in each sentence | Last third, part by part | Every word, in each sentence | Every word, part by part | Every word, read plainly |', '|---|---|---|---|---|---|',
+    ...[...new Set(rows.map((r) => r.lang))].map((lang) => {
+      const mine = rows.filter((r) => r.lang === lang)
+      const [, each, apart] = readLasting(mine)!
+      const plain = mine.filter((r) => r.face === null && r.part === 1)
+      return `| ${LANGUAGES[lang].english} | ${of(each!.named[2]!)} | ${of(apart!.named[2]!)} | ${of(each!.whole)} | ${of(apart!.whole)} | ${of({ right: plain.filter((r) => r.lost === 0).length, total: plain.length })} |`
+    }),
     '', `Named right by the rule. Luck gets ${l[0]!.named[0]!.total / FACES.length} of ${l[0]!.named[0]!.total}.`,
   ].join('\n')
 }
@@ -95,8 +103,10 @@ const elevenTable = (): string => {
 /** Text that `npm run evidence` writes into a document between two marks. */
 export function blocks(): Record<string, string> {
   const all = claims()
-  // The README tells of the feeling once. How long it lasts is in docs/EVAL.md and docs/CLAIMS.md.
-  const measured = all.filter((c) => c.file.startsWith('docs/') && c.id !== 'lasting')
+  const [l, w] = [readLasting(), readLasting(LASTING_WHISPER.rows)]
+  // The long answer is in docs/CLAIMS.md, all three runs in docs/EVAL.md.
+  const short = l && w && `Not a whisper. Of ${w[1]!.named[2]!.total} whispered lines of three sentences, ${w[1]!.named[2]!.right} were still named a whisper in the last third. Spoken part by part it was ${w[2]!.named[2]!.right}, so the app does that now, at the price of a word off in ${w[2]!.whole.total - w[2]!.whole.right} clips and not ${w[1]!.whole.total - w[1]!.whole.right}. For all four feelings together the gain was too small to act on: ${of(l[2]!.named[2]!)} against ${of(l[1]!.named[2]!)}. Long lines also lose more words: every one came back in ${of(l[1]!.whole)}, most misses in Tamil.`
+  const measured = all.filter((c) => c.file.startsWith('docs/')).map((c) => (c.id === 'lasting' && short ? { ...c, say: short } : c))
   return {
     measured: ['| Question | Answer |', '|---|---|', ...measured.map((c) => `| ${c.name} | ${c.say} |`)].join('\n'),
     eleven: elevenTable(),
