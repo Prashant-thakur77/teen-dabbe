@@ -164,7 +164,7 @@
 .helpers ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 4.5vh, 48px) clamp(18px, 2vw, 32px); padding: 0; list-style: none; }
 .helpers li { display: grid; align-content: start; }
 .helpers canvas { display: block; width: 100%; border: 6px solid var(--navy); border-bottom: 0; border-radius: var(--cut) var(--cut) 0 0; }
-.helpers h3 { display: grid; padding: 2px 20px 12px; font-size: 1.12rem; font-weight: 650; font-stretch: 100%; line-height: 1.25; letter-spacing: 0; color: var(--cream); background: var(--navy); }
+.helpers h3 { display: grid; align-content: start; min-height: 6.6em; padding: 2px 20px 12px; font-size: 1.12rem; font-weight: 650; font-stretch: 100%; line-height: 1.25; letter-spacing: 0; color: var(--cream); background: var(--navy); }
 .helpers h3 [lang] { font-size: clamp(2.6rem, 4.6vw, 4.2rem); font-weight: 800; line-height: 1.62; }
 .helpers li > p { padding: 12px 6px 0; }
 .helpers .behind { padding-top: 4px; font-size: .95rem; color: var(--soft); }
@@ -200,11 +200,15 @@
   .how-open::after { height: 40px; border-top-width: 5px; }
   .how-king { left: calc(74% - 100px); bottom: calc(40px - 200px * .42); width: 200px; }
   .how-hear { width: 100%; justify-content: center; }
-  .station { grid-template-columns: minmax(0, 1fr); padding-block: 64px; }
+  .station { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-block: 46px; }
+  /* The number stands beside its heading, and each step keeps to one screen where it can. */
+  .station .station-words, .wide .station-words { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px 16px; }
+  .station .station-words > :not(.num, h2) { grid-column: 1 / -1; }
+  .station h2 { font-size: min(2.1rem, 8.4vw); line-height: 1.02; }
+  .s0 p + p { display: none; }
   .station:nth-of-type(even):not(.wide) .station-words { order: 0; }
-  .station > .figure { --s: min(78vw, 380px); }
-  .wide .station-words { grid-template-columns: minmax(0, 1fr); gap: 18px; }
-  .wide .station-words > :is(.num, h2, p) { grid-area: auto; margin-top: 0; }
+  .station > .figure { --s: 260px; } .gone-box { width: 260px; }
+  .wide .station-words > :is(.num, h2) { grid-area: auto; margin-top: 0; }
   /* Each ear holds the end of its own strip. */
   .ears { --ear: 82px; gap: 22px 0; }
   .ears > :is(.ear-left, .ear-right) { grid-area: 1 / 1; align-self: center; margin: 0 0 0 6px; }
@@ -213,22 +217,22 @@
   .ears > .heard:nth-of-type(1) { margin: 0 14px 0 46px; padding-left: 46px; }
   .ears > .heard:nth-of-type(2) { grid-row: 2; margin: 0 46px 0 14px; padding-right: 46px; }
   .ears > .ears-try { grid-area: 3 / 1 / 4 / -1; }
-  .ears-try label { flex-wrap: wrap; } .ears-try .verdict { min-height: 7.4em; }
+  .ears-try label { flex-wrap: wrap; } .ears-try .verdict { min-height: 6.6em; }
   .shouts { --s: min(100vw, 420px); margin: 0 -14px; }
   .shouts-line { grid-template-columns: repeat(4, auto); align-self: start; justify-content: center; column-gap: .22em; font-size: 10.6vw; z-index: 1; }
   .shouts-line button:nth-child(n) { grid-column: auto; font-stretch: 92%; }
-  .shouts-sun, .shouts-king { margin-top: 44px; } .shouts-king .hear { bottom: -6%; } .shouts-check { margin-top: 36px; }
+  .shouts-sun, .shouts-king { margin-top: 36px; } .shouts-king .hear { bottom: -4%; } .shouts-check { margin-top: 26px; } .shouts-check .verdict { min-height: 4.4em; }
   .shouts-check { grid-template-columns: minmax(0, 1fr); padding-inline: 14px; }
   .s4 { background: #f0a0bd; } .s4::before { display: none; }
   /* There is no room for two sides, so the border lies across the page and the strip goes over it from above. */
-  .wide .crossing { --side: 22px; --strip: calc(100vw - 44px); --far: 54px; --high: 76px; height: 218px; background: linear-gradient(#f0a0bd 50%, #4cbdb4 0); }
+  .wide .crossing { --side: 22px; --strip: calc(100vw - 44px); --far: 54px; --high: 76px; height: 200px; background: linear-gradient(#f0a0bd 50%, #4cbdb4 0); }
   .crossing::after { content: ''; position: absolute; z-index: -1; inset: calc(50% - 3px) 0 auto; height: 6px; background: var(--navy); }
   .crossing .side { inset: 0 0 50%; } .crossing .side + .side { inset: 50% 0 0; }
   .crossing .side span { left: 22px; right: auto; top: 100%; font-size: 10vw; border-width: 4px; animation-range: cover 26% cover 40%; transform: translateY(calc(-50% + var(--gone))); }
   .crossing .side + .side span { top: 0; font-size: 6vw; }
-  .station.s4 { gap: 0; padding: 64px 24px 0; }
-  .border-post { margin-inline: -24px; padding: 10px 24px 64px; background: #4cbdb4; grid-template: 'guard guard' auto 'said said' auto 'became became' auto 'acts acts' auto / minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
-  .border-post .guard { width: 164px; margin: 22px 0 -20px; }
+  .station.s4 { gap: 0; padding: 46px 24px 0; }
+  .border-post { margin-inline: -24px; padding: 0 24px 46px; background: #4cbdb4; grid-template: 'guard guard' auto 'said said' auto 'became became' auto 'acts acts' auto / minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+  .border-post .guard { width: 132px; margin: 14px 0 -18px; }
   .border-post :is(.watch-said, .watch-became) { width: 100%; min-height: 0; justify-self: stretch; }
   .border-post .watch-acts:not(.row) { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .border-post .watch-count { grid-area: guard; align-self: end; padding: 0; } .border-post .watch-acts { min-height: 120px; }
@@ -238,9 +242,10 @@
   .trip-boxes i { width: 17px; height: 15px; }
   .trip-name { order: -1; font-size: .95rem; }
   .trip-words { grid-column: 1 / -1; }
+  .helpers .button.big { width: 100%; justify-content: center; text-align: center; font-size: min(1.25rem, 5vw); }
   .helpers ul { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 262px; gap: 14px; margin-inline: -24px; padding-inline: 24px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 24px; scrollbar-width: none; }
   .helpers li { scroll-snap-align: start; }
-  .watch-desk { margin: 236px 0 0; padding-left: clamp(20px, 2.6vw, 38px); }
-  .guard { right: auto; left: 10px; bottom: calc(100% - 22px); width: 160px; }
+  .watch-desk { margin: 172px 0 0; padding-left: clamp(20px, 2.6vw, 38px); }
+  .guard { right: auto; left: 10px; bottom: calc(100% - 20px); width: 124px; }
   .guard[data-stick='down'] canvas + canvas { transform: rotate(118deg); }
 }

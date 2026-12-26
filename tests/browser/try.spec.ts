@@ -44,7 +44,11 @@ test('a matchbox opens to its answer, and shuts the one before', async ({ page }
   await boxes.nth(4).locator('summary').click()
   await expect(page.locator('.drawers details[open]')).toHaveCount(1)
   // The lid has slid clear of the words.
-  await expect.poll(() => boxes.nth(4).evaluate((b) => b.querySelector('summary')!.getBoundingClientRect().bottom <= b.querySelector('p')!.getBoundingClientRect().top + 90)).toBe(true)
+  await expect.poll(() => boxes.nth(4).evaluate((b) => {
+    const words = document.createRange()
+    words.selectNodeContents(b.querySelector('p')!)
+    return b.querySelector('summary')!.getBoundingClientRect().bottom <= words.getBoundingClientRect().top
+  })).toBe(true)
   await page.keyboard.press('Enter')
   await expect(page.locator('.drawers details[open]')).toHaveCount(0)
   await pageIsFine(page)

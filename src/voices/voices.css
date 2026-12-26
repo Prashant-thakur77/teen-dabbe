@@ -10,7 +10,7 @@
 
 /* The cast stands in a row, four labels wide */
 .cast { display: grid; grid-template-rows: auto 1fr auto; min-height: 100svh; color: var(--cream); background: var(--navy); }
-.cast h1 { max-width: none; padding: 104px clamp(24px, 4.6vw, 88px) 34px; font-size: clamp(2.5rem, 7.2vw, 7.4rem); font-stretch: 78%; line-height: .94; letter-spacing: -.02em; }
+.cast h1 { max-width: none; padding: 104px clamp(24px, 6vw, 110px) 34px; font-size: clamp(2.5rem, 7.2vw, 7.4rem); font-stretch: 78%; line-height: .94; letter-spacing: -.02em; }
 .cast-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; padding: 0 14px; list-style: none; --up: 14px; }
 .cast-row li { --field: var(--sun); --ray: var(--lion); --disc: var(--lion); --s: min(25vw - 14px, 46svh); position: relative; display: grid; grid-template-columns: minmax(0, 1fr); min-height: 42svh; }
 .cast-row [data-ink='cat'] { --field: #4cbdb4; --ray: var(--teal-pale); --disc: #d3f3ec; }

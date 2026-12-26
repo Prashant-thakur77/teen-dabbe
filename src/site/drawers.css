@@ -1,19 +1,23 @@
 /* Five matchboxes in a row. The lid covers the box, and slides up until only its question is left. */
 .drawers { --shows: 88px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px; }
 .drawers details { position: relative; min-height: 346px; background: var(--paper); border: 4px solid var(--navy); border-radius: var(--cut); overflow: clip; box-shadow: inset 0 -12px 0 #e6dcbd; }
-.drawers summary { position: absolute; z-index: 1; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) calc(var(--shows) - 4px); background: var(--lid); border-bottom: 4px solid var(--navy); list-style: none; cursor: pointer; }
+.drawers summary { position: absolute; z-index: 1; inset: 0; display: grid; grid-template: minmax(0, 1fr) calc(var(--shows) - 4px) / minmax(0, 1fr); background: var(--lid); border-bottom: 4px solid var(--navy); list-style: none; cursor: pointer; }
 .drawers details:not([open]) summary { border-bottom-color: transparent; }
 .drawers summary::-webkit-details-marker { display: none; }
 .drawers summary b { display: grid; place-items: center; padding: 0 12px 6px; font-size: clamp(1.2rem, 1.6vw, 1.44rem); font-weight: 780; font-stretch: 88%; line-height: 1.12; text-align: center; text-wrap: balance; }
-.drawers details:nth-child(1) { --lid: var(--sun); --on: var(--red); }
-.drawers details:nth-child(2) { --lid: var(--pink-pale); --on: var(--orange); }
-.drawers details:nth-child(3) { --lid: var(--orange); --on: var(--sun); }
-.drawers details:nth-child(4) { --lid: var(--teal-pale); --on: var(--red); }
-.drawers details:nth-child(5) { --lid: var(--lion); --on: var(--teal-pale); }
-.drawers svg { align-self: center; justify-self: center; width: min(86%, 220px); max-height: 92%; fill: none; stroke: var(--navy); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
-.drawers svg .sun { fill: var(--cream); stroke: none; }
-.drawers svg .fill { fill: var(--on); } .drawers svg .paper { fill: var(--paper); }
-.drawers svg text { fill: var(--navy); stroke: none; font-size: 42px; font-weight: 800; text-anchor: middle; }
+.drawers details:nth-child(1) { --lid: var(--sun); --on: var(--lion); --turn: -1deg; }
+.drawers details:nth-child(2) { --lid: #f0a0bd; --on: var(--pink-pale); --turn: .6deg; }
+.drawers details:nth-child(3) { --lid: var(--orange); --on: #ffc75a; --turn: -.5deg; }
+.drawers details:nth-child(4) { --lid: #4cbdb4; --on: var(--teal-pale); --turn: .8deg; }
+.drawers details:nth-child(5) { --lid: #7fb0ff; --on: #a9cbff; --turn: -.7deg; }
+.drawers details { rotate: var(--turn); }
+/* The figure stands on the band with the question. */
+.box-top { --high: 178px; position: relative; isolation: isolate; overflow: clip; display: grid; grid-template-columns: minmax(0, 1fr); place-items: end center; border-bottom: 5px solid var(--navy); }
+.box-top .rays { position: absolute; z-index: -1; left: 50%; bottom: 40%; width: 900px; height: 900px; margin: 0; translate: -50% 50%; fill: var(--on); }
+.box-figure { width: min(100% - 14px, var(--high) * var(--wide)); aspect-ratio: var(--wide) / var(--tall); }
+.box-figure canvas { display: block; width: 100%; height: 100%; }
+.box-top:has(.box-slip) .box-figure { opacity: .3; }
+.box-slip { position: absolute; left: 50%; bottom: calc(var(--high) * .32); translate: -50% 0; rotate: -5deg; padding: 2px 18px 8px; font-size: 1.7rem; font-weight: 800; line-height: 1.2; color: var(--navy); background: var(--paper); border: 4px solid var(--navy); }
 .drawers p { padding: calc(var(--shows) + 14px) 16px 28px; font-size: 1.06rem; line-height: 1.36; }
 .drawers details:has(summary:focus-visible) { outline: 4px solid var(--cream); outline-offset: 4px; }
 .drawers summary:focus-visible { outline: none; }
@@ -26,8 +30,9 @@
 @media (max-width: 1100px) { .drawers { grid-template-columns: repeat(6, minmax(0, 1fr)); } .drawers details { grid-column: span 2; } .drawers details:nth-child(n + 4) { grid-column: span 3; min-height: 270px; } }
 @media (max-width: 700px) {
   .drawers { --shows: 76px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-  .drawers details:nth-child(n) { grid-column: auto; min-height: 328px; }
-  .drawers details:nth-child(5) { grid-column: 1 / -1; min-height: 228px; }
+  .box-top { --high: 128px; }
+  .drawers details:nth-child(n) { grid-column: auto; min-height: 274px; }
+  .drawers details:nth-child(5) { grid-column: 1 / -1; min-height: 214px; }
   .drawers summary b { padding-inline: 8px; font-size: 1.16rem; }
   .drawers p { padding-inline: 12px; font-size: 1rem; line-height: 1.32; }
 }

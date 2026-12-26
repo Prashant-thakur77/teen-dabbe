@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react'
+import { useState, type CSSProperties, type ReactNode } from 'react'
 import { readControls } from '../../shared/evidence.ts'
 import MISSES from '../../shared/misses.json' with { type: 'json' }
 import type { Face } from '../../shared/types.ts'
@@ -53,10 +53,11 @@ export const Checks = () => {
 }
 
 function Helper({ who, name, rows }: { who: 'Kaan' | 'Pehredaar' | 'Dubhashi'; name: string; rows: Row[] }) {
+  const [all, setAll] = useState(false)
   if (!rows.length) return null
   const picture = FIGURES[who]!
   return (
-    <div className="knows-band" style={{ '--band': picture.ground, '--earth': picture.floor[0] } as CSSProperties}>
+    <div className={`knows-band${all ? ' all' : ''}`} style={{ '--band': picture.ground, '--earth': picture.floor[0] } as CSSProperties}>
       <div className="knows-who"><Crayon picture={picture} /><h3>{name}</h3></div>
       <dl>
         {rows.map(({ what, n, of, missed }) => (
@@ -70,6 +71,7 @@ function Helper({ who, name, rows }: { who: 'Kaan' | 'Pehredaar' | 'Dubhashi'; n
           </div>
         ))}
       </dl>
+      {rows.length > 1 && !all && <button type="button" className="knows-more quiet" onClick={() => setAll(true)}>{rows.length - 1} more<span className="unseen"> for {name.toLowerCase()}</span></button>}
     </div>
   )
 }

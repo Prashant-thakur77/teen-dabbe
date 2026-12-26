@@ -8,18 +8,19 @@ import './rulers.css'
 
 const FOUND = readActed()
 
-type Scale = { name: string; k: 0 | 2 | 3 | 4; from: number; to: number; each: number; unit: string; without?: Face; note?: string }
+type Scale = { name: string; tab: string; k: 0 | 2 | 3 | 4; from: number; to: number; each: number; unit: string; without?: Face; note?: string }
 /** Nought is the plain reading of the same line. */
 const SCALES: Scale[] = [
-  { name: 'Higher or lower', k: 0, from: -4, to: 16, each: 4, unit: 'piano keys', without: 'whisper', note: 'too little voice to measure' },
-  { name: 'Louder or softer', k: 2, from: -12, to: 8, each: 4, unit: 'decibels' },
-  { name: 'Longer', k: 3, from: 0, to: 125, each: 25, unit: 'per cent' },
-  { name: 'Voice or breath', k: 4, from: -75, to: 25, each: 25, unit: 'per cent' },
+  { name: 'Higher or lower', tab: 'Height', k: 0, from: -4, to: 16, each: 4, unit: 'piano keys', without: 'whisper', note: 'too little voice to measure' },
+  { name: 'Louder or softer', tab: 'Loudness', k: 2, from: -12, to: 8, each: 4, unit: 'decibels' },
+  { name: 'Longer', tab: 'Length', k: 3, from: 0, to: 125, each: 25, unit: 'per cent' },
+  { name: 'Voice or breath', tab: 'Breath', k: 4, from: -75, to: 25, each: 25, unit: 'per cent' },
 ]
 
 /** What each feeling does to a plain line, measured in every language and laid along four school rulers. */
 export function Rulers() {
   const [only, setOnly] = useState<Face | null>(null)
+  const [at, setAt] = useState(0)
   const [ref, seen] = useSeen<HTMLDivElement>(0.2)
   if (!FOUND) return null
   const { all, byFace } = FOUND
@@ -40,8 +41,12 @@ export function Rulers() {
           </button>
         ))}
       </div>
+      {/* On a phone one ruler lies on the desk at a time. */}
+      <div className="rulers-tabs" role="group" aria-label="Which ruler">
+        {SCALES.map((s, i) => <button key={s.tab} type="button" aria-pressed={at === i} onClick={() => setAt(i)}>{s.tab}</button>)}
+      </div>
       <div ref={ref} className={`rulers-all${seen ? ' laid' : ''}`} data-only={only ?? undefined}>
-        {SCALES.map((s) => <Ruler key={s.name} scale={s} faces={byFace} only={only} />)}
+        {SCALES.map((s, i) => <Ruler key={s.name} scale={s} faces={byFace} only={only} away={at !== i} />)}
       </div>
       <p className="rulers-note">The face stands at the middle clip, and half of all clips lie on its bar. A ruler does not feel anything. For that you need people: <a href="/results">see what people heard</a>.</p>
     </section>
@@ -50,12 +55,12 @@ export function Rulers() {
 
 const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n)}`
 
-function Ruler({ scale: { name, k, from, to, each, unit, without, note }, faces, only }: { scale: Scale; faces: Acted['byFace']; only: Face | null }) {
+function Ruler({ scale: { name, k, from, to, each, unit, without, note }, faces, only, away }: { away: boolean; scale: Scale; faces: Acted['byFace']; only: Face | null }) {
   const place = (n: number) => (Math.max(from, Math.min(to, n)) - from) / (to - from)
   const marks = Array.from({ length: Math.round((to - from) / each) + 1 }, (_, i) => from + i * each)
   const shown = faces.filter((f) => f.face !== without)
   return (
-    <figure className="ruler">
+    <figure className={`ruler${away ? ' put-by' : ''}`}>
       <figcaption>{name} <span>{unit}</span></figcaption>
       <div className="lanes" style={{ '--nought': place(0) } as CSSProperties}>
         {shown.map(({ face, change, half }) => (

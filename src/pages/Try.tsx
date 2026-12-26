@@ -12,7 +12,7 @@ import { keepComic, type Mine } from '../keep.ts'
 import { Crayon } from '../stage/Crayon.tsx'
 import { Performer } from '../stage/Performer.tsx'
 import { Crew } from '../try/Crew.tsx'
-import { CLOCK, CUP, EARS, HORN, TWO_SLIPS } from '../try/lids.tsx'
+import { EARS, GONE, HUSHED, SHUT, TWO } from '../try/lids.tsx'
 import { HALF } from '../try/half.ts'
 import { Signs } from '../try/Signs.tsx'
 import { Alert } from '../ui/Alert.tsx'
@@ -54,7 +54,7 @@ export function Try() {
         <section className="try-part models" aria-labelledby="models">
           <h2 id="models">{HOW_MANY} Sarvam models and services, six helpers</h2>
           <Crew />
-          <p>You meet the same six behind the curtain. <a href="/builders#calls">See which one works when</a>, or <a href="/how">try four of them</a>.</p>
+          <p>You meet the same six behind the curtain. <a href="/builders#calls">See which one works when</a>, or <a href="/how#helpers">meet them one by one</a>.</p>
         </section>
 
         <section className="try-part decides" aria-labelledby="decides">
@@ -63,11 +63,11 @@ export function Try() {
             <p className="lead">Plain code does. Open one to see how.</p>
           </div>
           <div className="drawers">
-            <Drawer group="decides" lid={HORN} q="If a clip plays">Code compares the performance with her line, word by word. A lost, added or changed word means one more take. If it is still off, the box says which word.</Drawer>
+            <Drawer group="decides" lid={HUSHED} q="If a clip plays">Code compares the performance with her line, word by word. A lost, added or changed word means one more take. If it is still off, the box says which word.</Drawer>
             <Drawer group="decides" lid={EARS} q="If a heard line is used">Two hearings have to agree on every word. If not, the page marks the words, and a grown-up says yes, types the line, or lets her own recording play.</Drawer>
-            <Drawer group="decides" lid={TWO_SLIPS} q="If a translation is used">Both of the guard's answers have to pass a fixed mark. Otherwise he hears her own language, with a label.</Drawer>
-            <Drawer group="decides" lid={CUP} q="Who sees a face">The server keeps it until the guess is in, so the page's source does not have it. Only the sample story, which is not counted, holds its own answers.</Drawer>
-            <Drawer group="decides" lid={CLOCK} q="When a comic is deleted">After 1, 7 or 30 days, by an alarm set when the link is made. Or at once, by the person who made it.</Drawer>
+            <Drawer group="decides" lid={TWO} q="If a translation is used">Both of the guard's answers have to pass a fixed mark. Otherwise he hears her own language, with a label.</Drawer>
+            <Drawer group="decides" lid={SHUT} q="Who sees a face">The server keeps it until the guess is in, so the page's source does not have it. Only the sample story, which is not counted, holds its own answers.</Drawer>
+            <Drawer group="decides" lid={GONE} q="When a comic is deleted">After 1, 7 or 30 days, by an alarm set when the link is made. Or at once, by the person who made it.</Drawer>
           </div>
         </section>
 

@@ -126,6 +126,24 @@ test('the voices: one feeling can be followed along all four rulers', async ({ p
   await expect(page.locator('.rulers .stepped-back')).toHaveCount(0)
 })
 
+test('on a phone one ruler lies out at a time, and each helper opens its other rows', async ({ page }, info) => {
+  const phone = info.project.name === 'phone'
+  await open(page, '/voices')
+  await expect(page.locator('.ruler:visible')).toHaveCount(phone ? 1 : 4)
+  if (phone) {
+    const breath = page.getByRole('group', { name: 'Which ruler' }).getByRole('button', { name: 'Breath' })
+    await breath.click()
+    await expect(breath).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('.ruler:visible')).toContainText('Voice or breath')
+  }
+  await open(page, '/results')
+  const ear = page.locator('.knows-band').filter({ hasText: 'The ear' })
+  await expect(ear.locator('dt:visible')).toHaveCount(phone ? 1 : 3)
+  if (phone) await ear.getByRole('button', { name: '2 more for the ear' }).click()
+  await expect(ear.locator('dt:visible')).toHaveCount(3)
+  await pageIsFine(page)
+})
+
 test('the voices: a recording of a child does not go into the box', async ({ page }) => {
   await open(page, '/voices')
   const tape = page.getByRole('button', { name: 'A recording of your child' })

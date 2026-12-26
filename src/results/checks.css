@@ -23,7 +23,11 @@
 .knows-band:has(dl > :only-child) { align-items: center; }
 .knows-band:has(dl > :only-child) .cases { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 10px; width: 100%; }
 .knows-band:has(dl > :only-child) .cases i:not(.off) { width: auto; height: auto; aspect-ratio: 1.36; background: linear-gradient(97deg, var(--pink-pale) 47%, var(--navy) 47% 53%, var(--teal) 53%); border-width: 4px; }
+/* On a phone a helper opens with its first row, and the others come when asked for. */
+.knows-more { display: none; }
 @media (max-width: 820px) {
+  .knows-band:not(.all) dl > div + div { display: none; }
+  .knows-more { display: block; width: 100%; min-height: 48px; }
   .knows-top { padding-inline: 22px; }
   .knows-band { grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 26px 22px 30px; }
   .knows-who { position: static; grid-template-columns: 178px minmax(0, 1fr); align-items: center; justify-items: start; gap: 16px; }
