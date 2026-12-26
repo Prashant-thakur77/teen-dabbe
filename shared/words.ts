@@ -100,6 +100,10 @@ function respell(word: string): string {
     .replace(/ये$/, 'ए').replace(/य[िी]$/, 'ई').replace(/ि$/, 'ी').replace(/ु$/, 'ू').replace(/इ$/, 'ई').replace(/उ$/, 'ऊ')
 }
 
+/** Hindi writes "यह" and "वह" but mostly says "ये" and "वो", and the ear writes down what was said. */
+const SPOKEN = new Map([['ये', 'यह'], ['वो', 'वह']])
+const inWriting = (w: string): string => SPOKEN.get(w) ?? w
+
 /** One letter in three may differ. Short words must also start with the same letter. */
 export function matchWord(a: string, b: string): Match {
   if (a === b) return 'same'
@@ -108,7 +112,7 @@ export function matchWord(a: string, b: string): Match {
   if (sameCount(a, b) || sameCount(b, a)) return 'same'
   if (saysNot(a) !== saysNot(b)) return null
   if (/^[a-z]+$/.test(a) !== /^[a-z]+$/.test(b) && !isNumber(a) && !isNumber(b)) return sounds(a) === sounds(b) && sounds(a) !== '' ? 'spelt' : null
-  if (spelling(a) === spelling(b)) return 'spelt'
+  if (spelling(a) === spelling(b) || inWriting(a) === inWriting(b)) return 'spelt'
   const x = [...a]
   const y = [...b]
   const longer = Math.max(x.length, y.length)

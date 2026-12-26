@@ -158,3 +158,16 @@ describe('when each word is spoken', () => {
     expect(beatsOf('राजा आ गया', at(['बिल्ली', 0, 1]))).toBeUndefined()
   })
 })
+
+describe('the way Hindi is spoken', () => {
+  it('takes "ये" for "यह" and "वो" for "वह", which is how people say them', () => {
+    for (const [said, heard] of [['यह मेरा आम है।', 'ये मेरा आम है'], ['वह मेरा आम है।', 'वो मेरा आम है।'], ['ये मेरा आम है', 'यह मेरा आम है।']] as const) {
+      expect(compareWords(said, heard).clean, `${said} / ${heard}`).toBe(true)
+    }
+  })
+  it('still hears another word, and does not take this for that', () => {
+    expect(compareWords('यह मेरा आम है।', 'यह मेरा नाम है।').clean).toBe(false)
+    expect(compareWords('यह मेरा आम है।', 'वह मेरा आम है।').clean).toBe(false)
+    expect(compareWords('यह मेरा आम है।', 'मेरा आम है।').clean).toBe(false)
+  })
+})
