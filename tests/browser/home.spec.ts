@@ -92,6 +92,50 @@ test('three boxes, then the count', async ({ page }) => {
   await expect(page.locator('.label').getByRole('link', { name: 'Make yours' })).toHaveAttribute('href', '/make')
 })
 
+test('a button holds still under a pointer on its edge, and a press there counts', async ({ page }) => {
+  await open(page, '/')
+  const button = page.locator('.label .tap-too')
+  const at = (await button.boundingBox())!
+  await page.mouse.move(at.x + at.width - 1, at.y + at.height - 1)
+  await page.waitForTimeout(400)
+  const places = await button.evaluate(async (el) => {
+    const seen = new Set<string>()
+    for (let i = 0; i < 40; i++) {
+      await new Promise(requestAnimationFrame)
+      seen.add(getComputedStyle(el).transform)
+    }
+    return seen.size
+  })
+  expect(places).toBe(1)
+  await page.mouse.move(at.x + 2, at.y + 2)
+  await page.mouse.down()
+  await page.waitForTimeout(250)
+  await page.mouse.up()
+  await expect(page.getByRole('group', { name: 'Which face did she pick?' })).toBeVisible()
+})
+
+test('on a short laptop window the game fits, and keeps its size to the end', async ({ page }) => {
+  const height = 650
+  await page.setViewportSize({ width: 1366, height })
+  await open(page, '/')
+  const label = page.locator('.label')
+  const fits = async () => {
+    const at = (await label.boundingBox())!
+    expect(Math.round(at.y)).toBe(14)
+    expect(Math.round(at.y + at.height)).toBe(height - 14)
+  }
+  for (const face of ['Angry', 'Whispering', 'Laughing', 'Sad']) {
+    if (face === 'Sad') await page.getByRole('button', { name: 'Open his box' }).click()
+    await fits()
+    await label.locator('.tap-too').click()
+    await page.getByRole('group', { name: /Which face did/ }).getByRole('button', { name: new RegExp(face) }).click()
+    await fits()
+    await page.getByRole('button', { name: /Next box|How did I do|See all four/ }).click()
+  }
+  await expect(page.locator('.whole-box')).toHaveCount(4)
+  await fits()
+})
+
 test('keys 1 to 4 pick a face', async ({ page }) => {
   await open(page, '/')
   await page.getByRole('button', { name: "Play the king's line" }).press('Enter')

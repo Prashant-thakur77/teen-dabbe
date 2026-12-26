@@ -60,6 +60,9 @@ button.paper { cursor: pointer; }
 .button, .quiet { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 8px 24px; font: inherit; font-weight: 700; color: var(--ink); text-decoration: none; cursor: pointer; border: var(--line) solid var(--edge, var(--ink)); border-radius: var(--cut); transition: transform .14s, box-shadow .14s, background-color .14s; }
 .button { background: var(--btn); color: var(--btn-on); font-size: 1.1rem; font-weight: 750; font-stretch: 95%; box-shadow: 5px 5px 0 var(--shade); }
 .button:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: 7px 7px 0 var(--shade); }
+/* Whatever moves under the pointer stays under it: no trembling at the edge, and a press there still counts. */
+:is(.button, .quiet, .lamp, .foot-mark button, .four-cards button) { position: relative; }
+:is(.button, .quiet, .lamp, .foot-mark button, .four-cards button):not(:disabled):is(:hover, :active)::after { content: ''; position: absolute; inset: -11px; }
 .quiet { background: transparent; font-weight: 600; padding-inline: 18px; }
 .quiet:hover:not(:disabled), .quiet[aria-pressed='true'] { background: var(--paper); }
 .button:active:not(:disabled) { transform: translate(5px, 5px); box-shadow: 0 0 0 var(--shade); }
@@ -190,7 +193,6 @@ button.tile { cursor: pointer; }
 .sheet .face-art { stroke: #000; }
 .sheet .head { font-size: 29px; font-weight: 700; }
 .sheet .under-face { font-size: 22px; text-anchor: middle; }
-label.button { position: relative; }
 label.button:focus-within { outline: 4px solid var(--ink); outline-offset: 4px; }
 .button.busy { opacity: .7; cursor: default; }
 .row > a:not([class]) { padding: 10px 0; }

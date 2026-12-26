@@ -1,5 +1,5 @@
 /* The finished comic: four boxes on one sheet. The one that speaks grows, and its ink takes the page. */
-.label.finale { --l: clamp(1.875rem, min(5vw, 8svh), 4.5rem); --b: min(300px, (100vw - 220px) / 4, 67svh - 296px); grid-template: 'whole' 1fr 'band' auto / minmax(0, 1fr); }
+.label.finale { --l: clamp(1.875rem, min(5vw, 8svh), 4.5rem); --b: min(290px, (100vw - 320px) / 4, 67svh - 296px); grid-template: 'whole' 1fr 'band' auto / minmax(0, 1fr); }
 .finale > .rays, .spreads .rays { bottom: -1500px; }
 .spreads { position: absolute; z-index: -1; inset: 0; overflow: clip; background: var(--told); animation: spread .34s cubic-bezier(.3, .6, .4, 1) both; }
 .spreads:not([data-face]) { --told: var(--sun); --told-ray: var(--lion); }
@@ -39,8 +39,9 @@
 .whole-line .acts > p:not(.second) { max-width: none; font-size: var(--l); line-height: 1.2; }
 .finale .row { justify-content: center; width: 100%; }
 
-@media (max-width: 820px) {
-  .label.finale { --l: min(38px, 10.4vw); --b: min(165px, (100vw - 66px) / 2, (100svh - 392px) / 2); grid-template: 'whole' auto 'band' auto / minmax(0, 1fr); padding-top: 0; }
+@media (max-width: 639px), (max-width: 820px) and (min-height: 481px), (max-width: 1100px) and (max-aspect-ratio: 9/10) {
+  .label.finale { --l: min(38px, 10.4vw); --b: min(165px, (100vw - 66px) / 2, (100svh - 392px) / 2); grid-template: 'whole' auto 'band' auto / minmax(0, 1fr); }
+  .label.finale[data-step] { padding-top: 0; }
   .whole-in { gap: 12px; padding: 78px 12px 58px; }
   .whole-boxes { grid-template-columns: repeat(2, var(--b)); gap: 12px; }
   .whole-boxes .speaks { scale: 1.27; }
@@ -52,6 +53,17 @@
   .finale .grass { grid-area: whole; }
   .finale .row { gap: 8px 18px; }
   .finale .button { width: 100%; min-height: 60px; }
+}
+@media (min-width: 821px) and (min-height: 481px) and (max-height: 760px) {
+  .label.finale { --b: min(222px, (100vw - 280px) / 4, 100svh - 462px); }
+  .whole-in { gap: 10px; padding-block: 70px 44px; }
+}
+/* A phone held sideways: the four boxes in one row, and the page scrolls a little to the buttons. */
+@media (min-width: 640px) and (max-height: 480px) {
+  .label.finale { --b: max(27svh, 88px); }
+  .whole-in { gap: 8px; padding: 58px 16px 36px; }
+  .label.finale h2 { font-size: 1.7rem; }
+  .whole-boxes { margin-top: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .whole-boxes li, .whole-box { animation: none; transition: none; }
