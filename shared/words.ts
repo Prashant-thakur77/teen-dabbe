@@ -47,6 +47,7 @@ const COUNT = [
   'ଶୂନ ଏକ ଦୁଇ ତିନି ଚାରି ପାଞ୍ଚ ଛଅ ସାତ ଆଠ ନଅ ଦଶ', 'பூஜ்ஜியம் ஒன்று இரண்டு மூன்று நான்கு ஐந்து ஆறு ஏழு எட்டு ஒன்பது பத்து',
   'సున్నా ఒకటి రెండు మూడు నాలుగు ఐదు ఆరు ఏడు ఎనిమిది తొమ్మిది పది', 'ಸೊನ್ನೆ ಒಂದು ಎರಡು ಮೂರು ನಾಲ್ಕು ಐದು ಆರು ಏಳು ಎಂಟು ಒಂಬತ್ತು ಹತ್ತು',
   'പൂജ്യം ഒന്ന് രണ്ട് മൂന്ന് നാല് അഞ്ച് ആറ് ഏഴ് എട്ട് ഒമ്പത് പത്ത്', 'सिफ़र एक दो तीन चार पाँच छः सात आठ नौ दस', 'शून्य एक दो तीन चार पाँच छे सात आठ नौ दस',
+  'பூஜ்யம் ஒண்ணு ரெண்டு மூணு நாலு அஞ்சு ஆறு ஏழு எட்டு ஒம்பது பத்து',
 ]
 const NUMBERS = new Map(COUNT.flatMap((row) => row.split(' ').map((w, n) => [normalise(w), String(n)] as const)))
 // "দুটো": Bengali shortens its two before the word that counts.
@@ -60,7 +61,8 @@ const asNumber = (w: string): string | undefined =>
 export function hasLongNumber(line: string): boolean {
   let run: string[] = []
   const long = () => run.join('').length >= 7 && !(run.length > 2 && [1, -1].some((step) => run.every((n, i) => i === 0 || Number(n) - Number(run[i - 1]) === step)))
-  for (const w of toWords(line)) {
+  // A number in brackets is a number too.
+  for (const w of toWords(line.replace(/[()[\]]/g, ' '))) {
     const n = asNumber(w)
     if (n !== undefined) run.push(n)
     else if (long()) return true
@@ -124,7 +126,7 @@ export function matchWord(a: string, b: string): Match {
   if (n !== undefined && m !== undefined) return n === m ? 'same' : null
   if (sameCount(a, b) || sameCount(b, a)) return 'same'
   if (saysNot(a) !== saysNot(b)) return null
-  if (/^[a-z]+$/.test(a) !== /^[a-z]+$/.test(b) && !isNumber(a) && !isNumber(b)) return sounds(a) === sounds(b) && sounds(a) !== '' ? 'spelt' : null
+  if (/^[a-z]+$/.test(a) !== /^[a-z]+$/.test(b) && !isNumber(a) && !isNumber(b)) return sameSounds(a, b) ? 'spelt' : null
   if (spelling(a) === spelling(b) || inWriting(a) === inWriting(b)) return 'spelt'
   const x = [...a]
   const y = [...b]
@@ -157,26 +159,40 @@ function toDevanagari(word: string): string {
     .join('')
 }
 
+/** English letters and Indian ones, brought down to the same few sounds. */
 const HEARD_AS: [RegExp, string][] = [
-  [/[कखगघ\u097F]/u, 'k'], [/[चछजझशषस]/u, 's'], [/[टठडढतथदध\u094E]/u, 't'], [/[पफबभव]/u, 'p'],
-  [/[मनणङञऩ\u0902\u097A\u097B]/u, 'n'], [/[लळऴ\u097D\u097E]/u, 'l'], [/[रऱऋ\u0943\u097C]/u, 'r'],
+  [/[कख\u097F]/u, 'k'], [/[गघ]/u, 'g'], [/[चछ]/u, 'c'], [/[जझ]/u, 'j'], [/[शषस]/u, 's'], [/[टठतथ\u094E]/u, 't'], [/[डढदध]/u, 'd'], [/[पफ]/u, 'p'], [/[बभ]/u, 'b'], [/व/u, 'v'],
+  [/म/u, 'm'], [/[नणङञऩ\u0902\u097A\u097B]/u, 'n'], [/[लळऴ\u097D\u097E]/u, 'l'], [/[रऱऋ\u0943\u097C]/u, 'r'],
 ]
 const SPELT: [RegExp, string][] = [
-  [/sch/g, 'sk'], [/tion|sion/g, 'sn'], [/dg/g, 'j'], [/tch|ch|sh/g, 's'], [/ph/g, 'p'], [/gh(?=t)/g, ''], [/^kn/, 'n'], [/ck/g, 'k'],
-  [/c(?=[eiy])/g, 's'], [/x/g, 'ks'], [/[cqg]/g, 'k'], [/[zj]/g, 's'], [/[bfvw]/g, 'p'], [/d/g, 't'], [/m/g, 'n'],
+  [/sch/g, 'sk'], [/tion|sion/g, 'sn'], [/dg/g, 'j'], [/tch|ch/g, '1'], [/sh/g, 's'], [/ph/g, 'p'], [/gh(?=t)/g, ''], [/^kn/, 'n'], [/ck/g, 'k'],
+  [/c(?=[eiy])/g, 's'], [/x/g, 'ks'], [/[cq]/g, 'k'], [/1/g, 'c'], [/z/g, 'j'], [/f/g, 'p'], [/w/g, 'v'], [/([a-z])\1/g, '$1'],
 ]
-/** The consonants alone, in seven rough groups. "cycle" and "साइकिल" are both "skl". */
-function sounds(word: string): string {
-  const bare = /^[a-z]+$/.test(word)
-    ? SPELT.reduce((w, [from, to]) => w.replace(from, to), word).replace(/(?!^h)[aeiouyh]/g, '')
-    : [...toDevanagari(word)].map((c, i) => (c === 'ह' && i === 0 ? 'h' : (HEARD_AS.find(([r]) => r.test(c))?.[1] ?? ''))).join('')
-  return bare.replace(/(.)\1+/g, '$1')
+/** Some scripts write one letter for two sounds: a Tamil "ப" is the p in "paper" and the b in "bus", a Bengali "ভ" is b and v. */
+const ONE_LETTER: [RegExp, [RegExp, string][]][] = [
+  [/[\u0B80-\u0BFF]/, [[/g/g, 'k'], [/d/g, 't'], [/b/g, 'p'], [/[cj]/g, 's']]],
+  [/[\u0980-\u09FF\u0B00-\u0B7F]/, [[/v/g, 'b']]],
+]
+const swap = (word: string, rules: [RegExp, string][]) => rules.reduce((w, [from, to]) => w.replace(from, to), word)
+// Before a lip sound the dot of an Indian script is an m: "नंबर".
+const lips = (w: string) => w.replace(/n(?=[pb])/g, 'm')
+
+/** The consonants alone. "cycle" and "साइकिल" are both "skl". The g of "gift" is not the g of "magic", nor the th of "three" that of "mother", so an English word may have several. */
+function sameSounds(a: string, b: string): boolean {
+  const [english, indian] = /^[a-z]+$/.test(a) ? [a, b] : [b, a]
+  const merge = ONE_LETTER.find(([script]) => script.test(indian))?.[1] ?? []
+  const there = swap(lips([...toDevanagari(indian).replace(/(.)्\1/gu, '$1')].map((c, i) => (c === 'ह' && i === 0 ? 'h' : (HEARD_AS.find(([r]) => r.test(c))?.[1] ?? ''))).join('')), merge)
+  if (!there) return false
+  return [english, english.replace(/g(?=[eiy])/g, 'j')].some((g) =>
+    [g, g.replace(/th/g, 'd')].some((w) => swap(lips(swap(w, SPELT).replace(/(?!^h)[aeiouyh]/g, '')), merge) === there))
 }
 
 export function isLaughter(word: string): boolean {
   const w = toDevanagari(word)
-  return /^हा$|^(?:ह[ािीेैोौंँः]*){2,}$|^अ?हा+(?:हा+)*$/u.test(w) || /^(?:b?w?a?h+[aeio]+h*){1,}$/.test(w)
+  return /^हा$|^(?:ह[ािीेैोौंँः]*){2,}$|^अ?हा+(?:हा+)*$/u.test(w) || /^b?w?a?h+a+h*$|^(?:b?w?a?h+[aeio]+h*){2,}$/.test(w)
 }
+/** "he" is a word and "he he" is a laugh. */
+const laughs = (word: string, heard: string[]) => isLaughter(word) || (isLaughter(word + word) && heard.some((w, i) => w === word && heard[i + 1] === word))
 
 type Op = { said?: string[]; heard?: string[]; as: Match }
 
@@ -222,7 +238,10 @@ function lineUp(said: string[], heard: string[]): Op[] {
       if (s && h && s1) from(2, 1, matchJoined(h, s1, s))
       // "25" may be heard as one word or as two. Nobody here can say which, so a person looks.
       if (s && h && isNumber(s) !== isNumber(h)) {
-        if (asNumber(s) === undefined || asNumber(h) === undefined) from(1, 1, 'spelt')
+        // Up to ten the words are known, and "3" against any other word means that the number was lost.
+        const digits = isNumber(s) ? s : h
+        const word = isNumber(s) ? h : s
+        if (Number(asNumber(digits)) > 10 && asNumber(word) === undefined && !saysNot(word)) from(1, 1, 'spelt')
         if (isNumber(s) && Number(asNumber(s)) > 10 && h1 && !isNumber(h1)) from(1, 2, 'spelt')
         if (isNumber(h) && Number(asNumber(h)) > 10 && s1 && !isNumber(s1)) from(2, 1, 'spelt')
       }
@@ -251,7 +270,8 @@ export function compareWords(said: string, heard: string, face?: Face): WordChec
   const near: Pair[] = []
   const changed: Pair[] = []
   let laughSounds = 0
-  for (const op of align(toWords(said), toWords(heard))) {
+  const all = toWords(heard)
+  for (const op of align(toWords(said), all)) {
     if (op.said && op.heard) {
       if (op.as !== 'same') near.push([op.said, op.heard])
       if (op.as === 'near') changed.push([op.said, op.heard])
@@ -259,7 +279,7 @@ export function compareWords(said: string, heard: string, face?: Face): WordChec
     }
     if (op.said) missing.push(...op.said)
     for (const w of op.heard ?? []) {
-      if (face === 'laugh' && isLaughter(w)) laughSounds++
+      if (face === 'laugh' && laughs(w, all)) laughSounds++
       else added.push(w)
     }
   }

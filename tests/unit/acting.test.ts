@@ -48,6 +48,20 @@ describe('a child’s own drawing in its feeling', () => {
     expect(bare.y).toBeGreaterThan(250)
     expect(bare.y).toBeLessThan(330)
   })
+  it('is not led astray by a house or a bubble around the figure, by whiskers or by a beard', () => {
+    const box = line(0, 200, 60, 800, 60, 800, 900, 200, 900, 200, 60)
+    const house = { ...box, p: [200, 60, 400, 60, 600, 60, 800, 60, 800, 300, 800, 600, 800, 900, 500, 900, 200, 900, 200, 500, 200, 60] }
+    for (const around of [house, round(0, 500, 450, 440)]) for (const list of [[around, ...man], [...man, around]]) expect(likelyMouth(list)).toEqual({ x: 500, y: 330 })
+    const whiskers = [line(0, 390, 325, 460, 335), line(0, 390, 350, 460, 345), line(0, 540, 335, 610, 325), line(0, 540, 345, 610, 350)]
+    expect(likelyMouth([...man, ...whiskers])).toEqual({ x: 500, y: 330 })
+    const beard = [line(0, 470, 350, 468, 385), line(0, 500, 352, 500, 388), line(0, 530, 350, 532, 385)]
+    expect(likelyMouth([...man, ...beard])).toEqual({ x: 500, y: 330 })
+    const { drawing } = act({ strokes: [...man, ...beard] }, { x: 500, y: 330 }, 'sad')
+    for (const s of beard) expect(drawing.strokes).toContain(s)
+  })
+  it('does not fall over a line without a single point', () => {
+    expect(act({ strokes: [{ c: 0, w: 8, p: [] }] }, mouth, 'sad').marks).toBe(0)
+  })
   it('stands in its feeling when the line is over', () => {
     const rest = pose(null, 0, 0)
     expect(standing(rest, 'angry', false).sx).toBeGreaterThan(1)

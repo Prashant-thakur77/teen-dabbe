@@ -7,6 +7,7 @@ export type Acting = { drawing: Drawing; mouth: Point; marks: number }
 type Box = ReturnType<typeof boundsOf>
 const longest = (b: Box) => Math.max(b.w, b.h)
 const holds = (b: Box, p: Point) => p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h
+const hangs = (b: Box) => b.h > 20 && b.h > b.w * 1.8
 const middle = (b: Box): Point => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 })
 
 /** A round line comes back to where it began, or nearly. A smile does not. */
@@ -25,17 +26,30 @@ function headOf(strokes: Stroke[], mouth: Point): number {
   return Math.max(120, Math.min(560, head ? (head.w + head.h) / 2 : figure.h * 0.32))
 }
 
-/** Where the mouth of a drawing is when nobody has touched it: the lowest small line inside the smallest round one. */
+type Head = { head: Box; inside: Box[] }
+/** A face has something high and something low in it. One line alone will do, unless it is one of two eyes with a dot in each. */
+function hasFace({ head, inside }: Head, all: Head[]): boolean {
+  const heights = inside.map((b) => middle(b).y)
+  if (inside.length !== 1) return Math.max(...heights) - Math.min(...heights) > head.h * 0.2
+  return !all.some((o) => o.head !== head && Math.abs(middle(o.head).y - middle(head).y) < head.h * 0.5 && Math.abs(o.head.h - head.h) < head.h * 0.5)
+}
+
+/** Where the mouth of a drawing is when nobody has touched it: the lowest small line in the middle of the head. A house or a bubble around a head is no head. */
 export function likelyMouth(strokes: Stroke[]): Point {
   const boxes = strokes.map((s) => boundsOf([s]))
   const all = boundsOf(strokes)
-  const heads = boxes
+  const rounds = boxes
     .filter((b, i) => b.h > all.h * 0.15 && round(strokes[i]!, b) && b.y < all.y + all.h * 0.5)
     .map((head) => ({ head, inside: boxes.filter((b) => longest(b) < longest(head) * 0.6 && holds(head, middle(b))) }))
+  const heads = rounds
+    .filter((r) => !rounds.some((o) => o.head !== r.head && holds(r.head, middle(o.head)) && o.head.w * o.head.h < r.head.w * r.head.h * 0.7 && hasFace(o, rounds)))
     .sort((a, b) => b.inside.length - a.inside.length || a.head.w * a.head.h - b.head.w * b.head.h)
   const best = heads[0]
   if (!best) return { x: all.x + all.w / 2, y: all.y + all.h * 0.25 }
-  const low = best.inside.filter((b) => middle(b).y > best.head.y + best.head.h * 0.55).sort((a, b) => middle(b).y - middle(a).y)[0]
+  // Whiskers are at the side and a beard hangs down. A mouth does neither.
+  const low = best.inside
+    .filter((b) => middle(b).y > best.head.y + best.head.h * 0.55 && Math.abs(middle(b).x - middle(best.head).x) < best.head.w * 0.25)
+    .sort((a, b) => Number(hangs(a)) - Number(hangs(b)) || middle(b).y - middle(a).y)[0]
   return low ? middle(low) : { x: best.head.x + best.head.w / 2, y: best.head.y + best.head.h * 0.7 }
 }
 
@@ -76,14 +90,14 @@ function filled(m: Point, top: number, bottom: number, step: number, half: (t: n
  * and her eyes too when the figure laughs with its eyes shut.
  */
 export function act(drawing: Drawing, mouth: Point, face: Face): Acting {
-  const { strokes } = drawing
+  const strokes = drawing.strokes.filter((s) => s.p.length > 1)
   if (drawing.image || !strokes.length) return { drawing, mouth, marks: 0 }
   const mine = figureAt(strokes, mouth, 1500)
   const boxes = strokes.map((s) => boundsOf([s]))
   const head = headOf(mine.map((i) => strokes[i]!), mouth)
   const small = mine.filter((i) => longest(boxes[i]!) < head * 0.62 + strokes[i]!.w && boxes[i]!.h < head * 0.34 + strokes[i]!.w)
   const near = (i: number, reach: number) => Math.abs(middle(boxes[i]!).y - mouth.y) < head * reach && Math.abs(middle(boxes[i]!).x - mouth.x) < head * 0.3
-  const lips = small.filter((i) => near(i, 0.13))
+  const lips = small.filter((i) => near(i, 0.13) && !hangs(boxes[i]!))
   const eyes = small.filter((i) => {
     const c = middle(boxes[i]!)
     const up = mouth.y - c.y

@@ -112,7 +112,35 @@ describe('compareWords', () => {
   })
 })
 
+describe('a number', () => {
+  it.each([
+    ['मुझे 3 आम दो', 'मुझे लाल आम दो'], ['I have 3 mangoes', 'I have no mangoes'], ['எனக்கு 3 மாம்பழம் வேண்டும்', 'எனக்கு பெரிய மாம்பழம் வேண்டும்'],
+    ['I have 25 mangoes', 'I have no mangoes'], ['मुझे तीन आम दो', 'मुझे 4 आम दो'],
+  ])('is lost when another word stands in its place: %s / %s', (said, heard) => {
+    expect(compareWords(said, heard).clean).toBe(false)
+  })
+  it.each([['मुझे 3 आम दो', 'मुझे तीन आम दो'], ['எனக்கு 3 மாம்பழம்', 'எனக்கு மூணு மாம்பழம்'], ['मेरे पास 25 आम हैं', 'मेरे पास पच्चीस आम हैं']])('is the same in digits and in words: %s / %s', (said, heard) => {
+    expect(compareWords(said, heard).clean).toBe(true)
+  })
+})
+
+describe('an English word in another script', () => {
+  it.each([['मेरी cat भागी', 'मेरी गधा भागी'], ['मेरी mama आई', 'मेरी नाना आई'], ['मुझे cake दो', 'मुझे को दो'], ['बड़ा bag लाओ', 'बड़ा पक लाओ']])('is not just any word that sounds a little like it: %s / %s', (said, heard) => {
+    expect(compareWords(said, heard).clean).toBe(false)
+  })
+  it.each([
+    ['cycle', 'साइकिल'], ['school', 'स्कूल'], ['doctor', 'डॉक्टर'], ['number', 'नंबर'], ['company', 'कंपनी'], ['station', 'स्टेशन'], ['phone', 'फ़ोन'], ['bus', 'பஸ்'],
+    ['cake', 'केक'], ['mummy', 'मम्मी'], ['bottle', 'बोतल'], ['juice', 'जूस'], ['train', 'ट्रेन'], ['balloon', 'बैलून'], ['chocolate', 'चॉकलेट'], ['gift', 'गिफ़्ट'], ['magic', 'मैजिक'], ['mother', 'मदर'], ['three', 'थ्री'], ['video', 'ভিডিও'], ['video', 'वीडियो'], ['doctor', 'டாக்டர்'],
+  ])('is the same word: %s / %s', (said, heard) => {
+    expect(matchWord(toWords(said)[0]!, toWords(heard)[0]!)).toBe('spelt')
+  })
+})
+
 describe('laughter', () => {
+  it('has to be a laugh, and not a small word', () => {
+    for (const heard of ['He the king ran', 'the king who ran', 'the king ran hi']) expect(compareWords('The king ran', heard, 'laugh').clean).toBe(false)
+    for (const heard of ['the king ran he he he', 'ha the king ran', 'the king ran ho ho']) expect(compareWords('The king ran', heard, 'laugh').clean).toBe(true)
+  })
   it.each(['हा', 'हाहा', 'हाहाहा', 'हीही', 'हेहे', 'ஹாஹா', 'હાહા', 'haha', 'hehehe', 'ha', 'bwahaha'])('%s is laughter', (w) => {
     expect(isLaughter(w)).toBe(true)
   })
@@ -173,6 +201,6 @@ describe('the way Hindi is spoken', () => {
 })
 
 describe('a phone number', () => {
-  it.each(['पापा का नंबर है आठ आठ दो शून्य पाँच चार एक नौ छह तीन', '98110 54321 पर फ़ोन करना', 'ஒன்பது எட்டு நான்கு ஐந்து ஏழு இரண்டு ஒன்று', 'Call nine eight one one zero five four'])('is seen in %s', (l) => expect(hasLongNumber(l)).toBe(true))
+  it.each(['पापा का नंबर है आठ आठ दो शून्य पाँच चार एक नौ छह तीन', '98110 54321 पर फ़ोन करना', 'ஒன்பது எட்டு நான்கு ஐந்து ஏழு இரண்டு ஒன்று', 'Call me (9811054321)', 'मेरा नंबर [98110 54321]', 'Call nine eight one one zero five four'])('is seen in %s', (l) => expect(hasLongNumber(l)).toBe(true))
   it.each(['एक, दो, तीन, चार, पाँच, छह, सात, आठ, नौ, दस!', 'ten nine eight seven six five four three two one', 'मेरे पास पाँच आम हैं और भैया के पास तीन।', 'दो दो रोटी दो', 'It cost 1500 rupees'])('is not seen in %s', (l) => expect(hasLongNumber(l)).toBe(false))
 })

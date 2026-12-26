@@ -20,9 +20,20 @@ const WORDS: Record<Lang, string> = {
 }
 const SETS = Object.fromEntries(Object.entries(WORDS).map(([lang, words]) => [lang, new Set(words.normalize('NFC').split(' '))])) as Record<Lang, Set<string>>
 
+const HELPS = new Set('is are am was were do does did will would can could shall should has have had may might must'.split(' '))
+/** "When did he come" asks, "when he came" does not. "What a big mango" is a shout. */
+function asksInEnglish([first, second, third]: string[]): boolean {
+  if (first === 'when') return HELPS.has(second!)
+  if (first === 'how') return HELPS.has(second!) || HELPS.has(third!) || /^(many|much|come|about|long|old|far)$/.test(second!)
+  return SETS['en-IN'].has(first!) && !(first === 'what' && /^an?$/.test(second!))
+}
+/** "मुझे पता है वो कहाँ है": whoever says what they know, or do not know, asks nothing. */
+const IKNOW = (words: string[]) => words.some((w) => /^(मुझे|हमें|मैं|हम)$/.test(w)) && words.some((w) => /^(पता|मालूम|याद|जानत[ाीे])$/.test(w))
+
 /** Whether a line without an end mark is plainly a question. */
 export function asks(line: string, lang: Lang): boolean {
   const words = line.toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean)
   // In English the word has to come first: "I know where it is" asks nothing.
-  return (lang === 'en-IN' ? words.slice(0, 1) : words).some((w) => SETS[lang].has(w))
+  if (lang === 'en-IN') return asksInEnglish(words)
+  return words.some((w) => SETS[lang].has(w)) && !(lang === 'hi-IN' && IKNOW(words))
 }

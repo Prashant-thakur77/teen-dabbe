@@ -8,8 +8,17 @@ import { FACES, LIMITS } from '../../shared/types.ts'
 describe('cleanLine', () => {
   it('removes stage directions a visitor types', () => {
     expect(cleanLine('<shout>राजा [CRY] आ गया</shout>', 'hi-IN').line).toBe('राजा आ गया।')
-    expect(cleanLine('<angry', 'en-IN').line).toBe('')
-    expect(cleanLine('go [LAUGH', 'en-IN').line).toBe('go.')
+    expect(cleanLine('<angry>', 'en-IN').line).toBe('')
+    expect(cleanLine('go [LAUGH', 'en-IN').line).toBe('go LAUGH.')
+  })
+  it('takes away a sign and never her words', () => {
+    expect(cleanLine('I love you <3 Nani, come home', 'en-IN').line).toBe('I love you 3 Nani, come home.')
+    expect(cleanLine('मेरे पास 2 < 5 आम हैं और राजा रोया', 'hi-IN').line).toBe('मेरे पास 2 5 आम हैं और राजा रोया।')
+    expect(cleanLine('मेरा (बड़ा) आम [खो] गया', 'hi-IN').line).toBe('मेरा बड़ा आम खो गया।')
+    expect(cleanLine('Call me (9811054321)', 'en-IN').line).toBe('Call me 9811054321.')
+  })
+  it('does not cut a number at its point', () => {
+    expect(withFeeling('मेरे पास 3.5 रुपये हैं।', 'angry')).toBe('<angry>मेरे पास 3.5 रुपये हैं।')
   })
   it('adds the end mark of the language once', () => {
     expect(cleanLine('राजा आ गया', 'hi-IN').line).toBe('राजा आ गया।')
@@ -21,6 +30,10 @@ describe('cleanLine', () => {
     expect(cleanLine('मेरा आम कहाँ गया!', 'hi-IN').line).toBe('मेरा आम कहाँ गया!')
     expect(cleanLine('कितना मीठा आम है', 'hi-IN').line).toBe('कितना मीठा आम है।')
     expect(cleanLine('I know where it is', 'en-IN').line).toBe('I know where it is.')
+    for (const l of ['When the king came he cried', 'what a big mango', 'how big it is']) expect(cleanLine(l, 'en-IN').line).toBe(`${l}.`)
+    for (const l of ['when did the king come', 'what is that', 'how many mangoes are there', 'how are you', 'who ate it']) expect(cleanLine(l, 'en-IN').line).toBe(`${l}?`)
+    expect(cleanLine('मुझे पता है वो कहाँ है', 'hi-IN').line).toBe('मुझे पता है वो कहाँ है।')
+    expect(cleanLine('तुम्हें पता है वो कहाँ है', 'hi-IN').line).toBe('तुम्हें पता है वो कहाँ है?')
   })
   it('is empty when there are no words', () => {
     expect(cleanLine(' !!! 🥭 ', 'hi-IN').line).toBe('')

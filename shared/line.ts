@@ -6,15 +6,15 @@ const END = /[.!?…।॥]["'”’)]*$/u
 const EMOJI = /[\p{Extended_Pictographic}\u{FE0F}\u{1F3FB}-\u{1F3FF}]/gu
 
 /**
- * Makes a line safe to perform. Anything in angle or square brackets goes, because the voice
- * would treat it as a stage direction or read it aloud.
+ * Makes a line safe to perform. A stage direction such as "<shout>" or "[CRY]" goes, because the voice would act on it.
+ * Any other bracket or sign goes alone: the words beside it are hers, so they are spoken and counted.
  */
 export function cleanLine(raw: string, lang: Lang): { line: string; cut: boolean } {
   let line = raw
     .normalize('NFC')
-    .replace(/<[^>]*>?/g, ' ')
-    .replace(/\[[^\]]*\]?/g, ' ')
-    .replace(/[<>[\]{}*_#`~|\\]/g, ' ')
+    .replace(/<\/?[a-z][^<>]*>/gi, ' ')
+    .replace(/\[\s*[A-Z][A-Z_ ]*\]/g, ' ')
+    .replace(/[<>[\](){}*_#`~|\\]/g, ' ')
     .replace(EMOJI, ' ')
     .replace(/\p{Cc}/gu, ' ')
     .replace(/\s+/g, ' ')
@@ -43,7 +43,7 @@ const FEELING: Record<Face, string> = {
 
 /** Text for Sarvam's latest TTS model. A feeling fades after one sentence, so each gets its own. */
 export function withFeeling(line: string, face: Face): string {
-  const sentences = line.match(/[^.!?…।॥]+[.!?…।॥]*["'”’)]*/gu)?.map((s) => s.trim()).filter(Boolean) ?? [line]
+  const sentences = line.match(/(?:[^.!?…।॥]|(?<=\p{N})\.(?=\p{N}))+[.!?…।॥]*["'”’)]*/gu)?.map((s) => s.trim()).filter(Boolean) ?? [line]
   const directed = sentences.map((s) => FEELING[face] + s).join(' ')
   return face === 'laugh' ? `${directed} [LAUGH]` : directed
 }
