@@ -125,8 +125,10 @@ test('for families: the letter ends on the day that was picked, and at once when
   await page.getByRole('button', { name: 'What do we learn from this?' }).click()
   await expect(page.locator('.evening-so')).toContainText('nobody gets a score')
 
-  await page.getByText('Does she have to read?').click()
-  await expect(page.locator('details[open]')).toHaveCount(1)
+  // The first question is open from the start, and gives way to the next one.
+  await expect(page.locator('details[open]')).toHaveText(/Does she have to read\?/)
+  await page.getByText('What does it cost?').click()
+  await expect(page.locator('details[open]')).toHaveText(/What does it cost\?/)
   await pageIsFine(page)
 })
 

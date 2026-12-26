@@ -43,7 +43,12 @@ export function Dial() {
         <button type="button" className="quiet" onClick={() => hear(at)}><Icon name={heard ? 'again' : 'play'} /> Hear it in {LANGUAGES[now.lang].english}</button>
       </div>
       <div className="dial" style={{ '--at': at / (MANGO.length - 1) } as React.CSSProperties}>
-        <p className="dial-now ask-letters" aria-hidden="true" lang={webLang(now.lang)}>{LANGUAGES[now.lang].own}</p>
+        <p className="dial-now ask-letters" aria-hidden="true">
+          {[at - 1, at, at + 1].map((i) => {
+            const m = MANGO[i]
+            return <span key={i} lang={m && webLang(m.lang)}>{m && LANGUAGES[m.lang].own}</span>
+          })}
+        </p>
         <ol aria-hidden="true">
           {MANGO.map((m, i) => (
             <li key={m.id} className={i === at ? 'on' : ''} onClick={() => turn(i)}><span lang={webLang(m.lang)}>{LANGUAGES[m.lang].own}</span></li>

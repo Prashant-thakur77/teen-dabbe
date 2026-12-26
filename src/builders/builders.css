@@ -28,7 +28,7 @@
 .command :focus-visible { outline-color: var(--lion); }
 
 /* One matchbox for each call, tied together in the order they run. The others lie below, shut. */
-.calls { display: grid; gap: clamp(26px, 4.4vh, 44px); padding: clamp(80px, 13vh, 150px) clamp(24px, 6vw, 110px); color: var(--cream); background: var(--teal); }
+.calls { display: grid; gap: clamp(26px, 4.4vh, 44px); padding: var(--air) clamp(24px, 6vw, 110px); color: var(--cream); background: var(--teal); }
 .wires { display: grid; gap: clamp(34px, 6vh, 60px); }
 .wires-when { display: flex; flex-wrap: wrap; gap: 8px; }
 .wires-when button { min-height: 48px; padding: 9px 14px; font: inherit; font-size: 1.05rem; font-weight: 750; line-height: 1.2; color: var(--cream); background: none; border: 3px solid #ffffff66; border-radius: var(--cut); cursor: pointer; }
@@ -64,7 +64,7 @@
 .wires-rest ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .wires-rest li { padding: 7px 14px 8px; font-size: .98rem; font-weight: 700; font-stretch: 88%; color: var(--navy); background: var(--cream); border: 3px solid var(--navy); border-radius: var(--cut); }
 
-.kit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 652px); align-items: center; gap: 40px clamp(28px, 5vw, 90px); padding: clamp(80px, 13vh, 150px) clamp(24px, 6vw, 110px); background: var(--teal-pale); --soft: #0b3b3a; }
+.kit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 652px); align-items: center; gap: 40px clamp(28px, 5vw, 90px); padding: var(--air) clamp(24px, 6vw, 110px); background: var(--teal-pale); --soft: #0b3b3a; }
 .kit h2 { font-size: clamp(2rem, 4.2vw, 3.9rem); }
 .kit-screens { display: grid; gap: 30px; }
 .kit-screens picture { display: block; background: var(--mango); border: 6px solid var(--navy); border-radius: var(--cut); box-shadow: 12px 12px 0 var(--navy); overflow: clip; }
@@ -75,7 +75,7 @@
 .kit-screens [aria-pressed='true'] { background: var(--sun); }
 
 /* Two sheets side by side: a page out of an exercise book, and the clean copy */
-.thought { display: grid; gap: clamp(30px, 5vh, 54px); padding: clamp(80px, 13vh, 150px) clamp(24px, 6vw, 110px); background: var(--pink-pale); }
+.thought { display: grid; gap: clamp(30px, 5vh, 54px); padding: var(--air) clamp(24px, 6vw, 110px); background: var(--pink-pale); }
 .thought dl { --rule: 31px; --gap: clamp(26px, 3.4vw, 56px); --left: calc((100% - var(--gap)) * .45); position: relative; display: grid; grid-template-columns: var(--left) minmax(0, 1fr); column-gap: var(--gap); isolation: isolate; }
 .thought dl::before, .thought dl::after { content: ''; position: absolute; z-index: -1; inset: -4px; border: 4px solid var(--navy); border-radius: var(--cut); }
 .thought dl::before { right: auto; width: calc(var(--left) + 8px); background: linear-gradient(90deg, transparent 43px, #e0503f 43px 45px, transparent 45px), repeating-linear-gradient(transparent 0 calc(var(--rule) - 2px), #9db9dc calc(var(--rule) - 2px) var(--rule)), #fbf3d3; }
@@ -89,7 +89,7 @@
 .thought dd { margin: 0; max-width: 36em; font-size: 1.12rem; font-weight: 480; line-height: var(--rule); }
 .thought code { line-height: 1; }
 
-.read { display: grid; grid-template-columns: minmax(0, .62fr) minmax(0, 1fr); gap: 30px clamp(28px, 6vw, 110px); padding: clamp(80px, 13vh, 150px) clamp(24px, 6vw, 110px) clamp(80px, 13vh, 150px); }
+.read { display: grid; grid-template-columns: minmax(0, .62fr) minmax(0, 1fr); gap: 30px clamp(28px, 6vw, 110px); padding: var(--air) clamp(24px, 6vw, 110px) var(--air); }
 .read ol { display: grid; }
 .read li { display: grid; gap: 4px; padding: 16px 0 18px; border-top: 4px solid var(--navy); }
 .read code { font-size: 1.12rem; font-weight: 700; }

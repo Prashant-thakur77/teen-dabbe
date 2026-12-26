@@ -46,7 +46,7 @@ export function Results() {
         <Languages />
         <Checks />
       </main>
-      <SiteFoot />
+      <SiteFoot short />
     </div>
   )
 }

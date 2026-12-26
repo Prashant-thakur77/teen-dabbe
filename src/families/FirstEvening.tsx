@@ -25,7 +25,7 @@ export function FirstEvening() {
       <div className="chips" role="group" aria-labelledby="you-say">
         {ANSWERS.map((a, i) => <button key={a.say} type="button" aria-pressed={at === i} onClick={() => setAt(i)}>{a.say}</button>)}
       </div>
-      <p className={`evening-so${said ? (said.on ? ' yes' : ' no') : ''}`} role="status">{said?.so ?? ''}</p>
+      <p className={`evening-so${said ? (said.on ? ' yes' : ' no') : ''}`} role="status">{said?.so ?? 'Two of these keep the story going. Two of them end it.'}</p>
     </div>
   )
 }

@@ -16,7 +16,7 @@
 .step-words { display: grid; gap: 14px; justify-items: start; align-content: start; padding: 22px clamp(18px, 2vw, 30px) 28px; }
 .steps h2 { font-size: clamp(1.7rem, 2.6vw, 2.5rem); }
 
-.try-part { display: grid; gap: clamp(24px, 4vh, 44px); padding: clamp(70px, 11vh, 130px) clamp(24px, 6vw, 110px); }
+.try-part { display: grid; gap: clamp(24px, 4vh, 44px); padding: var(--air) clamp(24px, 6vw, 110px); }
 .try-part h2 { font-size: clamp(2rem, 4.2vw, 3.9rem); max-width: 14em; }
 .try-part.decides { color: var(--cream); background: var(--teal); --soft: var(--cream); }
 .try-part.decides, .try-part.not { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); column-gap: clamp(30px, 6vw, 110px); align-items: start; }
@@ -26,7 +26,7 @@
 .try-part.not { background: var(--pink-pale); }
 
 /* Six printed bands, from edge to edge. The floor of each picture runs on under its words. */
-.try-part.models { padding-bottom: clamp(56px, 9vh, 100px); }
+.try-part.models { padding-bottom: calc(var(--air) * .8); }
 .crew { margin-inline: calc(clamp(24px, 6vw, 110px) * -1); list-style: none; border-block: 6px solid var(--navy); }
 .crew > li { display: grid; grid-template-columns: 168px minmax(0, .8fr) minmax(0, 1fr) minmax(0, .86fr); align-items: center; gap: 0 clamp(20px, 3vw, 52px); padding-inline: clamp(24px, 6vw, 110px); color: var(--navy); background: linear-gradient(var(--on) var(--from), var(--floor) var(--from)); }
 .crew > li + li { border-top: 6px solid var(--navy); }
@@ -71,7 +71,6 @@
   .signs-man { left: -9px; } .signs-post { left: 8px; } .signs-hand { left: calc(var(--w) * -.067 - 9px); }
   .signs li { padding: 12px 16px 13px 44px; font-size: 1.12rem; }
   .signs li:nth-child(n) { margin-right: 0; }
-  .try-part { padding-block: 56px; }
   .try-open { padding: 112px 14px 56px; }
   .try-words { padding-inline: 8px; }
   .steps { grid-template-columns: minmax(0, 1fr); }

@@ -14,19 +14,19 @@
 .week-hour input { min-height: 48px; padding: 4px 14px; font: inherit; font-weight: 700; color: var(--day-on, var(--ink)); background: var(--day, var(--paper)); border: 3px solid var(--day-on, var(--ink)); border-radius: var(--cut); }
 
 /* The same as a year of small boxes, on the page for families */
-.year { display: grid; grid-template-columns: minmax(0, .78fr) minmax(0, 1fr); align-items: center; gap: 44px clamp(30px, 6vw, 110px); padding: clamp(80px, 13vh, 150px) clamp(24px, 6vw, 110px); color: var(--navy); background: #4cbdb4; --soft: var(--navy); --day: var(--paper); --day-on: var(--navy); }
+.year { display: grid; grid-template-columns: minmax(0, .78fr) minmax(0, 1fr); align-items: center; gap: 44px clamp(30px, 6vw, 110px); padding: var(--air) clamp(24px, 6vw, 110px); color: var(--navy); background: #4cbdb4; --soft: var(--navy); --day: var(--paper); --day-on: var(--navy); }
 .year-words { display: grid; gap: 24px; }
 .year .hint { color: var(--navy); }
 .year-boxes { display: grid; gap: 22px; }
-.year-boxes ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(38px, 4.4vw, 62px), 1fr)); gap: 24px 8px; }
+.year-boxes ol { --tile: clamp(38px, 4.4vw, 62px); padding-left: calc(var(--tile) * .8); display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--tile), 1fr)); gap: 24px 8px; }
 .year-boxes li { position: relative; display: grid; place-items: center; aspect-ratio: 1.12; background: var(--navy); border: 3px solid var(--navy); border-radius: 3px; cursor: pointer; }
 /* The lid. A box that is open shows its tray. */
 .year-boxes li::before { content: ''; position: absolute; inset: -3px; background: var(--paper); border: 3px solid var(--navy); border-radius: 3px; transition: transform .3s var(--tray); }
 .year-boxes .his::before { background: var(--sun); }
 .year-boxes .open { z-index: 1; }
-.year-boxes .open::before { transform: translateX(-54%); }
+.year-boxes .open::before { transform: translateX(-74%); }
 .year-boxes li b { position: relative; font-size: clamp(1rem, 1.5vw, 1.3rem); font-weight: 750; font-stretch: 84%; transition: color .3s; }
-.year-boxes .open b { color: var(--cream); translate: 62% 0; }
+.year-boxes .open b { color: var(--cream); translate: 22% 0; }
 .year-boxes li small { position: absolute; bottom: calc(100% + 3px); left: 0; font-size: .8rem; font-weight: 700; line-height: 1.2; }
 .year-says { min-height: 3.2em; max-width: 26em; font-size: 1.15rem; }
 @media (prefers-reduced-motion: no-preference) {

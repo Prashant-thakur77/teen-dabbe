@@ -29,7 +29,7 @@
 .cast-desk .face-icon { width: min(100%, 92px); --edge: var(--navy); }
 
 /* An old radio: names of stations on glass, and one red needle */
-.radio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); gap: clamp(18px, 3vh, 34px) clamp(24px, 6vw, 110px); padding: clamp(80px, 12vh, 140px) clamp(24px, 6vw, 110px); background: var(--mango); overflow: clip; }
+.radio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); gap: clamp(18px, 3vh, 34px) clamp(24px, 6vw, 110px); padding: var(--air) clamp(24px, 6vw, 110px); background: var(--mango); overflow: clip; }
 .radio-words { display: grid; gap: 18px; align-content: start; }
 .radio h2 { max-width: 9em; }
 .radio-king { position: relative; grid-row: 1 / 3; grid-column: 2; justify-self: center; align-self: end; width: min(100%, 470px); aspect-ratio: 1; }
@@ -52,7 +52,7 @@
 .dial:has(input:focus-visible) { outline: 4px solid var(--navy); outline-offset: 8px; }
 
 /* Four feelings as four pieces of country, one over the other. Every road has the same scale. */
-.roads { display: grid; gap: clamp(60px, 9vh, 96px); padding-top: clamp(80px, 12vh, 140px); background: var(--paper-ground); }
+.roads { display: grid; gap: clamp(60px, 9vh, 96px); padding-top: var(--air); background: var(--paper-ground); }
 .roads-top { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: end; gap: 18px clamp(28px, 6vw, 110px); margin-inline: clamp(24px, 6vw, 110px); }
 .lands { display: grid; container-type: inline-size; border-top: 7px solid var(--navy); --start: 27cqi; --most: 56cqi; --deep: 58px; --tall: 112px; --tallest: 200px; --him: 150px; }
 .land { position: relative; height: var(--tallest); padding: 0; font: inherit; color: var(--on); background: var(--disc); border: 0; border-bottom: 7px solid var(--navy); cursor: pointer; --run: calc(var(--share) * var(--most)); }
@@ -73,10 +73,10 @@
 .walker { position: absolute; z-index: 2; left: calc(var(--start) - var(--him) / 2); bottom: calc(var(--deep) - var(--him) * .07); width: var(--him); height: var(--him); pointer-events: none; translate: calc(var(--him) * -.42) 0; }
 .walker[data-out] { translate: calc(var(--far) * var(--run)) calc(var(--high) * var(--tall) * -1); }
 
-.nobody { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: end; gap: clamp(28px, 6vw, 110px); padding: clamp(90px, 15vh, 170px) clamp(24px, 6vw, 110px); background: var(--teal); color: var(--cream); --soft: var(--cream); }
+.nobody { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: end; gap: clamp(28px, 6vw, 110px); padding: calc(var(--air) * 1.2) clamp(24px, 6vw, 110px); background: var(--teal); color: var(--cream); --soft: var(--cream); }
 .nobody h2 { font-size: clamp(2.6rem, 6.6vw, 6.4rem); }
 .nobody-text { display: grid; gap: 18px; }
-.kept-words { display: grid; gap: clamp(30px, 5vh, 60px); padding: clamp(80px, 12vh, 140px) clamp(24px, 6vw, 110px); }
+.kept-words { display: grid; gap: clamp(30px, 5vh, 60px); padding: var(--air) clamp(24px, 6vw, 110px); }
 .kept-words dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px clamp(24px, 4vw, 70px); }
 .kept-words dl > div { display: grid; gap: 10px; align-content: start; padding-top: 18px; border-top: 6px solid var(--navy); }
 .kept-words dt { font-size: 1.35rem; font-weight: 800; line-height: 1.15; }
@@ -100,11 +100,15 @@
   .cast-desk .face .second { font-size: .8rem; }
   .cast-desk .face-icon { width: 54px; }
   .radio { grid-template-columns: minmax(0, 1fr); }
-  .radio-king { grid-row: auto; grid-column: 1; width: min(74vw, 340px); order: 1; }
-  .radio-line { order: 2; min-height: 13.5rem; align-content: start; }
+  /* He stands on the radio, so that both are on the screen while somebody turns it. */
+  .radio { gap: 24px; }
+  .radio-line { order: 1; min-height: 10.8rem; align-content: start; }
+  .radio-king { grid-row: auto; grid-column: 1; width: 220px; order: 2; }
   .dial { order: 3; margin-inline: -10px; }
   .dial { padding-top: 14px; }
-  .dial-now { display: block; font-size: 1.5rem; font-weight: 750; line-height: 1.5; text-align: center; color: var(--red); }
+  .dial-now { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: baseline; gap: 10px; padding-inline: 14px; font-size: 1.5rem; font-weight: 750; line-height: 1.5; color: var(--red); }
+  .dial-now > :not(:nth-child(2)) { font-size: 1rem; font-weight: 650; color: var(--navy); }
+  .dial-now > :last-child { text-align: right; }
   .dial li { height: 52px; padding: 0; }
   .dial li span { display: none; }
   .roads-top { grid-template-columns: minmax(0, 1fr); }

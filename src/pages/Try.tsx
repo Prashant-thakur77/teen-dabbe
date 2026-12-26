@@ -81,7 +81,7 @@ export function Try() {
           <Count />
         </section>
       </main>
-      <SiteFoot />
+      <SiteFoot short />
     </div>
   )
 }

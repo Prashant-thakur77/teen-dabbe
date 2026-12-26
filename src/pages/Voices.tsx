@@ -49,7 +49,7 @@ export function Voices() {
           </dl>
         </section>}
       </main>
-      <SiteFoot />
+      <SiteFoot short />
     </div>
   )
 }
