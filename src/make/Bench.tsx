@@ -91,7 +91,7 @@ export function Bench({ box, lang, adult = false, title, under, speaks, cast = [
     <section className={`bench${step === 'draw' || (step === 'touch' && !box.mouth) ? '' : ' talks'}`} aria-labelledby="step" data-step={step}>
       <Mood face={felt} mouth={box.mouth} />
       {boxes}
-      {step === 'draw' && <div className="bench-head">{box.asked ? <Hunkara asked={box.asked} aloud={!hasInk(box)} /> : <Ask of={title} />}</div>}
+      {step === 'draw' && <div className="bench-head">{box.asked ? <Hunkara key={box.asked.about} asked={box.asked} aloud={!hasInk(box)} /> : <Ask of={title} />}</div>}
       <div className="bench-paper">
         <div className="paper">
           <Burst face={felt} mouth={box.mouth} />

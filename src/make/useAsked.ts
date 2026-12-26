@@ -5,15 +5,25 @@ import { hasInk, type Box, type Question, type StoryLine } from './draft.ts'
 
 /** Gets one question for each set of lines. A failure is silent, because the page has a question of its own. */
 export function useQuestion(story: StoryLine[] | null, lang: Lang, last: boolean, have: string | undefined, onAsked: (q: Question) => void): void {
-  const tried = useRef(new Set<string>())
-  const tell = useRef(onAsked)
-  tell.current = onAsked
+  /** `null` while it is on its way, and for good when there is none. */
+  const tried = useRef(new Map<string, Question | null>())
   const about = story?.length ? JSON.stringify([lang, ...story]) : ''
+  const now = useRef({ about, tell: onAsked })
+  now.current = { about, tell: onAsked }
   useEffect(() => {
-    if (!about || about === have || tried.current.has(about)) return
-    tried.current.add(about)
+    if (!about || about === have) return
+    const got = tried.current.get(about)
+    if (got) now.current.tell(got)
+    if (got !== undefined) return
+    tried.current.set(about, null)
     const [, ...lines] = JSON.parse(about) as [Lang, ...StoryLine[]]
-    api.ask(lines, lang, last).then(({ asked, trace }) => asked && tell.current({ ...asked, about, trace }), () => {})
+    api.ask(lines, lang, last).then(({ asked, trace }) => {
+      if (!asked) return
+      const question = { ...asked, about, trace }
+      tried.current.set(about, question)
+      // She may be a box further by now. A question about box one does not belong there.
+      if (now.current.about === about) now.current.tell(question)
+    }, () => {})
   }, [about, have, lang, last])
 }
 

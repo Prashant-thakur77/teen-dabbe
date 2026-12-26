@@ -67,6 +67,36 @@ test('typing the lines works when nobody can read them', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Who is talking? Touch them.' })).toBeVisible()
 })
 
+test('what is typed while the lines are read stays, and an old sheet does not come back', async ({ page }) => {
+  let answer = () => {}
+  const wait = () => new Promise<void>((go) => (answer = go))
+  let asked = wait()
+  await page.route('**/api/paper', async (r) => {
+    await asked
+    await r.fulfill({ json: { lines: ['पहली', 'दूसरी', 'तीसरी'], trace: [] } })
+  })
+  await open(page, '/paper')
+  await page.getByRole('button', { name: 'try our sample sheet' }).click()
+  await page.getByRole('button', { name: 'Read the handwriting' }).click()
+  await page.getByLabel('Box 2: the words').fill('आम यहाँ है')
+  await page.getByRole('group', { name: 'The face for box 1' }).getByRole('button', { name: /Sad/ }).click()
+  answer()
+  await expect(page.getByLabel('Box 1: the words')).toHaveValue('पहली')
+  await expect(page.getByLabel('Box 2: the words')).toHaveValue('आम यहाँ है')
+  expect((await chosen(page))[0]).toBe('Sad')
+
+  await page.getByRole('button', { name: 'Another photo' }).click()
+  await page.getByRole('button', { name: 'try our sample sheet' }).click()
+  asked = wait()
+  await page.getByRole('button', { name: 'Read the handwriting' }).click()
+  await page.getByRole('button', { name: 'Another photo' }).click()
+  const late = page.waitForResponse('**/api/paper')
+  answer()
+  await late
+  await expect(page.getByRole('heading', { name: 'Draw it on real paper.' })).toBeVisible()
+  await expect(page.locator('.found')).toHaveCount(0)
+})
+
 /** Every way a phone may see the sheet. Each one must give the same three boxes. */
 const GOOD: [string, Shot][] = [
   ['straight from above', {}],

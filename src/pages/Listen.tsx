@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Face } from '../../shared/types.ts'
 import { api, ApiFail } from '../api.ts'
 import { loadFile } from '../sound.ts'
+import { drop, keep as store, kept, keptJson } from '../store.ts'
 import { Alert } from '../ui/Alert.tsx'
 import { FacePicker } from '../ui/faces.tsx'
 import { Icon } from '../ui/icons.tsx'
@@ -14,13 +15,7 @@ type Seat = { person: string; rounds: { round: string; clip: string }[]; at: num
 const keyOf = (panel: string) => `td.listen.${panel}`
 const PERSON = 'td.listener'
 
-function read(panel: string): Seat | null {
-  try {
-    return JSON.parse(localStorage.getItem(keyOf(panel)) ?? 'null') as Seat | null
-  } catch {
-    return null
-  }
-}
+const read = (panel: string): Seat | null => keptJson(keyOf(panel)) as Seat | null
 
 /** The listening test. Twelve lines, one guess each, no answers, nothing on the page that hints at one. */
 export function Listen({ panel }: { panel: string }) {
@@ -30,15 +25,21 @@ export function Listen({ panel }: { panel: string }) {
 
   const keep = useCallback((s: Seat) => {
     setSeat(s)
-    localStorage.setItem(keyOf(panel), JSON.stringify(s))
+    store(keyOf(panel), JSON.stringify(s))
+  }, [panel])
+  /** The seat is too old for the server. The same person sits down again, and a line counts once however often it is heard. */
+  const over = useCallback((why: string) => {
+    drop(keyOf(panel))
+    setSeat(null)
+    setSay(why)
   }, [panel])
 
   const start = async (hindi: boolean, first: boolean) => {
     setBusy(true)
     setSay('')
     try {
-      const person = localStorage.getItem(PERSON) ?? crypto.randomUUID()
-      localStorage.setItem(PERSON, person)
+      const person = kept(PERSON) ?? crypto.randomUUID()
+      store(PERSON, person)
       const { rounds } = await api.sitDown(panel, { hindi, first, person })
       keep({ person, rounds, at: 0 })
     } catch (e) {
@@ -54,7 +55,7 @@ export function Listen({ panel }: { panel: string }) {
         {!seat ? (
           <Questions busy={busy} say={say} onStart={(h, f) => void start(h, f)} />
         ) : seat.at < seat.rounds.length ? (
-          <OneLine key={seat.at} panel={panel} seat={seat} onDone={() => keep({ ...seat, at: seat.at + 1 })} />
+          <OneLine key={seat.at} panel={panel} seat={seat} onDone={() => keep({ ...seat, at: seat.at + 1 })} onOver={over} />
         ) : (
           <>
             <h1>Thank you.</h1>
@@ -96,7 +97,7 @@ function Questions({ busy, say, onStart }: { busy: boolean; say: string; onStart
   )
 }
 
-function OneLine({ panel, seat, onDone }: { panel: string; seat: Seat; onDone(): void }) {
+function OneLine({ panel, seat, onDone, onOver }: { panel: string; seat: Seat; onDone(): void; onOver(why: string): void }) {
   const { playing, play } = usePlayer()
   const [plays, setPlays] = useState(0)
   const [open, setOpen] = useState(false)
@@ -130,10 +131,11 @@ function OneLine({ panel, seat, onDone }: { panel: string; seat: Seat; onDone():
       await api.listened(panel, { round, face, heardMs: performance.now() - began.current, person: seat.person })
       onDone()
     } catch (e) {
+      if (e instanceof ApiFail && e.code === 'gone') return onOver('It has been a long time, so the test starts again here. Lines you have done are counted once.')
       setSay(e instanceof ApiFail && e.code !== 'offline' ? e.message : 'That guess did not arrive. Tap the face again.')
       setOpen(true)
     }
-  }, [onDone, panel, round, seat.person])
+  }, [onDone, onOver, panel, round, seat.person])
 
   return (
     <>

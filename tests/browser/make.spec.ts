@@ -86,6 +86,73 @@ test('with no question to ask, the page keeps its own', async ({ page }) => {
   await expect(page.locator('.hunkara, [role=alert]')).toHaveCount(0)
 })
 
+test('a question that comes late never lands in the wrong box', async ({ page }) => {
+  await open(page, '/make')
+  const about: number[] = []
+  let answer = () => {}
+  const first = new Promise<void>((go) => (answer = go))
+  const clip = { mime: 'audio/wav', b64: 'AAAA' }
+  await page.route('**/api/ask', async (r) => {
+    const n = (r.request().postDataJSON() as { story: unknown[] }).story.length
+    about.push(n)
+    if (n === 1) await first
+    await r.fulfill({ json: { asked: { line: n === 1 ? 'राजा कहाँ गया?' : 'आम किसने खाया?', lang: 'hi-IN', clip }, trace: [] } })
+  })
+  await makeBox(page, 'राजा आ गया', 'Angry')
+  await page.getByRole('button', { name: 'Next box' }).click()
+  // She has already begun box two when the question about box one arrives.
+  await drawMan(page)
+  const late = page.waitForResponse('**/api/ask')
+  answer()
+  await late
+  await expect(page.locator('.hunkara')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Undo' }).click({ clickCount: 1 })
+  await drawMan(page)
+  await page.getByRole('button', { name: 'Done drawing' }).click()
+  await touchMouth(page)
+  await page.getByRole('button', { name: 'This one' }).click()
+  await page.getByRole('button', { name: 'Type it' }).click()
+  await page.getByLabel('The words').fill('आम यहाँ है')
+  await page.getByRole('button', { name: 'These words' }).click()
+  await page.getByRole('button', { name: /Sad/ }).click()
+  await page.getByRole('button', { name: 'Next box' }).click()
+  await expect(page.getByRole('heading', { name: 'आम किसने खाया?' })).toBeVisible()
+  await expect(page.getByText('राजा कहाँ गया?')).toHaveCount(0)
+  expect(about).toEqual([1, 2])
+})
+
+test('a browser that keeps nothing still makes a box', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('shut', 'SecurityError') } }))
+  await open(page, '/')
+  await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
+  await open(page, '/make')
+  await makeBox(page, 'राजा आ गया', 'Angry')
+  await expect(page.getByRole('alert')).toHaveCount(0)
+})
+
+test('two quick taps on the microphone are one recording', async ({ page }) => {
+  let heard = 0
+  await page.route('**/api/hear', (r) => { heard++; return r.fallback() })
+  await page.addInitScript(() => {
+    // A phone that thinks for a moment before it opens the microphone.
+    const real = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices)
+    navigator.mediaDevices.getUserMedia = async (c) => { await new Promise((r) => setTimeout(r, 400)); return real(c) }
+  })
+  await open(page, '/make')
+  await drawMan(page)
+  await page.getByRole('button', { name: 'Done drawing' }).click()
+  await touchMouth(page)
+  await page.getByRole('button', { name: 'This one' }).click()
+  await page.getByRole('button', { name: 'Say it', exact: true }).click()
+  await page.getByRole('button', { name: "A grown-up's" }).dblclick()
+  await expect(page.getByRole('heading', { name: 'Kaan is listening.' })).toBeVisible()
+  await page.waitForTimeout(900)
+  await page.getByRole('button', { name: 'Stop' }).click()
+  await expect(page.getByRole('heading', { name: /Kaan (heard:|is not sure\.)/ })).toBeVisible()
+  await page.waitForTimeout(1500)
+  expect(heard).toBe(1)
+})
+
 test('a grown-up says the line', async ({ page }) => {
   await open(page, '/make')
   await drawMan(page)

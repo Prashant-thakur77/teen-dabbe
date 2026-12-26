@@ -142,6 +142,26 @@ test('a listener hears twelve lines, never sees an answer, and can come back aft
   expect(Math.min(...sent.map((s) => s.heardMs))).toBeGreaterThanOrEqual(700)
 })
 
+test('a listener who comes back too late can start again', async ({ page }) => {
+  const clip = '/sample/home/n1-sad.wav'
+  let old = true
+  await page.route('**/api/listen/a/start', (r) => r.fulfill({ json: { rounds: Array.from({ length: 12 }, (_, i) => ({ round: `r${i}`, clip })) } }))
+  await page.route('**/api/listen/a/guess', (r) => (old ? r.fulfill({ status: 410, json: { error: { code: 'gone', say: 'That round is over.', retry: false } } }) : r.fulfill({ status: 204 })))
+  await open(page, '/listen/a')
+  const start = async () => {
+    await page.getByRole('group', { name: /understand Hindi/ }).getByLabel('Yes').check()
+    await page.getByRole('group', { name: /first time/ }).getByLabel('No').check()
+    await page.getByRole('button', { name: 'Start' }).click()
+    await page.getByRole('button', { name: 'Play the line' }).click()
+    await page.getByRole('button', { name: /Sad/ }).click()
+  }
+  await start()
+  await expect(page.getByRole('alert')).toContainText('the test starts again here')
+  old = false
+  await start()
+  await expect(page.getByText('Line 2 of 12')).toBeVisible()
+})
+
 test('the results page is honest before the test has run', async ({ page }) => {
   await open(page, '/results')
   await expect(page.getByText('The listening test has not run yet.')).toBeVisible()

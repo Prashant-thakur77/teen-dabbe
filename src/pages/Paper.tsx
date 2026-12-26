@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { cleanLine } from '../../shared/line.ts'
 import { LANGUAGES, langOf, webLang } from '../../shared/languages.ts'
 import { writtenName } from '../../shared/sheet.ts'
@@ -66,7 +66,7 @@ export function Paper() {
         </label>
       </header>
       <main>
-        {rows ? <Found made={made} rows={rows} lang={lang} onChange={setRows} onAgain={() => setRows(null)} /> : <Start busy={busy} say={say} onPhoto={(p) => void take(p)} onSample={() => void take(async () => (await fetch('/paper/made-photo.jpg')).blob(), true)} />}
+        {rows ? <Found made={made} rows={rows} lang={lang} onChange={(part) => setRows((now) => now && part(now))} onAgain={() => setRows(null)} /> : <Start busy={busy} say={say} onPhoto={(p) => void take(p)} onSample={() => void take(async () => (await fetch('/paper/made-photo.jpg')).blob(), true)} />}
       </main>
       <Foot />
     </div>
@@ -99,7 +99,7 @@ function Start({ busy, say, onPhoto, onSample }: { busy: boolean; say: string; o
   )
 }
 
-type FoundProps = { made: boolean; rows: Row[]; lang: Lang; onChange(r: Row[]): void; onAgain(): void }
+type FoundProps = { made: boolean; rows: Row[]; lang: Lang; onChange(part: (now: Row[]) => Row[]): void; onAgain(): void }
 
 function Found({ made, rows, lang, onChange, onAgain }: FoundProps) {
   const [state, setState] = useState<'ask' | 'reading' | 'read' | 'failed'>('ask')
@@ -108,18 +108,27 @@ function Found({ made, rows, lang, onChange, onAgain }: FoundProps) {
   const written = rows.flatMap(({ written }, i) => (written ? [{ name: writtenName(i), ...written }] : []))
   const drawings = rows.filter((r) => r.image).length
   const old = useMemo(() => loadDraft().boxes.some(hasInk), [])
-  const change = (n: number, part: Partial<Row>) => onChange(rows.map((r, i) => (i === n ? { ...r, ...part } : r)))
+  const change = (n: number, part: Partial<Row>) => onChange((now) => now.map((r, i) => (i === n ? { ...r, ...part } : r)))
+
+  /** Another photo may be on the page by the time the lines of this one come back. */
+  const alive = useRef(true)
+  useEffect(() => {
+    alive.current = true
+    return () => void (alive.current = false)
+  }, [])
 
   const read = async () => {
     setState('reading')
     setSay('')
     try {
       const { lines, trace } = await api.paper(written, lang)
+      if (!alive.current) return
       // Words typed while waiting are kept.
-      onChange(rows.map((r, i) => ({ ...r, line: r.line || lines[i] || '' })))
+      onChange((now) => now.map((r, i) => ({ ...r, line: r.line || lines[i] || '' })))
       setTrace(trace)
       setState('read')
     } catch (e) {
+      if (!alive.current) return
       setSay(e instanceof ApiFail ? e.message : 'The lines could not be read. Type them here.')
       setState('failed')
     }

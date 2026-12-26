@@ -2,6 +2,7 @@ import { langOf } from '../../shared/languages.ts'
 import type { Actor } from '../../shared/figures.ts'
 import type { Names } from '../../shared/names.ts'
 import { isFace, isLang, isVoice, type Asked, type Drawing, type Face, type Lang, type Plays, type Point, type Sound, type Stroke, type Take, type Trace, type VoiceId } from '../../shared/types.ts'
+import { drop, keep, kept as keptText, keptJson } from '../store.ts'
 
 export type Step = 'draw' | 'touch' | 'say' | 'face' | 'hear' | 'done'
 /** Hunkara's question, and the lines it is about. */
@@ -62,7 +63,7 @@ const threeBare = (): Box[] => [emptyBox(), emptyBox(), emptyBox()]
 export function loadDraft(): Draft {
   const fresh: Draft = { lang: 'hi-IN', boxes: threeBare(), at: 0, about: {} }
   try {
-    const d = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Draft | null
+    const d = keptJson(KEY) as Draft | null
     if (!d || !isLang(d.lang) || d.boxes.length !== 3) return fresh
     const boxes = d.boxes.map((b) => revive(b, d.lang))
     const open = boxes.findIndex((b) => b.step !== 'done')
@@ -86,15 +87,7 @@ function revive(b: Partial<Box>, picked: Lang): Box {
 /** Saves everything but her recording. When the browser is full, the sounds are left out too. */
 export function saveDraft(d: Draft): void {
   const boxes = d.boxes.map((b) => ({ ...b, own: null }))
-  try {
-    localStorage.setItem(KEY, JSON.stringify({ ...d, boxes }))
-  } catch {
-    try {
-      localStorage.setItem(KEY, JSON.stringify({ ...d, boxes: boxes.map((b) => ({ ...b, take: null, asked: undefined })) }))
-    } catch {
-      // No room at all. The comic still works until the page is closed.
-    }
-  }
+  if (!keep(KEY, JSON.stringify({ ...d, boxes }))) keep(KEY, JSON.stringify({ ...d, boxes: boxes.map((b) => ({ ...b, take: null, asked: undefined })) }))
 }
 
 /** The next comic of the same two people. A comic somebody is still drawing stays. */
@@ -112,14 +105,14 @@ export function beginWith(strokes: Stroke[]): boolean {
   return true
 }
 
-export const clearDraft = (): void => localStorage.removeItem(KEY)
+export const clearDraft = (): void => drop(KEY)
 /** A deleted comic leaves nothing here either, unless somebody has gone on drawing in it since. */
 export function clearDraftOf(link: string): void {
   const draft = loadDraft()
   const { before, ...about } = draft.about
   if (about.sent && about.link === link) clearDraft()
   else if (before?.id === link) saveDraft({ ...draft, about })
-  if (localStorage.getItem(FOUR)?.includes(link)) clearFour()
+  if (keptText(FOUR)?.includes(link)) clearFour()
 }
 
 const FOUR = 'td.four.v1'
@@ -127,19 +120,14 @@ const FOUR = 'td.four.v1'
 /** Grandfather's unsent box. One at a time, and gone once it is sent. */
 export function loadFour(id: string, lang: Lang): Box | null {
   try {
-    const kept = JSON.parse(localStorage.getItem(FOUR) ?? 'null') as { id: string; box: Partial<Box> } | null
+    const kept = keptJson(FOUR) as { id: string; box: Partial<Box> } | null
     return kept?.id === id ? revive(kept.box, lang) : null
   } catch {
     return null
   }
 }
 export function saveFour(id: string, box: Box): void {
-  for (const kept of [{ ...box, own: null }, { ...box, own: null, take: null, asked: undefined }]) {
-    try {
-      return localStorage.setItem(FOUR, JSON.stringify({ id, box: kept }))
-    } catch {
-      // Tries once more without the sound. After that it lives until the page is closed.
-    }
-  }
+  // The second try leaves the sound out.
+  for (const less of [{ ...box, own: null }, { ...box, own: null, take: null, asked: undefined }]) if (keep(FOUR, JSON.stringify({ id, box: less }))) return
 }
-export const clearFour = (): void => localStorage.removeItem(FOUR)
+export const clearFour = (): void => drop(FOUR)

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 import type { Lang } from '../../shared/types.ts'
 import type { SaidKey, SaidList } from '../../shared/page-voice.ts'
 import { isQuiet, loadFile, wake, type Playing } from '../sound.ts'
+import { keep, kept } from '../store.ts'
 import { useLang, useText } from '../text/index.tsx'
 import { Icon } from './icons.tsx'
 
@@ -19,9 +20,9 @@ const getList = () => (asked ??= fetch('/say/list.json').then((r) => r.json() as
 
 const KEY = 'td.aloud'
 const watchers = new Set<() => void>()
-const isOn = () => localStorage.getItem(KEY) !== 'no'
+const isOn = () => kept(KEY) !== 'no'
 const flip = () => {
-  localStorage.setItem(KEY, isOn() ? 'no' : 'yes')
+  keep(KEY, isOn() ? 'no' : 'yes')
   watchers.forEach((w) => w())
 }
 const watch = (w: () => void) => {

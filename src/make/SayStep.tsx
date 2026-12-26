@@ -48,6 +48,8 @@ export function SayStep({ box, lang, adult = false, speaks, play, stop, onChange
   /** Typed letters that stay as they are, because turning them failed. */
   const asTyped = useRef('')
   const recorder = useRef<Recorder | null>(null)
+  /** From the tap until the tape has stopped. A second tap in that time is not a second recording. */
+  const taping = useRef(false)
   const alive = useRef(true)
   /** Everything asked of Sarvam on the way to these words. */
   const steps = useRef<Trace[]>([])
@@ -68,6 +70,8 @@ export function SayStep({ box, lang, adult = false, speaks, play, stop, onChange
 
   const start = async (who = speaker.current) => {
     if (!who) return setMode('whose')
+    if (taping.current) return
+    taping.current = true
     speaker.current = who
     stop()
     wake()
@@ -75,6 +79,7 @@ export function SayStep({ box, lang, adult = false, speaks, play, stop, onChange
     try {
       recorder.current = await record()
     } catch {
+      taping.current = false
       setSay(t.noMic)
       return setMode('type')
     }
@@ -82,6 +87,7 @@ export function SayStep({ box, lang, adult = false, speaks, play, stop, onChange
     setMode('recording')
     const got = await recorder.current.result
     recorder.current = null
+    taping.current = false
     if (!alive.current) return
     if (!got) {
       setSay(t.tooShort)
