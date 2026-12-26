@@ -134,10 +134,15 @@ test('for families: the letter ends on the day that was picked, and at once when
   await page.getByRole('button', { name: 'What do we learn from this?' }).click()
   await expect(page.locator('.evening-so')).toContainText('nobody gets a score')
 
-  // The first question is open from the start, and gives way to the next one.
-  await expect(page.locator('details[open]')).toHaveText(/Does she have to read\?/)
-  await page.getByText('What does it cost?').click()
-  await expect(page.locator('details[open]')).toHaveText(/What does it cost\?/)
+  // Three closed boxes. The lid slides up, the answers lie inside, and a box stays open until its lid is pushed down.
+  await expect(page.locator('.asked details')).toHaveCount(3)
+  await expect(page.locator('.asked details[open]')).toHaveCount(0)
+  await expect(page.getByText('What does it cost?')).toBeHidden()
+  await page.locator('.asked summary', { hasText: 'Him and the link' }).click()
+  await expect(page.getByText('What does it cost?')).toBeVisible()
+  await page.locator('.asked summary', { hasText: 'About her' }).click()
+  await expect(page.getByText('Does she have to read?')).toBeVisible()
+  await expect(page.locator('.asked details[open]')).toHaveCount(2)
   await pageIsFine(page)
 })
 

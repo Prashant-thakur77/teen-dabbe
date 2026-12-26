@@ -77,10 +77,6 @@
 .evening-so.yes { border-color: var(--sun); }
 .evening-so.no { border-color: #ff8f7d; }
 
-/* Questions are small boxes. A tap slides the answer out. */
-.asked { display: grid; grid-template-columns: minmax(0, .62fr) minmax(0, 1fr); gap: 34px clamp(30px, 6vw, 110px); padding: var(--air) clamp(24px, 6vw, 110px); background: var(--pink-pale); }
-.asked h2 { position: sticky; top: 120px; align-self: start; }
-
 @media (prefers-reduced-motion: no-preference) {
   /* It comes folded in half. The lower half falls open, and then the date is stamped on it. */
   .letter { animation: unfold-top .32s var(--out) backwards, unfold-rest .32s cubic-bezier(.61, 1, .88, 1) .4s backwards; transform-origin: 50% 0; }
@@ -91,7 +87,7 @@
   @keyframes flap { 0% { opacity: 1; transform: perspective(1100px) rotateX(180deg); } 99% { opacity: 1; transform: perspective(1100px) rotateX(0deg); } 100% { opacity: 0; } }
 }
 @media (max-width: 900px) {
-  .families-open, .evening, .asked { grid-template-columns: minmax(0, 1fr); }
+  .families-open, .evening { grid-template-columns: minmax(0, 1fr); }
   .families-open { padding: 112px 22px 60px; gap: 34px; }
   .letter { min-height: 300px; box-shadow: 8px 9px 0 var(--navy); }
   .letter .postage { width: 105px; }
@@ -104,5 +100,4 @@
   .who-gets button .icon { display: none; }
   .who-gets button { text-decoration: underline dotted 2px; text-underline-offset: 4px; }
   .who-gets .ink-stamp { width: 36px; height: 36px; }
-  .asked h2 { position: static; }
 }
