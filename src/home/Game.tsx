@@ -11,6 +11,7 @@ import { FacePicker, faceWord } from '../ui/faces.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { Stamp } from '../ui/Reveal.tsx'
 import { SpokenLine } from '../ui/SpokenLine.tsx'
+import { stepDone } from '../keep.ts'
 import { usePlayer } from '../usePlayer.ts'
 import { Band } from './Band.tsx'
 import { whenCalm } from './calm.ts'
@@ -112,6 +113,7 @@ export function Game() {
     stop()
     slide(() => setStep('last'))
   }
+  useEffect(() => { if (step === 'end') stepDone(1) }, [step])
   const go = () => (at === HERS - 1 ? setStep('end') : his ? showAll() : openBox(at + 1))
   const over = step === 'end'
 

@@ -4,7 +4,7 @@ import { bothNames, type Names } from '../../shared/names.ts'
 import type { Face, HiddenBox, Lang, View } from '../../shared/types.ts'
 import { api } from '../api.ts'
 import { KeepFilm } from '../film/KeepFilm.tsx'
-import { doneHere, dropDone, keepDone, showHers } from '../keep.ts'
+import { doneHere, dropDone, keepDone, showHers, stepDone } from '../keep.ts'
 import { startNext, type Question } from '../make/draft.ts'
 import { useQuestion } from '../make/useAsked.ts'
 import { GuessBox } from '../pages/GuessBox.tsx'
@@ -114,7 +114,7 @@ export function Guest({ id, view, names, look, reload }: Props) {
               : <button type="button" className="button" onClick={() => setAt('draw')}>{t.draw.replace(/[.।]$/, '')} <Icon name="next" /></button>}
           </section>
         )}
-        {at === 'draw' && <BoxFour id={id} view={view} question={question} onSent={(mine) => { if (mine) keepDone(id, 'four'); setAt('sent'); void reload() }} />}
+        {at === 'draw' && <BoxFour id={id} view={view} question={question} onSent={(mine) => { if (mine) { keepDone(id, 'four'); stepDone(2) } setAt('sent'); void reload() }} />}
         {at === 'sent' && (
           whole ? (
             <Ending boxes={boxes} names={names} show={show} count={count} keep={<>{film}{!look && <Weekly names={names} />}</>}>

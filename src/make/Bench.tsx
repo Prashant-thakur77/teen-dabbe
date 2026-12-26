@@ -1,4 +1,5 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { stepDone } from '../keep.ts'
 import { DRAWINGS, MOUTHS, type Figure } from '../../shared/drawings.ts'
 import { figureAt, type Actor } from '../../shared/figures.ts'
 import type { SaidKey } from '../../shared/page-voice.ts'
@@ -69,6 +70,7 @@ export function Bench({ box, lang, adult = false, title, under, speaks, cast = [
   const felt = waiting ? null : feltIn(box)
   const body = useBody(drawing, box.mouth, felt)
   useTop(step)
+  useEffect(() => { if (step === 'done' && !adult) stepDone(3) }, [step, adult])
   /** On the paper sheet the words and the face may be there before anyone has spoken. */
   const afterTouch = !box.image || !box.line || box.take ? 'say' : box.face ? 'hear' : 'face'
 

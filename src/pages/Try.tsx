@@ -2,16 +2,19 @@ import { useState, type ReactNode } from 'react'
 import { DRAWINGS, MOUTHS } from '../../shared/drawings.ts'
 import { ASK, FIT, GUARD, LISTENING, SILENT, WORDS } from '../../shared/evidence.ts'
 import { LANGUAGES } from '../../shared/languages.ts'
-import { IN_ENGLISH_LETTERS, READERS, type Reader } from '../../shared/lines.ts'
+import { HOME, IN_ENGLISH_LETTERS, READERS, type Reader } from '../../shared/lines.ts'
 import { HOW_MANY } from '../../shared/products.ts'
 import { NANA } from '../../shared/nana.ts'
-import { FACES, LANGS, type Drawing } from '../../shared/types.ts'
+import { FACES, LANGS, type Drawing, type Point } from '../../shared/types.ts'
 import { api, ApiFail } from '../api.ts'
 import { Envelope } from '../comic/Envelope.tsx'
+import { beatsIn, clip } from '../clips.ts'
 import { keepComic, type Mine } from '../keep.ts'
+import type { Playing } from '../sound.ts'
 import { Crayon } from '../stage/Crayon.tsx'
 import { Performer } from '../stage/Performer.tsx'
 import { Crew } from '../try/Crew.tsx'
+import { DoneSteps } from '../try/DoneSteps.tsx'
 import { EARS, GONE, HUSHED, SHUT, TWO } from '../try/lids.tsx'
 import { HALF } from '../try/half.ts'
 import { Signs } from '../try/Signs.tsx'
@@ -24,10 +27,13 @@ import { Header } from '../site/Header.tsx'
 import { FaceIcon } from '../ui/faces.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { Qr } from '../ui/Qr.tsx'
+import { SpokenLine } from '../ui/SpokenLine.tsx'
+import { usePlayer } from '../usePlayer.ts'
 import '../builders/builders.css'
 import '../try/try.css'
 
 export function Try() {
+  const { playing, play, stop } = usePlayer()
   return (
     <div className="site">
       <Header here="/try" />
@@ -38,8 +44,13 @@ export function Try() {
             <p className="lead">No login and nothing to install. Turn the sound on.</p>
           </div>
           <ol className="steps">
-            <Step n={1} title="Guess a feeling" art={<><Stands who={DRAWINGS.king} /><div className="step-faces" aria-hidden="true">{FACES.map((f) => <FaceIcon key={f} face={f} />)}</div></>}>
-              <p>Tap the king, listen, and pick the face you hear. Three boxes, then one from her grandfather.</p>
+            <Step n={1} title="Guess a feeling" art={<><Stands who={DRAWINGS.king} mouth={MOUTHS.king} playing={playing} /><div className="step-faces" aria-hidden="true">{FACES.map((f) => <FaceIcon key={f} face={f} />)}</div></>}>
+              <button type="button" className="step-line acts print" onClick={() => (playing ? stop() : void play(clip('h1')).catch(() => {}))}>
+                <span className="unseen">Hear the king: </span>
+                <SpokenLine line={KING.line} lang="hi-IN" beats={beatsIn('h1')} playing={playing} />
+                <Icon name={playing ? 'stop' : 'voice'} />
+              </button>
+              <p>Listen, and pick the face you hear. Three boxes, then one from her grandfather.</p>
               <a className="button" href="/?try">Meet the king</a>
             </Step>
             <Both />
@@ -84,7 +95,7 @@ export function Try() {
           <Count />
         </section>
       </main>
-      <SiteFoot short asks={<Asks who="king" name="The king" ground="var(--pink-pale)">{(p) => <Performer printed drawing={DRAWINGS.king} mouth={MOUTHS.king} face={null} playing={p} />}</Asks>} />
+      <SiteFoot short asks={<Asks who="king" name="The king" ground="var(--pink-pale)" beside={() => <DoneSteps />}>{(p) => <Performer printed drawing={DRAWINGS.king} mouth={MOUTHS.king} face={null} playing={p} />}</Asks>} />
     </div>
   )
 }
@@ -92,7 +103,8 @@ export function Try() {
 const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })
 const CHECKED = LANGS.filter((l) => LANGUAGES[l].checkedOn).length
 
-const Stands = ({ who }: { who: Drawing }) => <div className="step-who"><Performer printed drawing={who} face={null} playing={null} /></div>
+const Stands = ({ who, mouth, playing = null }: { who: Drawing; mouth?: Point; playing?: Playing | null }) => <div className="step-who"><Performer printed drawing={who} mouth={mouth} face={null} playing={playing} /></div>
+const KING = HOME[0]!
 const LETTER = [{ n: 1, drawing: DRAWINGS.king, mouth: MOUTHS.king }]
 
 function Step({ n, title, art, children }: { n: number; title: string; art: ReactNode; children: ReactNode }) {

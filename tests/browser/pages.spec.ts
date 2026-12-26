@@ -69,7 +69,7 @@ test('how it works: every check on the page is the real one, and can be tried', 
   await expect(locked.locator('pre')).not.toContainText('angry')
   await locked.getByRole('button', { name: /Sad/ }).click()
   await expect(locked.locator('.lock-box .face-icon')).toHaveCount(1)
-  await expect(locked.getByRole('status')).toContainText('He heard sad. She picked angry.')
+  await expect(locked.getByRole('status')).toContainText('He heard sad. She picked the angry face.')
   await locked.getByText('See the reply his phone gets').click()
   await expect(locked.locator('pre')).toContainText('angry')
   await pageIsFine(page)
@@ -354,5 +354,47 @@ test('a link in the text is only as wide as its words', async ({ page }) => {
       return over > 16 ? [`${a.textContent}: ${Math.round(over)} too wide`] : []
     }))
     expect(wide, path).toEqual([])
+  }
+})
+
+test('the king at the end of the three steps ticks off what was really done', async ({ page }) => {
+  await open(page, '/try')
+  const steps = page.getByRole('list', { name: 'Your three steps' })
+  await expect(steps.getByRole('link')).toHaveCount(3)
+  await page.goto('/?try')
+  for (const [who, face] of [['king', 'Angry'], ['cat', 'Sad'], ['king', 'Laughing']]) {
+    await page.getByRole('button', { name: new RegExp(`^Play the ${who}`) }).click()
+    await page.getByRole('group', { name: /Which face did/ }).getByRole('button', { name: new RegExp(face!) }).click()
+    await page.getByRole('button', { name: /Next box|How did I do/ }).click()
+  }
+  await expect(page.getByRole('button', { name: /Open his box/ })).toBeVisible()
+  await page.goto('/try')
+  await expect(steps.getByText('Guess a feeling, done')).toBeAttached()
+  await expect(steps.getByRole('link')).toHaveCount(2)
+})
+
+test('her grandfather draws in the last box before he asks', async ({ page }) => {
+  await open(page, '/families')
+  const box = page.locator('.last-box')
+  await expect(box.locator('canvas')).toHaveCount(0)
+  await page.locator('.foot-who').click()
+  await expect(box.locator('canvas')).toHaveCount(1)
+  await expect(page.locator('.foot-hear')).toHaveText(/Stop/)
+})
+
+test('the foot of a page has no link to the page one is on', async ({ page }) => {
+  for (const at of ['/voices', '/results']) {
+    await open(page, at)
+    const ways = page.getByRole('navigation', { name: 'All pages' })
+    await expect(ways.locator('a[href="/how"]')).toHaveCount(1)
+    await expect(ways.locator(`a[href="${at}"]`)).toHaveCount(0)
+  }
+})
+
+test('the line about the voices keeps its width at the foot, on every screen in between', async ({ page }) => {
+  await open(page, '/how')
+  for (const width of [821, 901, 1040, 1200]) {
+    await page.setViewportSize({ width, height: 900 })
+    expect(await page.locator('.foot-last > .fine').evaluate((e) => e.clientWidth), `${width}`).toBeGreaterThan(180)
   }
 })

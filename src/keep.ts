@@ -62,6 +62,14 @@ export const keepDone = (id: string, what: number | 'four'): void =>
 /** Somebody else was first after all. */
 export const dropDone = (id: string, what: number): void => void keep(DONE, JSON.stringify(done().filter((d) => d !== `${id} ${what}`)))
 
+const STEPS = 'td.steps'
+/** Which of the three steps on /try were really done in this browser, so the king there can tick them off. */
+export const stepsDone = (): number[] => {
+  const list = keptJson(STEPS)
+  return Array.isArray(list) ? list.map(Number) : []
+}
+export const stepDone = (n: 1 | 2 | 3): void => { if (!stepsDone().includes(n)) void keep(STEPS, JSON.stringify([...stepsDone(), n])) }
+
 const FOUR = 'td.fourkeys'
 const fourKeys = (): Record<string, string> => {
   const keys = keptJson(FOUR)

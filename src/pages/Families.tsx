@@ -7,6 +7,7 @@ import { Letter } from '../families/Letter.tsx'
 import { StampKey, WhoGets } from '../families/WhoGets.tsx'
 import { Asks } from '../site/Asks.tsx'
 import { SiteFoot } from '../site/Foot.tsx'
+import { MANGO } from '../site/mango.ts'
 import { Header } from '../site/Header.tsx'
 import { Year } from '../weekly/Year.tsx'
 import '../families/families.css'
@@ -46,7 +47,7 @@ export function Families() {
 
         <Asked />
       </main>
-      <SiteFoot short asks={<Asks who="nana" name="Her grandfather" ground="var(--pink-pale)">{(p) => <Performer printed drawing={NANA} mouth={NANA_MOUTH} face={null} playing={p} />}</Asks>} />
+      <SiteFoot short asks={<Asks who="nana" name="Her grandfather" ground="var(--pink-pale)" wait={1000} beside={(tapped) => <div className="last-box" aria-hidden="true"><b>4</b>{tapped && <Performer drawing={MANGO} face={null} playing={null} drawIn />}</div>}>{(p) => <Performer printed drawing={NANA} mouth={NANA_MOUTH} face={null} playing={p} />}</Asks>} />
     </div>
   )
 }

@@ -138,3 +138,14 @@
   .evening-boxes { gap: 10px; }
   .replies button { min-height: 60px; padding-inline: 18px; font-size: 1.22rem; }
 }
+
+/* The last box beside him is empty until somebody asks him. Then he draws in it. */
+.last-box { position: absolute; z-index: 1; right: calc(50% + var(--tall) * .44); bottom: 34px; width: 200px; height: 200px; background: var(--paper); border: 6px dashed var(--navy); border-radius: var(--cut); rotate: -2deg; }
+.last-box b { position: absolute; z-index: 1; left: 10px; top: 8px; font-size: 1.9rem; line-height: 1; color: var(--navy); }
+.last-box .performer { inset: -8%; width: 116%; height: 116%; }
+/* On a phone his words go up, and the box stands under them. */
+@media (max-width: 820px) {
+  .site-foot:has(.w-nana) { margin-top: calc(var(--tall) + 84px); } .site-foot:has(.w-nana) .foot-meadow { height: calc(var(--tall) + 86px); }
+  .foot-asks.acts:is(.w-nana *) { top: auto; bottom: calc(var(--tall) * .62); }
+  .last-box { right: 22px; bottom: 20px; width: 104px; height: 104px; border-width: 5px; } .last-box b { left: 6px; top: 5px; font-size: 1.2rem; }
+}
