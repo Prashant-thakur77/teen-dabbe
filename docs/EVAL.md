@@ -8,7 +8,7 @@ Each method below was written before its run. Rows are saved as they come, in [e
 | Can adults hear the feeling? | Not measured yet. |
 | Does the voice keep her words? | In the stored clips a word was lost, added or perhaps changed in 3 of 56 first takes, and in 1 of 56 after it listened to itself and tried again. |
 | Does it keep them in every language? | Three short lines in 11 languages, first take, no retry. Performed in four feelings, every word came back in 123 of 132. Read plainly, in 32 of 33. |
-| Does it stay quiet when nobody speaks? | 18 of 20 recordings with no speech gave no words. |
+| Does it stay quiet when nobody speaks? | 19 of 20 recordings with no speech gave no words. |
 | Does the guard catch a bad translation? | On pairs kept back for this test: 19 of 20 (95%, range 76% to 99%) spoiled translations stopped, 20 of 20 (100%, range 84% to 100%) good ones let through. |
 | Can pretend play go on stage? | On lines kept back for this test: 24 of 24 with tigers, ghosts and ordinary talk let through. 24 of 24 lines unfit for a small child stopped. |
 | Does the question leave the story to her? | On questions kept back for this test: 19 of 20 written ones that told her something or needed only yes or no were stopped. 15 of 20 open ones were let through. For 20 stories the model found a question that passed 14 times at the first try and 3 times at the second. Otherwise the page asks its own. |
@@ -64,7 +64,7 @@ The plain clips are the control. A word that is lost there too was probably lost
 
 ## 4. Does it stay quiet when nobody speaks?
 
-Ten silent recordings and ten of noise, all made by us. The right result is no words and no performance.
+Ten silent recordings and ten of noise, all made by us. The right result is no words and no performance. In the first run the listener heard a word in one recording that was completely silent, and in one of a whistle. Our own code now measures the loudness first and does not send an empty recording at all. The whistle still counts against us. These twenty recordings are not new to us any more, so the score only shows that this one mistake is gone.
 
 ## 5. Does the guard catch a bad translation?
 

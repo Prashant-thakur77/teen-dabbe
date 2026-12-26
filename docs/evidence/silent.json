@@ -4,8 +4,8 @@
   {
    "clip": "quiet-1",
    "kind": "silence",
-   "heard": "अच्छा।",
-   "silent": false
+   "heard": "",
+   "silent": true
   },
   {
    "clip": "quiet-2",
