@@ -74,12 +74,15 @@ export function Ask({ of, first = of, as: Tag = 'h1', id = 'step' }: Props) {
   const on = useAloud()
   const [playing, setPlaying] = useState<Playing | null>(null)
   const mine = useRef<Playing | null>(null)
+  /** Counts the steps, so a question that was still loading when she moved on is not read out over the next one. */
+  const step = useRef(0)
 
   const say = useCallback(async (key: SaidKey, asked: boolean) => {
     const file = files[lang]?.[key]
     if (!file) return
+    const then = step.current
     const clip = await loadFile(file).catch(() => null)
-    if (!clip || (!asked && !isQuiet())) return
+    if (!clip || step.current !== then || (!asked && !isQuiet())) return
     last = { key: `${lang} ${key}`, at: Date.now() }
     const now = clip.play()
     mine.current = now
@@ -105,6 +108,7 @@ export function Ask({ of, first = of, as: Tag = 'h1', id = 'step' }: Props) {
     return () => {
       clearTimeout(timer)
       removeEventListener('click', touched)
+      step.current++
       mine.current?.stop()
     }
   }, [has, on, first, lang, say])

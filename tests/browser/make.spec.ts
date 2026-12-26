@@ -232,6 +232,21 @@ test('the page reads its questions aloud, never over another sound, and can be t
   await expect.poll(() => said).toContain('hi-IN what')
 })
 
+test('a question that comes late is not read out over the next step', async ({ page }) => {
+  const said: string[] = []
+  page.on('request', (r) => { const m = /\/say\/([\w-]+)\/(\w+)-/.exec(r.url()); if (m) said.push(`${m[1]} ${m[2]}`) })
+  let arrive = () => {}
+  const late = new Promise<void>((done) => { arrive = done })
+  await page.route(/\/say\/en-IN\/who-/, async (route) => { await late; await route.continue() })
+  await open(page, '/make')
+  await drawMan(page)
+  await page.getByRole('button', { name: 'Done drawing' }).click()
+  await expect.poll(() => said).toContain('en-IN who')
+  await touchMouth(page)
+  arrive()
+  await expect.poll(() => said, { timeout: 4000 }).toContain('en-IN voice')
+})
+
 test('the page never speaks into an open microphone', async ({ page }) => {
   const { playing } = await open(page, '/make')
   await page.getByRole('button', { name: /Use a ready drawing 1/ }).click()
