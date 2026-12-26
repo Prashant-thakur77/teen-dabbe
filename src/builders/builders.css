@@ -29,40 +29,46 @@
 
 /* One matchbox for each call, tied together in the order they run. The others lie below, shut. */
 .calls { display: grid; gap: clamp(26px, 4.4vh, 44px); padding: var(--air) clamp(24px, 6vw, 110px); color: var(--cream); background: var(--teal); }
-.wires { display: grid; gap: clamp(34px, 6vh, 60px); }
+.wires { display: grid; gap: clamp(28px, 4.4vh, 44px); }
 .wires-when { display: flex; flex-wrap: wrap; gap: 8px; }
 .wires-when button { min-height: 48px; padding: 9px 14px; font: inherit; font-size: 1.05rem; font-weight: 750; line-height: 1.2; color: var(--cream); background: none; border: 3px solid #ffffff66; border-radius: var(--cut); cursor: pointer; }
 .wires-when button:hover { border-color: var(--cream); }
 .wires-when [aria-pressed='true'] { color: var(--navy); background: var(--sun); border-color: var(--navy); }
-.wires-now { display: grid; gap: 26px; align-content: start; min-height: 27rem; }
+.wires-now { display: grid; align-content: start; min-height: 27.8rem; }
 /* The strip of paper waits above a box, goes in behind it, and comes out for the next. */
 .wires-stage { position: relative; isolation: isolate; padding-top: 74px; }
 .strip-line { position: absolute; z-index: 1; left: 0; top: 0; max-width: none; padding: 6px 16px 5px; font-size: clamp(1.3rem, 1.9vw, 1.75rem); font-weight: 560; line-height: 1.5; white-space: nowrap; color: var(--navy); background: var(--paper); border: 3px solid var(--navy); border-radius: var(--cut); transition: transform .22s var(--out); }
 .strip-line.angry { font-weight: 800; font-stretch: 112%; color: #b3120f; }
 .strip-line.lit { background: linear-gradient(var(--lion) 0 0) 50% 58% / calc(100% - 24px) 64% no-repeat var(--paper); }
-.wires-run { --gap: clamp(26px, 3.4vw, 60px); position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 330px)); gap: var(--gap); }
+.wires-run { --gap: clamp(26px, 3.4vw, 60px); --tall: clamp(236px, 19vw, 290px); position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+.wires-run:has(li:only-child) { grid-template-columns: minmax(0, 1fr); }
+.wires-run li:only-child { grid-template-columns: calc((100% - 2 * var(--gap)) / 3) minmax(0, 1fr); align-items: center; gap: var(--gap); }
+.wires-run:not(:has(li:nth-child(3))):has(li:nth-child(2)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .wires-run:has(li:nth-child(4)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.wires-run:has(li:nth-child(5)) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.wires-run:has(li:nth-child(5)) { --tall: clamp(184px, 16vw, 260px); grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .wires-run li { --col: var(--sun); position: relative; display: grid; gap: 18px; align-content: start; }
 .wires-run [data-who='Natak'] { --col: #ff9a80; } .wires-run [data-who='Hunkara'] { --col: var(--pink-pale); } .wires-run [data-who='Dubhashi'] { --col: var(--teal-pale); } .wires-run [data-who='Pehredaar'] { --col: #ffc75a; } .wires-run [data-who='Munshi'] { --col: #a9cbe6; }
-.matchbox { --out: 40px; position: relative; z-index: 2; height: 196px; color: var(--navy); }
+.matchbox { --out: 44px; position: relative; z-index: 2; height: var(--tall); color: var(--navy); }
 .matchbox :is(i, b) { position: absolute; inset: 0; border: 4px solid var(--navy); border-radius: var(--cut); }
 .matchbox i { left: 24px; display: grid; justify-items: end; align-items: center; padding-right: 11px; font-size: 1.7rem; font-weight: 800; font-style: normal; line-height: 1; background: var(--paper); }
-.matchbox b { right: var(--out); display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: start; padding: 10px 12px; overflow: clip; font-size: clamp(1.1rem, 1.5vw, 1.4rem); font-weight: 780; font-stretch: 86%; line-height: 1.08; background: var(--col); }
-.matchbox canvas { display: block; width: auto; height: 100%; min-height: 0; max-height: 126px; transform-origin: 50% 100%; }
+.matchbox b { right: var(--out); display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); justify-items: start; padding: 14px 14px 12px; overflow: clip; font-size: clamp(1.15rem, 1.6vw, 1.6rem); font-weight: 780; font-stretch: 86%; line-height: 1.08; background: var(--col); }
+.matchbox canvas { display: block; width: auto; height: 100%; min-height: 0; max-width: 100%; max-height: 190px; margin-inline: auto; object-fit: contain; object-position: 50% 100%; transform-origin: 50% 100%; }
 .busy .matchbox b { background: var(--cream); }
 .busy .matchbox canvas { background: none !important; }
-.wire { position: absolute; z-index: 1; right: 100%; top: 83px; width: calc(var(--gap) + 8px); height: 30px; margin-right: -4px; overflow: visible; fill: none; stroke: var(--sun); stroke-width: 6; stroke-linecap: round; }
+.wire { position: absolute; z-index: 1; right: 100%; top: calc(var(--tall) / 2 - 15px); width: calc(var(--gap) + 8px); height: 30px; margin-right: -4px; overflow: visible; fill: none; stroke: var(--sun); stroke-width: 6; stroke-linecap: round; }
 .wire path { vector-effect: non-scaling-stroke; }
-.wires-run p { font-size: 1.08rem; line-height: 1.4; }
-.wires-run code { display: block; margin-top: 6px; font-size: .86rem; opacity: .92; }
-.wires-or { max-width: 46em; padding: 14px 0 0; border-top: 3px solid #ffffff59; }
-.wires-again { justify-self: start; --ink: var(--cream); --edge: var(--cream); color: var(--cream); background: none; margin-top: -14px; }
+.wires-run p { font-size: 1.14rem; line-height: 1.4; }
+.wires-run li:only-child p { font-size: clamp(1.4rem, 2.2vw, 2rem); font-weight: 600; line-height: 1.25; }
+.wires-run code { display: block; margin-top: 6px; overflow-wrap: normal; font-size: .86rem; opacity: .92; }
+.wires-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 40px; }
+.wires-or { flex: 1 1 24em; max-width: 42em; }
+.wires-again { --ink: var(--cream); --edge: var(--cream); color: var(--cream); background: none; }
 .wires-again:hover { color: var(--navy); background: var(--cream); }
-.wires-rest { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+/* Shut boxes seen from the side: a lid with a thick lower edge, in one row as wide as the open ones. */
+.wires-rest { display: grid; gap: 12px; }
 .wires-rest > p { font-weight: 750; }
-.wires-rest ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.wires-rest li { padding: 7px 14px 8px; font-size: .98rem; font-weight: 700; font-stretch: 88%; color: var(--navy); background: var(--cream); border: 3px solid var(--navy); border-radius: var(--cut); }
+.wires-rest ul { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.wires-rest li { display: grid; align-content: center; min-height: 74px; padding: 8px 12px; font-size: 1.02rem; font-weight: 750; font-stretch: 86%; line-height: 1.12; color: var(--navy); background: var(--cream); border: 4px solid var(--navy); border-bottom-width: 12px; border-radius: var(--cut); }
 
 .kit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 652px); align-items: center; gap: 40px clamp(28px, 5vw, 90px); padding: var(--air) clamp(24px, 6vw, 110px); background: var(--teal-pale); --soft: #0b3b3a; }
 .kit h2 { font-size: clamp(2rem, 4.2vw, 3.9rem); }
@@ -109,11 +115,14 @@
   .wires-when button { padding: 9px 13px; font-size: 1rem; }
   /* The chain hangs down the left side, and the words stand beside it. */
   .wires-now { min-height: 0; }
-  .wires-run:is(*, :has(li:nth-child(4)), :has(li:nth-child(5))) { --gap: 72px; grid-template-columns: minmax(0, 1fr); }
-  .wires-run li { grid-template-columns: 138px minmax(0, 1fr); gap: 16px; align-items: center; }
+  .wires-run:is(*, :has(li:nth-child(4)), :has(li:nth-child(5)), :not(:has(li:nth-child(3))):has(li:nth-child(2))) { --gap: 72px; --tall: 132px; grid-template-columns: minmax(0, 1fr); }
+  .wires-run li:is(*, :only-child) { grid-template-columns: 138px minmax(0, 1fr); gap: 16px; align-items: center; }
+  .wires-run li:only-child p { font-size: 1.24rem; }
   .wires-stage { padding-top: 60px; }
   .strip-line { font-size: 1.3rem; padding: 4px 12px; }
-  .matchbox { --out: 28px; height: 132px; }
+  .matchbox { --out: 28px; }
+  .wires-rest ul { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wires-rest li { min-height: 60px; }
   .matchbox canvas { max-height: 78px; }
   .matchbox b { padding: 7px 8px; font-size: 1.02rem; font-stretch: 80%; }
   .matchbox i { padding-right: 6px; font-size: 1.3rem; }
