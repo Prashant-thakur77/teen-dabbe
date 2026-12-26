@@ -97,6 +97,8 @@ test('the menu opens over the page, holds the keys, and closes with Escape', asy
   await page.getByRole('button', { name: 'Menu' }).click()
   const menu = page.getByRole('dialog', { name: 'Menu' })
   await expect(menu.getByRole('link', { name: 'For families' })).toBeVisible()
+  await expect(menu.getByRole('link', { name: 'घरवालों के लिए' })).toBeVisible()
+  await expect(menu.locator('.tray-figure')).toHaveCount(6)
   await pageIsFine(page)
   await page.keyboard.press('Escape')
   await expect(menu).toBeHidden()

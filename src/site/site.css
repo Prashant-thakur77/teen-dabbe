@@ -36,16 +36,29 @@
 .menu-button:hover i::after { transform: translateX(-5px); }
 .menu .menu-button i::after { transform: translateX(-9px); }
 .menu { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; color: var(--navy); background: var(--paper-ground); border: 0; }
-.menu[open] { display: flex; flex-direction: column; }
+.menu { flex-direction: column; }
+.menu[open] { display: flex; }
 .menu-top { display: flex; align-items: center; justify-content: space-between; padding: 10px 20px; }
 .menu nav { flex: 1; display: grid; grid-auto-rows: 1fr; }
-.band { display: flex; align-items: center; gap: 18px; padding: 8px 22px; font-size: clamp(1.7rem, 8vw, 2.6rem); font-weight: 800; font-stretch: 80%; line-height: 1; text-decoration: none; color: var(--navy); background: var(--field); border-top: 5px solid var(--navy); animation: band-in .42s var(--tray) backwards; }
-.band b { display: grid; place-items: center; width: 1.75em; height: 1.75em; flex: none; font-size: .62em; background: var(--paper); border: 4px solid var(--navy); border-radius: var(--cut); }
-.band:nth-child(2) { animation-delay: .04s; } .band:nth-child(3) { animation-delay: .08s; } .band:nth-child(4) { animation-delay: .12s; } .band:nth-child(5) { animation-delay: .16s; } .band:nth-child(6) { animation-delay: .2s; }
-.band[aria-current] b { background: var(--navy); color: var(--lion); }
+.band { position: relative; overflow: clip; display: flex; align-items: center; padding: 6px 22px; color: var(--navy); background: var(--field); border-top: 5px solid var(--navy); text-decoration: none; animation: band-in .42s var(--tray) backwards; --n: 0; }
+.band:nth-child(2) { --n: 1; } .band:nth-child(3) { --n: 2; } .band:nth-child(4) { --n: 3; } .band:nth-child(5) { --n: 4; } .band:nth-child(6) { --n: 5; }
+.band { animation-delay: calc(var(--n) * 40ms); }
+.band-words { display: grid; gap: 2px; font-size: clamp(1.4rem, min(7vw, 3.6svh), 2.2rem); font-weight: 800; font-stretch: 80%; line-height: 1.12; }
+.band[aria-current]::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 11px; background: var(--navy); }
+/* Somebody stands in each tray, and its lower edge cuts them off. */
+.tray-figure { position: absolute; right: 2px; top: calc(10px - var(--lift, 0) * 1svh); width: clamp(140px, 24svh, 200px); aspect-ratio: 1; pointer-events: none; animation: looks-over .3s var(--out) calc(.5s + var(--n) * 40ms) backwards; }
+/* On a low tray, so that everybody's smile is over the edge. */
+@media (max-height: 1000px) { .band:nth-child(2) .tray-figure { --lift: 1.6; width: clamp(120px, 20svh, 176px); } .band:last-child .tray-figure { --lift: 4; } .band:nth-child(4) .tray-figure { --lift: 1.4; } }
+@keyframes looks-over { from { transform: translateY(100%); } 70% { transform: translateY(-8px); } }
+/* Shutting: the trays leave to the right, the last one first, and the page is there again. */
+.menu { transition: display .24s allow-discrete, overlay .24s allow-discrete; }
+.menu:not([open]) { background: none; }
+.menu:not([open]) .band { animation: band-out .14s ease-in calc((5 - var(--n)) * 18ms) both; }
+.menu:not([open]) .menu-top { visibility: hidden; }
+.menu::backdrop { background: none; }
+@keyframes band-out { to { transform: translateX(100%); } }
 .band.ink-paper { --field: var(--paper-ground); }
 .band.ink-red { --field: var(--red); color: var(--cream); }
-.band.ink-red b { color: var(--navy); }
 @keyframes band-in { from { transform: translateX(100%); } }
 
 /* Inks of the four labels, and of the four feelings when one is printed over them */

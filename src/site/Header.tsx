@@ -1,6 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { TRAYS } from '../../shared/label.ts'
 import { Brand } from '../ui/Brand.tsx'
 import { LINKS } from './links.ts'
+
+const MENU = [{ href: '/', name: 'Guess the feeling', ink: 'paper' }, ...LINKS, { href: '/make', name: 'Make yours', ink: 'red' }] as const
+const fetchFigures = () => import('./TrayFigure.tsx')
+const TrayFigure = lazy(fetchFigures)
 
 /** True on the first page of a visit. There the logo is pressed shut, box by box. */
 const justCame = () => typeof navigation !== 'undefined' && !!navigation.activation && !navigation.activation.from
@@ -9,6 +14,8 @@ const justCame = () => typeof navigation !== 'undefined' && !!navigation.activat
 export function Header({ here }: { here?: string }) {
   const menu = useRef<HTMLDialogElement>(null)
   const [open, setOpen] = useState(false)
+  /** The figures come with the first opening and stay. */
+  const [seen, setSeen] = useState(false)
   const [fresh] = useState(justCame)
   const [bar, setBar] = useState<'at-top' | 'away' | 'back'>('at-top')
 
@@ -28,6 +35,7 @@ export function Header({ here }: { here?: string }) {
   const show = () => {
     menu.current?.showModal()
     setOpen(true)
+    setSeen(true)
   }
   return (
     <header className={`topbar ${bar}${fresh ? ' fresh' : ''}`}>
@@ -36,16 +44,19 @@ export function Header({ here }: { here?: string }) {
         {LINKS.map((l) => <a key={l.href} href={l.href} aria-current={here === l.href ? 'page' : undefined}>{l.name}</a>)}
       </nav>
       <a className="button small" href="/make">Make yours</a>
-      <button type="button" className="menu-button" aria-expanded={open} aria-controls="menu" onClick={show}><i /><span>Menu</span></button>
+      <button type="button" className="menu-button" aria-expanded={open} aria-controls="menu" onPointerEnter={fetchFigures} onFocus={fetchFigures} onClick={show}><i /><span>Menu</span></button>
       <dialog id="menu" className="menu" ref={menu} aria-label="Menu" onClose={() => setOpen(false)}>
         <div className="menu-top">
           <Brand />
           <button type="button" className="menu-button" onClick={() => menu.current?.close()}><i /><span>Close</span></button>
         </div>
         <nav aria-label="Pages">
-          <a href="/" className="band ink-paper" aria-current={here === '/' ? 'page' : undefined}><b>1</b> Guess the feeling</a>
-          {LINKS.map((l, i) => <a key={l.href} href={l.href} className={`band ink-${l.ink}`} aria-current={here === l.href ? 'page' : undefined}><b>{i + 2}</b> {l.name}</a>)}
-          <a href="/make" className="band ink-red"><b>6</b> Make yours</a>
+          {MENU.map((l) => (
+            <a key={l.href} href={l.href} className={`band ink-${l.ink}`} aria-current={here === l.href ? 'page' : undefined}>
+              <span className="band-words"><span>{l.name}</span> <span className="print" lang="hi">{TRAYS[l.href]}</span></span>
+              {seen && <Suspense><TrayFigure of={l.href} /></Suspense>}
+            </a>
+          ))}
         </nav>
       </dialog>
     </header>
