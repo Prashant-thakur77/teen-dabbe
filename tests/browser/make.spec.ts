@@ -34,7 +34,7 @@ test('Hunkara asks one question about her story, and says who wrote it', async (
   // It is hers to answer or not. The question stays after a reload, and no box is filled in for her.
   await page.reload()
   await expect(page.getByRole('heading', { name: 'फिर राजा ने क्या किया?' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Done drawing' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Done drawing' })).toBeDisabled()
   await makeBox(page, 'आम यहाँ है', 'Sad')
   // Her page keeps to the story. Whoever asks for it sees the work behind the box as well.
   await expect(page.locator('.curtain')).toHaveCount(0)
@@ -119,7 +119,7 @@ test('undo and clear', async ({ page }) => {
   await expect(page.getByLabel('Box 1. Crayons: 4')).toBeVisible()
   await page.getByRole('button', { name: 'Clear this box' }).click()
   // Bare paper asks for a drawing, not for the next step.
-  await expect(page.getByRole('button', { name: 'Done drawing' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Done drawing' })).toBeDisabled()
   await expect(page.getByText('The child holds the crayon.')).toBeVisible()
 })
 

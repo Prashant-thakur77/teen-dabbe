@@ -4,11 +4,11 @@ import { figureAt, type Actor } from '../../shared/figures.ts'
 import type { SaidKey } from '../../shared/page-voice.ts'
 import { LIMITS, type Lang, type Stroke } from '../../shared/types.ts'
 import { Board } from '../stage/Board.tsx'
-import { CRAYONS } from '../stage/colours.ts'
 import { Performer } from '../stage/Performer.tsx'
+import { Sticks } from '../stage/Sticks.tsx'
 import { useText } from '../text/index.tsx'
 import { Ask } from '../ui/Ask.tsx'
-import { Hunkara } from '../ui/Hunkara.tsx'
+import { Hunkara, Nods } from '../ui/Hunkara.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { usePlayer } from '../usePlayer.ts'
 import { useTop } from '../useTop.ts'
@@ -33,6 +33,8 @@ type Props = {
   /** What the last button says. */
   next: string
   boardLabel: string
+  /** The boxes of the story, to look back or to go on. */
+  boxes?: ReactNode
   onChange(p: Partial<Box>): void
   onNext(): void
   /** Shown in place of the steps once this box is done. */
@@ -40,7 +42,7 @@ type Props = {
 }
 
 /** One box, from bare paper to a figure that speaks: draw, touch, say, pick a face, hear. */
-export function Bench({ box, lang, adult = false, title, under, speaks, cast = [], next, boardLabel, onChange, onNext, finished }: Props) {
+export function Bench({ box, lang, adult = false, title, under, speaks, cast = [], next, boardLabel, boxes, onChange, onNext, finished }: Props) {
   const t = useText()
   const [colour, setColour] = useState(0)
   const [thick, setThick] = useState(false)
@@ -74,7 +76,9 @@ export function Bench({ box, lang, adult = false, title, under, speaks, cast = [
   const change = (p: Partial<Box>) => (p.step === 'done' && p.plays === 'silent' ? silent() : onChange(p))
 
   return (
-    <section className={`bench${step === 'draw' || (step === 'touch' && !box.mouth) ? '' : ' talks'}`} aria-labelledby="step">
+    <section className={`bench${step === 'draw' || (step === 'touch' && !box.mouth) ? '' : ' talks'}`} aria-labelledby="step" data-step={step}>
+      {boxes}
+      {step === 'draw' && <div className="bench-head">{box.asked ? <Hunkara asked={box.asked} aloud={!hasInk(box)} /> : <Ask of={title} />}</div>}
       <div className="bench-paper">
         <div className="paper">
           {step === 'draw' ? (
@@ -101,11 +105,7 @@ export function Bench({ box, lang, adult = false, title, under, speaks, cast = [
         </div>
         {step === 'draw' && (
           <div className="crayons">
-            <div className="row" role="group" aria-label={t.crayons}>
-              {CRAYONS.map((c, i) => (
-                <button key={c} type="button" className="crayon" style={{ background: c }} aria-label={t.colours[`c${i}` as 'c0']} aria-pressed={i === colour} onClick={() => setColour(i)} />
-              ))}
-            </div>
+            <Sticks colour={colour} onPick={setColour} />
             <button type="button" className="tool" aria-pressed={thick} aria-label={t.thick} onClick={() => setThick(!thick)}><span className={thick ? 'nib thick' : 'nib'} /></button>
             <div className="row undo">
               <button type="button" className="tool" aria-label={t.undo} disabled={!box.strokes.length} onClick={() => { onChange({ strokes: box.strokes.slice(0, -1) }); setNote('') }}><Icon name="undo" /></button>
@@ -118,33 +118,31 @@ export function Bench({ box, lang, adult = false, title, under, speaks, cast = [
       <div className="bench-panel">
         {step === 'draw' && (
           <>
-            {box.asked ? <Hunkara asked={box.asked} aloud={!hasInk(box)} /> : <Ask of={title} />}
-            {hasInk(box) ? (
-              <button type="button" className="button" onClick={() => { setNote(''); onChange({ step: 'touch', take: null, face: box.image ? box.face : null, trace: [], tries: 0 }) }}>{t.doneDrawing} <Icon name="next" /></button>
-            ) : (
-              <>
+            {hasInk(box) ? <Nods to={box.strokes.length} lang={lang} /> : (
+              <div className="bare">
+                <p className="big">{under}</p>
+                {speaks}
                 {cast.length > 0 && (
-                  <div className="ready-made" role="group" aria-label={t.bringBack}>
+                  <div className="ready-made back" role="group" aria-label={t.bringBack}>
                     <p>{t.bringBack}</p>
                     {cast.map(({ drawing: d, mouth, voice }, i) => (
                       <button key={i} type="button" className="tile" aria-label={`${t.bringBack} ${i + 1}`} onClick={() => { setNote(''); scrollTo(0, 0); onChange({ strokes: d.strokes, image: d.image, mouth, ...(voice ? { voice } : {}) }) }}>
-                        <Performer tiny drawing={d} face={null} playing={null} />
+                        <Performer drawing={d} face={null} playing={null} />
                       </button>
                     ))}
                   </div>
                 )}
-                <p className="big">{under}</p>
-                {speaks}
                 <div className="ready-made" role="group" aria-label={t.borrow}>
-                  <p className="hint">{t.borrow}</p>
+                  <p>{t.borrow}</p>
                   {READY.map((f, i) => (
-                  <button key={f} type="button" className="tile" aria-label={`${t.borrow} ${i + 1}`} onClick={() => { setNote(''); onChange({ strokes: DRAWINGS[f].strokes, mouth: MOUTHS[f], step: 'touch' }) }}>
-                    <Performer tiny drawing={DRAWINGS[f]} face={null} playing={null} />
-                  </button>
-                ))}
+                    <button key={f} type="button" className="tile" aria-label={`${t.borrow} ${i + 1}`} onClick={() => { setNote(''); onChange({ strokes: DRAWINGS[f].strokes, mouth: MOUTHS[f], step: 'touch' }) }}>
+                      <Performer drawing={DRAWINGS[f]} face={null} playing={null} />
+                    </button>
+                  ))}
                 </div>
-              </>
+              </div>
             )}
+            <button type="button" className="button fills" disabled={!hasInk(box)} onClick={() => { setNote(''); onChange({ step: 'touch', take: null, face: box.image ? box.face : null, trace: [], tries: 0 }) }}>{t.doneDrawing} <Icon name="next" /></button>
           </>
         )}
         {step === 'touch' && (

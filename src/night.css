@@ -17,8 +17,9 @@
   [data-night] .tiles li:not(.on, .done, .was, .his) .tile { --paper: #1f296b; --ink: #ffefc4; color: var(--ink); }
   [data-night] .tiles .his .tile:not(:has(.performer)) { --ink: #ffefc4; color: var(--ink); }
   [data-night] :is(.face-icon, .face-art, .listener, .voice-art) { --ink: var(--navy); }
-  [data-night] .crayon { border-color: #ffefc4; }
-  [data-night] .crayon[aria-pressed='true'] { box-shadow: 0 0 0 4px var(--ground), 0 0 0 7px var(--ink); }
+  [data-night] .crayons { --tray-c: #87540b; }
+  [data-night] .stick path { stroke: #ffefc4; }
+  [data-night] .tiles { --line-on: #ffefc4; }
   [data-night] .mic { color: #ffefc4; }
   [data-night] .button.danger { color: #ffb3a8; }
   [data-night] .film video { background: var(--navy); }

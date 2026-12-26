@@ -104,19 +104,9 @@ function Maker({ lang, onLang }: { lang: Lang; onLang(l: Lang): void }) {
 
   return (
     <main>
-      <ol className="tiles small" aria-label={t.threeBoxes}>
-        {about.before && <li className="was" aria-hidden="true"><span className="tile"><Still {...about.before.last} /></span></li>}
-        {boxes.map((b, i) => (
-          <li key={i} className={i === at ? 'on' : b.step === 'done' ? 'done' : ''}>
-            <button type="button" className="tile" aria-label={fill(t.box, { n: i + 1 })} aria-current={i === at} disabled={i > at && !hasInk(b) && boxes[i - 1]?.step !== 'done'} onClick={() => goTo(i)}>
-              {hasInk(b) ? <Still {...drawingOf(b)} /> : <b>{i + 1}</b>}
-            </button>
-          </li>
-        ))}
-      </ol>
-
       {box ? (
         <Bench
+          boxes={<Boxes boxes={boxes} at={at} was={about.before?.last} onOpen={goTo} />}
           key={at}
           box={box}
           lang={lang}
@@ -140,30 +130,51 @@ function Maker({ lang, onLang }: { lang: Lang; onLang(l: Lang): void }) {
           }
         />
       ) : (
-        <Whole
-          boxes={boxes}
-          lang={lang}
-          about={about}
-          onAbout={know}
-          onChange={change}
-          onOpen={goTo}
-          onAgain={() => {
-            clearDraft()
-            setBoxes([emptyBox(), emptyBox(), emptyBox()])
-            // The names stay for the next one. Who speaks is asked again.
-            setAbout(({ to, names }) => ({ ...(to ? { to } : {}), ...(names ? { names } : {}) }))
-            goTo(0)
-          }}
-        />
+        <>
+          <Boxes boxes={boxes} at={at} was={about.before?.last} onOpen={goTo} />
+          <Whole
+            boxes={boxes}
+            lang={lang}
+            about={about}
+            onAbout={know}
+            onChange={change}
+            onOpen={goTo}
+            onAgain={() => {
+              clearDraft()
+              setBoxes([emptyBox(), emptyBox(), emptyBox()])
+              // The names stay for the next one. Who speaks is asked again.
+              setAbout(({ to, names }) => ({ ...(to ? { to } : {}), ...(names ? { names } : {}) }))
+              goTo(0)
+            }}
+          />
+        </>
       )}
       {boxes.every((b) => !hasInk(b)) && <p className="other-way">{t.realCrayons} <a href="/paper">{t.printSheet}</a></p>}
     </main>
   )
 }
 
+/** Three small boxes. The one she works on is open and shows her drawing as it grows. Those to come are still shut. */
+function Boxes({ boxes, at, was, onOpen }: { boxes: Box[]; at: number; was: Drawing | undefined; onOpen(n: number): void }) {
+  const t = useText()
+  return (
+    <ol className="tiles three" aria-label={t.threeBoxes}>
+      {was && <li className="was" aria-hidden="true"><span className="tile"><Still {...was} /></span></li>}
+      {boxes.map((b, i) => (
+        <li key={i} className={i === at ? 'on' : b.step === 'done' ? 'done' : ''}>
+          <button type="button" className="tile" aria-label={fill(t.box, { n: i + 1 })} aria-current={i === at} disabled={i > at && !hasInk(b) && boxes[i - 1]?.step !== 'done'} onClick={() => onOpen(i)}>
+            {hasInk(b) && <Still {...drawingOf(b)} />}
+            <span className="shut" aria-hidden="true"><b>{i + 1}</b></span>
+          </button>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
 function Still({ strokes, image }: Drawing) {
   const drawing = useMemo(() => ({ strokes, ...(image ? { image } : {}) }), [strokes, image])
-  return <Performer tiny drawing={drawing} face={null} playing={null} />
+  return <Performer tiny={!matchMedia('(min-width: 901px)').matches} drawing={drawing} face={null} playing={null} />
 }
 
 type WholeProps = { boxes: Box[]; lang: Lang; about: About; onAbout(a: About): void; onChange(p: Partial<Box>, n: number): void; onOpen(n: number): void; onAgain(): void }

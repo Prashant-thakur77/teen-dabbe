@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { Asked } from '../../shared/types.ts'
+import { webLang } from '../../shared/languages.ts'
+import { HMM } from '../../shared/question.ts'
+import type { Asked, Lang } from '../../shared/types.ts'
 import { isQuiet, loadClip, wake, type Playing } from '../sound.ts'
 import { useText } from '../text/index.tsx'
 import { useAloud } from './Ask.tsx'
@@ -20,6 +22,11 @@ const Listener = () => (
     <path d="M40 65q15 14 29 0" />
   </svg>
 )
+
+/** She listens while she draws: a nod and a hum for every line, and never a sound. */
+export function Nods({ to, lang }: { to: number; lang: Lang }) {
+  return <div key={to} className="nods" aria-hidden="true"><b lang={webLang(lang)}>{HMM[lang]}</b><Listener /></div>
+}
 
 /** Hunkara's question about her story. Read out once, if the page may make a sound and nothing else is playing. */
 export function Hunkara({ asked, aloud }: { asked: Asked; /** Off once she has begun. */ aloud: boolean }) {

@@ -5,8 +5,8 @@ import type { Face, Stroke } from '../../shared/types.ts'
 import { beatsIn, clip } from '../clips.ts'
 import { beginWith } from '../make/draft.ts'
 import { Board } from '../stage/Board.tsx'
-import { CRAYONS } from '../stage/colours.ts'
 import { Performer } from '../stage/Performer.tsx'
+import { Sticks } from '../stage/Sticks.tsx'
 import { FacePicker } from '../ui/faces.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { useSeen } from '../ui/useSeen.ts'
@@ -55,12 +55,10 @@ export function Scribble() {
         {face && <Performer drawing={drawing} {...(mine ? {} : { mouth: MOUTHS.cat })} face={face} playing={playing} atOnce />}
         {!mine && !face && <><Peek /><span className="scribble-hint">Draw here</span></>}
         {face && <div className={`scribble-says acts print as-${face}`}><SpokenLine line={AND_THEN.line} lang="hi-IN" beats={beatsIn(andThenClip(face))} playing={playing} /></div>}
-      </div>
-      <div className="scribble-row">
-        <div className="scribble-crayons" role="group" aria-label="Crayons">
-          {CRAYONS.map((c, i) => <button key={c} type="button" className="crayon" style={{ background: c }} aria-pressed={colour === i} aria-label={`Crayon ${i + 1}`} onClick={() => setColour(i)} />)}
-        </div>
         {mine && <button type="button" className="tool" aria-label="Take back the last line" onClick={() => { draw(); setStrokes((all) => all.slice(0, -1)) }}><Icon name="undo" /></button>}
+      </div>
+      <div className="crayons">
+        <Sticks colour={colour} onPick={setColour} />
       </div>
       <p className="scribble-ask" role="status">{face ? <>It asks: {AND_THEN.english}</> : 'Pick a face, and the drawing talks.'}</p>
       <FacePicker label="How the drawing talks" chosen={face} onPick={talk} keys={false} />
