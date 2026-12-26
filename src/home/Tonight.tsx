@@ -1,7 +1,10 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Crayon, type Picture } from '../stage/Crayon.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { whenCalm } from './calm.ts'
+
+/** The third box can be played with. It comes when the page has nothing better to do, like the pictures. */
+const Picks = lazy(() => import('./Picks.tsx'))
 
 type Scene = 'draws' | 'says' | 'picks' | 'hears'
 
@@ -13,7 +16,7 @@ const EMPTY: Record<Scene, [w: number, h: number, ground: string]> = {
 const STEPS: [Scene, string, string][] = [
   ['draws', 'She draws a box.', 'With a finger, or on paper. Then she touches who is talking.'],
   ['says', 'She says what happens.', 'One line, in her language. If she stops, the page asks one question about her story. It never tells it for her.'],
-  ['picks', 'She picks a face.', 'The figure says her line that way. Not like that? She asks for another go.'],
+  ['picks', 'She picks a face.', 'The drawing says her line that way. Tap one. Not like that? She asks for another go.'],
   ['hears', 'You send one link.', 'He opens it in his language, guesses her three faces and draws box four.'],
 ]
 
@@ -29,7 +32,7 @@ export function Tonight() {
           const [w, h, ground] = EMPTY[scene]
           return (
             <li key={scene}>
-              <div className="t-box" style={{ aspectRatio: `${w} / ${h}`, background: ground }}>{pictures && <Crayon picture={pictures[scene]} wait={(i % 2) * 700} />}</div>
+              <div className="t-box" style={{ aspectRatio: `${w} / ${h}`, background: ground }}>{pictures && (scene === 'picks' ? <Suspense><Picks /></Suspense> : <Crayon picture={pictures[scene]} wait={(i % 2) * 700} />)}</div>
               <h3>{what}</h3>
               <p>{how}</p>
             </li>

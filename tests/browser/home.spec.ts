@@ -373,3 +373,19 @@ test('in the middle of a page the bar comes back with the three boxes, and a poi
   await brand.hover()
   await expect(brand.locator('.name-in')).toHaveCSS('opacity', '1')
 })
+
+test('in the third box of the evening a drawing gets the face that is tapped, and says its line that way', async ({ page }) => {
+  await open(page, '/')
+  await page.locator('.tonight').scrollIntoViewIfNeeded()
+  const box = page.locator('.picks')
+  await box.scrollIntoViewIfNeeded()
+  // Nobody has tapped yet, so there is paper and no ink.
+  await expect(box.locator('.picks-ink')).toHaveCount(0)
+  for (const [name, face] of [['Sad', 'sad'], ['Laughing', 'laugh']] as const) {
+    const came = page.waitForRequest((r) => r.url().includes(`b2-${face}`))
+    await box.getByRole('button', { name }).click()
+    await came
+    await expect(box.locator('.picks-ink')).toHaveAttribute('data-face', face)
+    await expect(box.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'true')
+  }
+})
