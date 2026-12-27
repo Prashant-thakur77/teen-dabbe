@@ -7,6 +7,7 @@ import { sharesCounts } from '../keep.ts'
 import { loadClip } from '../sound.ts'
 import type { Text } from '../text/en.ts'
 import { fill, sayFail, useText } from '../text/index.tsx'
+import { Ask } from '../ui/Ask.tsx'
 import { Curtain } from '../ui/Curtain.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { asSaid } from '../ui/Reveal.tsx'
@@ -68,6 +69,8 @@ export function HearStep({ box, next, lang, player, onWaiting, onChange, onNext 
       onWaiting(false)
       setBusy(false)
       setFail(e instanceof ApiFail ? e : new ApiFail('server', t.broke, true))
+      // What she told is hers. It does not stay on a phone that others pick up.
+      if (e instanceof ApiFail && e.code === 'tell_someone') onChange({ line: '', own: null, trace: [] })
     } finally {
       clocks.forEach(clearTimeout)
     }
@@ -108,11 +111,11 @@ export function HearStep({ box, next, lang, player, onWaiting, onChange, onNext 
   if (fail) {
     return (
       <>
-        <h1 id="step">{sayFail(fail, t)}</h1>
+        {fail.code === 'tell_someone' ? <><Ask of="tellSomeone" /><p className="big">{t.tellHelp}</p></> : <h1 id="step">{sayFail(fail, t)}</h1>}
         <div className="row">
           {fail.retry && <button type="button" className="button" onClick={() => void perform(box.tries)}><Icon name="again" /> {t.tryAgain}</button>}
           {fail.retry && fail.code !== 'offline' && <button type="button" className="quiet" onClick={() => void perform(box.tries, 'plain')}>{t.plainer}</button>}
-          {box.own && <button type="button" className="quiet" onClick={() => { setFail(null); onChange({ plays: 'own' }) }}>{t.useTape}</button>}
+          {box.own && fail.code !== 'tell_someone' && <button type="button" className="quiet" onClick={() => { setFail(null); onChange({ plays: 'own' }) }}>{t.useTape}</button>}
           <button type="button" className="quiet" onClick={() => onChange({ step: 'say' })}>{t.fix}</button>
         </div>
       </>

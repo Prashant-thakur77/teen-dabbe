@@ -33,10 +33,19 @@ let familyCode = ''
 /** The line stands in English letters only, though another language is spoken. The voice reads its own letters far better. */
 const inEnglishLetters = (line: string, lang: Lang): boolean => lang !== 'en-IN' && /[a-z]{2}/i.test(line) && !/[\u0900-\u0D7F]/.test(line)
 
+/** Words that were typed but not sent yet outlive a reload, in this tab only. Leaving the step forgets them. */
+const TYPED = 'td.typed'
+function halfTyped(): string {
+  try { return sessionStorage.getItem(TYPED) ?? '' } catch { return '' }
+}
+function holdTyped(text: string): void {
+  try { if (text) sessionStorage.setItem(TYPED, text); else sessionStorage.removeItem(TYPED) } catch { /* Nothing is kept then. */ }
+}
+
 export function SayStep({ box, lang, adult = false, speaks, play, stop, onChange }: Props) {
   const t = useText()
-  const [mode, setMode] = useState<Mode>(box.line ? 'type' : 'choose')
-  const [text, setText] = useState(box.line)
+  const [mode, setMode] = useState<Mode>(box.line || halfTyped() ? 'type' : 'choose')
+  const [text, setText] = useState(box.line || halfTyped())
   const [heard, setHeard] = useState<Heard | null>(null)
   const [tape, setTape] = useState<Recording | null>(null)
   const [say, setSay] = useState('')
@@ -55,10 +64,13 @@ export function SayStep({ box, lang, adult = false, speaks, play, stop, onChange
   /** Everything asked of Sarvam on the way to these words. */
   const steps = useRef<Trace[]>([])
 
+  useEffect(() => holdTyped(text), [text])
+
   useEffect(() => {
     alive.current = true
     return () => {
       alive.current = false
+      holdTyped('')
       recorder.current?.stop()
     }
   }, [])

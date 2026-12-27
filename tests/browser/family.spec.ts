@@ -41,6 +41,8 @@ async function makeLink(page: Page): Promise<string> {
   await pageIsFine(page)
   await page.getByRole('button', { name: 'Make the link' }).click()
   await expect(page.getByRole('heading', { name: 'The link is ready.' })).toBeVisible()
+  // The parent reads what will be heard in each box before the letter goes.
+  await expect(page.locator('.ready-lines q[lang=ta-IN]')).toHaveCount(3)
   // Her boxes fold into the letter, and the button that sends it is on the first screen.
   await expect(page.locator('.closing .env-fold')).toHaveCount(3)
   await expect(page.getByRole('link', { name: 'Send on WhatsApp' })).toBeInViewport({ ratio: 1 })

@@ -26,7 +26,7 @@ import { SiteFoot } from '../site/Foot.tsx'
 import { Header } from '../site/Header.tsx'
 import { FaceIcon } from '../ui/faces.tsx'
 import { Icon } from '../ui/icons.tsx'
-import { Qr } from '../ui/Qr.tsx'
+import { onlyHere, Qr } from '../ui/Qr.tsx'
 import { SpokenLine } from '../ui/SpokenLine.tsx'
 import { usePlayer } from '../usePlayer.ts'
 import '../builders/builders.css'
@@ -76,7 +76,7 @@ export function Try() {
           <div className="drawers">
             <Drawer group="decides" lid={HUSHED} q="If a clip plays">Code compares the performance with her line, word by word. A lost, added or changed word means one more take. If it is still off, the box says which word.</Drawer>
             <Drawer group="decides" lid={EARS} q="If a heard line is used">Two hearings have to agree on every word. If not, the page marks the words, and a grown-up says yes, types the line, or lets her own recording play.</Drawer>
-            <Drawer group="decides" lid={TWO} q="If a translation is used">Both of the guard's answers have to pass a fixed mark. Otherwise he hears her own language, with a label.</Drawer>
+            <Drawer group="decides" lid={TWO} q="If a translation is used">The guard's doubt has to stay under a fixed mark. Otherwise he hears her own language, with a label.</Drawer>
             <Drawer group="decides" lid={SHUT} q="Who sees a face">The server keeps it until the guess is in, so the page's source does not have it. Only the sample story, which is not counted, holds its own answers.</Drawer>
             <Drawer group="decides" lid={GONE} q="When a comic is deleted">After 1, 7 or 30 days, by an alarm set when the link is made. Or at once, by the person who made it.</Drawer>
           </div>
@@ -143,7 +143,7 @@ function Both() {
     <Step n={2} title="Be the grandfather" art={made ? <Qr url={url} label="His link as a code" /> : <><Stands who={NANA} /><div className="his-phone" aria-hidden="true"><Envelope boxes={LETTER} names={{ from: 'Mithi', to: 'Thatha' }} /></div></>}>
       {made ? (
         <div className="stack" role="status">
-          <p>Scan the code with a phone, or open his page here. Guess her three faces and draw box four. Then look at her page: your box has arrived, and she has to guess.</p>
+          <p>{onlyHere(url) ? 'Open his page here.' : 'Scan the code with a phone, or open his page here.'} Guess her three faces and draw box four. Then look at her page: your box has arrived, and she has to guess.</p>
           <div className="row">
             <a className="button" target="_blank" rel="noreferrer" href={`${url}?as=guest`}>His page</a>
             <a className="quiet" target="_blank" rel="noreferrer" href={url}>Her page</a>

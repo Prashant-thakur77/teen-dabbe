@@ -8,11 +8,11 @@ import { keepComic, myComics, setSharesCounts, sharesCounts } from '../keep.ts'
 import { en, type Text } from '../text/en.ts'
 import { dayIn, fill, langName, sayFail, useLang, useText } from '../text/index.tsx'
 import { Alert } from '../ui/Alert.tsx'
+import { Across, type Crossed } from './Across.tsx'
 import { drawingOf, type About, type Box } from './draft.ts'
 import type { Made } from './Ready.tsx'
 import './letter.css'
 
-type Row = { n: number; state: 'working' | 'done' | 'stays' | 'same'; line?: string }
 type Props = { boxes: Box[]; lang: Lang; about: About; onAbout(a: About): void; onMade(m: Made): void; children?: ReactNode }
 
 const DAY = 86_400_000
@@ -27,7 +27,7 @@ export function LinkForm({ boxes, lang, about, onAbout, onMade, children }: Prop
   const [guardian, setGuardian] = useState(false)
   const [ownVoice, setOwnVoice] = useState(false)
   const [shareCounts, setShareCounts] = useState(sharesCounts)
-  const [rows, setRows] = useState<Row[]>([])
+  const [rows, setRows] = useState<Crossed[]>([])
   const [busy, setBusy] = useState(false)
   const [say, setSay] = useState('')
   const carried = useRef(new Map<string, { carried: Carried; trace: Trace[] }>())
@@ -37,11 +37,12 @@ export function LinkForm({ boxes, lang, about, onAbout, onMade, children }: Prop
   const make = async () => {
     setBusy(true)
     setSay('')
-    const set = (n: number, row: Partial<Row>) => setRows((all) => all.map((r) => (r.n === n ? { ...r, ...row } : r)))
+    const set = (n: number, row: Partial<Crossed>) => setRows((all) => all.map((r) => (r.n === n ? { ...r, ...row } : r)))
     const performed = boxes.map((b, i) => ({ b, n: i + 1 })).filter(({ b }) => b.plays === 'performed' && b.take)
     setRows(performed.map(({ b, n }) => ({ n, state: b.take!.lang === theirs ? 'same' : 'working' })))
     try {
       const across = new Map<number, Carried>()
+      const seen: Crossed[] = boxes.map((b, i) => ({ n: i + 1, state: b.plays === 'own' ? 'tape' : b.plays === 'silent' ? 'silent' : 'same', ...(b.line ? { line: b.take?.line ?? b.line, lang: b.take?.lang ?? b.lang ?? lang } : {}) }))
       // One after the other: three at once is what makes the voice say "too many".
       for (const { b, n } of performed) {
         if (b.take!.lang === theirs) continue
@@ -52,7 +53,9 @@ export function LinkForm({ boxes, lang, about, onAbout, onMade, children }: Prop
         carried.current.set(key, done)
         const c = done.carried
         across.set(n, c)
-        set(n, c.take ? { state: 'done', line: c.line } : { state: 'stays' })
+        const row: Partial<Crossed> = c.take ? { state: 'done', line: c.line, lang: theirs } : { state: 'stays', line, lang: b.take!.lang }
+        set(n, row)
+        Object.assign(seen[n - 1]!, row)
       }
       const stored = boxes.map((b, i): StoredBox => ({
         n: (i + 1) as 1 | 2 | 3,
@@ -70,7 +73,7 @@ export function LinkForm({ boxes, lang, about, onAbout, onMade, children }: Prop
       const comic = hasNames(names) ? { ...link, names } : link
       keepComic(comic)
       onAbout({ sent: true, to: theirs, link: comic.id })
-      onMade({ comic, theirs, trace: [...carried.current].flatMap(([key, done]) => (key.endsWith(`:${theirs}`) ? done.trace : [])) })
+      onMade({ comic, theirs, crossed: seen, trace: [...carried.current].flatMap(([key, done]) => (key.endsWith(`:${theirs}`) ? done.trace : [])) })
     } catch (e) {
       setSay(sayFail(e instanceof ApiFail ? e : { code: 'server', message: 'Something broke on our side. Your comic is safe.' }, t))
     } finally {
@@ -120,19 +123,7 @@ export function LinkForm({ boxes, lang, about, onAbout, onMade, children }: Prop
           {children}
         </details>
       </form>
-      {rows.length > 0 && (
-        <ol className="across" aria-live="polite">
-          {rows.map((r) => (
-            <li key={r.n}>
-              <b>{fill(t.box, { n: r.n })}</b>{' '}
-              {r.state === 'working' ? fill(t.crossing, { lang: langName(theirs, page) })
-                : r.state === 'same' ? t.sameLang
-                : r.state === 'stays' ? t.staysOwn
-                : <span lang={webLang(theirs)}>{r.line}</span>}
-            </li>
-          ))}
-        </ol>
-      )}
+      <Across rows={rows} theirs={theirs} />
       {say && <Alert>{say}</Alert>}
       {before.length > 0 && !busy && (
         <p className="hint before">

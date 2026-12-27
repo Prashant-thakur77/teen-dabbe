@@ -8,17 +8,18 @@ import { dayIn, fill, textIn, useLang, useText } from '../text/index.tsx'
 import { Curtain } from '../ui/Curtain.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { Qr } from '../ui/Qr.tsx'
+import { Across, type Crossed } from './Across.tsx'
 import { drawingOf, type Box } from './draft.ts'
 import { CURTAIN } from './HearStep.tsx'
 import { scenesOf } from './scenes.ts'
 import './letter.css'
 import './ready.css'
 
-export type Made = { comic: Mine; theirs: Lang; trace: Trace[] }
+export type Made = { comic: Mine; theirs: Lang; trace: Trace[]; crossed: Crossed[] }
 type Props = Made & { boxes: Box[]; onChange(): void; onAgain(): void }
 
 /** Her three boxes fold into a letter. First comes the one button that sends it, and all the rest stands below the line. */
-export function Ready({ comic, theirs, trace, boxes, onChange, onAgain }: Props) {
+export function Ready({ comic, theirs, trace, crossed, boxes, onChange, onAgain }: Props) {
   const t = useText()
   const page = useLang()
   const tag = linkTag(theirs, comic.names)
@@ -42,6 +43,10 @@ export function Ready({ comic, theirs, trace, boxes, onChange, onAgain }: Props)
       <div className="ready-send">
         <h1 id="ready" ref={title} tabIndex={-1}>{t.linkReady}</h1>
         {comic.names && <p className="unseen">{bothNames(comic.names)}</p>}
+        <div className="ready-lines">
+          <h2>{t.theyHear}</h2>
+          <Across rows={crossed} theirs={theirs} />
+        </div>
         <a className="button" target="_blank" rel="noreferrer" onClick={() => setSent(true)} href={`https://wa.me/?text=${encodeURIComponent(message)}`}>{t.whatsapp} <Icon name="next" /></a>
         <div className="ready-two">
         <button type="button" className="quiet" aria-live="polite" onClick={() => void navigator.clipboard.writeText(url).then(() => setCopied(true), () => setCopied(false))}>{copied ? t.copied : t.copy}</button>

@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { drawMan, makeBox, pageIsFine, open, touchMouth } from './help.ts'
 import { hi } from '../../src/text/hi.ts'
+import { en } from '../../src/text/en.ts'
 import { ta } from '../../src/text/ta.ts'
 
 test('draw, touch, type, pick a face, hear it, and make a comic', async ({ page }) => {
@@ -347,4 +348,36 @@ test('the page never speaks into an open microphone', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible()
   await page.waitForTimeout(800)
   expect(await playing()).toBe(0)
+})
+
+test('a child who tells that somebody hurts her is asked to tell a grown-up, and the words are gone', async ({ page }) => {
+  await page.route('**/api/perform', (r) => r.fulfill({ status: 422, json: { error: { code: 'tell_someone', say: en.tellSomeone, retry: false } } }))
+  await open(page, '/make')
+  await drawMan(page)
+  await page.getByRole('button', { name: 'Done drawing' }).click()
+  await touchMouth(page)
+  await page.getByRole('button', { name: 'This one' }).click()
+  await page.getByRole('button', { name: 'Type it' }).click()
+  await page.getByLabel('The words').fill('चाचा मुझे रोज़ मारते हैं')
+  await page.getByRole('button', { name: 'These words' }).click()
+  await page.getByRole('button', { name: /Sad/ }).click()
+  await expect(page.getByRole('heading', { name: en.tellSomeone })).toBeVisible()
+  await expect(page.getByText('1098')).toBeVisible()
+  await pageIsFine(page)
+  // Nothing of it stays on the phone, where somebody else may look.
+  await expect.poll(() => page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }]))).not.toContain('चाचा')
+  await page.reload()
+  await expect(page.getByText('चाचा')).toHaveCount(0)
+})
+
+test('words that are half typed are still there after a reload', async ({ page }) => {
+  await open(page, '/make')
+  await drawMan(page)
+  await page.getByRole('button', { name: 'Done drawing' }).click()
+  await touchMouth(page)
+  await page.getByRole('button', { name: 'This one' }).click()
+  await page.getByRole('button', { name: 'Type it' }).click()
+  await page.getByLabel('The words').fill('राजा आ')
+  await page.reload()
+  await expect(page.getByLabel('The words')).toHaveValue('राजा आ')
 })

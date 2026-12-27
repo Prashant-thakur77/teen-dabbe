@@ -7,7 +7,8 @@ test('one visitor is the grandfather and then the child, from the sample comic',
   await open(page, '/try')
   await pageIsFine(page)
   await page.getByRole('button', { name: 'Make the copy' }).click()
-  await expect(page.getByRole('img', { name: 'His link as a code' })).toBeVisible()
+  // A phone cannot reach a page on this computer, so there is no code to scan.
+  await expect(page.getByText('No code here')).toBeVisible()
   await pageIsFine(page)
 
   const [his] = await Promise.all([context.waitForEvent('page'), page.getByRole('link', { name: 'His page' }).click()])
