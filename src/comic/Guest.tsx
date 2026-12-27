@@ -17,6 +17,7 @@ import { Lamp } from '../ui/Lamp.tsx'
 import { useShow } from '../useShow.ts'
 import { useTop } from '../useTop.ts'
 import { lessMotion } from '../ui/motion.ts'
+import { Stickers } from '../stickers/Stickers.tsx'
 import { Weekly } from '../weekly/Weekly.tsx'
 import { BoxFour } from './BoxFour.tsx'
 import { carryOn, isGuessed, linesOf, scenesOf } from './boxes.ts'
@@ -118,7 +119,7 @@ export function Guest({ id, view, names, look, reload }: Props) {
         {at === 'draw' && <BoxFour id={id} view={view} question={question} onSent={(mine) => { if (mine) { keepDone(id, 'four'); stepDone(2) } setAt('sent'); void reload() }} />}
         {at === 'sent' && (
           whole ? (
-            <Ending boxes={boxes} names={names} show={show} count={count} keep={<>{film}{!look && <Weekly names={names} />}</>}>
+            <Ending boxes={boxes} names={names} show={show} count={count} keep={<>{film}<Stickers boxes={boxes} />{!look && <Weekly names={names} />}</>}>
               <button type="button" className="quiet" onClick={next}>{t.makeBack} <Icon name="next" /></button>
             </Ending>
           ) : (

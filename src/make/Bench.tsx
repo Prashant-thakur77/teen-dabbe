@@ -3,6 +3,7 @@ import { stepDone } from '../keep.ts'
 import { DRAWINGS, MOUTHS, type Figure } from '../../shared/drawings.ts'
 import { figureAt, type Actor } from '../../shared/figures.ts'
 import type { SaidKey } from '../../shared/page-voice.ts'
+import { scribble } from '../../shared/scribble.ts'
 import { LIMITS, type Lang, type Stroke } from '../../shared/types.ts'
 import { Board } from '../stage/Board.tsx'
 import { Performer } from '../stage/Performer.tsx'
@@ -63,11 +64,22 @@ export function Bench({ box, lang, adult = false, title, under, speaks, cast = [
   const [ring, setRing] = useState(false)
   /** A grown-up sees the paper first. The figures who could stand on it come with one tap. */
   const [lends, setLends] = useState(!adult)
+  /** The line that was put there for her, and which one it was. */
+  const [given, setGiven] = useState<{ n: number; line: Stroke } | null>(null)
   const ready = useMemo(() => READY.filter((f) => !cast.some((c) => isReady(c.drawing, f))).slice(0, Math.max(0, ROW - cast.length)), [cast])
   const player = usePlayer()
   const drawing = useMemo(() => drawingOf(box), [box.strokes, box.image])
   const { step } = box
   const felt = waiting ? null : feltIn(box)
+  /** Nothing is on the paper but that line. */
+  const onlyGiven = !!given && box.strokes.length === 1 && box.strokes[0]!.p.join() === given.line.p.join()
+  const give = () => {
+    const n = given ? given.n + 1 : Math.floor(Math.random() * 1000)
+    const line = scribble(n)
+    setNote('')
+    setGiven({ n, line })
+    onChange({ strokes: [line] })
+  }
   const body = useBody(drawing, box.mouth, felt)
   useTop(step)
   useEffect(() => { if (step === 'done' && !adult) stepDone(3) }, [step, adult])
@@ -102,7 +114,7 @@ export function Bench({ box, lang, adult = false, title, under, speaks, cast = [
     <section className={`bench${step === 'draw' || (step === 'touch' && !box.mouth) ? '' : ' talks'}`} aria-labelledby="step" data-step={step}>
       <Mood face={felt} mouth={box.mouth} />
       {boxes}
-      {step === 'draw' && <div className="bench-head">{box.asked ? <Hunkara key={box.asked.about} asked={box.asked} aloud={!hasInk(box)} /> : <Ask of={title} />}</div>}
+      {step === 'draw' && <div className="bench-head">{onlyGiven ? <h1 id="step" className="hides" aria-live="polite">{t.hides}</h1> : box.asked ? <Hunkara key={box.asked.about} asked={box.asked} aloud={!hasInk(box)} /> : <Ask of={title} />}</div>}
       <div className="bench-paper">
         <div className="paper">
           <Burst face={felt} mouth={box.mouth} />
@@ -133,6 +145,7 @@ export function Bench({ box, lang, adult = false, title, under, speaks, cast = [
           <div className="crayons">
             <Sticks colour={colour} onPick={setColour} />
             <button type="button" className="tool" aria-pressed={thick} aria-label={t.thick} onClick={() => setThick(!thick)}><span className={thick ? 'nib thick' : 'nib'} /></button>
+            {(!hasInk(box) || onlyGiven) && <button type="button" className="tool given" aria-label={t.scribble} onClick={give}><Icon name="scribble" /><span>{t.scribble}</span></button>}
             <div className="row undo">
               <button type="button" className="tool" aria-label={t.undo} disabled={hasInk(box) ? !box.strokes.length : !wiped} onClick={back}><Icon name="undo" /></button>
               <button type="button" className="tool" aria-label={t.clear} disabled={!hasInk(box)} onClick={() => { setWiped(box); onChange({ ...emptyBox() }); setNote('') }}><Icon name="bin" /></button>
@@ -144,7 +157,7 @@ export function Bench({ box, lang, adult = false, title, under, speaks, cast = [
       <div className="bench-panel">
         {step === 'draw' && (
           <>
-            {hasInk(box) ? <Nods to={box.strokes.length} lang={lang} /> : (
+            {hasInk(box) && !onlyGiven ? <Nods to={box.strokes.length} lang={lang} /> : (
               <div className="bare">
                 <p className="big">{under}</p>
                 {speaks}

@@ -14,6 +14,7 @@ import { Brand } from '../ui/Brand.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { Lamp } from '../ui/Lamp.tsx'
 import { useShow } from '../useShow.ts'
+import { Stickers } from '../stickers/Stickers.tsx'
 import { Weekly } from '../weekly/Weekly.tsx'
 import { carryOn, isGuessed, scenesOf } from './boxes.ts'
 import { Ending } from './Ending.tsx'
@@ -78,7 +79,7 @@ export function Maker({ id, ownerKey, view, names, reload, switcher }: Props) {
       <header className="top"><Brand /><div className="speaks">{switcher}</div></header>
       <main className="whole finished">
         {whole ? (
-          <Ending boxes={boxes} names={names} show={show} count={count} keep={<>{film}{paper}<Weekly names={names} /><p className="ends hint">{ends} {!sure && <button type="button" className="words" onClick={() => setSure(true)}>{t.deleteNow}</button>}</p>{sure && <div className="row">{remove}</div>}</>}>
+          <Ending boxes={boxes} names={names} show={show} count={count} keep={<>{film}{paper}<Stickers boxes={boxes} /><Weekly names={names} /><p className="ends hint">{ends} {!sure && <button type="button" className="words" onClick={() => setSure(true)}>{t.deleteNow}</button>}</p>{sure && <div className="row">{remove}</div>}</>}>
             <button type="button" className="quiet" onClick={next}>{t.carryOn} <Icon name="next" /></button>
           </Ending>
         ) : <>
@@ -95,7 +96,7 @@ export function Maker({ id, ownerKey, view, names, reload, switcher }: Props) {
           <GuessBox key="four" box={four} family={view.childLang} next={t.seeAll} onNext={() => { setSeen(true); void show.show() }} onGuess={async (f) => { await api.guessComic(id, 4, f, ownerKey); await reload() }} />
         )}
         <Strip boxes={boxes} names={names} show={show} coming={!four} />
-        {all && !four && <>{film}{paper}</>}
+        {all && !four && <>{film}{paper}<Stickers boxes={boxes} /></>}
         <div className="row">
           <a className="quiet" target="_blank" rel="noreferrer" href={`/c/${id}?look=1${linkTag(view.elderLang, names)}`}>{t.openTheirs}</a>
           {sure ? remove : <button type="button" className="words" onClick={() => setSure(true)}><Icon name="bin" /> {t.deleteNow}</button>}

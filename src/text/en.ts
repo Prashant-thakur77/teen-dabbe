@@ -99,6 +99,8 @@ export const en = {
   // Making a comic
   keptEarlier: 'That try lost a word, so the earlier one stays.',
   borrow: 'Use a ready drawing',
+  scribble: 'Start from a scribble',
+  hides: 'Who is hiding in it?',
   bringBack: 'Bring someone back',
   first: 'Draw someone from your story.',
   then: 'Then what happens?',
@@ -237,6 +239,8 @@ export const en = {
   filmHere: 'The film is made here, on this device. We never get it.',
   filmFail: 'The film did not work out this time. Try again?',
   printIt: 'Print the comic',
+  stickers: 'Make stickers',
+  stickerTap: 'Tap one to send it or save it.',
   weekly: 'One story every week',
   whichDay: 'Which day?',
   whatTime: 'What time?',

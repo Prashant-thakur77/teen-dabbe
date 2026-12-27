@@ -1,0 +1,17 @@
+/* Her drawing in its feelings, peeled off a sheet. */
+.stickers { display: grid; gap: 14px; justify-items: start; }
+.stickers:has(ul) { flex: 1 1 100%; }
+.stickers ul { display: grid; grid-template-columns: repeat(4, minmax(0, 170px)); gap: 14px; margin: 0; padding: 18px; list-style: none; background: #2467d6; border: var(--line) solid var(--navy); border-radius: var(--cut); box-shadow: 6px 6px 0 var(--navy); }
+.stickers li button { display: block; width: 100%; padding: 0; background: none; border: 0; cursor: pointer; }
+.stickers img { display: block; width: 100%; height: auto; filter: drop-shadow(2px 3px 0 rgb(6 12 60 / .35)); }
+.stickers li button:focus-visible { outline: 4px solid #fff27a; outline-offset: 3px; }
+
+@media (max-width: 640px) { .stickers ul { width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 14px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .stickers li { animation: stuck .22s var(--out) backwards; }
+  @keyframes stuck { from { opacity: 0; scale: 1.25; rotate: 6deg; } }
+  .stickers img { transition: transform .18s var(--out); transform-origin: 20% 90%; }
+  .stickers li button:hover img { transform: rotate(-5deg) scale(1.06); }
+  .stickers li button:active img { transform: scale(.96); }
+}
+@media print { .stickers { display: none; } }

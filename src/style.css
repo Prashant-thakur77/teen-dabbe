@@ -371,6 +371,9 @@ button.words:has(.icon) { display: inline-flex; gap: 6px; align-items: center; }
 /* The tray of crayons along the foot of the paper. The tools lie in it, and the crayons stand in it. */
 .crayons { --tray-h: 64px; position: relative; display: flex; align-items: flex-end; gap: 8px; height: calc(var(--tray-h) + var(--up, 86px)); padding: 0 8px 8px; background: linear-gradient(var(--tray-c, var(--navy)) 0 0) 0 100% / 100% var(--tray-h) no-repeat; border-radius: var(--cut); }
 .crayons .undo { flex-wrap: nowrap; gap: 8px; margin-left: auto; }
+.crayons .tool.given { display: flex; flex: 0 1 auto; gap: 8px; align-items: center; justify-content: flex-start; width: auto; min-width: 48px; padding: 0 14px 0 9px; font: inherit; font-size: 1rem; font-weight: 700; line-height: 1.1; text-align: left; }
+.crayons .given .icon { flex: none; width: 28px; height: 28px; }
+@media (prefers-reduced-motion: no-preference) { .crayons .given:hover .icon path { stroke-dasharray: 60; animation: scrawl .7s ease-out; } @keyframes scrawl { from { stroke-dashoffset: 60; } to { stroke-dashoffset: 0; } } }
 .sticks { position: absolute; inset: 0 0 var(--tray-h); display: flex; justify-content: space-around; padding-inline: 2%; overflow: clip; }
 .stick { flex: 0 1 78px; min-width: 0; padding: 22px 0 0; background: none; border: 0; cursor: pointer; }
 .stick svg { display: block; width: 44px; margin-inline: auto; overflow: visible; transition: translate .2s var(--out); }
@@ -568,6 +571,9 @@ button.words:has(.icon) { display: inline-flex; gap: 6px; align-items: center; }
   .crayons { --tray-h: 54px; --up: 66px; padding: 0 5px 5px; }
   .stick { padding-top: 18px; } .stick svg { width: 34px; }
   .crayons .tool { width: 44px; height: 44px; }
+  .crayons .tool.given { width: auto; padding: 0 9px 0 6px; font-size: .92rem; }
+  /* The paper stays where it is when the question over it changes. */
+  .bench-head .hides { padding-bottom: 52px; }
   .bench-paper { width: min(100%, max(230px, 100svh - 420px)); }
   /* Once the drawing is done it steps back a little, so the four voices and the four faces are all on the screen. */
   .talks .bench-paper { width: min(100%, max(210px, 100svh - 476px)); transition: width .25s; }
@@ -677,6 +683,7 @@ button.words:has(.icon) { display: inline-flex; gap: 6px; align-items: center; }
   .bench[data-step='draw'] .crayons { flex-direction: column; justify-content: space-between; align-items: flex-end; height: var(--sheet); margin: 0; padding: 7px; background: linear-gradient(var(--tray-c, var(--navy)) 0 0) 100% 0 / 58px 100% no-repeat; }
   .bench[data-step='draw'] .crayons .undo { flex-direction: column; margin: 0; }
   .bench[data-step='draw'] .crayons .tool { width: 44px; height: 44px; }
+  .bench[data-step='draw'] .crayons .given { min-width: 44px; padding: 0; justify-content: center; } .bench[data-step='draw'] .crayons .given span { display: none; }
   .bench[data-step='draw'] .sticks { inset: 0 58px 0 0; flex-direction: column; padding: 0; }
   .bench[data-step='draw'] .stick { position: relative; flex: 1 1 0; min-height: 0; padding: 0; }
   .bench[data-step='draw'] .stick svg { position: absolute; right: -8px; top: 50%; width: 30px; margin: 0; translate: 0 -50%; rotate: -90deg; }
