@@ -136,6 +136,15 @@ test('on a short laptop window the game fits, and keeps its size to the end', as
   await fits()
 })
 
+test('a phone shows both ways in without a scroll: the king, and one of your own', async ({ page }) => {
+  for (const [width, height] of [[390, 664], [412, 780], [360, 740]] as const) {
+    await page.setViewportSize({ width, height })
+    await open(page, '/')
+    await expect(page.locator('.label .tap-too')).toBeInViewport({ ratio: 1 })
+    await expect(page.getByRole('link', { name: 'Make one with your child' }).first()).toBeInViewport({ ratio: .8 })
+  }
+})
+
 test('keys 1 to 4 pick a face', async ({ page }) => {
   await open(page, '/')
   await page.getByRole('button', { name: "Play the king's line" }).press('Enter')
