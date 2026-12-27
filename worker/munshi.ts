@@ -65,5 +65,5 @@ export async function munshiWrites(t: Transport, sound: Recording, to: Lang): Pr
   const again = Date.now()
   const back = await readMessageBack(t, theirs, to, from, said)
   trace.push({ who: 'Dubhashi', product: 'Sarvam 105B', did: 'read it back for the one who sends it', ms: Date.now() - again, result: back ?? 'not sure enough to show' })
-  return { said, theirs, ...(back ? { back } : {}), trace }
+  return { said, theirs, from, ...(back ? { back } : {}), trace }
 }

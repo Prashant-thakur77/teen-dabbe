@@ -119,6 +119,7 @@ test('a parent says a few words to go with it, in his language, and can change t
   await pageIsFine(page)
   // It stands before the line that explains the link, and what the parent changes is what goes.
   expect(await goes()).toMatch(/வரைஞ்சிருக்கா\.\n[^]*https?:/)
+  await expect(page.locator('.more-say')).toContainText('Read back into Hindi:')
   await page.evaluate(() => { navigator.clipboard.writeText = (text) => { document.title = text; return Promise.resolve() } })
   await page.getByRole('button', { name: en.copy }).click()
   expect(await page.title()).toContain('வரைஞ்சிருக்கா.')

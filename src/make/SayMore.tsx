@@ -130,9 +130,9 @@ export function SayMore({ more }: { more: More }) {
         <span>{t.noteField}</span>
         <textarea ref={field} rows={3} maxLength={LIMITS.note} lang={note?.theirs ? webLang(more.theirs) : undefined} value={more.text} onChange={(e) => more.setText(e.target.value)} />
       </label>
-      {note?.theirs && note.theirs !== note.said && <p className="hint">{t.noteSaid} <q>{note.said}</q></p>}
+      {note?.theirs && note.theirs !== note.said && <p className="hint">{t.noteSaid} <q lang={note.from && webLang(note.from)}>{note.said}</q></p>}
       {/* It says what we wrote. Once the parent has changed that, it would be about another message. */}
-      {note?.back && more.text === note.theirs && <p className="hint">{fill(t.itSays, { lang: langName(more.theirs, page) })} <q>{note.back}</q></p>}
+      {note?.back && note.from && more.text === note.theirs && <p className="hint">{fill(t.itSays, { lang: langName(note.from, page) })} <q lang={webLang(note.from)}>{note.back}</q></p>}
       <div className="more-two">
         <button type="button" className="quiet" onClick={() => void more.start()}><Icon name="mic" /> {t.sayAgain}</button>
         <button type="button" className="quiet" onClick={more.leave}>{t.noteOut}</button>
