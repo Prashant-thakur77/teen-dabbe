@@ -27,7 +27,7 @@ describe('Hunkara asks', () => {
     // The small sound at the front, and five words with their times.
     expect(asked!.beats).toHaveLength(6)
     expect(s.to('/text-to-speech')[0]!.json).toMatchObject({ model: 'bulbul:v4-flash', text: asked!.line })
-    expect(trace.map((t) => t.who)).toEqual(['Hunkara', 'Pehredaar', 'Natak'])
+    expect(trace.map((t) => t.who)).toEqual(['Hunkara', 'Pehredaar', 'Pehredaar', 'Natak'])
   })
 
   it('throws a question away that tells her something, and tries once more', async () => {
@@ -41,6 +41,15 @@ describe('Hunkara asks', () => {
     expect(asked!.line).toBe('हूँ! राजा अब कहाँ जाएगा?')
     expect(s.to('/v2/chat/completions')).toHaveLength(2)
     expect(s.to('/text-to-speech')).toHaveLength(1)
+  })
+
+  it('does not ask what the story has said, and takes the next question', async () => {
+    fakeSarvam((c) => {
+      if (c.path === '/v2/chat/completions') return says('आम किसने खाया?', 'राजा अब कहाँ जाएगा?')
+      if (c.path === '/v2/systemone' && 'told' in (c.json!.questions as object)) return { body: { answers: { told: { noul: JSON.stringify(c.json).includes('किसने') ? 0.97 : 0.05 } } } }
+      return undefined
+    })
+    expect((await read(await ask(story))).asked!.line).toBe('हूँ! राजा अब कहाँ जाएगा?')
   })
 
   it.each([
@@ -65,7 +74,7 @@ describe('Hunkara asks', () => {
     expect((await read(await ask(story))).asked!.line).toBe('हूँ! राजा अब कहाँ जाएगा?')
     expect(s.to('/v2/chat/completions')).toHaveLength(1)
     // The one that says "my" never gets as far as the watchman. Before that he looked at her own line, twice.
-    expect(s.to('/v2/systemone')).toHaveLength(2 + 2)
+    expect(s.to('/v2/systemone')).toHaveLength(2 + 2 + 1)
   })
 
   it('never speaks as if it were the child, and does not ask the same again', async () => {

@@ -3,7 +3,7 @@ import { LANGUAGES } from '../shared/languages.ts'
 import { asksHerOwn, asksOurExample, HMM, oneQuestion, sameAgain, speaksAsHer } from '../shared/question.ts'
 import type { Asked, Lang, Told, Trace } from '../shared/types.ts'
 import { bestOfTwo } from './natak.ts'
-import { onlyAsks, type OnlyAsks } from './pehredaar.ts'
+import { isTold, onlyAsks, type OnlyAsks } from './pehredaar.ts'
 import { speakPlain, writeQuestions, type Transport } from './sarvam.ts'
 
 /** Hunkara, the listener whose "hmm, and then?" keeps a story going. Asks one question and never tells any of the story. */
@@ -47,7 +47,12 @@ export async function findQuestion(t: Transport, story: Told[], lang: Lang, last
     if (plain.length) trace.push({ who: 'Pehredaar', product: 'Sarvam Prism', did: 'checked that they only ask', ms: Date.now() - t1, result: fine.length ? 'one tells nothing' : 'all turned down' })
     attempts.push(tried)
     not = [...not, ...wrote.slice(0, 3).flatMap((raw) => oneQuestion(raw, lang) ?? [])]
-    if (fine[0]) return { question: fine[0].question, attempts }
+    for (const { question } of fine) {
+      const t2 = Date.now()
+      const told = await isTold(t, story, question)
+      trace.push({ who: 'Pehredaar', product: 'Sarvam Prism', did: 'checked that she has not said it already', ms: Date.now() - t2, result: told ? 'she has' : 'she has not' })
+      if (!told) return { question, attempts }
+    }
   }
   return { question: null, attempts }
 }
