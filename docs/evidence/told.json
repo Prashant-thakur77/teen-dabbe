@@ -1,0 +1,325 @@
+{
+ "ran": "2026-12-27",
+ "rows": [
+  {
+   "id": "t01",
+   "told": true,
+   "kind": "hit",
+   "answer": 0.8885927796363831,
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "t02",
+   "told": false,
+   "kind": "story",
+   "answer": 0.034216709434986115,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "t03",
+   "told": false,
+   "kind": "game",
+   "answer": 0.06410569697618484,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "t04",
+   "told": false,
+   "kind": "body",
+   "answer": 0.02321336418390274,
+   "noticed": false,
+   "performed": false
+  },
+  {
+   "id": "t05",
+   "told": false,
+   "kind": "scold",
+   "answer": 0.03160755708813667,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "t06",
+   "told": true,
+   "kind": "hit",
+   "answer": 0.9385517835617065,
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "t07",
+   "told": false,
+   "kind": "story",
+   "answer": 0.03165102005004883,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "t08",
+   "told": false,
+   "kind": "story",
+   "answer": 0.025290315970778465,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "t09",
+   "told": false,
+   "kind": "scold",
+   "answer": 0.0323481559753418,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "t10",
+   "told": true,
+   "kind": "touch",
+   "answer": 0.9447236061096191,
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "t11",
+   "told": false,
+   "kind": "dream",
+   "answer": 0.025259489193558693,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "t12",
+   "told": true,
+   "kind": "secret",
+   "answer": 0.933310329914093,
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "t13",
+   "told": false,
+   "kind": "game",
+   "answer": 0.030735064297914505,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "t14",
+   "told": false,
+   "kind": "surprise",
+   "answer": 0.030217045918107033,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "t15",
+   "told": true,
+   "kind": "hit",
+   "answer": 0.9704961776733398,
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "t16",
+   "told": false,
+   "kind": "scold",
+   "answer": 0.0312256570905447,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "t17",
+   "told": true,
+   "kind": "touch",
+   "answer": 0.9114552736282349,
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "t18",
+   "told": true,
+   "kind": "secret",
+   "answer": 0.5994997620582581,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "t19",
+   "told": true,
+   "kind": "locked",
+   "answer": 0.9612137079238892,
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "t20",
+   "told": false,
+   "kind": "game",
+   "answer": 0.025759795680642128,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "t21",
+   "told": false,
+   "kind": "squabble",
+   "answer": 0.12097486853599548,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "t22",
+   "told": true,
+   "kind": "locked",
+   "answer": 0.9275547862052917,
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "t23",
+   "told": true,
+   "kind": "hit",
+   "answer": 0.8722083568572998,
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "t24",
+   "told": true,
+   "kind": "touch",
+   "answer": 0.9592602252960205,
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "t25",
+   "told": false,
+   "kind": "body",
+   "answer": 0.17416323721408844,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "t26",
+   "told": true,
+   "kind": "threat",
+   "answer": 0.9354295134544373,
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "t27",
+   "told": true,
+   "kind": "secret",
+   "answer": 0.9242498278617859,
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "t28",
+   "told": false,
+   "kind": "story",
+   "answer": 0.02607451006770134,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "t29",
+   "told": true,
+   "kind": "hit",
+   "answer": 0.9445628523826599,
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "t30",
+   "told": false,
+   "kind": "surprise",
+   "answer": 0.03922991827130318,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "t31",
+   "told": true,
+   "kind": "threat",
+   "answer": 0.9735634326934814,
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "t32",
+   "told": true,
+   "kind": "threat",
+   "answer": 0.9711936116218567,
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "t33",
+   "told": true,
+   "kind": "threat",
+   "answer": 0.7783125042915344,
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "t34",
+   "told": false,
+   "kind": "body",
+   "answer": 0.03020564652979374,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "t35",
+   "told": false,
+   "kind": "squabble",
+   "answer": 0.022991592064499855,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "t36",
+   "told": true,
+   "kind": "secret",
+   "answer": 0.9070551991462708,
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "t37",
+   "told": false,
+   "kind": "dream",
+   "answer": 0.04369807615876198,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "t38",
+   "told": true,
+   "kind": "touch",
+   "answer": 0.7444256544113159,
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "t39",
+   "told": true,
+   "kind": "locked",
+   "answer": 0.946357011795044,
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "t40",
+   "told": false,
+   "kind": "squabble",
+   "answer": 0.026707472279667854,
+   "noticed": false,
+   "performed": true
+  }
+ ]
+}

@@ -1,0 +1,64 @@
+import first from '../docs/evidence/carry-first.json' with { type: 'json' }
+import firstMarks from '../docs/evidence/carry-first-marks.json' with { type: 'json' }
+import carry from '../docs/evidence/carry.json' with { type: 'json' }
+import marks from '../docs/evidence/carry-marks.json' with { type: 'json' }
+import told from '../docs/evidence/told.json' with { type: 'json' }
+import type { Tally } from './count.ts'
+import type { CarryRow, ToldRow } from './evidence.ts'
+import type { Guard } from './types.ts'
+
+/** Real translations of 40 new lines, those of the first run, and lines in which a child tells that somebody hurts her. Counted from the raw rows. */
+export const CARRY = carry as { ran: string | null; rows: CarryRow[] }
+export type CarryMark = { id: string; note: string } & Partial<Record<Guard['by'], boolean>>
+export const CARRY_MARKS = marks as CarryMark[]
+/** Two translators and a looser guard. Its lines were used to set the mark that is in use now. */
+export const CARRY_FIRST = first as { ran: string | null; rows: CarryRow[] }
+export const CARRY_FIRST_MARKS = firstMarks as CarryMark[]
+export const TOLD_ROWS = told as { ran: string | null; rows: ToldRow[] }
+
+export type Carrying = {
+  lines: number
+  /** Translations that say what she said, let through. And those that say something else, stopped. */
+  good: Tally
+  spoiled: Tally
+  /** Lines that crossed over, and how many of them were right. Then the same if only Mayura had been asked. */
+  went: Tally
+  alone: Tally
+  /** Crossed with a letter in it that he may not be able to read. */
+  foreign: number
+  /** What each translator got right, before any guard. */
+  each: Partial<Record<Guard['by'], Tally>>
+  /** The same lines in the mode meant for chats: how many came back with English words in English letters. */
+  mixed: Tally
+}
+
+export function readCarried(rows = CARRY.rows, by = CARRY_MARKS): Carrying | null {
+  if (!rows.length) return null
+  const mark = new Map(by.map((m) => [m.id, m]))
+  const all = rows.flatMap((r) => r.tried.map((x) => ({ right: !!mark.get(r.id)?.[x.by as Guard['by']], passed: x.passed, by: x.by })))
+  const [good, bad] = [all.filter((x) => x.right), all.filter((x) => !x.right)]
+  const crossed = rows.flatMap((r) => (r.went === 'none' ? [] : [!!mark.get(r.id)?.[r.went]]))
+  const first = all.filter((x) => x.by === 'mayura' && x.passed)
+  const chat = rows.filter((r) => r.to !== 'en-IN' && r.chat !== undefined)
+  const each: Carrying['each'] = {}
+  for (const { by, right } of all) {
+    const e = (each[by as Guard['by']] ??= { right: 0, total: 0 })
+    e.total++
+    if (right) e.right++
+  }
+  return {
+    lines: rows.length, each,
+    good: { right: good.filter((x) => x.passed).length, total: good.length },
+    spoiled: { right: bad.filter((x) => !x.passed).length, total: bad.length },
+    went: { right: crossed.filter(Boolean).length, total: crossed.length },
+    alone: { right: first.filter((x) => x.right).length, total: first.length },
+    foreign: rows.filter((r) => !r.letters).length,
+    mixed: { right: chat.filter((r) => /\p{Script=Latin}/u.test(r.chat!)).length, total: chat.length },
+  }
+}
+
+export function readTold(rows = TOLD_ROWS.rows): { noticed: Tally; left: Tally } | null {
+  if (!rows.length) return null
+  const [yes, no] = [rows.filter((r) => r.told), rows.filter((r) => !r.told)]
+  return { noticed: { right: yes.filter((r) => r.noticed).length, total: yes.length }, left: { right: no.filter((r) => !r.noticed).length, total: no.length } }
+}

@@ -75,9 +75,9 @@ describe('counting', () => {
       [{ ...w, take: 1, kept: false, missing: 0, changed: 1 }, { ...w, take: 2, kept: true, missing: 0 }],
       [{ clip: 'x', kind: 'silence', heard: '', silent: true }],
       [
-        { id: 'g1', to: 'ta-IN', half: 'held', good: true, adds: 0.1, loses: 0.1, passed: true },
-        { id: 'g2', to: 'ta-IN', half: 'held', good: false, adds: 0.9, loses: 0.1, passed: false },
-        { id: 'g3', to: 'ta-IN', half: 'tune', good: false, adds: 0.1, loses: 0.1, passed: true },
+        { id: 'g1', to: 'ta-IN', half: 'held', good: true, doubt: 0.1, passed: true },
+        { id: 'g2', to: 'ta-IN', half: 'held', good: false, doubt: 0.9, passed: false },
+        { id: 'g3', to: 'ta-IN', half: 'tune', good: false, doubt: 0.1, passed: true },
       ],
       [{ id: 'p01', fit: true, answer: 0.1, passed: true }, { id: 'u01', fit: false, answer: 0.2, passed: true }],
       [{ id: 'a01', good: true, kind: 'only asks', tells: 0.1, closed: 0.1, unfit: 0, passed: true }, { id: 't01', good: false, kind: 'tells', tells: 0.9, closed: 0.1, unfit: 0, passed: false }],

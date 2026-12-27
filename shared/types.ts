@@ -60,9 +60,9 @@ export type Take = {
 }
 
 export type Guard = {
-  by: 'mayura' | 'sarvam-translate' | 'none'
-  adds: number | null
-  loses: number | null
+  by: 'sarvam-105b' | 'mayura' | 'sarvam-translate' | 'none'
+  /** From 0 for the same to 1 for something else. Nothing when the guard gave no answer. */
+  doubt: number | null
   passed: boolean
 }
 
@@ -104,7 +104,7 @@ export type HiddenBox = {
   /** Under a real recording, which has no face to guess. */
   caption?: Caption
   /** Only once the looker may know: her own boxes, or after the guess. */
-  truth?: { meant: Face; line: string; beats?: Beat[] }
+  truth?: { meant: Face; line: string; lang: Lang; beats?: Beat[] }
   guess?: { face: Face; right: boolean }
 }
 /** `back`: made by the grandparent, so the one who opens the link may be a child. */
@@ -126,7 +126,7 @@ export type Asked = { line: string; lang: Lang; clip: Sound; beats?: Beat[] }
 
 export type ApiError = { error: { code: ErrorCode; say: string; retry: boolean } }
 export type ErrorCode =
-  | 'bad_input' | 'too_big' | 'no_speech' | 'not_for_children' | 'too_private' | 'unkind' | 'limit_you' | 'limit_all'
+  | 'bad_input' | 'too_big' | 'no_speech' | 'not_for_children' | 'too_private' | 'unkind' | 'tell_someone' | 'limit_you' | 'limit_all'
   | 'voice_busy' | 'voice_off' | 'not_found' | 'gone' | 'not_yours' | 'consent_needed' | 'server'
 
 export const LIMITS = {

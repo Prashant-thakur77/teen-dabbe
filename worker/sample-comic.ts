@@ -33,7 +33,7 @@ export function sampleBoxes(assets: Assets, secret: string, to: Reader): Promise
         n: (i + 1) as 1 | 2 | 3, by: 'child', drawing: b.drawing, mouth: MOUTHS[b.figure], plays: 'performed', lang: 'hi-IN', own: null,
         take: await take(b.id, b.line, 'hi-IN'),
         carried: to === 'hi-IN' ? null : await sealCarried(secret, b.line, {
-          lang: to, line: his.line, guard: { by: 'none', adds: null, loses: null, passed: true }, take: await take(his.id, his.line, to),
+          lang: to, line: his.line, guard: { by: 'none', doubt: null, passed: true }, take: await take(his.id, his.line, to),
         }),
       }
     }),

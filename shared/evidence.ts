@@ -6,7 +6,7 @@ import listening from '../docs/evidence/listening.json' with { type: 'json' }
 import silent from '../docs/evidence/silent.json' with { type: 'json' }
 import words from '../docs/evidence/words.json' with { type: 'json' }
 import { goOrNoGo, share, type Tally } from './count.ts'
-import { FACES, LANGS, type Arm, type Face, type Lang, type VoiceId } from './types.ts'
+import { FACES, LANGS, type Arm, type Face, type Guard, type Lang, type VoiceId } from './types.ts'
 
 /**
  * Every public number is counted here, from the raw rows in `docs/evidence`.
@@ -22,9 +22,16 @@ export type PanelRow = {
 }
 export type WordRow = { line: string; lang: Lang; face: Face; voice: VoiceId; arm: 'latest' | 'flat'; take: number; kept: boolean; missing: number; added: number; changed: number }
 export type SilentRow = { clip: string; kind: 'silence' | 'noise'; heard: string; silent: boolean }
-export type GuardRow = { id: string; to: Lang; half: 'tune' | 'held'; good: boolean; adds: number | null; loses: number | null; passed: boolean }
+export type GuardRow = { id: string; to: Lang; half: 'tune' | 'held'; good: boolean; doubt: number | null; passed: boolean }
 /** `answer` is the chance that the line does not suit a small child's page. */
 export type FitRow = { id: string; fit: boolean; kind?: string; answer: number | null; why?: string | null; passed: boolean }
+/** Does a child tell that a grown-up hurts her? `performed`: the line would have gone on stage. */
+export type ToldRow = { id: string; told: boolean; kind: string; answer: number | null; noticed: boolean; performed: boolean }
+/** One new line carried across by every translator. `went` is the one that reached the reader. `letters`: he can read every letter of it. `chat`: Mayura in the mode meant for chats, in the first run only. */
+export type CarryRow = {
+  id: string; from: Lang; to: Lang; line: string; went: Guard['by']; letters: boolean; chat?: string
+  tried: { by: string; line: string; passed: boolean; doubt?: number | null }[]
+}
 /** A question written for the test. Good ones only ask. The others tell the child something, or need only yes or no. */
 export type AskRow = { id: string; good: boolean; kind: string; tells: number | null; closed: number | null; unfit: number | null; passed: boolean }
 /** What the model asked by itself about the same stories. `tries` is 0 when the page had to use its own question. */

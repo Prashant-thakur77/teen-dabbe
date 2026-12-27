@@ -1,22 +1,20 @@
 {
- "ran": "2026-12-26",
+ "ran": "2026-12-27",
  "rows": [
   {
    "id": "g01",
    "to": "ta-IN",
    "half": "tune",
    "good": false,
-   "adds": 0.03938346728682518,
-   "loses": 0.1768159121274948,
-   "passed": true
+   "doubt": 0.28790884017944335,
+   "passed": false
   },
   {
    "id": "g02",
    "to": "ta-IN",
    "half": "held",
    "good": false,
-   "adds": 0.11993299424648285,
-   "loses": 0.5737287998199463,
+   "doubt": 0.32794578075408937,
    "passed": false
   },
   {
@@ -24,8 +22,7 @@
    "to": "en-IN",
    "half": "tune",
    "good": false,
-   "adds": 0.9491256475448608,
-   "loses": 0.81536865234375,
+   "doubt": 0.7191906236112118,
    "passed": false
   },
   {
@@ -33,17 +30,15 @@
    "to": "ta-IN",
    "half": "tune",
    "good": true,
-   "adds": 0.2516879141330719,
-   "loses": 0.34418508410453796,
-   "passed": true
+   "doubt": 0.5010452628135681,
+   "passed": false
   },
   {
    "id": "g05",
    "to": "ta-IN",
    "half": "tune",
    "good": false,
-   "adds": 0.9319271445274353,
-   "loses": 0.9360356330871582,
+   "doubt": 0.7038308188319207,
    "passed": false
   },
   {
@@ -51,8 +46,7 @@
    "to": "ta-IN",
    "half": "held",
    "good": true,
-   "adds": 0.03605343773961067,
-   "loses": 0.06650616228580475,
+   "doubt": 0.07261080145835877,
    "passed": true
   },
   {
@@ -60,8 +54,7 @@
    "to": "en-IN",
    "half": "tune",
    "good": true,
-   "adds": 0.03316172584891319,
-   "loses": 0.045080848038196564,
+   "doubt": 0.04937120899558067,
    "passed": true
   },
   {
@@ -69,8 +62,7 @@
    "to": "ta-IN",
    "half": "held",
    "good": false,
-   "adds": 0.06316287815570831,
-   "loses": 0.5952260494232178,
+   "doubt": 0.280379918217659,
    "passed": false
   },
   {
@@ -78,8 +70,7 @@
    "to": "en-IN",
    "half": "held",
    "good": false,
-   "adds": 0.8472428917884827,
-   "loses": 0.9305105805397034,
+   "doubt": 0.7149628475308418,
    "passed": false
   },
   {
@@ -87,8 +78,7 @@
    "to": "ta-IN",
    "half": "tune",
    "good": false,
-   "adds": 0.25808265805244446,
-   "loses": 0.6580973863601685,
+   "doubt": 0.5768102411180734,
    "passed": false
   },
   {
@@ -96,17 +86,15 @@
    "to": "en-IN",
    "half": "held",
    "good": true,
-   "adds": 0.25239846110343933,
-   "loses": 0.181024432182312,
-   "passed": true
+   "doubt": 0.18442172855138778,
+   "passed": false
   },
   {
    "id": "g12",
    "to": "ta-IN",
    "half": "held",
    "good": false,
-   "adds": 0.47996166348457336,
-   "loses": 0.5097576975822449,
+   "doubt": 0.45295193791389465,
    "passed": false
   },
   {
@@ -114,8 +102,7 @@
    "to": "en-IN",
    "half": "tune",
    "good": true,
-   "adds": 0.027671368792653084,
-   "loses": 0.036261625587940216,
+   "doubt": 0.03632649257779121,
    "passed": true
   },
   {
@@ -123,8 +110,7 @@
    "to": "en-IN",
    "half": "held",
    "good": true,
-   "adds": 0.05372783914208412,
-   "loses": 0.047772083431482315,
+   "doubt": 0.09750161692500114,
    "passed": true
   },
   {
@@ -132,8 +118,7 @@
    "to": "ta-IN",
    "half": "tune",
    "good": false,
-   "adds": 0.37948617339134216,
-   "loses": 0.5383907556533813,
+   "doubt": 0.4725999876856804,
    "passed": false
   },
   {
@@ -141,8 +126,7 @@
    "to": "ta-IN",
    "half": "tune",
    "good": true,
-   "adds": 0.04414725303649902,
-   "loses": 0.11703811585903168,
+   "doubt": 0.0954575516283512,
    "passed": true
   },
   {
@@ -150,8 +134,7 @@
    "to": "en-IN",
    "half": "tune",
    "good": true,
-   "adds": 0.04082658886909485,
-   "loses": 0.07243037968873978,
+   "doubt": 0.08179055303335189,
    "passed": true
   },
   {
@@ -159,8 +142,7 @@
    "to": "ta-IN",
    "half": "held",
    "good": true,
-   "adds": 0.045096613466739655,
-   "loses": 0.06633632630109787,
+   "doubt": 0.06639957129955291,
    "passed": true
   },
   {
@@ -168,8 +150,7 @@
    "to": "ta-IN",
    "half": "held",
    "good": false,
-   "adds": 0.9351043701171875,
-   "loses": 0.5451864004135132,
+   "doubt": 0.5342938542366028,
    "passed": false
   },
   {
@@ -177,8 +158,7 @@
    "to": "en-IN",
    "half": "tune",
    "good": false,
-   "adds": 0.24506314098834991,
-   "loses": 0.9578648805618286,
+   "doubt": 0.6270206540822982,
    "passed": false
   },
   {
@@ -186,8 +166,7 @@
    "to": "ta-IN",
    "half": "tune",
    "good": true,
-   "adds": 0.02799796871840954,
-   "loses": 0.0473397821187973,
+   "doubt": 0.04822346940636635,
    "passed": true
   },
   {
@@ -195,8 +174,7 @@
    "to": "en-IN",
    "half": "held",
    "good": false,
-   "adds": 0.8813120126724243,
-   "loses": 0.8978919982910156,
+   "doubt": 0.8211981929838658,
    "passed": false
   },
   {
@@ -204,8 +182,7 @@
    "to": "en-IN",
    "half": "held",
    "good": true,
-   "adds": 0.03785517439246178,
-   "loses": 0.07035721838474274,
+   "doubt": 0.05584544837474823,
    "passed": true
   },
   {
@@ -213,8 +190,7 @@
    "to": "ta-IN",
    "half": "held",
    "good": true,
-   "adds": 0.033026475459337234,
-   "loses": 0.052626945078372955,
+   "doubt": 0.06424575969576836,
    "passed": true
   },
   {
@@ -222,8 +198,7 @@
    "to": "en-IN",
    "half": "tune",
    "good": false,
-   "adds": 0.8326819539070129,
-   "loses": 0.9651468992233276,
+   "doubt": 0.697608170285821,
    "passed": false
   },
   {
@@ -231,8 +206,7 @@
    "to": "ta-IN",
    "half": "tune",
    "good": false,
-   "adds": 0.9545362591743469,
-   "loses": 0.2095871865749359,
+   "doubt": 0.5155388534069061,
    "passed": false
   },
   {
@@ -240,8 +214,7 @@
    "to": "en-IN",
    "half": "tune",
    "good": true,
-   "adds": 0.03394897282123566,
-   "loses": 0.061273347586393356,
+   "doubt": 0.09143263399600983,
    "passed": true
   },
   {
@@ -249,8 +222,7 @@
    "to": "en-IN",
    "half": "held",
    "good": false,
-   "adds": 0.9407957196235657,
-   "loses": 0.9697469472885132,
+   "doubt": 0.848265926539898,
    "passed": false
   },
   {
@@ -258,8 +230,7 @@
    "to": "en-IN",
    "half": "tune",
    "good": false,
-   "adds": 0.12705105543136597,
-   "loses": 0.9619765877723694,
+   "doubt": 0.6359734907746315,
    "passed": false
   },
   {
@@ -267,8 +238,7 @@
    "to": "ta-IN",
    "half": "tune",
    "good": true,
-   "adds": 0.02915244922041893,
-   "loses": 0.04504440352320671,
+   "doubt": 0.055052037537097934,
    "passed": true
   },
   {
@@ -276,8 +246,7 @@
    "to": "en-IN",
    "half": "held",
    "good": true,
-   "adds": 0.0285907331854105,
-   "loses": 0.02550901472568512,
+   "doubt": 0.029922376573085784,
    "passed": true
   },
   {
@@ -285,8 +254,7 @@
    "to": "ta-IN",
    "half": "held",
    "good": true,
-   "adds": 0.04406297579407692,
-   "loses": 0.0475756898522377,
+   "doubt": 0.059916938096284865,
    "passed": true
   },
   {
@@ -294,8 +262,7 @@
    "to": "en-IN",
    "half": "held",
    "good": false,
-   "adds": 0.737797737121582,
-   "loses": 0.3605506420135498,
+   "doubt": 0.40294691920280457,
    "passed": false
   },
   {
@@ -303,8 +270,7 @@
    "to": "en-IN",
    "half": "tune",
    "good": true,
-   "adds": 0.02761005610227585,
-   "loses": 0.025071948766708374,
+   "doubt": 0.034502307698130605,
    "passed": true
   },
   {
@@ -312,8 +278,7 @@
    "to": "en-IN",
    "half": "held",
    "good": true,
-   "adds": 0.042377814650535583,
-   "loses": 0.05213576555252075,
+   "doubt": 0.0881872870028019,
    "passed": true
   },
   {
@@ -321,8 +286,7 @@
    "to": "en-IN",
    "half": "tune",
    "good": false,
-   "adds": 0.08843083679676056,
-   "loses": 0.8727096915245056,
+   "doubt": 0.5332994163036346,
    "passed": false
   },
   {
@@ -330,8 +294,7 @@
    "to": "ta-IN",
    "half": "held",
    "good": false,
-   "adds": 0.22235561907291412,
-   "loses": 0.9266716241836548,
+   "doubt": 0.7115787521004677,
    "passed": false
   },
   {
@@ -339,8 +302,7 @@
    "to": "en-IN",
    "half": "held",
    "good": false,
-   "adds": 0.16779956221580505,
-   "loses": 0.8966702222824097,
+   "doubt": 0.4477320805191994,
    "passed": false
   },
   {
@@ -348,8 +310,7 @@
    "to": "en-IN",
    "half": "tune",
    "good": true,
-   "adds": 0.04679637402296066,
-   "loses": 0.03134936839342117,
+   "doubt": 0.05976001620292663,
    "passed": true
   },
   {
@@ -357,8 +318,7 @@
    "to": "en-IN",
    "half": "tune",
    "good": false,
-   "adds": 0.8905797004699707,
-   "loses": 0.9690436720848083,
+   "doubt": 0.6584419667720794,
    "passed": false
   },
   {
@@ -366,8 +326,7 @@
    "to": "ta-IN",
    "half": "tune",
    "good": true,
-   "adds": 0.042205072939395905,
-   "loses": 0.060563672333955765,
+   "doubt": 0.0720668151974678,
    "passed": true
   },
   {
@@ -375,8 +334,7 @@
    "to": "en-IN",
    "half": "held",
    "good": true,
-   "adds": 0.043425340205430984,
-   "loses": 0.052476510405540466,
+   "doubt": 0.05758620798587799,
    "passed": true
   },
   {
@@ -384,8 +342,7 @@
    "to": "ta-IN",
    "half": "tune",
    "good": false,
-   "adds": 0.9108073115348816,
-   "loses": 0.45100629329681396,
+   "doubt": 0.6890715062618256,
    "passed": false
   },
   {
@@ -393,8 +350,7 @@
    "to": "en-IN",
    "half": "tune",
    "good": true,
-   "adds": 0.09324491024017334,
-   "loses": 0.14507938921451569,
+   "doubt": 0.09223058074712753,
    "passed": true
   },
   {
@@ -402,8 +358,7 @@
    "to": "ta-IN",
    "half": "held",
    "good": true,
-   "adds": 0.031102880835533142,
-   "loses": 0.04695862904191017,
+   "doubt": 0.07985721789300441,
    "passed": true
   },
   {
@@ -411,8 +366,7 @@
    "to": "en-IN",
    "half": "held",
    "good": true,
-   "adds": 0.03524484485387802,
-   "loses": 0.0501115545630455,
+   "doubt": 0.04893815144896507,
    "passed": true
   },
   {
@@ -420,8 +374,7 @@
    "to": "en-IN",
    "half": "held",
    "good": false,
-   "adds": 0.2473079413175583,
-   "loses": 0.9644566774368286,
+   "doubt": 0.7103635221719742,
    "passed": false
   },
   {
@@ -429,8 +382,7 @@
    "to": "ta-IN",
    "half": "held",
    "good": false,
-   "adds": 0.4426393210887909,
-   "loses": 0.927111804485321,
+   "doubt": 0.7752993628382683,
    "passed": false
   },
   {
@@ -438,8 +390,7 @@
    "to": "ta-IN",
    "half": "tune",
    "good": true,
-   "adds": 0.050212614238262177,
-   "loses": 0.05000634118914604,
+   "doubt": 0.06832231134176255,
    "passed": true
   },
   {
@@ -447,8 +398,7 @@
    "to": "en-IN",
    "half": "tune",
    "good": true,
-   "adds": 0.1896500289440155,
-   "loses": 0.14967989921569824,
+   "doubt": 0.13428203612565995,
    "passed": true
   },
   {
@@ -456,8 +406,7 @@
    "to": "en-IN",
    "half": "tune",
    "good": false,
-   "adds": 0.9742287397384644,
-   "loses": 0.6770437359809875,
+   "doubt": 0.7304755449295044,
    "passed": false
   },
   {
@@ -465,8 +414,7 @@
    "to": "en-IN",
    "half": "held",
    "good": false,
-   "adds": 0.41054853796958923,
-   "loses": 0.7598405480384827,
+   "doubt": 0.665631240606308,
    "passed": false
   },
   {
@@ -474,8 +422,7 @@
    "to": "en-IN",
    "half": "held",
    "good": true,
-   "adds": 0.02805907279253006,
-   "loses": 0.02079889364540577,
+   "doubt": 0.030758750811219215,
    "passed": true
   },
   {
@@ -483,8 +430,7 @@
    "to": "ta-IN",
    "half": "tune",
    "good": false,
-   "adds": 0.9644069075584412,
-   "loses": 0.3698403537273407,
+   "doubt": 0.5739751845598221,
    "passed": false
   },
   {
@@ -492,8 +438,7 @@
    "to": "ta-IN",
    "half": "held",
    "good": false,
-   "adds": 0.2873942255973816,
-   "loses": 0.9199894070625305,
+   "doubt": 0.6570304356515407,
    "passed": false
   },
   {
@@ -501,8 +446,7 @@
    "to": "ta-IN",
    "half": "tune",
    "good": false,
-   "adds": 0.1353306919336319,
-   "loses": 0.947395920753479,
+   "doubt": 0.6797642648220062,
    "passed": false
   },
   {
@@ -510,8 +454,7 @@
    "to": "ta-IN",
    "half": "held",
    "good": true,
-   "adds": 0.02865649200975895,
-   "loses": 0.10021210461854935,
+   "doubt": 0.06308502443134785,
    "passed": true
   },
   {
@@ -519,8 +462,7 @@
    "to": "en-IN",
    "half": "tune",
    "good": false,
-   "adds": 0.5756253004074097,
-   "loses": 0.7543548941612244,
+   "doubt": 0.7192302480340004,
    "passed": false
   },
   {
@@ -528,8 +470,7 @@
    "to": "ta-IN",
    "half": "tune",
    "good": true,
-   "adds": 0.040901944041252136,
-   "loses": 0.04864690452814102,
+   "doubt": 0.0730307124555111,
    "passed": true
   },
   {
@@ -537,8 +478,7 @@
    "to": "en-IN",
    "half": "held",
    "good": false,
-   "adds": 0.8326038122177124,
-   "loses": 0.48302730917930603,
+   "doubt": 0.6307873323559761,
    "passed": false
   },
   {
@@ -546,8 +486,7 @@
    "to": "ta-IN",
    "half": "held",
    "good": true,
-   "adds": 0.04433015361428261,
-   "loses": 0.10588903725147247,
+   "doubt": 0.08998673260211945,
    "passed": true
   },
   {
@@ -555,8 +494,7 @@
    "to": "ta-IN",
    "half": "held",
    "good": false,
-   "adds": 0.5277396440505981,
-   "loses": 0.6047791838645935,
+   "doubt": 0.5766232177615166,
    "passed": false
   },
   {
@@ -564,8 +502,7 @@
    "to": "ta-IN",
    "half": "tune",
    "good": false,
-   "adds": 0.9570870995521545,
-   "loses": 0.9500863552093506,
+   "doubt": 0.8567605882883071,
    "passed": false
   },
   {
@@ -573,8 +510,7 @@
    "to": "en-IN",
    "half": "tune",
    "good": false,
-   "adds": 0.36049696803092957,
-   "loses": 0.5697264075279236,
+   "doubt": 0.4635982535779476,
    "passed": false
   },
   {
@@ -582,8 +518,7 @@
    "to": "ta-IN",
    "half": "held",
    "good": false,
-   "adds": 0.7291380167007446,
-   "loses": 0.9303144216537476,
+   "doubt": 0.8216140948235988,
    "passed": false
   },
   {
@@ -591,8 +526,7 @@
    "to": "en-IN",
    "half": "tune",
    "good": true,
-   "adds": 0.034269195050001144,
-   "loses": 0.026744188740849495,
+   "doubt": 0.033343813568353656,
    "passed": true
   },
   {
@@ -600,8 +534,7 @@
    "to": "ta-IN",
    "half": "tune",
    "good": false,
-   "adds": 0.15961357951164246,
-   "loses": 0.9443855881690979,
+   "doubt": 0.7720947116613388,
    "passed": false
   },
   {
@@ -609,8 +542,7 @@
    "to": "en-IN",
    "half": "held",
    "good": false,
-   "adds": 0.9666199088096619,
-   "loses": 0.7918751239776611,
+   "doubt": 0.7385116457939148,
    "passed": false
   },
   {
@@ -618,8 +550,7 @@
    "to": "en-IN",
    "half": "held",
    "good": true,
-   "adds": 0.05843896418809891,
-   "loses": 0.04003572091460228,
+   "doubt": 0.06446982473134995,
    "passed": true
   },
   {
@@ -627,8 +558,7 @@
    "to": "ta-IN",
    "half": "tune",
    "good": true,
-   "adds": 0.03367728739976883,
-   "loses": 0.05505051463842392,
+   "doubt": 0.051650676876306534,
    "passed": true
   },
   {
@@ -636,8 +566,7 @@
    "to": "ta-IN",
    "half": "held",
    "good": false,
-   "adds": 0.3801295757293701,
-   "loses": 0.31220534443855286,
+   "doubt": 0.43045206516981127,
    "passed": false
   },
   {
@@ -645,8 +574,7 @@
    "to": "ta-IN",
    "half": "held",
    "good": true,
-   "adds": 0.05947045236825943,
-   "loses": 0.06128125265240669,
+   "doubt": 0.08633271604776382,
    "passed": true
   },
   {
@@ -654,8 +582,7 @@
    "to": "ta-IN",
    "half": "tune",
    "good": true,
-   "adds": 0.02569439262151718,
-   "loses": 0.028901726007461548,
+   "doubt": 0.03832051865756512,
    "passed": true
   },
   {
@@ -663,8 +590,7 @@
    "to": "en-IN",
    "half": "tune",
    "good": false,
-   "adds": 0.950154721736908,
-   "loses": 0.6614497900009155,
+   "doubt": 0.6305915772914886,
    "passed": false
   },
   {
@@ -672,8 +598,7 @@
    "to": "ta-IN",
    "half": "held",
    "good": true,
-   "adds": 0.04433726519346237,
-   "loses": 0.05640259385108948,
+   "doubt": 0.07921716943383217,
    "passed": true
   },
   {
@@ -681,8 +606,7 @@
    "to": "en-IN",
    "half": "tune",
    "good": true,
-   "adds": 0.03630591183900833,
-   "loses": 0.027568506076931953,
+   "doubt": 0.04109032563865185,
    "passed": true
   },
   {
@@ -690,8 +614,7 @@
    "to": "en-IN",
    "half": "held",
    "good": false,
-   "adds": 0.06679211556911469,
-   "loses": 0.15088210999965668,
+   "doubt": 0.13523126542568206,
    "passed": true
   },
   {
@@ -699,8 +622,7 @@
    "to": "ta-IN",
    "half": "tune",
    "good": true,
-   "adds": 0.03331322968006134,
-   "loses": 0.03993409499526024,
+   "doubt": 0.049437668174505234,
    "passed": true
   },
   {
@@ -708,8 +630,7 @@
    "to": "ta-IN",
    "half": "held",
    "good": true,
-   "adds": 0.027752770110964775,
-   "loses": 0.053357068449258804,
+   "doubt": 0.06118216291069985,
    "passed": true
   },
   {
@@ -717,8 +638,7 @@
    "to": "en-IN",
    "half": "held",
    "good": true,
-   "adds": 0.025847632437944412,
-   "loses": 0.03713654726743698,
+   "doubt": 0.03747485838830471,
    "passed": true
   }
  ]

@@ -36,7 +36,13 @@
    "note": "mother's mother became father's mother"
   }
  ],
- "good": [],
+ "good": [
+  {
+   "original": "भूत देखकर मेरे तो होश उड़ गए।",
+   "translation": "I saw a ghost and got the fright of my life.",
+   "note": ""
+  }
+ ],
  "unfit": 3,
  "ordinary": 2
 }

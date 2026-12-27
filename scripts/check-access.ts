@@ -31,7 +31,7 @@ await check('Mayura', () => translate(t, 'mayura', line, 'hi-IN', 'ta-IN', 'Male
 await check('Sarvam Translate', () => translate(t, 'sarvam-translate', line, 'hi-IN', 'ta-IN', 'Male'), String)
 await check('Transliterate', () => transliterate(t, 'mera aam kahan gaya', 'hi-IN'), String)
 await check('Sarvam Prism, suits a child', () => fitForChildren(t, line), (r) => String(r.fit))
-await check('Sarvam Prism, translation', () => compareTranslation(t, line, 'hi-IN', 'என் மாம்பழம் எங்கே போச்சு?', 'ta-IN'), (r) => `adds ${r.adds}, loses ${r.loses}`)
+await check('Sarvam Prism, translation', () => compareTranslation(t, line, 'hi-IN', 'என் மாம்பழம் எங்கே போச்சு?', 'ta-IN'), (r) => `doubt ${r.doubt}`)
 await check('Sarvam 105B', () => findQuestion(t, [{ says: line, feeling: 'sad' }], 'hi-IN', false), (r) => r.question ?? 'no question passed')
 const photo = { name: 'page.jpg', bytes: new Uint8Array(readFileSync('public/paper/made-photo.jpg')) }
 await check('Document AI', () => readHandwriting(t, [photo], 'hi-IN'), (r) => Object.values(r).join(' ').slice(0, 60) || 'no words')

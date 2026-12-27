@@ -40,12 +40,15 @@ export const standin: Transport = async (call) => {
     case '/transliterate':
       return ok({ transliterated_text: 'राजा आ गया' })
     case '/v2/chat/completions': {
+      const [rules, about] = call.json!.messages as { content: string }[]
+      const { line } = JSON.parse(about!.content) as { line?: string }
+      if (line) return ok({ choices: [{ message: { content: JSON.stringify({ translation: carried(line, / into Tamil,/.test(rules!.content) ? 'ta-IN' : / into Hindi,/.test(rules!.content) ? 'hi-IN' : '') }) } }] })
       const question = JSON.stringify(call.json!.messages).includes('Write in Tamil') ? 'பிறகு ராஜா என்ன செய்தார்?' : 'फिर राजा ने क्या किया?'
       return ok({ choices: [{ message: { content: JSON.stringify({ questions: [question] }) } }] })
     }
     case '/v2/systemone':
       return ok({
-        answers: Object.fromEntries(Object.keys(call.json!.questions as object).map((id) => [id, { type: 'noul', noul: 0.05 }])),
+        answers: Object.fromEntries(Object.keys(call.json!.questions as object).map((id) => [id, { type: 'noul', noul: id === 'same' ? 0.95 : 0.05 }])),
       })
   }
   // The stand-in cannot read. It gives back three fixed lines, the first for the first box.

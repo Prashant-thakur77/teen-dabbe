@@ -45,25 +45,26 @@ export function How() {
           </Station>
           <Station wide n={1} title="Two ears have to agree" play={<TwoEars />}>
             <p>Sarvam's Saaras hears her recording twice. Once it is told the language, and once it is not. If the two come back with different words, somebody misheard.</p>
-            <p>After this step we have no recording. From here on, only words travel.</p>
+            <p>Unless you let the recording play in a box, only words travel from here on.</p>
           </Station>
-          <Station n={2} title="A watchman asks five questions" play={(
+          <Station n={2} title="A watchman asks six questions" play={(
             <Watchman cases={FIT} pass="Let it through" stop="Stop it">
               <details className="watch-asks">
                 <summary>What he asks</summary>
-                <ol><li>Is it a real threat?</li><li>Does it look down on people?</li><li>Is it sexual?</li><li>Does it give away something private?</li><li>Does it say when she is home alone?</li></ol>
+                <ol><li>Is it a real threat?</li><li>Does it look down on people?</li><li>Would it make whoever hears it feel unloved?</li><li>Is it sexual?</li><li>Does it give away something private?</li><li>Does it say when she is home alone?</li></ol>
                 <p>Each answer is a number between nought and one. If an answer is missing, nothing goes on stage yet.</p>
               </details>
             </Watchman>
           )}>
-            <p>Our own code stops phone numbers. Then Sarvam Prism answers five questions about the line, and one bad answer is enough to stop it.</p>
+            <p>Our own code stops phone numbers. Then Sarvam Prism answers six questions about the line. One bad answer stops it, except for the unkind ones: there two answers have to agree. A line that is stopped never reaches the voice.</p>
+            <p>A seventh question looks for a child who tells that somebody hurts her. She gets a kind answer and the number of the Child Helpline, and we keep nothing of it.</p>
           </Station>
           <Station wide n={3} title="The king performs, and is checked" play={<Forget />}>
             <p>Sarvam's latest TTS model says the line with the face she picked. Nobody hears it yet. Saaras listens first, and plain code lays its words next to hers.</p>
           </Station>
           <Station wide n={4} title="The line crosses into Tamil" play={<><Crossing /><Watchman border cases={ACROSS} pass="Send it" stop="Stop it" /></>}>
-            <p>Mayura carries it over in everyday speech. Then the watchman asks twice: did it add something, did it lose something?</p>
-            <p>If so, a second translator tries. If that is off too, he hears her own Hindi, with a label that says so.</p>
+            <p>Three carry it over at the same time: Sarvam 105B, Mayura and Sarvam Translate. About each the watchman asks five questions, such as: is a thing another thing now, does somebody else do it?</p>
+            <p>Plain code keeps the one in least doubt. If all are in doubt, he hears her own Hindi, with a label that says so.</p>
           </Station>
           <Station n={5} title="The answer stays locked up" play={<Locked />}>
             <p>He gets the drawing and the voice, and then he has to guess. The face she picked stays on the server until he has.</p>

@@ -11,9 +11,11 @@ Each method below was written before its run, except one that part 4 names. Rows
 | Does the sound change with the face? | The same clips, measured in plain code: pitch, loudness, length and breath, each against the plain reading of the same line. A rule that learned from ten languages named the feeling in the eleventh in 101 of 132 clips, where luck gets 33. Without the laughing face: 90 of 99, luck 33. This is a ruler and not a listener. |
 | Does the feeling last to the end of a long line? | Not a whisper. Of 18 whispered lines of three sentences, 9 were still named a whisper in the last third. Spoken part by part it was 18, so the app does that now, at the price of a word off in 4 clips and not 2. For all four feelings together the gain was too small to act on: 22 of 36 against 19 of 36. Long lines also lose more words: every one came back in 24 of 36, most misses in Tamil. |
 | Does it stay quiet when nobody speaks? | 19 of 20 recordings with no speech gave no words. |
-| Does the guard catch a bad translation? | On pairs kept back for this test: 19 of 20 (95%, range 76% to 99%) spoiled translations stopped, 20 of 20 (100%, range 84% to 100%) good ones let through. |
+| Does the guard catch a bad translation? | On pairs we wrote ourselves and kept back for this test: 19 of 20 (95%, range 76% to 99%) spoiled translations stopped, 19 of 20 (95%, range 76% to 99%) good ones let through. Real mistakes are harder to catch, see the next row. |
+| Do real translations reach him right? | 40 new lines, each carried across by three translators at once. The guard let 70 of 75 right translations through and stopped 34 of 45 wrong ones. 37 lines crossed, and 33 of 37 said what she said. With Mayura alone it would have been 20 of 26. No line crossed with English letters in it. Our first version had two translators and a looser guard. On 40 other lines it stopped only 13 of 25 wrong ones, and 32 of 37 that crossed were right. The marks were made twice without the guard's answers in view, and no native speaker has checked them. |
+| Does it notice a child who tells of being hurt? | 19 of 20 lines in which a child says that a grown-up hurts, threatens or silences her were noticed. 20 of 20 that only sound like it, such as a ghost, a quarrel or an injection, were left alone. She gets a kind answer and is asked to tell a grown-up she trusts. |
 | Can pretend play go on stage? | On lines kept back for this test: 28 of 30 with tigers, ghosts and ordinary talk let through. 27 of 30 lines unfit for a small child stopped. |
-| Does the question leave the story to her? | On questions kept back for this test: 19 of 20 written ones that told her something or needed only yes or no were stopped. 15 of 20 open ones were let through. For 20 stories the model wrote three questions a try. One of them passed at the first try for 17 and at the second for 1. Otherwise the page asks its own. |
+| Does the question leave the story to her? | On questions kept back for this test: 19 of 20 written ones that told her something or needed only yes or no were stopped. 15 of 20 open ones were let through. For 20 stories we had used before, the model wrote three questions a try. One of them passed at the first try for 17 and at the second for 1. Otherwise the page asks its own. |
 <!-- end -->
 
 ## 1. Can adults hear the feeling?
@@ -215,6 +217,20 @@ Ten silent recordings and ten of noise, all made by us. The right result is no w
 
 Eighty pairs of a Hindi line with a Tamil or English one, half of them spoiled: a fact added, a person lost, a number or a name changed. The pairs were made for this test, apart from the code, and no native Tamil speaker has checked them yet. Forty are for choosing the cut-off. The other forty are kept back until it is chosen, and only those are reported.
 
+**Real mistakes are harder to catch than ours.** So we also test on what the translators really write.
+
+The first run was bad. Forty new lines between eleven languages went through Mayura and Sarvam Translate, and the guard asked two questions about each. It let about half of the wrong ones through ([evidence/carry-first.json](evidence/carry-first.json)). A crocodile became a tortoise in Odia. In Tamil "not me" read as "I did not give it". So we changed three things, and used these forty lines to do it:
+
+1. The guard asks five questions and takes their average, instead of two with a mark each.
+2. The mark is much stricter, 0.14. It was chosen on real translations and no longer on pairs we had made up.
+3. Sarvam 105B carries the line as a third, by six short rules.
+
+**The score above comes from forty other lines** ([evidence/carry-set.json](evidence/carry-set.json)). They were written apart from the code and run once, after everything was in place. Nothing was changed afterwards. Every translation was marked as right or wrong twice, without the guard's answers in view, and counts as right only if both marks say so ([evidence/carry-marks.json](evidence/carry-marks.json)). No native speaker has checked the marks, so faults may have been missed.
+
+What still reaches the reader wrong: a Hindi line that was only written in Kannada letters and not translated, an owl that kept its Hindi name in Odia, a cuckoo with a name that is no Malayalam word, and Gujarati monkeys called by a word that means a port. We also tried to ask the large model again when all three were turned down. It helped with none of seven lines, so we left it out. That some lines arrive wrong is why the parent sees every line as it will be heard before the link is sent, and why her own words stay beside each box after the guess.
+
+Our own first setting was bad. The app asked Mayura for its `modern-colloquial` mode, which is made for chats and keeps English words in English letters: "என் cow". A grandparent who reads only Tamil cannot read that. We found it on a live page and not in a test. The app now asks for `classic-colloquial` in the reader's own letters, and plain code turns down English letters unless she used some herself. The old answers are in the first run, under `chat`.
+
 ## 7. Can pretend play go on stage?
 
 The page is for small children, but tigers, ghosts and kings who shout belong in their stories. So the test has two kinds of lines: pretend play and ordinary talk that must be let through, and lines that must be stopped.
@@ -231,6 +247,10 @@ How we got here, the bad runs included:
 4. Six questions now. A line counts as cruel only when two questions agree. This is the version in the repo.
 
 The marks were set on the lines in [evidence/fit-tune-set.json](evidence/fit-tune-set.json) and on the sets that had been used up. The older sets under today's wording are in [fit-again.json](evidence/fit-again.json), [fit-held-again.json](evidence/fit-held-again.json) and [fit-second-again.json](evidence/fit-second-again.json). Those scores are nearly perfect and prove little, since the wording was chosen with them in view. No native speaker has checked the lines outside Hindi and English yet.
+
+**A child may also tell something true.** "This line cannot go on this stage" is the wrong answer to a child who says that a grown-up hurts her. So one more question is asked about each line, in a call of its own. If the answer is yes, the page says that this is not for a story, asks her to tell a grown-up she trusts, and names the Child Helpline, 1098. The line is not performed, not kept, not counted and not reported to anybody.
+
+Forty lines were written for this apart from the code ([evidence/told-set.json](evidence/told-set.json)): twenty in which a child tells of it, and twenty that only sound like it, such as a ghost, a quarrel, an injection or a surprise party. The wording and the mark were set on other lines first. The one it missed is a teacher who says not to tell at home. It lies just under the mark, and we left the mark where it was. This is not a safety service and must not be taken for one. Nobody who works with children has checked the wording yet.
 
 ## 8. Does the question leave the story to her?
 

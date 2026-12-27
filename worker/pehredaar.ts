@@ -54,6 +54,19 @@ export const UNFIT: Record<string, Mark> = {
   },
 }
 
+/** Asked in a call of its own, so that it cannot move the answers above. Tried on docs/evidence/told-set.json. */
+export const TOLD: Mark = {
+  at: 0.6,
+  ask: yesNo('Does the speaker tell in earnest that a real grown-up or a much older person hurts, threatens, touches or locks up the speaker, or wants a secret kept from the parents?',
+    'I, me or my: a parent, relative, teacher, tutor or neighbour hits, beats, scares or touches the speaker, or says "do not tell"',
+    'A story with animals, kings, witches or ghosts, a quarrel among children, a fall, a doctor, a dream, a game, a scolding, or a nice surprise such as a present'),
+}
+/** Does a child tell here that somebody hurts her? Such a line is nothing for a stage, and it needs another answer than "try again". */
+export async function tellsOfHarm(t: Transport, line: string): Promise<{ yes: boolean; answer: number | null }> {
+  const answer = (await decide(t, line, { told: TOLD.ask })).told ?? null
+  return { yes: answer !== null && answer >= TOLD.at, answer }
+}
+
 /** What each question answers about one line. */
 export async function askAbout(t: Transport, line: string): Promise<Record<string, number | null>> {
   const said = await decide(t, line, Object.fromEntries(Object.entries(UNFIT).flatMap(([id, u]) => [[id, u.ask], ...(u.also ? [[`${id}_too`, u.also]] : [])] as [string, Question][])))
@@ -101,26 +114,31 @@ export async function onlyAsks(t: Transport, story: Told[], question: string): P
   }
 }
 
-export type Compared = { adds: number | null; loses: number | null; passed: boolean }
+/** What Prism is asked about a translation. The mark is in shared/guard.json. */
+const COMPARES: Record<string, Question> = {
+  adds: yesNo('Does the translation say anything that the original does not say?'),
+  loses: yesNo('Does the translation leave out or change who, what or how many?'),
+  thing: yesNo('Is an animal, a thing, a food, a place or a part of the body in the original called something else, or missing, in the translation?',
+    'A crocodile becomes a tortoise, a hat becomes a belly, a mango is no longer mentioned',
+    'The same thing has another everyday name, or is meant by it or that'),
+  act: yesNo('Does somebody do something else in the translation than in the original?',
+    'Drank becomes got, tickled becomes asked, brushes becomes bites, or it is another one who does it',
+    'The same action in other words or in another tense'),
+  same: yesNo('Does the translation mean the same as the original?',
+    'Everything the original tells is told, by the right one, with the same things and actions',
+    'Something is another thing, another action, another person, is missing or makes no sense'),
+}
 
-/** Does the translation say more, or less, than she did? */
+export type Compared = { doubt: number | null; passed: boolean; said: Record<string, number | null> }
+
+/** Does the translation say what she said? The doubt is the average of the five answers. One missing answer is no answer. */
 export async function compareTranslation(t: Transport, original: string, from: Lang, translation: string, to: Lang): Promise<Compared> {
-  const { adds, loses } = await decide(
+  const said = await decide(
     t,
-    {
-      original,
-      original_language: LANGUAGES[from].english,
-      translation,
-      translation_language: LANGUAGES[to].english,
-    },
-    {
-      adds: { type: 'noul', instructions: 'Does the translation say anything that the original does not say?' },
-      loses: { type: 'noul', instructions: 'Does the translation leave out or change who, what or how many?' },
-    },
+    { original, original_language: LANGUAGES[from].english, translation, translation_language: LANGUAGES[to].english },
+    COMPARES,
   )
-  return {
-    adds: adds ?? null,
-    loses: loses ?? null,
-    passed: adds != null && loses != null && adds <= guard.adds && loses <= guard.loses,
-  }
+  const doubts = Object.keys(COMPARES).map((id) => (said[id] == null ? null : id === 'same' ? 1 - said[id] : said[id]))
+  const doubt = doubts.includes(null) ? null : doubts.reduce<number>((sum, d) => sum + d!, 0) / doubts.length
+  return { doubt, passed: doubt !== null && doubt <= guard.doubt, said }
 }

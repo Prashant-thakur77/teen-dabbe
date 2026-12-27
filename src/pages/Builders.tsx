@@ -12,7 +12,7 @@ const THOUGHT = [
   ['Stream the voice, so that it starts sooner.', 'An acted line can lose a word. We wait for the whole clip, have Saaras listen to it, and only then let anybody hear it. The figure clears its throat meanwhile.'],
   ['The voice will tell us when each word is spoken.', <>Its reply has no word times. The listening call has them, with <code>timestamp_granularity</code>. So one call checks the words and also lights them up.</>],
   ['Saaras will tell us how sure it is of a word.', 'It says how sure it is of the language, not of each word. So it hears a line twice, once told the language and once not, and code compares the two.'],
-  ['Ask Prism once: is this translation faithful?', 'That mixes two mistakes. Now one call carries two questions, "does it add" and "does it lose", and each has its own mark that was fixed on examples.'],
+  ['Ask Prism once: is this translation faithful?', 'That mixes many mistakes. Now one call carries five questions, such as "is a thing called something else" and "does somebody do something else". Their average is the doubt, and its mark was fixed on real translations.'],
   ['One key, one way to say no.', <>A bad key gets 403 at most addresses and 401 at Document AI. The language is <code>language_code</code> everywhere and <code>language</code> there.</>],
   ['Deleted here is deleted everywhere.', 'How long Sarvam keeps what you send is a setting of your workspace. Until its owner picks a time, nothing is deleted there. Pick one before the first child speaks.'],
 ] as const

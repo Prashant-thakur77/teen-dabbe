@@ -155,7 +155,7 @@ export const speakPlain = (
   mood: { pace?: number; pitch?: number; loudness?: number } = {},
 ): Promise<Spoken> => speak(t, { model: 'bulbul:v4-flash', text, language_code: lang, speaker, ...mood }, 30_000)
 
-/** Mayura for everyday speech, Sarvam Translate as the second opinion. */
+/** Mayura for the way people talk, Sarvam Translate for the way they write. `modern-colloquial` leaves half the words in English, so it is not used. */
 export async function translate(
   t: Transport,
   by: 'mayura' | 'sarvam-translate',
@@ -171,7 +171,7 @@ export async function translate(
       source_language_code: from,
       target_language_code: to,
       speaker_gender: gender,
-      ...(by === 'mayura' ? { model: 'mayura:v1', mode: 'modern-colloquial' } : { model: 'sarvam-translate:v1', mode: 'formal' }),
+      ...(by === 'mayura' ? { model: 'mayura:v1', mode: 'classic-colloquial', ...(to === 'en-IN' ? {} : { output_script: 'fully-native' }) } : { model: 'sarvam-translate:v1', mode: 'formal' }),
     },
     timeoutMs: 15_000,
   })
@@ -204,27 +204,38 @@ export async function decide(t: Transport, state: unknown, questions: Record<str
 
 /** Sarvam 105B with its thinking off, held to one text in a fixed shape. Returns an empty text when the shape is wrong. */
 export async function writeQuestions(t: Transport, rules: string, story: Told[], before: string[] = []): Promise<string[]> {
+  const questions = await fillIn(t, rules, before.length ? { story, asked_before: before } : { story }, 'questions', { type: 'array', items: { type: 'string' }, minItems: 3, maxItems: 3 }, 0.6)
+  return Array.isArray(questions) ? questions.filter((q) => typeof q === 'string') : []
+}
+
+/** Sarvam 105B carries a line across by rules of our own. Nothing is returned when it does not come to an end. */
+export async function carryByRules(t: Transport, rules: string, line: string): Promise<string> {
+  const said = await fillIn(t, rules, { line }, 'translation', { type: 'string' }, 0.2)
+  return typeof said === 'string' ? said.trim() : ''
+}
+
+/** One answer of the large model, in one named field. An answer that is cut off or has another shape is nothing. */
+async function fillIn(t: Transport, rules: string, about: object, field: string, shape: object, temperature: number): Promise<unknown> {
   const body = await send(t, {
     path: '/v2/chat/completions',
     json: {
       model: 'sarvam-105b',
-      messages: [{ role: 'system', content: rules }, { role: 'user', content: JSON.stringify(before.length ? { story, asked_before: before } : { story }) }],
+      messages: [{ role: 'system', content: rules }, { role: 'user', content: JSON.stringify(about) }],
       reasoning_effort: null,
-      temperature: 0.6,
+      temperature,
       max_tokens: 200,
       response_format: {
         type: 'json_schema',
-        json_schema: { name: 'questions', strict: true, schema: { type: 'object', properties: { questions: { type: 'array', items: { type: 'string' }, minItems: 3, maxItems: 3 } }, required: ['questions'], additionalProperties: false } },
+        json_schema: { name: field, strict: true, schema: { type: 'object', properties: { [field]: shape }, required: [field], additionalProperties: false } },
       },
     },
     timeoutMs: 15_000,
   })
   const said = (body.choices as { message?: { content?: unknown } }[] | undefined)?.[0]?.message?.content
   try {
-    const { questions } = JSON.parse(String(said)) as { questions?: unknown }
-    return Array.isArray(questions) ? questions.filter((q) => typeof q === 'string') : []
+    return (JSON.parse(String(said)) as Record<string, unknown>)[field]
   } catch {
-    return []
+    return null
   }
 }
 

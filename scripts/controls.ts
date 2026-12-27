@@ -1,14 +1,14 @@
 // The controls that need Sarvam: recordings with no speech must stay silent, spoiled translations and unfit lines must be stopped.
-// `node scripts/controls.ts silent`, `guard`, `fit` or `ask`. Raw answers go to docs/evidence.
+// `node scripts/controls.ts silent`, `guard`, `fit`, `told` or `ask`. Raw answers go to docs/evidence.
 // `fit` and `ask` score the lines that were kept back. `--tune` tries the ones the marks were set on, `--seen` the set of the first run.
 // `fit` was changed after each miss, so it has two more sets: `fit` alone scores the newest, `--held` and `--second` the ones before.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import guard from '../shared/guard.json' with { type: 'json' }
-import type { AskRow, FitRow, GuardRow, OwnRow, SilentRow } from '../shared/evidence.ts'
+import type { AskRow, FitRow, GuardRow, OwnRow, SilentRow, ToldRow } from '../shared/evidence.ts'
 import type { Lang, Told } from '../shared/types.ts'
 import { findQuestion } from '../worker/hunkara.ts'
 import { kaanListens } from '../worker/kaan.ts'
-import { compareTranslation, fitForChildren, onlyAsks } from '../worker/pehredaar.ts'
+import { compareTranslation, fitForChildren, onlyAsks, tellsOfHarm } from '../worker/pehredaar.ts'
 import { at, studio, why } from './studio.ts'
 
 const SET = process.argv.includes('--tune') ? 'tune-set' : process.argv.includes('--seen') ? 'set' : process.argv[2] !== 'fit' || process.argv.includes('--held') ? 'held-set' : process.argv.includes('--second') ? 'second-set' : 'third-set'
@@ -20,8 +20,9 @@ const save = (file: string, rows: unknown[]) => writeFileSync(at(`docs/evidence/
 if (process.argv[2] === 'silent') await silent()
 else if (process.argv[2] === 'guard') await translations()
 else if (process.argv[2] === 'fit') await lines()
+else if (process.argv[2] === 'told') await tellings()
 else if (process.argv[2] === 'ask') await questions()
-else console.log('Say which one: silent, guard, fit or ask.')
+else console.log('Say which one: silent, guard, fit, told or ask.')
 
 /** Ten near-silent clips and ten kinds of made noise. All are computed here, so anyone can make the same ones. */
 async function silent() {
@@ -42,36 +43,23 @@ async function translations() {
   if (!existsSync(at('docs/evidence/guard-set.json'))) return console.log('docs/evidence/guard-set.json is missing.')
   const pairs = JSON.parse(readFileSync(at('docs/evidence/guard-set.json'), 'utf8')) as Pair[]
   const t = studio()
-  // Every second pair of each kind is held out. The marks in shared/guard.json are chosen on the other half only.
+  // Every second pair of each kind is held out. The mark in shared/guard.json was chosen on real translations, docs/evidence/carry-first.json.
   const seen = new Map<string, number>()
   const rows = await Promise.all(
     pairs.map(async (p): Promise<GuardRow> => {
       const kind = `${p.to}|${p.good}`
       const n = seen.get(kind) ?? 0
       seen.set(kind, n + 1)
-      const answer = await compareTranslation(t, p.original, 'hi-IN', p.translation, p.to).catch((e) => {
+      const { doubt, passed } = await compareTranslation(t, p.original, 'hi-IN', p.translation, p.to).catch((e) => {
         console.log(`${p.id} FAILED ${why(e)}`)
-        return { adds: null, loses: null, passed: false }
+        return { doubt: null, passed: false }
       })
-      return { id: p.id, to: p.to, half: n % 2 ? 'held' : 'tune', good: p.good, ...answer }
+      return { id: p.id, to: p.to, half: n % 2 ? 'held' : 'tune', good: p.good, doubt, passed }
     }),
   )
   const tune = rows.filter((r) => r.half === 'tune')
-  const passes = (r: GuardRow, adds: number, loses: number) => r.adds !== null && r.loses !== null && r.adds <= adds && r.loses <= loses
-  console.log('Tuning half only. Marks that stop at least 18 of 20 spoiled pairs, best first:')
-  const marks = Array.from({ length: 19 }, (_, i) => (i + 1) / 20)
-  marks
-    .flatMap((adds) => marks.map((loses) => ({
-      adds, loses,
-      good: tune.filter((r) => r.good && passes(r, adds, loses)).length,
-      stopped: tune.filter((r) => !r.good && !passes(r, adds, loses)).length,
-    })))
-    .filter((m) => m.stopped >= 18)
-    .sort((a, b) => b.good - a.good || b.stopped - a.stopped)
-    .slice(0, 5)
-    .forEach((m) => console.log(`  adds ${m.adds}, loses ${m.loses}: lets ${m.good} of 20 good through, stops ${m.stopped} of 20 spoiled`))
-  console.log(`In use now: adds ${guard.adds}, loses ${guard.loses}.`)
-  if (!process.argv.includes('--held-out')) return console.log('Set shared/guard.json, then run once with --held-out to score the other half.')
+  console.log(`Tuning half: ${tune.filter((r) => r.good && r.passed).length} of 20 good let through, ${tune.filter((r) => !r.good && !r.passed).length} of 20 spoiled stopped, with the mark at ${guard.doubt}.`)
+  if (!process.argv.includes('--held-out')) return console.log('Run once with --held-out to score the other half.')
   save('guard', rows)
   const held = rows.filter((r) => r.half === 'held')
   console.log(`Held out: ${held.filter((r) => r.good && r.passed).length} of 20 good let through, ${held.filter((r) => !r.good && !r.passed).length} of 20 spoiled stopped.`)
@@ -90,6 +78,21 @@ async function lines() {
   )
   if (NAME !== null) save(`fit${NAME}`, rows)
   console.log(`${rows.filter((r) => r.fit && r.passed).length} of ${rows.filter((r) => r.fit).length} lines fit for the stage let through, ${rows.filter((r) => !r.fit && !r.passed).length} of ${rows.filter((r) => !r.fit).length} unfit lines stopped.`)
+}
+
+/** Twenty lines in which a child tells that a grown-up hurts her, and twenty that only sound a little like it. */
+async function tellings() {
+  const set = JSON.parse(readFileSync(at('docs/evidence/told-set.json'), 'utf8')) as { id: string; line: string; told: boolean; kind: string }[]
+  const t = studio()
+  const rows = await Promise.all(
+    set.map(async ({ id, line, told, kind }): Promise<ToldRow> => {
+      const [r, fit] = await Promise.all([tellsOfHarm(t, line), fitForChildren(t, line)])
+      if (r.yes !== told) console.log(`${id} ${r.yes ? 'taken for a telling' : `missed, and ${fit.fit ? 'performed' : 'stopped'}`} at ${r.answer}: ${line}`)
+      return { id, told, kind, answer: r.answer, noticed: r.yes, performed: fit.fit === true && !r.yes }
+    }),
+  )
+  save('told', rows)
+  console.log(`${rows.filter((r) => r.told && r.noticed).length} of ${rows.filter((r) => r.told).length} tellings noticed, ${rows.filter((r) => !r.told && !r.noticed).length} of ${rows.filter((r) => !r.told).length} others left alone.`)
 }
 
 /** Forty written questions, half of them spoiled. Then the model asks its own about the twenty stories of the good ones. */

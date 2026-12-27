@@ -54,7 +54,7 @@ const takeParts = async (t: Omit<Take, 'sig'>) => [
   'take', t.line, t.lang, t.face, t.voice, t.arm, t.clip.mime, hex(await sha256(t.clip.b64)),
   checkParts(t.check), t.beats ?? null, t.requestId ?? null, t.takes, t.ms,
 ]
-const carriedParts = (c: Omit<Carried, 'sig'>, original: string) => ['carried', original, c.lang, c.line, c.guard.by, c.guard.adds, c.guard.loses, c.guard.passed, c.take?.sig ?? null]
+const carriedParts = (c: Omit<Carried, 'sig'>, original: string) => ['carried', original, c.lang, c.line, c.guard.by, c.guard.doubt, c.guard.passed, c.take?.sig ?? null]
 
 export async function sealTake(secret: string, take: Omit<Take, 'sig'>): Promise<Take> {
   return { ...take, sig: await sign(secret, await takeParts(take)) }
@@ -68,7 +68,7 @@ export const bare = ({ line, lang, face, voice, arm, clip, check: c, beats, requ
   check: { said: c.said, heard: c.heard, missing: c.missing, added: c.added, ...(c.near ? { near: c.near } : {}), ...(c.changed ? { changed: c.changed } : {}), clean: c.clean, laughSounds: c.laughSounds },
   ...(beats ? { beats } : {}), ...(requestId ? { requestId } : {}), takes, ms, sig,
 })
-export const bareCarried = ({ lang, line, guard: { by, adds, loses, passed }, take, sig }: Carried): Carried => ({ lang, line, guard: { by, adds, loses, passed }, take: take && bare(take), sig })
+export const bareCarried = ({ lang, line, guard: { by, doubt, passed }, take, sig }: Carried): Carried => ({ lang, line, guard: { by, doubt, passed }, take: take && bare(take), sig })
 
 export async function sealCarried(secret: string, original: string, c: Omit<Carried, 'sig'>): Promise<Carried> {
   return { ...c, sig: await sign(secret, carriedParts(c, original)) }

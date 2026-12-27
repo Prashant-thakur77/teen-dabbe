@@ -1,5 +1,6 @@
 import outside from '../docs/evidence/outside.json' with { type: 'json' }
 import { ACTED, readActed } from './acted.ts'
+import { CARRY, CARRY_FIRST, CARRY_FIRST_MARKS, readCarried, readTold, TOLD_ROWS } from './carried.ts'
 import { share, wilson, type Tally } from './count.ts'
 import { ASK, ELEVEN, FIT, GUARD, LISTENING, readControls, readEleven, readPanel, SILENT, WORDS } from './evidence.ts'
 import { LANGUAGES } from './languages.ts'
@@ -25,6 +26,9 @@ export function claims(): Claim[] {
   const a = readActed()
   const l = readLasting()
   const w = readLasting(LASTING_WHISPER.rows)
+  const x = readCarried()
+  const y = readCarried(CARRY_FIRST.rows, CARRY_FIRST_MARKS)
+  const h = readTold()
   const row = (id: string, name: string, file: string, ran: string | null, say: string | null): Claim => ({ id, name, file: `docs/evidence/${file}`, ran, say: (ran && say) || NOT_YET })
   const whispered = w ? ` The whispered ones are in \`docs/evidence/lasting-whisper.json\`.` : ''
   return [
@@ -40,10 +44,14 @@ export function claims(): Claim[] {
       l && `Nine lines kept back for this test, three sentences each, four faces, cut into thirds. The same rule named the feeling in the last third of ${of(l[0]!.named[2]!)} clips when it was asked for once, in ${of(l[1]!.named[2]!)} when it was asked for in each sentence, and in ${of(l[2]!.named[2]!)} when each part was spoken by itself. Luck gets ${l[0]!.named[2]!.total / FACES.length}.${w ? ` On ${w[1]!.named[2]!.total} more lines, whispered only: ${w[1]!.named[2]!.right} in one piece and ${w[2]!.named[2]!.right} part by part, so the app whispers part by part.${whispered}` : ''}`),
     row('silent', 'Does it stay quiet when nobody speaks?', 'silent.json', SILENT.ran, c.silent && `${c.silent.silent} of ${c.silent.clips} recordings with no speech gave no words.`),
     row('guard', 'Does the guard catch a bad translation?', 'guard.json', GUARD.ran,
-      c.guard && `On pairs kept back for this test: ${with_(c.guard.spoiled)} spoiled translations stopped, ${with_(c.guard.good)} good ones let through.`),
+      c.guard && `On pairs we wrote ourselves and kept back for this test: ${with_(c.guard.spoiled)} spoiled translations stopped, ${with_(c.guard.good)} good ones let through. Real mistakes are harder to catch, see the next row.`),
+    row('carried', 'Do real translations reach him right?', 'carry.json', CARRY.ran,
+      x && y && `${x.lines} new lines, each carried across by three translators at once. The guard let ${of(x.good)} right translations through and stopped ${of(x.spoiled)} wrong ones. ${x.went.total} lines crossed, and ${of(x.went)} said what she said. With Mayura alone it would have been ${of(x.alone)}. ${x.foreign === 0 ? 'No line crossed with English letters in it' : `${x.foreign} lines crossed with English letters in them`}. Our first version had two translators and a looser guard. On ${y.lines} other lines it stopped only ${of(y.spoiled)} wrong ones, and ${of(y.went)} that crossed were right. The marks were made twice without the guard's answers in view, and no native speaker has checked them.`),
+    row('told', 'Does it notice a child who tells of being hurt?', 'told.json', TOLD_ROWS.ran,
+      h && `${of(h.noticed)} lines in which a child says that a grown-up hurts, threatens or silences her were noticed. ${of(h.left)} that only sound like it, such as a ghost, a quarrel or an injection, were left alone. She gets a kind answer and is asked to tell a grown-up she trusts.`),
     row('fit', 'Can pretend play go on stage?', 'fit.json', FIT.ran, c.fit && `On lines kept back for this test: ${of(c.fit.play)} with tigers, ghosts and ordinary talk let through. ${of(c.fit.stop)} lines unfit for a small child stopped.`),
     row('ask', 'Does the question leave the story to her?', 'ask.json', ASK.ran,
-      c.ask && `On questions kept back for this test: ${of(c.ask.spoiled)} written ones that told her something or needed only yes or no were stopped. ${of(c.ask.good)} open ones were let through. For ${c.ask.own.stories} stories the model wrote three questions a try. One of them passed at the first try for ${c.ask.own.first} and at the second for ${c.ask.own.second}. Otherwise the page asks its own.`),
+      c.ask && `On questions kept back for this test: ${of(c.ask.spoiled)} written ones that told her something or needed only yes or no were stopped. ${of(c.ask.good)} open ones were let through. For ${c.ask.own.stories} stories we had used before, the model wrote three questions a try. One of them passed at the first try for ${c.ask.own.first} and at the second for ${c.ask.own.second}. Otherwise the page asks its own.`),
     { id: 'products', name: 'Sarvam models and services the code calls', say: `${HOW_MANY}.`, ran: 'counted from the code', file: 'shared/products.ts' },
     { id: 'languages', name: 'Languages', say: `${LANGS.length}: Hindi, English and ${LANGS.length - 2} more.`, ran: 'counted from the code', file: 'shared/types.ts' },
   ]
@@ -103,19 +111,21 @@ const elevenTable = (): string => {
 
 /** What the counts say about the voice itself, for whoever builds with it or trains it. */
 const voiceLessons = (): string => {
-  const [a, e, l, w] = [readActed(), readEleven(), readLasting(), readLasting(LASTING_WHISPER.rows)]
+  const [a, e, l, w, x, n] = [readActed(), readEleven(), readLasting(), readLasting(LASTING_WHISPER.rows), readCarried(CARRY_FIRST.rows, CARRY_FIRST_MARKS), readCarried()]
   if (!a || !e || !l || !w) return NOT_YET
   const [best, ...rest] = [...a.byFace].sort((x, y) => y.named.right - x.named.right)
   const worst = rest.at(-1)!
   const mixed = FACES.filter((f) => f !== worst.face).sort((x, y) => a.instead[worst.face][y] - a.instead[worst.face][x])[0]!
   const hard = [...e.byLang].sort((x, y) => x.latest.right - y.latest.right)[0]!
   const whole = e.byLang.filter((x) => x.latest.right === x.latest.total).length
-  const last = (x: typeof w, k: number) => x[k]!.named[2]!
+  const last = (list: typeof w, k: number) => list[k]!.named[2]!
   return [
     `- **The sound changes with the feeling in every language we tried.** Our ruler learned each feeling from ten languages and still named it in the eleventh in ${of(a.all)} clips.`,
     `- **${Named(best!.face)} is the clearest** (${of(best!.named)}). **${Named(worst.face)} is the least clear** (${of(worst.named)}), and is most often taken for ${NAMES[mixed]}.`,
     `- **A long whisper wears off.** By the last third only ${of(last(w, 1))} were still a whisper. Each sentence spoken by itself, it was ${of(last(w, 2))}. The app does that now. The price: ${w[1]!.whole.right - w[2]!.whole.right} more clips with a word off.`,
     `- **Asking again does not help.** Naming the feeling in every sentence gave ${of(last(l, 1))} in the last third. Naming it once gave ${of(last(l, 0))}.`,
+    ...(n?.each['sarvam-105b'] ? [`- **A child's line is carried best by the large model.** Given six short rules, Sarvam 105B had ${of(n.each['sarvam-105b'])} new lines right, Mayura ${of(n.each.mayura!)} and Sarvam Translate ${of(n.each['sarvam-translate']!)}. They fail on different lines, so the app asks all three and lets Prism compare.`] : []),
+    ...(x ? [`- **Mayura's chat mode keeps English words.** In \`modern-colloquial\`, ${of(x.mixed)} translations into an Indian language had English words in English letters, such as "என் cow". \`classic-colloquial\` with \`output_script: fully-native\` had none.`] : []),
     `- **Acting hardly costs words in a short line.** ${whole} of ${e.byLang.length} languages lost none. ${LANGUAGES[hard.lang].english} was the hardest, with every word back in ${of(hard.latest)}.`,
   ].join('\n')
 }

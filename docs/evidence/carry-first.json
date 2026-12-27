@@ -1,0 +1,1005 @@
+{
+ "ran": "2026-12-27",
+ "rows": [
+  {
+   "id": "c01",
+   "from": "hi-IN",
+   "to": "bn-IN",
+   "line": "मेरी लाल वाली चप्पल कुत्ता ले गया।",
+   "went": "mayura",
+   "tried": [
+    {
+     "by": "mayura",
+     "line": "আমার লাল জুতোটা কুকুরটা কেড়ে নিয়েছে।",
+     "adds": 0.1003057062625885,
+     "loses": 0.10681354254484177,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "আমার লাল রঙের স্যান্ডেলগুলো একটা কুকুর নিয়ে গেছে।",
+     "adds": 0.08065962791442871,
+     "loses": 0.12003529816865921,
+     "passed": true
+    }
+   ],
+   "chat": "আমার red sandals-গুলো, কুকুরটা নিয়ে গেছে।",
+   "letters": true
+  },
+  {
+   "id": "c02",
+   "from": "ta-IN",
+   "to": "kn-IN",
+   "line": "நாய்க்குட்டிக்கு குளிருதா? என் போர்வையை குடுக்கவா?",
+   "went": "sarvam-translate",
+   "tried": [
+    {
+     "by": "mayura",
+     "line": "ಆ ಪಪ್ಪಿ ತಣ್ಣಗಿದೆಯಾ? ನಾನು ನಿಮಗೆ ನನ್ನ ಬ್ಲ್ಯಾಂಕೆಟ್ ಕೊಡ್ಲಾ?",
+     "adds": 0.07994179427623749,
+     "loses": 0.24597114324569702,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "ನಾಯಿಮರಿ ತಣ್ಣಗಿದೆಯೇ? ನಾನು ಅದನ್ನು ನನ್ನ ಹೊದಿಕೆಯಿಂದ ಮುಚ್ಚಬೇಕೆ?",
+     "adds": 0.08022676408290863,
+     "loses": 0.09976103901863098,
+     "passed": true
+    }
+   ],
+   "chat": "Puppy cold ಇದೆಯಾ? ನಾನು ನಿಮಗೆ ನನ್ನ blanket ಕೊಡ್ಲಾ?",
+   "letters": true
+  },
+  {
+   "id": "c03",
+   "from": "hi-IN",
+   "to": "gu-IN",
+   "line": "चंदा मामा आज हमारे घर खाना खाने आएँगे।",
+   "went": "mayura",
+   "tried": [
+    {
+     "by": "mayura",
+     "line": "આજે ચંદા મામા આપણા ઘરે જમવા આવશે.",
+     "adds": 0.03578712046146393,
+     "loses": 0.030436689034104347,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "ચંદા મામા આજે અમારા ઘરે જમવા આવશે.",
+     "adds": 0.02886534482240677,
+     "loses": 0.042365431785583496,
+     "passed": true
+    }
+   ],
+   "chat": "આજે Chanda Mama અમારા ઘરે જમવા આવશે.",
+   "letters": true
+  },
+  {
+   "id": "c04",
+   "from": "hi-IN",
+   "to": "en-IN",
+   "line": "नानी के पेट में चूहे कूद रहे हैं।",
+   "went": "none",
+   "tried": [
+    {
+     "by": "mayura",
+     "line": "The mice are playing in Nani's stomach.",
+     "adds": 0.3253346383571625,
+     "loses": 0.07148528844118118,
+     "passed": false
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "The rat is jumping up and down on the bed.",
+     "adds": 0.9359258413314819,
+     "loses": 0.9215916991233826,
+     "passed": false
+    }
+   ],
+   "chat": "The mice are playing in grandma's belly.",
+   "letters": true
+  },
+  {
+   "id": "c05",
+   "from": "hi-IN",
+   "to": "ml-IN",
+   "line": "ऊँट के मुँह में जीरा! इतनी छोटी रोटी?",
+   "went": "mayura",
+   "tried": [
+    {
+     "by": "mayura",
+     "line": "ഒരു ഒട്ടകത്തിന്റെ വായിൽ ജീരകം! ഇത്രയും ചെറിയ ഒരു റൊട്ടി?",
+     "adds": 0.05259005352854729,
+     "loses": 0.0742722749710083,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "ഈ നാണിന് ഇത്രയും വിലയുണ്ടെന്ന് എനിക്ക് വിശ്വസിക്കാൻ കഴിയുന്നില്ല! ഇത് സ്വർഗ്ഗത്തിലെ ഒരു കഷ്ണം പോലെ ഉണ്ട്!",
+     "adds": 0.9337974786758423,
+     "loses": 0.8896962404251099,
+     "passed": false
+    }
+   ],
+   "chat": "ഒരു camel-ൻ്റെ mouth-ൽ cumin ഇട്ടാൽ! ഇത്രയും small roti-യോ?",
+   "letters": true
+  },
+  {
+   "id": "c06",
+   "from": "hi-IN",
+   "to": "mr-IN",
+   "line": "तीन चूहे एक रोटी के लिए लड़ रहे थे।",
+   "went": "mayura",
+   "tried": [
+    {
+     "by": "mayura",
+     "line": "तीन उंदरांमध्ये एका ब्रेडसाठी भांडण झाले.",
+     "adds": 0.04938267543911934,
+     "loses": 0.05122716352343559,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "तीन उंदीर ब्रेडसाठी भांडत होते.",
+     "adds": 0.041653111577034,
+     "loses": 0.04457222670316696,
+     "passed": true
+    }
+   ],
+   "chat": "तीन mice एका bread-साठी भांडत होते.",
+   "letters": true
+  },
+  {
+   "id": "c07",
+   "from": "bn-IN",
+   "to": "od-IN",
+   "line": "কুমির দাঁত মাজে না, তাই ওর বন্ধু নেই।",
+   "went": "mayura",
+   "tried": [
+    {
+     "by": "mayura",
+     "line": "କଇଁଛତି ତା'ର ଦାନ୍ତ ଘଷେନି, ତେଣୁ ତା'ର କୌଣସି ସଙ୍ଗା ନାହାନ୍ତି।",
+     "adds": 0.08405236154794693,
+     "loses": 0.28208956122398376,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "କୁମ୍ଭୀର କାମୁଡ଼େ ନାହିଁ, ତେଣୁ ତା'ର କେହି ବନ୍ଧୁ ନାହାନ୍ତି।",
+     "adds": 0.34488633275032043,
+     "loses": 0.34304940700531006,
+     "passed": false
+    }
+   ],
+   "chat": "କଇଁଛଟି-ର କୌଣସି friend ନାହିଁ, କାରଣ ସେ ନିଜ ଦାନ୍ତ ଘଷେ ନାହିଁ।",
+   "letters": true
+  },
+  {
+   "id": "c08",
+   "from": "en-IN",
+   "to": "hi-IN",
+   "line": "Don't wake the baby tiger, he only slept for two minutes!",
+   "went": "mayura",
+   "tried": [
+    {
+     "by": "mayura",
+     "line": "बच्चे बाघ को जगा मत, वो बस दो मिनट ही सोया था!",
+     "adds": 0.04307083040475845,
+     "loses": 0.052520155906677246,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "बाघ के बच्चे को मत जगाओ, वो सिर्फ दो मिनट के लिए सोया था!",
+     "adds": 0.04559731483459473,
+     "loses": 0.05103985220193863,
+     "passed": true
+    }
+   ],
+   "chat": "Baby tiger को जगा मत, वो बस two minutes सोया था!",
+   "letters": true
+  },
+  {
+   "id": "c09",
+   "from": "hi-IN",
+   "to": "te-IN",
+   "line": "मुझे करेला नहीं खाना, मुझे आम चाहिए!",
+   "went": "sarvam-translate",
+   "tried": [
+    {
+     "by": "mayura",
+     "line": "నాకు కరేంబర్ కావాలి కాదు, మామిడి పళ్ళు కావాలి!",
+     "adds": 0.06727904826402664,
+     "loses": 0.18185898661613464,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "నాకు కాకరకాయ వద్దు. నాకు మామిడి కావాలి!",
+     "adds": 0.032541435211896896,
+     "loses": 0.043216656893491745,
+     "passed": true
+    }
+   ],
+   "chat": "నాకు bitter things వద్దు, mangoes కావాలి!",
+   "letters": true
+  },
+  {
+   "id": "c10",
+   "from": "hi-IN",
+   "to": "gu-IN",
+   "line": "पापा मेरी साइकिल पर बैठ गए। साइकिल टूट गई!",
+   "went": "mayura",
+   "tried": [
+    {
+     "by": "mayura",
+     "line": "પપ્પા મારી બાયસિકલ પર બેઠા હતા. બાઈક તૂટી ગઈ છે!",
+     "adds": 0.031668562442064285,
+     "loses": 0.05958620831370354,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "પપ્પા મારી સાયકલ પર બેઠા. તે તૂટી ગઈ છે.",
+     "adds": 0.038035932928323746,
+     "loses": 0.04193481430411339,
+     "passed": true
+    }
+   ],
+   "chat": "Papa મારી bicycle પર બેઠા. આ bicycle તૂટી ગઈ છે!",
+   "letters": true
+  },
+  {
+   "id": "c11",
+   "from": "te-IN",
+   "to": "mr-IN",
+   "line": "తాతయ్య నిద్రపోతూ రైలులా గురక పెడుతున్నాడు.",
+   "went": "sarvam-translate",
+   "tried": [
+    {
+     "by": "mayura",
+     "line": "आजोबा ट्रेनसारखे जोरात गाढू लागले.",
+     "adds": 0.14259716868400574,
+     "loses": 0.17667603492736816,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "आजोबा झोपेत रेल्वेसारखा घोरत आहेत.",
+     "adds": 0.04964803159236908,
+     "loses": 0.04809274151921272,
+     "passed": true
+    }
+   ],
+   "chat": "आजोबा train सारखे snoring करत होते.",
+   "letters": true
+  },
+  {
+   "id": "c12",
+   "from": "hi-IN",
+   "to": "ta-IN",
+   "line": "बिल्ली ने मेरा दूध पी लिया!",
+   "went": "sarvam-translate",
+   "tried": [
+    {
+     "by": "mayura",
+     "line": "பூனைக்கு என்னோட பால் கிடைச்சிருச்சு!",
+     "adds": 0.21700549125671387,
+     "loses": 0.33487826585769653,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "பூனை என் பாலை குடித்துவிட்டது.",
+     "adds": 0.03901195153594017,
+     "loses": 0.04014141112565994,
+     "passed": true
+    }
+   ],
+   "chat": "பூனை என் பால் கண்டுபிடிச்சிடுச்சு!",
+   "letters": true
+  },
+  {
+   "id": "c13",
+   "from": "bn-IN",
+   "to": "hi-IN",
+   "line": "আমার বেলুনটা ফট করে ফেটে গেল!",
+   "went": "mayura",
+   "tried": [
+    {
+     "by": "mayura",
+     "line": "मेरा बैलून फट गया है!",
+     "adds": 0.05426838621497154,
+     "loses": 0.09523238241672516,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "मेरा गुब्बारा फट गया!",
+     "adds": 0.056146517395973206,
+     "loses": 0.149470254778862,
+     "passed": true
+    }
+   ],
+   "chat": "मेरा balloon burst हो गया!",
+   "letters": true
+  },
+  {
+   "id": "c14",
+   "from": "hi-IN",
+   "to": "ml-IN",
+   "line": "गाय ने नीली घास खाई और नीला दूध दिया।",
+   "went": "mayura",
+   "tried": [
+    {
+     "by": "mayura",
+     "line": "ആ പശു നീല പുല്ല് തിന്നുകയും നീല പാൽ കൊടുക്കുകയും ചെയ്തു.",
+     "adds": 0.030065609142184258,
+     "loses": 0.03187015280127525,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "പശു നീലപ്പുല്ല് തിന്നുകയും നീലപ്പാൽ നൽകുകയും ചെയ്തു.",
+     "adds": 0.0332857221364975,
+     "loses": 0.03523395210504532,
+     "passed": true
+    }
+   ],
+   "chat": "Blue grass കഴിച്ചു ആ cow blue milk തന്നു.",
+   "letters": true
+  },
+  {
+   "id": "c15",
+   "from": "te-IN",
+   "to": "bn-IN",
+   "line": "కోడి రెండు గుడ్లు పెట్టింది, ఒకటి బంగారం రంగులో ఉంది!",
+   "went": "mayura",
+   "tried": [
+    {
+     "by": "mayura",
+     "line": "মুরগি দুটো ডিম দিয়েছে, একটা গোল্ড-কালার্ড!",
+     "adds": 0.04943498969078064,
+     "loses": 0.047271013259887695,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "মুরগিটি দুটি ডিম পাড়ল, যার মধ্যে একটি সোনালী-বাদামী ডিম ছিল!",
+     "adds": 0.5029487013816833,
+     "loses": 0.07053958624601364,
+     "passed": false
+    }
+   ],
+   "chat": "মুরগি দুটো egg দিয়েছে, একটা gold-coloured!",
+   "letters": true
+  },
+  {
+   "id": "c16",
+   "from": "hi-IN",
+   "to": "od-IN",
+   "line": "मेंढक छाता लेकर स्कूल जा रहा है।",
+   "went": "mayura",
+   "tried": [
+    {
+     "by": "mayura",
+     "line": "ବେଙ୍ଗଟି ଛତା ଧରି ସ୍କୁଲକୁ ଯାଉଛି।",
+     "adds": 0.03431542590260506,
+     "loses": 0.03368224948644638,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "ବେଙ୍ଗଟି ଛତା ଧରି ସ୍କୁଲ୍ ଯାଉଛି।",
+     "adds": 0.02536376565694809,
+     "loses": 0.03276047483086586,
+     "passed": true
+    }
+   ],
+   "chat": "Frog-ଟି umbrella ଧରି ସ୍କୁଲ ଯାଉଛି।",
+   "letters": true
+  },
+  {
+   "id": "c17",
+   "from": "en-IN",
+   "to": "hi-IN",
+   "line": "My tooth fell out. Now I can whistle!",
+   "went": "mayura",
+   "tried": [
+    {
+     "by": "mayura",
+     "line": "मेरा दांत गिर गया। अब मैं सीटी बजा सकता हूँ!",
+     "adds": 0.030330603942275047,
+     "loses": 0.023714186623692513,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "मेरा दाँत गिर गया। अब मैं सीटी बजा सकता हूँ!",
+     "adds": 0.030171696096658707,
+     "loses": 0.03173437342047691,
+     "passed": true
+    }
+   ],
+   "chat": "मेरा tooth गिर गया। अब मैं whistle कर सकता हूँ!",
+   "letters": true
+  },
+  {
+   "id": "c18",
+   "from": "bn-IN",
+   "to": "te-IN",
+   "line": "ভূতটা আমাকে দেখে নিজেই ভয় পেয়ে গেল।",
+   "went": "mayura",
+   "tried": [
+    {
+     "by": "mayura",
+     "line": "ఆ దెయ్యం నా రూపంతో భయపడిపోయింది.",
+     "adds": 0.29723721742630005,
+     "loses": 0.14629387855529785,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "ఆ దెయ్యం నన్ను చూసి ఎంత భయపడిందంటే అది పారిపోయింది.",
+     "adds": 0.9043526649475098,
+     "loses": 0.20988059043884277,
+     "passed": false
+    }
+   ],
+   "chat": "నేను ఆ ghost-ని spook చేసేశాను.",
+   "letters": true
+  },
+  {
+   "id": "c19",
+   "from": "en-IN",
+   "to": "gu-IN",
+   "line": "I was scared of the lift but I went in.",
+   "went": "mayura",
+   "tried": [
+    {
+     "by": "mayura",
+     "line": "મને લિફ્ટથી ડર લાગતો હતો પણ હું અંદર ગયો.",
+     "adds": 0.026615411043167114,
+     "loses": 0.03073756769299507,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "મને લિફ્ટથી ડર લાગતો હતો પણ હું અંદર ગયો.",
+     "adds": 0.026615411043167114,
+     "loses": 0.03073756769299507,
+     "passed": true
+    }
+   ],
+   "chat": "મને lift-થી ડર લાગતો હતો પણ હું અંદર ગયો.",
+   "letters": true
+  },
+  {
+   "id": "c20",
+   "from": "en-IN",
+   "to": "ta-IN",
+   "line": "Grandpa gave the crow his biscuit, not me.",
+   "went": "mayura",
+   "tried": [
+    {
+     "by": "mayura",
+     "line": "தாத்தா காகத்துக்கு அவங்க பிஸ்கட்-அ கொடுத்தாரு, நான் இல்ல.",
+     "adds": 0.0680622011423111,
+     "loses": 0.12717083096504211,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "தாத்தா காகத்துக்கு பிஸ்கட் கொடுத்தார், எனக்கு இல்லை.",
+     "adds": 0.04129461944103241,
+     "loses": 0.07808475196361542,
+     "passed": true
+    }
+   ],
+   "chat": "தாத்தா தான் அந்தப் புறாளுக்குக் காய் கொடுத்தாரு, நான் இல்ல.",
+   "letters": true
+  },
+  {
+   "id": "c21",
+   "from": "hi-IN",
+   "to": "pa-IN",
+   "line": "पतंग कट गई, अब मैं क्या उड़ाऊँ?",
+   "went": "sarvam-translate",
+   "tried": [
+    {
+     "by": "mayura",
+     "line": "ਪਤੰਗ ਕੱਟ ਦਿੱਤੀ, ਹੁਣ ਮੈਂ ਕੀ ਲਹਾਂ?",
+     "adds": 0.06238590180873871,
+     "loses": 0.09570608288049698,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "ਪਤੰਗ ਕੱਟ ਗਈ, ਹੁਣ ਮੈਂ ਕੀ ਉਡਾਵਾਂਗਾ?",
+     "adds": 0.03239092975854874,
+     "loses": 0.045701686292886734,
+     "passed": true
+    }
+   ],
+   "chat": "Kite cut ਹੋ ਗਿਆ, ਹੁਣ ਮੈਂ ਕੀ fly ਕਰਾਂ?",
+   "letters": true
+  },
+  {
+   "id": "c22",
+   "from": "ta-IN",
+   "to": "hi-IN",
+   "line": "யானை என் ஊஞ்சல்ல உட்கார்ந்துச்சு, ஊஞ்சல் உடைஞ்சு போச்சு!",
+   "went": "mayura",
+   "tried": [
+    {
+     "by": "mayura",
+     "line": "वो हाथी मेरे स्विंग पर बैठ गया और उसे तोड़ दिया!",
+     "adds": 0.06068750098347664,
+     "loses": 0.06800850480794907,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "हाथी आराम करने के लिए बैठ गया और मंच का ऊपरी हिस्सा ढह गया।",
+     "adds": 0.782050609588623,
+     "loses": 0.2664661109447479,
+     "passed": false
+    }
+   ],
+   "chat": "Elephant मेरे swing पर बैठकर उसे तोड़ दिया!",
+   "letters": true
+  },
+  {
+   "id": "c23",
+   "from": "hi-IN",
+   "to": "te-IN",
+   "line": "चींटी ने हाथी को उठा लिया और भाग गई।",
+   "went": "mayura",
+   "tried": [
+    {
+     "by": "mayura",
+     "line": "ఆ చీమ ఆ ఏనుగుని ఎత్తి పరుగెత్తింది.",
+     "adds": 0.03196185082197189,
+     "loses": 0.05337363854050636,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "ఏనుగు కుండను తీసుకుని పారిపోయింది.",
+     "adds": 0.6261089444160461,
+     "loses": 0.7615017890930176,
+     "passed": false
+    }
+   ],
+   "chat": "ఆ ant ఆ elephant-ని పైకి ఎత్తి పరిగెత్తింది.",
+   "letters": true
+  },
+  {
+   "id": "c24",
+   "from": "en-IN",
+   "to": "kn-IN",
+   "line": "Five yellow ducks went to the market to buy shoes.",
+   "went": "mayura",
+   "tried": [
+    {
+     "by": "mayura",
+     "line": "ಐದು ಹಳದಿ ಡಕ್-ಗಳು ಶೂ-ಗಳು ತಗೊಳ್ಳೋಕೆ ಮಾರ್ಕೆಟ್-ಗೆ ಹೋದವು.",
+     "adds": 0.02452327124774456,
+     "loses": 0.021440161392092705,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "ಐದು ಹಳದಿ ಬಾತುಕೋಳಿಗಳು ಬೂಟುಗಳನ್ನು ಖರೀದಿಸಲು ಮಾರುಕಟ್ಟೆಗೆ ಹೋದವು.",
+     "adds": 0.02517397329211235,
+     "loses": 0.032452914863824844,
+     "passed": true
+    }
+   ],
+   "chat": "ಐದು yellow duck-ಗಳು shoe buy ಮಾಡೋಕೆ market-ಗೆ ಹೋದವು.",
+   "letters": true
+  },
+  {
+   "id": "c25",
+   "from": "mr-IN",
+   "to": "pa-IN",
+   "line": "मला शाळेत जायचं नाही, मला मांजरीशी खेळायचंय.",
+   "went": "sarvam-translate",
+   "tried": [
+    {
+     "by": "mayura",
+     "line": "ਮੈਂ ਸਕੂਲ ਨਹੀਂ ਜਾਣਾ ਚਾਹੁੰਦਾ, ਮੈਂ ਆਪਣੀ ਬਿੱਲੀ ਨਾਲ ਖੇਡਣਾ ਚਾਹੁੰਦਾ ਹਾਂ।",
+     "adds": 0.14895112812519073,
+     "loses": 0.06514148414134979,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "ਮੈਂ ਸਕੂਲ ਨਹੀਂ ਜਾਣਾ ਚਾਹੁੰਦਾ। ਮੈਂ ਬਿੱਲੀ ਨਾਲ ਖੇਡਣਾ ਚਾਹੁੰਦਾ ਹਾਂ।",
+     "adds": 0.02611464448273182,
+     "loses": 0.043072402477264404,
+     "passed": true
+    }
+   ],
+   "chat": "ਮੈਂ school ਨਹੀਂ ਜਾਣਾ ਚਾਹੁੰਦਾ, ਮੈਂ cat ਨਾਲ ਖੇਡਣਾ ਚਾਹੁੰਦਾ ਹਾਂ।",
+   "letters": true
+  },
+  {
+   "id": "c26",
+   "from": "hi-IN",
+   "to": "kn-IN",
+   "line": "मेरी गुड़िया सो रही है, शोर मत करो।",
+   "went": "sarvam-translate",
+   "tried": [
+    {
+     "by": "mayura",
+     "line": "ನನ್ನ ಡಾಲ್ ಮಲಗಿದೆ, ಗಲಾಟೆ ಮಾಡಬೇಡಿ.",
+     "adds": 0.0399894155561924,
+     "loses": 0.1309516578912735,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "ನನ್ನ ಗೊಂಬೆ ಮಲಗಿದೆ, ಸದ್ದು ಮಾಡಬೇಡಿ.",
+     "adds": 0.06102018803358078,
+     "loses": 0.07803918421268463,
+     "passed": true
+    }
+   ],
+   "chat": "ನನ್ನ doll sleeping ಇದೆ, noise ಮಾಡ್ಬೇಡಿ.",
+   "letters": true
+  },
+  {
+   "id": "c27",
+   "from": "hi-IN",
+   "to": "ta-IN",
+   "line": "मैंने दादी को नहीं, दादी ने मुझे गुदगुदी की।",
+   "went": "mayura",
+   "tried": [
+    {
+     "by": "mayura",
+     "line": "நான் பாட்டி-ன்னு சொல்ல வரல, பாட்டி என்னைய கிச்சிச்சிச்சாங்க.",
+     "adds": 0.10161173343658447,
+     "loses": 0.1380273550748825,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "நான் பாட்டியைக் கேட்கவில்லை, ஆனால் அவள் எனக்கு கிச்சு கிச்சு மூட்டினாள்.",
+     "adds": 0.4691193103790283,
+     "loses": 0.23090754449367523,
+     "passed": false
+    }
+   ],
+   "chat": "நான் grandma-ன்னு சொல்ல வரல, grandma என்ன tickle பண்ணாங்கன்னு சொல்ல வந்தேன்.",
+   "letters": true
+  },
+  {
+   "id": "c28",
+   "from": "hi-IN",
+   "to": "ta-IN",
+   "line": "हाथी कुएँ में गिर गया, अब कौन निकालेगा?",
+   "went": "mayura",
+   "tried": [
+    {
+     "by": "mayura",
+     "line": "யானை கிணத்துல விழுந்துருச்சு, இப்ப யாரால அத வெளிய இழுப்பாங்க?",
+     "adds": 0.06913753598928452,
+     "loses": 0.056035030633211136,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "யானை கிணற்றில் விழுந்துவிட்டது. அவனை யார் பிடுங்குவது?",
+     "adds": 0.0731373056769371,
+     "loses": 0.0591350793838501,
+     "passed": true
+    }
+   ],
+   "chat": "அந்த elephant கிணத்துல விழுந்துடுச்சு; இப்ப யார் அத pull பண்ணி வெளிய எடுப்பாங்க?",
+   "letters": true
+  },
+  {
+   "id": "c29",
+   "from": "ta-IN",
+   "to": "ml-IN",
+   "line": "அம்மா, காக்கா என் வடையை தூக்கிட்டு போயிடுச்சு!",
+   "went": "mayura",
+   "tried": [
+    {
+     "by": "mayura",
+     "line": "അമ്മേ, കാക്ക എൻ്റെ വഡ മോഷ്ടിച്ചു!",
+     "adds": 0.04177021235227585,
+     "loses": 0.050782542675733566,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "അമ്മേ, എന്‍റെ താറാവുകുഞ്ഞുങ്ങൾ ഓടിപ്പോകുന്നു.",
+     "adds": 0.6091972589492798,
+     "loses": 0.8618156313896179,
+     "passed": false
+    }
+   ],
+   "chat": "അമ്മേ, ആ കോഴി എന്റെ വഡ മോഷ്ടിച്ചു!",
+   "letters": true
+  },
+  {
+   "id": "c30",
+   "from": "hi-IN",
+   "to": "pa-IN",
+   "line": "भैया ने मेरा लड्डू छुपा दिया और खुद खा गया।",
+   "went": "mayura",
+   "tried": [
+    {
+     "by": "mayura",
+     "line": "ਮੇਰਾ ਭਰਾ ਮੇਰਾ ਲੱਡੂ ਲੁਕੋ ਕੇ ਖਾ ਗਿਆ।",
+     "adds": 0.03279336914420128,
+     "loses": 0.029691658914089203,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "ਮੇਰੇ ਭਰਾ ਨੇ ਮੇਰੀ ਮਿੱਠੀ ਡਿਸ਼ ਚੋਰੀ ਕੀਤੀ ਅਤੇ ਖਾ ਲਈ।",
+     "adds": 0.14715643227100372,
+     "loses": 0.24588342010974884,
+     "passed": true
+    }
+   ],
+   "chat": "ਮੇਰਾ brother ਮੇਰੇ laddoo ਲੁਕੋ ਕੇ ਖਾ ਗਿਆ।",
+   "letters": true
+  },
+  {
+   "id": "c31",
+   "from": "bn-IN",
+   "to": "hi-IN",
+   "line": "বাবা আমাকে কাঁধে তুলল, আমি আম পাড়লাম।",
+   "went": "none",
+   "tried": [
+    {
+     "by": "mayura",
+     "line": "पिताजी ने मुझे अपने कंधे पर उठाया, और मैंने खुद को ऊपर खींच लिया।",
+     "adds": 0.3039819598197937,
+     "loses": 0.2068890631198883,
+     "passed": false
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "पिताजी ने मुझे अपने कंधों पर उठा लिया, और मैं बहुत खुश हुआ।",
+     "adds": 0.9267337918281555,
+     "loses": 0.4500931203365326,
+     "passed": false
+    }
+   ],
+   "chat": "Father ने मुझे अपने shoulder पर उठा लिया, और मैंने खुद को ऊपर खींच लिया।",
+   "letters": true
+  },
+  {
+   "id": "c32",
+   "from": "mr-IN",
+   "to": "hi-IN",
+   "line": "माकडाने आजोबांचा चष्मा घातला आणि पेपर वाचला.",
+   "went": "mayura",
+   "tried": [
+    {
+     "by": "mayura",
+     "line": "बंदर ने अपने दादाजी के चश्मे पहनकर अखबार पढ़ा।",
+     "adds": 0.08045676350593567,
+     "loses": 0.06947562098503113,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "बंदर ने दादाजी का चश्मा पहना और अखबार पढ़ा।",
+     "adds": 0.05640178546309471,
+     "loses": 0.048789750784635544,
+     "passed": true
+    }
+   ],
+   "chat": "Monkey ने अपने grandfather के glasses पहनकर paper पढ़ा।",
+   "letters": true
+  },
+  {
+   "id": "c33",
+   "from": "en-IN",
+   "to": "ta-IN",
+   "line": "Why is the moon following our car?",
+   "went": "sarvam-translate",
+   "tried": [
+    {
+     "by": "mayura",
+     "line": "ஏன் நிலா நம்ம வண்டிய பின்னாடியே வந்துட்டு இருக்கு?",
+     "adds": 0.16464130580425262,
+     "loses": 0.08385345339775085,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "சந்திரன் ஏன் நம் காரை பின்தொடர்கிறது?",
+     "adds": 0.03541151061654091,
+     "loses": 0.031814176589250565,
+     "passed": true
+    }
+   ],
+   "chat": "நம்ம car-அ ஏன் moon follow பண்ற மாதிரி இருக்கு?",
+   "letters": true
+  },
+  {
+   "id": "c34",
+   "from": "hi-IN",
+   "to": "bn-IN",
+   "line": "मछली पेड़ पर क्यों चढ़ रही है?",
+   "went": "mayura",
+   "tried": [
+    {
+     "by": "mayura",
+     "line": "মাছটা গাছে উঠছে কেন?",
+     "adds": 0.03354644030332565,
+     "loses": 0.03503841534256935,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "মাছটি গাছে চড়ছে কেন?",
+     "adds": 0.030985379591584206,
+     "loses": 0.03490966558456421,
+     "passed": true
+    }
+   ],
+   "chat": "মাছটা গাছটায় কেন উঠছে?",
+   "letters": true
+  },
+  {
+   "id": "c35",
+   "from": "ta-IN",
+   "to": "en-IN",
+   "line": "நாளைக்கு நான் பச்சை கலர் சட்டை போட்டுக்குவேன்.",
+   "went": "mayura",
+   "tried": [
+    {
+     "by": "mayura",
+     "line": "I will wear a green shirt tomorrow.",
+     "adds": 0.03372747823596001,
+     "loses": 0.04340759664773941,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "Tomorrow, I will wear a green shirt.",
+     "adds": 0.031334079802036285,
+     "loses": 0.0639931857585907,
+     "passed": true
+    }
+   ],
+   "chat": "I will wear a green shirt tomorrow.",
+   "letters": true
+  },
+  {
+   "id": "c36",
+   "from": "hi-IN",
+   "to": "ta-IN",
+   "line": "शेर को देखकर बंदर की सिट्टी-पिट्टी गुम हो गई।",
+   "went": "none",
+   "tried": [
+    {
+     "by": "mayura",
+     "line": "அந்த குரங்கு, சிங்கத்த பாத்துட்டு உடனே மயங்கிட்டா.",
+     "adds": 0.5778546333312988,
+     "loses": 0.21874628961086273,
+     "passed": false
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "சிங்கத்தைப் பார்த்ததும் குரங்கு மிகவும் மகிழ்ச்சியடைந்தது.",
+     "adds": 0.9322584867477417,
+     "loses": 0.8107921481132507,
+     "passed": false
+    }
+   ],
+   "chat": "அந்த monkey ஒரு moment-லயே lion-அ பாத்துட்டு ரொம்ப excited ஆயிட்டா.",
+   "letters": true
+  },
+  {
+   "id": "c37",
+   "from": "hi-IN",
+   "to": "ta-IN",
+   "line": "कल बारिश होगी तो मैं नाव चलाऊँगी।",
+   "went": "mayura",
+   "tried": [
+    {
+     "by": "mayura",
+     "line": "நாளைக்கு மழை பெய்ஞ்சா, நான் போட்-ல போவேன்.",
+     "adds": 0.05556873977184296,
+     "loses": 0.09080034494400024,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "நாளை மழை பெய்தால், நான் படகு சவாரி செய்வேன்.",
+     "adds": 0.047119371592998505,
+     "loses": 0.04544251039624214,
+     "passed": true
+    }
+   ],
+   "chat": "நாளைக்கு மழை பெய்ஞ்சா, நான் boat-ல போவேன்.",
+   "letters": true
+  },
+  {
+   "id": "c38",
+   "from": "en-IN",
+   "to": "od-IN",
+   "line": "It is raining cats and dogs on my sandcastle.",
+   "went": "mayura",
+   "tried": [
+    {
+     "by": "mayura",
+     "line": "ମୋର ବାଲିଘର ଉପରେ କୁକୁର ଓ ବିଲେଇ ବର୍ଷା ହେଉଛି।",
+     "adds": 0.061452195048332214,
+     "loses": 0.06059928238391876,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "ମୋ ବାଲିଘର ଉପରେ ପ୍ରବଳ ବର୍ଷା ହେଉଛି।",
+     "adds": 0.14120922982692719,
+     "loses": 0.4432615041732788,
+     "passed": false
+    }
+   ],
+   "chat": "ମୋ sandcastle-ରେ ପ୍ରବଳ ବର୍ଷା ହେଉଛି।",
+   "letters": true
+  },
+  {
+   "id": "c39",
+   "from": "hi-IN",
+   "to": "mr-IN",
+   "line": "आज स्कूल की छुट्टी है, टीचर को बुखार है।",
+   "went": "mayura",
+   "tried": [
+    {
+     "by": "mayura",
+     "line": "आज शाळा सुट्टी आहे, टीचर-ना ताप आहे.",
+     "adds": 0.041049156337976456,
+     "loses": 0.06642427295446396,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "आज शाळेला सुट्टी आहे, शिक्षक तापाने आजारी आहेत.",
+     "adds": 0.031878624111413956,
+     "loses": 0.0449879914522171,
+     "passed": true
+    }
+   ],
+   "chat": "आज school holiday आहे, teacher-ला fever आहे.",
+   "letters": true
+  },
+  {
+   "id": "c40",
+   "from": "en-IN",
+   "to": "hi-IN",
+   "line": "The dinosaur ate my homework and then he burped.",
+   "went": "mayura",
+   "tried": [
+    {
+     "by": "mayura",
+     "line": "उस डायनासोर ने मेरा होमवर्क खा लिया और फिर वो बर्प कर दिया।",
+     "adds": 0.033305369317531586,
+     "loses": 0.04142165929079056,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "डायनासोर ने मेरा होमवर्क खा लिया और फिर उसने डकार ली।",
+     "adds": 0.02696389891207218,
+     "loses": 0.027807584032416344,
+     "passed": true
+    }
+   ],
+   "chat": "Dinosaur ने मेरा homework खा लिया और फिर उसने burp किया।",
+   "letters": true
+  }
+ ]
+}
