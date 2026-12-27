@@ -14,7 +14,7 @@ import { pa } from '../../src/text/pa.ts'
 import { ta } from '../../src/text/ta.ts'
 import { te } from '../../src/text/te.ts'
 import { dayIn, langName, weekdayIn } from '../../src/text/index.tsx'
-import { HINDI } from '../../src/ui/faces.tsx'
+import { FACE_WORDS } from '../../src/ui/faceWords.ts'
 
 const SCRIPT: Record<Exclude<Lang, 'en-IN'>, [Text, RegExp]> = {
   'hi-IN': [hi, /\p{Script=Devanagari}/u], 'mr-IN': [mr, /\p{Script=Devanagari}/u], 'bn-IN': [bn, /\p{Script=Bengali}/u],
@@ -80,8 +80,8 @@ describe('names of languages and days', () => {
     expect(weekdayIn('od-IN', 6, 'short')).toBe('ଶନି')
   })
 
-  it('has the same Hindi word for a face on the English and the Hindi page', () => {
-    expect(HINDI).toEqual(hi.faces)
+  it('has the same word for a face on the English page and on the one in that language', () => {
+    expect(FACE_WORDS).toEqual(Object.fromEntries(Object.entries(SCRIPT).map(([lang, [text]]) => [lang, text.faces])))
   })
 })
 

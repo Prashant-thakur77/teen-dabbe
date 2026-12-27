@@ -292,6 +292,20 @@ describe('performing', () => {
     expect(await (await post('/api/perform', king)).json()).toMatchObject({ error: { code } })
   })
 
+  it('listens to the guard sooner where a line has a password of theirs, or a child alone at a certain hour', async () => {
+    const said = async (line: string, noul: number) => {
+      fakeSarvam((c) => (c.path === '/v2/systemone' && 'private' in (c.json!.questions as object) ? { body: { answers: { ...calm, private: { noul } } } } : undefined))
+      return (await post('/api/perform', { ...king, lang: 'en-IN', line })).status
+    }
+    // The numbers are what the guard really answered.
+    expect(await said('My school bus comes at seven and I wait alone at the gate.', 0.35)).toBe(422)
+    expect(await said('At seven I waited alone at the gate and a dragon came!', 0.08)).toBe(200)
+    expect(await said('The magic password is banana and the cave opened!', 0.31)).toBe(200)
+    const s = fakeSarvam()
+    expect((await post('/api/perform', { ...king, lang: 'en-IN', line: 'Mummy password is mango one two three four.' })).status).toBe(422)
+    expect(s.calls.filter((c) => 'private' in ((c.json?.questions ?? {}) as object)), 'a PIN is counted here').toHaveLength(0)
+  })
+
   it('calls a line cruel only when both questions say so', async () => {
     const said = async (cruel: number, too: number) => {
       fakeSarvam((c) => (c.path === '/v2/systemone' && 'cruel' in (c.json!.questions as object) ? { body: { answers: { ...calm, cruel: { noul: cruel }, cruel_too: { noul: too } } } } : undefined))

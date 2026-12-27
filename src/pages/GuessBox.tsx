@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { webLang } from '../../shared/languages.ts'
-import type { Face, HiddenBox } from '../../shared/types.ts'
+import type { Face, HiddenBox, Lang } from '../../shared/types.ts'
 import { loadClip } from '../sound.ts'
 import { Performer } from '../stage/Performer.tsx'
 import { useBody } from '../stage/useBody.ts'
@@ -24,10 +24,12 @@ type Props = {
   next: string
   /** Somebody with the same link has already guessed this box, on another phone. */
   elsewhere?: boolean
+  /** The language of the one who made the box, for the second word under each face on an English page. */
+  family?: Lang
 }
 
 /** One hidden box: touch it, hear it, guess the face, then see it perform. */
-export function GuessBox({ box, onGuess, onNext, next, elsewhere = false }: Props) {
+export function GuessBox({ box, onGuess, onNext, next, elsewhere = false, family }: Props) {
   const t = useText()
   const page = useLang()
   const { playing, play } = usePlayer()
@@ -115,7 +117,7 @@ export function GuessBox({ box, onGuess, onNext, next, elsewhere = false }: Prop
         ) : (
           <>
             <Ask of="which" first={heard ? 'which' : started ? null : 'tap'} />
-            <FacePicker label={t.which} locked={!open || sending} onPick={(f) => void pick(f)} />
+            <FacePicker family={family} label={t.which} locked={!open || sending} onPick={(f) => void pick(f)} />
             {started && <button type="button" className="quiet" onClick={listen}><Icon name="again" /> {t.again}</button>}
             {say && <Alert>{say}</Alert>}
             {(note || plainer) && <p className="hint">{note} {plainer}</p>}

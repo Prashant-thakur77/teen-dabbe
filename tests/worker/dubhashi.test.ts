@@ -81,6 +81,14 @@ describe('Dubhashi', () => {
     let n = 0
     fakeSarvam((c) => (c.path === '/v2/chat/completions' ? { body: { choices: [{ message: { content: ++n === 1 ? '{"trans' : '{"translation":"मेरी गाय कहाँ चली गई?"}' } }] } } : undefined))
     expect(await readBack(live('test-key'), LLM, 'ta-IN', 'hi-IN')).toBe('मेरी गाय कहाँ चली गई?')
+    // What stands in no line of his is made up: a doubtful guard, or somebody of the family who is new.
+    const made = stage({ llm: 'छोटे चूहे, तुम कहाँ जा रहे हो?' }, { चूहे: 0.9 })
+    expect(await readBack(live('test-key'), LLM, 'ta-IN', 'hi-IN')).toBeUndefined()
+    expect(made.to('/v2/chat/completions'), 'it was asked once more').toHaveLength(2)
+    stage({ llm: 'मेरी दादी की गाय कहाँ गई?' })
+    expect(await readBack(live('test-key'), LLM, 'ta-IN', 'hi-IN')).toBeUndefined()
+    fakeSarvam((c) => (c.path === '/v2/systemone' ? { status: 504, body: {} } : undefined))
+    expect(await readBack(live('test-key'), LLM, 'ta-IN', 'hi-IN'), 'no answer is no yes').toBeUndefined()
     const away = stage({})
     expect(await readBack(live('test-key'), LLM, 'ta-IN', 'hi-IN')).toBeUndefined()
     away.calls.length = 0
@@ -120,6 +128,21 @@ describe('Dubhashi', () => {
     const both = stage({ llm: copied, mayura: copied }, {}, odd)
     expect((await carries(hen)).line).toBe(copied)
     expect(both.to('/v2/systemone')).toHaveLength(2)
+  })
+  it('stops a line that is mostly her own words in his letters, however sure the guard is', async () => {
+    // Seen on the page: Marathi in Kannada letters, and garbled. The guard found it to be the same.
+    const hers = 'अरे वाघोबा, मला पण थोडं चॉकलेट दे ना!'
+    const copied = 'ಅರೆ ವಾಘೋಬಾ, ಮಲಾ ಪೋಡ್ ಛೊಲಟೆಟ್ ದೇ ನಾ!'
+    const real = 'ಅಯ್ಯೋ ಹುಲಿರಾಯ, ನನಗೂ ಸ್ವಲ್ಪ ಚಾಕಲೇಟ್ ಕೊಡು!'
+    const toKannada = () => dubhashiCarries(live('test-key'), hers, 'mr-IN', 'kn-IN', 'raja')
+    stage({ llm: copied, mayura: real }, { [copied]: 0.01, [real]: 0.13 })
+    const across = await toKannada()
+    expect(across).toMatchObject({ line: real, guard: { by: 'mayura', passed: true } })
+    expect(across.trace.map((t) => t.result)).toContain('mostly her own words in his letters')
+    expect(theOthers(across, hers), 'and it is not offered either').toEqual([])
+    // Two that did the same do not vouch for each other. Nothing real is left, so she is heard in her own language.
+    stage({ llm: copied, mayura: copied }, { [copied]: 0.01 })
+    expect(await toKannada()).toMatchObject({ line: hers, guard: { by: 'none', passed: false } })
   })
   it('does not turn her grandmother into somebody else, however sure the guard is', async () => {
     const line = 'दादी सो रही हैं।'

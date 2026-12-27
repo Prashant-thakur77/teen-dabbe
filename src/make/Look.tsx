@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { inEnglishLetters, webLang } from '../../shared/languages.ts'
-import { asWritten } from '../../shared/words.ts'
+import { asWritten, newWords } from '../../shared/words.ts'
 import { LIMITS, type Lang } from '../../shared/types.ts'
 import { api, ApiFail, type Across, type Other } from '../api.ts'
 import { loadClip, type Loaded } from '../sound.ts'
 import { fill, langName, sayFail, useLang, useText } from '../text/index.tsx'
 import { Alert } from '../ui/Alert.tsx'
 import { Icon } from '../ui/icons.tsx'
+import { Marked } from '../ui/Marked.tsx'
 import { Differs } from './HearStep.tsx'
 
 /** One box after it was carried over. `chosen` is somebody's own wish to keep the first words, and not our doubt. */
@@ -40,7 +41,7 @@ export function StillSame({ heading = false }: { heading?: boolean }) {
   return (
     <div className="still-same">
       {heading ? <h3 id="looks">{t.sameStill}</h3> : <p><b>{t.sameStill}</b></p>}
-      <p className="hint">{t.backToo}</p>
+      <p className="hint">{t.backToo} {t.dotted}</p>
     </div>
   )
 }
@@ -114,7 +115,7 @@ export function Look({ n, said, got: { carried, unsure, maybe, back, others, cho
   const readBack = (of: string, first?: string | null) => {
     const says = first ?? (late?.of === of ? late.says : null)
     const lang = langName(said.lang, page)
-    if (says) return <p className="hint">{fill(t.itSays, { lang })} <span lang={webLang(said.lang)}>{says}</span></p>
+    if (says) return <p className="reads"><small>{fill(t.itSays, { lang })}</small><span lang={webLang(said.lang)}><Marked line={says} words={[]} near={newWords(said.line, says)} /></span></p>
     return <p className="hint">{fill(t.noBack, { lang })} <button type="button" className="link" disabled={busy} onClick={() => void readAgain(of)}>{t.tryAgain}</button></p>
   }
   const doubts = (words?: string[]) => words?.map((word) => <p className="hint unsure" key={word}>{fill(t.unsureOf, { word: asWritten([word], said.line)[0]! })}</p>)

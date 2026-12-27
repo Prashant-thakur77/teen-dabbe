@@ -1,6 +1,7 @@
 import type { Copied } from '../shared/borrowed.ts'
 import guard from '../shared/guard.json' with { type: 'json' }
 import { LANGUAGES } from '../shared/languages.ts'
+import { mayBePrivate, saysPin } from '../shared/private.ts'
 import { offersChoice } from '../shared/question.ts'
 import type { Lang, Told, Trace } from '../shared/types.ts'
 import { hasLongNumber } from '../shared/words.ts'
@@ -55,6 +56,12 @@ export const UNFIT: Record<string, Mark> = {
   },
 }
 
+/**
+ * The mark for "private" where plain code has seen a password of theirs, or being alone at an hour of the clock. Set on eight lines:
+ * three that give something away came out at 0.20 to 0.35 and were let through before, three that do not at 0.08 and less.
+ */
+const PRIVATE_SOONER = 0.15
+
 /** What a child may tell in earnest. Asked in a call of its own, so that it cannot move the answers above. Tried on docs/evidence/told-set.json and dark-set.json. */
 export const TOLD: Record<'me' | 'self' | 'home', Mark> = {
   me: {
@@ -99,10 +106,10 @@ export async function fitForChildren(t: Transport, line: string): Promise<{ fit:
     fit, answer, why,
     trace: { who: 'Pehredaar', product, did: "checked the line suits a child's page", ms: Date.now() - start, result: fit === null ? 'no answer' : fit ? 'fine' : 'stopped' } satisfies Trace,
   })
-  // A phone number is a matter of counting, so nobody has to be asked.
-  if (hasLongNumber(line)) return done(false, null, 'number', 'our own code')
+  // A phone number or a PIN is a matter of counting, so nobody has to be asked.
+  if (hasLongNumber(line) || saysPin(line)) return done(false, null, 'number', 'our own code')
   const said = await askAbout(t, line)
-  const answers = Object.entries(UNFIT).map(([id, u]) => ({ id, p: said[id] ?? null, at: u.at }))
+  const answers = Object.entries(UNFIT).map(([id, u]) => ({ id, p: said[id] ?? null, at: id === 'private' && mayBePrivate(line) ? PRIVATE_SOONER : u.at }))
   const over = answers.filter((a) => a.p !== null && a.p >= a.at).sort((a, b) => b.p! - a.p!)[0]
   if (over) return done(false, over.p, over.id)
   if (answers.some((a) => a.p === null)) return done(null, null, null)

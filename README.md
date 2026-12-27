@@ -6,7 +6,7 @@
 
 [Watch one line said angry, whispered and laughing](https://cdn.jsdelivr.net/gh/Prashant-thakur77/teen-dabbe@7e66eec/docs/images/live-call.mp4), with sound. Each voice was made while we filmed.
 
-**Mithi is five and cannot write yet. She draws three boxes, says what happens in each, and picks a face. Her drawing then says it out loud: angry, sad, laughing or whispering.**
+**Mithi is five and cannot write yet. She draws three boxes, says what happens in each, and picks a face. A grown-up says her line again or types it. Her drawing then says it out loud: angry, sad, laughing or whispering.**
 
 Her grandfather lives in another city and speaks another language. He opens a private link, hears each box, and has to guess which face she picked. Then he draws box four, and she guesses his.
 
@@ -25,6 +25,8 @@ Open [teen-dabbe.prashantthakur.dev/try](https://teen-dabbe.prashantthakur.dev/t
 1. **Guess.** Open the home page and tap the king. Which feeling do you hear? At the foot of the page is an empty box: scribble in it, tap a face, and your own drawing talks.
 2. **Be the grandfather.** On `/try`, make a private copy of the sample comic. Open his page, guess, draw box four. Then open her page and see it arrive.
 3. **Make your own.** On `/make`, draw anything, touch the mouth and pick a face. Say or type any line you like. On your own computer without a key the page offers four lines that were performed and saved in all four feelings. On `/make?curtain`, "Behind the curtain" under each box lists the steps it took, with their results, and marks each saved answer as saved.
+
+To play without making anything: `/play` has ten lines in ten languages where you hear the feeling before you learn the language, a game for two people and one phone, and three lines whose story changes with how you have them said.
 
 On paper instead: print the sheet at `/paper`, draw with real crayons, write a line under each box, take one photo.
 
@@ -99,15 +101,15 @@ The method, all runs and what they cannot show: [docs/EVAL.md](docs/EVAL.md), pa
 | Does the question leave the story to her? | On questions kept back for this test: 19 of 20 written ones that told her something or needed only yes or no were stopped. 15 of 20 open ones were let through. For 22 new stories in eleven languages, the model wrote three questions a try. One of them passed at the first try for 14 and later for 3. Otherwise the page asks its own. | [part 8](docs/EVAL.md) |
 <!-- end -->
 
-The methods were written before the runs, and the first runs of the last two went badly: [docs/EVAL.md](docs/EVAL.md) has both. Each figure with its raw rows: [docs/CLAIMS.md](docs/CLAIMS.md). Visitors' guesses are counted live on `/results`, apart from the test. They prove little, because the answers can be looked up in this repo. Every feeling that did not land can be downloaded there as a file.
+The methods were written before the runs, with one exception that the file names, and the first runs of the last two went badly: [docs/EVAL.md](docs/EVAL.md) has both. Each figure with its raw rows: [docs/CLAIMS.md](docs/CLAIMS.md). Visitors' guesses are counted live on `/results`, apart from the test. They prove little, because the answers can be looked up in this repo. Every feeling that did not land can be downloaded there as a file.
 
 ## What happens to one line
 
 1. She draws, and touches who is talking. Only that figure will move.
-2. She says the line, or somebody types it. Typed in English letters, it is first shown in her own. It is heard twice, and the two hearings have to agree on every word. If they do not, the page says it is not sure and marks the words. A grown-up then says yes to it, has it said again, or types it. If the performance is not like her, her own recording can play instead.
+2. A grown-up says her line just as she said it, or types it. She can say it herself once a parent has signed for it. Typed in English letters, it is first shown in her own. It is heard twice, and the two hearings have to agree on every word. If they do not, the page says it is not sure and marks the words. A grown-up then says yes to it, has it said again, or types it. If the performance is not like her, her own recording can play instead.
 3. She picks a face. A guard reads the line first. If it is unfit for a small child or gives away something private, it stops there and never reaches the voice. If she tells that somebody hurts her, the page asks her to tell a grown-up she trusts, and names the Child Helpline. Then the line goes to the voice as text, with the feeling. Recordings of people never do.
 4. The finished performance is listened to and compared with her line, word by word. A word that was lost, added or came out as another one, such as खोया for खाया, means one more take, and if it is still off, the box says which word. A word in a spelling it knows, such as cycle for साइकिल, gets a dotted line for the grown-up to look at.
-5. A grown-up checks the words and picks a language. Three translators carry each line across, a guard asks of each if it still says what she said, and plain code keeps the one in least doubt. If all are in doubt he hears her own language, with a label. Then the grown-up sees each line he will hear, and below it the same line carried back into her language by Sarvam 105B, for one who cannot read his. They can play it, take another translation, write a better one or keep hers. Only after that is there a link. A real recording is heard once more and compared with its words before it goes on a link. The names they call each other can go on the page too. They travel in the part of the link after `#`, which a browser never sends to a website, so we never get them.
+5. A grown-up checks the words and picks a language. Three translators carry each line across, a guard asks of each if it still says what she said, and plain code turns down one that only copied her words and keeps the one in least doubt. If all are in doubt he hears her own language, with a label. Then the grown-up sees each line he will hear, and below it the same line carried back into her language by Sarvam 105B, for one who cannot read his. The guard compares that reading with his line, and one that it doubts is not shown. They can play it, take another translation, write a better one or keep hers. Only after that is there a link. A real recording is heard once more and compared with its words before it goes on a link. The names they call each other can go on the page too. They travel in the part of the link after `#`, which a browser never sends to a website, so we never get them.
 6. He guesses before he sees any face. The server holds the answer until then.
 7. When the guesses are in, the comic can be kept: as a film that their phone makes by itself, or on paper. The film is never uploaded.
 8. The story can go on. The last box of this comic stands before box one of the next, drawn by the other one of the two. To make a habit of it, the family picks a day and an hour, and a reminder for 52 weeks goes into their own calendar. Their phone makes the file, so we never learn the day or the names.
@@ -121,10 +123,10 @@ The methods were written before the runs, and the first runs of the last two wen
 | Saaras v4 | Kaan | Writes down her line word for word, twice, to see if both agree. Later it listens to every performance, reports each word that was lost or added, and says when each word was spoken, so the words light up with the voice. | [worker/kaan.ts:11](worker/kaan.ts#L11) |
 | Sarvam's latest TTS model | Natak | Performs one line with one feeling: angry, sad, laughing or whispering. | [worker/natak.ts:28](worker/natak.ts#L28) |
 | Bulbul v4 Flash | Natak | Reads the same lines with no feeling, as the comparison in the listening test. Reads out each question on the page, for a child or a grandparent who cannot read. Steps in when the latest voice is out of reach. | [worker/sarvam.ts:150](worker/sarvam.ts#L150) |
-| Sarvam 105B | Hunkara, Dubhashi | Listens to the boxes so far and asks one question about them, so that nobody is stuck before a bare box. It never writes any of the story, and a question that tells her something is thrown away. It is also the first of the three that carry her line into his language. | [worker/hunkara.ts:70](worker/hunkara.ts#L70) |
+| Sarvam 105B | Hunkara, Dubhashi | Listens to the boxes so far and asks one question about them, so that nobody is stuck before a bare box. It never writes any of the story, and a question that tells her something is thrown away. It is also the first of the three that carry her line into his language. | [worker/hunkara.ts:71](worker/hunkara.ts#L71) |
 | Mayura | Dubhashi | Carries the same line into his language at the same time, in his letters and in everyday speech. | [worker/sarvam.ts:159](worker/sarvam.ts#L159) |
-| Sarvam Translate | Dubhashi | Is the third to carry it. The guard compares all three with hers, and the one in least doubt goes on. | [worker/dubhashi.ts:102](worker/dubhashi.ts#L102) |
-| Sarvam Prism | Pehredaar | Gives the probability of a yes. Does this translation say what she said? Is this line unfit for a small child? Does this question tell her something she has not said? | [worker/pehredaar.ts:182](worker/pehredaar.ts#L182) |
+| Sarvam Translate | Dubhashi | Is the third to carry it. The guard compares all three with hers, and the one in least doubt goes on. | [worker/dubhashi.ts:109](worker/dubhashi.ts#L109) |
+| Sarvam Prism | Pehredaar | Gives the probability of a yes. Does this translation say what she said? Is this line unfit for a small child? Does this question tell her something she has not said? | [worker/pehredaar.ts:189](worker/pehredaar.ts#L189) |
 | Transliterate | Munshi | Turns mera aam, typed in English letters, into मेरा आम. | [worker/sarvam.ts:182](worker/sarvam.ts#L182) |
 | Document AI | Munshi | Reads the line a grown-up wrote under each box of the paper sheet. | [worker/munshi.ts:8](worker/munshi.ts#L8) |
 <!-- end -->

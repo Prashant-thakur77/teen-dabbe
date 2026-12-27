@@ -18,7 +18,7 @@ export function FaceStep({ box, lang, onPick, onBack }: { box: Box; lang: Lang; 
     <>
       <Ask of="whichFace" />
       <blockquote className="line"><p lang={webLang(lang)}>{box.line}</p></blockquote>
-      <div style={{ display: 'contents', pointerEvents: asleep ? 'none' : undefined }}><FacePicker label={t.whichFace} chosen={box.face} onPick={onPick} /></div>
+      <div style={{ display: 'contents', pointerEvents: asleep ? 'none' : undefined }}><FacePicker label={t.whichFace} family={lang} chosen={box.face} onPick={onPick} /></div>
       <button type="button" className="quiet" onClick={onBack}>{t.fix}</button>
     </>
   )

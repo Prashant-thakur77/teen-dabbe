@@ -52,6 +52,13 @@ describe('Hunkara asks', () => {
     expect((await read(await ask(story))).asked!.line).toBe('हूँ! राजा अब कहाँ जाएगा?')
   })
 
+  it('does not ask who did what she has just said she did, also when the guard sees nothing in it', async () => {
+    const s = fakeSarvam((c) => (c.path === '/v2/chat/completions' ? says('दादाजी की चॉकलेट किसने खाई?', 'दादाजी अब कहाँ जाएँगे?') : undefined))
+    const { asked } = await read(await ask({ ...story, story: [{ line: 'मैंने दादाजी की चॉकलेट खाई।', face: 'whisper' }] }))
+    expect(asked!.line).toBe('हूँ! दादाजी अब कहाँ जाएँगे?')
+    expect(JSON.stringify(s.to('/v2/systemone'))).not.toContain('किसने')
+  })
+
   it.each([
     ['nobody', 'क्या करेगा?'],
     ['somebody who is not in the story', 'मुर्गी अब कहाँ जाएगी?'],

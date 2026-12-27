@@ -99,6 +99,7 @@ export function Guest({ id, view, names, look, reload }: Props) {
           <GuessBox
             key={at}
             box={three[at]!}
+            family={view.childLang}
             elsewhere={!look && !!three[at]!.guess && !doneHere(id, three[at]!.n)}
             onGuess={(f) => guess(three[at]!.n, f)}
             next={t.next}

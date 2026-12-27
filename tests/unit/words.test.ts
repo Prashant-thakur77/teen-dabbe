@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { asWritten, beatsOf, compareWords, differences, hasLongNumber, isLaughter, matchWord, toWords } from '../../shared/words.ts'
+import { asWritten, beatsOf, compareWords, differences, hasLongNumber, isLaughter, matchWord, newWords, toWords } from '../../shared/words.ts'
 
 describe('same word, different spelling', () => {
   it.each([
@@ -241,9 +241,35 @@ describe('a phone number', () => {
   it.each(['एक, दो, तीन, चार, पाँच, छह, सात, आठ, नौ, दस!', 'ten nine eight seven six five four three two one', 'मेरे पास पाँच आम हैं और भैया के पास तीन।', 'दो दो रोटी दो', 'It cost 1500 rupees'])('is not seen in %s', (l) => expect(hasLongNumber(l)).toBe(false))
 })
 
+describe('a line that was read back', () => {
+  it.each([
+    ['मेरा आम कहाँ गया?', 'मेरा आम किधर गया?', ['किधर']], ['मेरा आम कहाँ गया?', 'कहाँ गया मेरा आम?', []], ['राजा गये', 'राजा गए', []], ['राजा ने आम खाया', 'राजा ने आम खोया', ['खोया']],
+    ['யானை என் காலை மிதிச்சிடுச்சு!', 'யானை என் பாட்டியின் காலை மிதிச்சிடுச்சு!', ['பாட்டியின்']],
+  ])('has dots under the words that hers does not have: %s / %s', (hers, back, dots) => expect(newWords(hers, back)).toEqual(dots))
+})
+
 describe('a word for a person to read', () => {
   it('is spelt as it stands in the line', () => {
     expect(asWritten(toWords('मेरा आम कहाँ गया?'), 'मेरा आम कहाँ गया?')).toEqual(['मेरा', 'आम', 'कहाँ', 'गया'])
     expect(asWritten(['कहां', 'नाम'], '"कहाँ!" गया')).toEqual(['कहाँ', 'नाम'])
   })
+})
+
+describe('a word that came with English, written in two ways', () => {
+  it.each([
+    ['ಚಾಕಲೇಟ್ ತಿಂದೆ', 'ಚಾಕ್ಲೇಟ್ ತಿಂದೆ'], ['ಚಾಕೊಲೇಟ್ ಬೇಕು', 'ಚಾಕ್ಲೇಟ್ ಬೇಕು'], ['ಚಾಕಲೇಟನ್ನು ಕೊಡು', 'ಚಾಕ್ಲೇಟನ್ನು ಕೊಡು'], ['चॉकलेट दे', 'चाकलेट दे'], ['बिस्कुट दो', 'बिस्किट दो'], ['আমার চকলেট', 'আমার চকোলেট'], ['ચોકલેટ આપ', 'ચૉકલેટ આપ'],
+    ['ചോക്ലേറ്റ് വേണം', 'ചോക്കലേറ്റ് വേണം'], ['சாக்லேட் வேணும்', 'சாக்லெட் வேணும்'], ['బిస్కెట్ ఇవ్వు', 'బిస్కట్ ఇవ్వు'], ['ਬਿਸਕੁਟ ਦਿਓ', 'ਬਿਸਕਿਟ ਦਿਓ'], ['ବିସ୍କୁଟ ଦିଅ', 'ବିସ୍କିଟ ଦିଅ'], ['माझी सायकल', 'माझी साइकिल'], ['पोलीस आले', 'पुलिस आले'],
+  ])('is no fault, and a person may look: %s, %s', (said, heard) => {
+    expect(compareWords(said, heard)).toMatchObject({ clean: true, missing: [], added: [], changed: [] })
+    expect(compareWords(said, heard).near).toHaveLength(1)
+  })
+  it.each([
+    ['चॉकलेट दो', 'चॉकलेटें दो'], ['ચોકલેટ આપ', 'ચોકલેટો આપ'], ['ಚಾಕಲೇಟ್ ತಿಂದೆ', 'ಚಾಕಲೇಟ್ಗೆ ತಿಂದೆ'], ['ஸ்கூல் போறேன்', 'ஸ்கூலுக்கு போறேன்'], ['बिस्कुट दो', 'चॉकलेट दो'], ['डॉक्टर आया', 'ट्रैक्टर आया'], ['साइकिल देखो', 'स्कूल देखो'],
+    ['शक्ल देखो', 'स्कूल देखो'], ['बेलन लाओ', 'बैलून लाओ'], ['ਬੋਲਣ ਦਿਓ', 'ਬੈਲੂਨ ਦਿਓ'], ['சிக்கல் வந்துச்சு', 'சைக்கிள் வந்துச்சு'], ['टोपी दो', 'टॉफी दो'], ['कमरा कहाँ है', 'कैमरा कहाँ है'], ['पूजा करो', 'पिज़्ज़ा करो'],
+  ])('is still another word, or has another ending: %s, %s', (said, heard) => expect(compareWords(said, heard).clean).toBe(false))
+})
+
+describe('a cry without a fixed spelling', () => {
+  it.each([['श्! सांगू नकोस', 'श सांगू नकोस'], ['ಶ್! ಹೇಳಬೇಡ', 'ಶ್ಶ್ ಹೇಳಬೇಡ'], ['ஷ்! சத்தம் போடாதே', 'ஷ்ஷ் சத்தம் போடாதே'], ['Shh! He sleeps', 'sh he sleeps'], ['ஐயோ மழை', 'அய்யோ மழை'], ['वाह राजा', 'वा राजा'], ['शी! आवाज नको', 'श आवाज नको']])('is no fault: %s, %s', (said, heard) => expect(compareWords(said, heard)).toMatchObject({ clean: true, missing: [], added: [], changed: [] }))
+  it.each([['श् राजा', 'शेर राजा'], ['शी आली', 'शू आली'], ['वाह राजा', 'राजा'], ['ராஜா வா', 'ராஜா வாஹ்'], ['शशी आई', 'शश आई'], ['श्! सो जाओ', 'सो जाओ']])('is not any small word, and may not be lost: %s, %s', (said, heard) => expect(compareWords(said, heard).clean).toBe(false))
 })

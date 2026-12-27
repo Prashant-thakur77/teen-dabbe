@@ -41,6 +41,7 @@ export function How() {
         <Cover />
         <div className="trip">
           <Station n={0} title="She says it, and she draws who says it" play={<div className="figure"><Sun /><Performer printed drawing={HALF_KING} face={null} playing={null} drawIn /></div>}>
+            <p>A grown-up says her line again for the page, or types it. She can say it herself once a parent has signed for it.</p>
             <p>The drawing stays a set of crayon strokes, so the king can move his arms and his mouth when he speaks.</p>
             <p>She drew on paper? The phone cuts the photo into three pictures by itself. Only the strip with the written line is sent away to be read.</p>
           </Station>
@@ -57,7 +58,7 @@ export function How() {
               </details>
             </Watchman>
           )}>
-            <p>Our own code stops phone numbers. Then Sarvam Prism answers six questions about the line. One bad answer stops it, except for the unkind ones: there two answers have to agree. A line that is stopped never reaches the voice.</p>
+            <p>Our own code stops phone numbers and PINs. Then Sarvam Prism answers six questions about the line. One bad answer stops it, except for the unkind ones: there two answers have to agree. A line that is stopped never reaches the voice.</p>
             <p>Three more questions look for a child who tells that she or somebody at home is being hurt, or that she wants to hurt herself. She gets a kind answer and the number of the Child Helpline, and we keep nothing of it.</p>
           </Station>
           <Station wide n={3} title="The king performs, and is checked" play={<Forget />}>

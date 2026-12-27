@@ -3,6 +3,7 @@ import { drawMan, makeBox, pageIsFine, open, touchMouth } from './help.ts'
 import { hi } from '../../src/text/hi.ts'
 import { en } from '../../src/text/en.ts'
 import { ta } from '../../src/text/ta.ts'
+import { FACE_WORDS } from '../../src/ui/faceWords.ts'
 
 test('draw, touch, type, pick a face, hear it, and make a comic', async ({ page }) => {
   const { sounds } = await open(page, '/make')
@@ -257,6 +258,22 @@ test('a line keeps its language when another one is picked later', async ({ page
   await page.getByRole('button', { name: /Angry/ }).click()
   await expect(page.getByRole('heading', { name: 'Raja said it.' })).toBeVisible()
   expect(asked.map((a) => a.lang)).toEqual(['hi-IN'])
+})
+
+test('on an English page the faces carry a word of the family\'s own language too', async ({ page }) => {
+  await open(page, '/make')
+  await page.getByRole('button', { name: 'Use a ready drawing 1' }).click()
+  await page.getByRole('button', { name: 'This one' }).click()
+  await page.getByRole('combobox').selectOption('kn-IN')
+  await page.getByRole('button', { name: 'Type it' }).click()
+  await page.getByLabel('The words').fill('ರಾಜ ಬಂದ')
+  await page.getByRole('button', { name: 'These words' }).click()
+  const angry = page.getByRole('button', { name: /Angry/ })
+  await expect(angry.locator('.second')).toHaveText(FACE_WORDS['kn-IN'].angry)
+  // The label typeface has no Kannada.
+  await expect(page.locator('.face .print')).toHaveCount(0)
+  await expect(angry).not.toContainText(FACE_WORDS['hi-IN'].angry)
+  await pageIsFine(page)
 })
 
 test('a second tab does not write over the first', async ({ page, context }) => {

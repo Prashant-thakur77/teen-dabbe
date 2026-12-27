@@ -343,6 +343,13 @@ test('a parent hears what he will hear, puts one line right and keeps another as
   })
   await page.getByRole('button', { name: en.lookFirst }).click()
   const row = (n: number) => page.locator('.looks li').nth(n - 1)
+  // Many parents can judge only her line and what his says in her language, so the two are alike, and larger than his.
+  const looks = (part: string) => row(1).locator(part).evaluate((e) => { const { fontSize, fontWeight, color } = getComputedStyle(e); return { size: parseFloat(fontSize), fontWeight, color } })
+  await expect(row(1).locator('.reads')).toBeVisible()
+  expect(await looks('.reads > span')).toEqual(await looks('.crosses-hers'))
+  expect((await looks('.reads > span')).size).toBeGreaterThan((await looks('q')).size)
+  // The second one is read back with another word than hers.
+  await expect(row(2).locator('.reads mark')).toHaveText(['इधर'])
   await expect(row(2).getByText(en.staysOwn)).toBeVisible()
   await expect(row(2).getByRole('button', { name: en.theVoice })).toHaveCount(0)
   // Nothing went out so far.

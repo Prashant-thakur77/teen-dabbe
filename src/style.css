@@ -314,7 +314,13 @@ input[type='checkbox'], input[type='radio'] { flex: none; width: 26px; height: 2
 .looks .across { width: 100%; gap: 22px; }
 .looks .across li { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 18px 20px 20px; background: var(--paper); --ink: var(--navy); --edge: var(--navy); --soft: #4b3a1e; color: var(--navy); border: var(--line) solid var(--navy); border-radius: var(--cut); }
 .looks .across :is(q, small) { grid-column: 1; }
-.looks .across q { font-size: 1.25rem; }
+/* Many parents can judge only these two, her line and what his says in her language. So they are the largest, and alike. */
+.looks :is(.crosses-hers, .reads > span) { font-size: 1.3rem; font-weight: 650; line-height: 1.35; color: var(--navy); overflow-wrap: anywhere; }
+.looks .across q { font-size: 1.1rem; font-weight: 500; }
+.looks .reads { display: grid; gap: 2px; }
+.looks .reads small { font-weight: 400; }
+.still-same { display: grid; gap: 6px; }
+.still-same :is(h3, b) { font-size: 1.5rem; line-height: 1.25; }
 .crosses { display: grid; gap: 8px; justify-items: start; }
 .crosses .field { width: 100%; }
 .maybe { display: grid; gap: 8px; justify-items: start; padding-left: 14px; border-left: var(--line) dashed var(--ink); }

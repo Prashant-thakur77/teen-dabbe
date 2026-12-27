@@ -3,6 +3,7 @@ import { CAST } from '../shared/cast.ts'
 import { LANGUAGES } from '../shared/languages.ts'
 import { asksHerOwn, asksOurExample, HMM, oneQuestion, sameAgain, speaksAsHer } from '../shared/question.ts'
 import type { Asked, Lang, Told, Trace } from '../shared/types.ts'
+import { asksWhoDidIt } from '../shared/who.ts'
 import { bestOfTwo } from './natak.ts'
 import { fitsStory, onlyAsks, type OnlyAsks } from './pehredaar.ts'
 import { speakPlain, writeQuestions, type Transport } from './sarvam.ts'
@@ -43,7 +44,7 @@ export async function findQuestion(t: Transport, story: Told[], lang: Lang, last
   const newest = (q: string) => Number(isAbout(q, lines.at(-1)!, lang))
   /** Code sees to what a model forgets: one question, in her language, about her story, with nobody new in it. */
   const plainOnes = (wrote: string[]) => [...new Set(wrote.slice(0, 3).flatMap((raw) => oneQuestion(raw, lang) ?? []))].filter((q) =>
-    lines.some((line) => isAbout(q, line, lang)) && !bringsFamily(q, lines, lang) && !asksOurExample(q, lines) && !speaksAsHer(q) && !sameAgain(q, not) && !lines.some((line) => asksHerOwn(q, line)))
+    lines.some((line) => isAbout(q, line, lang)) && !bringsFamily(q, lines, lang) && !asksOurExample(q, lines) && !speaksAsHer(q) && !asksWhoDidIt(q, lines, lang) && !sameAgain(q, not) && !lines.some((line) => asksHerOwn(q, line)))
   /** What the child has heard, and what was turned down a moment ago. The second try has to look elsewhere. */
   let not = before
   while (attempts.length < 3) {

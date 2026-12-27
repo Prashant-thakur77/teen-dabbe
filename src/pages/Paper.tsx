@@ -193,7 +193,7 @@ function FoundBox({ n, row, lang, onChange }: { n: number; row: Row; lang: Lang;
         <span>Box {n}: the words</span>
         <textarea rows={2} lang={webLang(lang)} maxLength={LIMITS.line} value={row.line} placeholder={row.written ? '' : 'Nobody talks here'} onChange={(e) => onChange({ line: e.target.value })} />
       </label>
-      <FacePicker label={`The face for box ${n}`} keys={false} chosen={row.face} onPick={(face) => onChange({ face })} />
+      <FacePicker family={lang} label={`The face for box ${n}`} keys={false} chosen={row.face} onPick={(face) => onChange({ face })} />
       {!row.face && <p className="hint">We could not tell which face is circled. Pick it here.</p>}
     </>
   )

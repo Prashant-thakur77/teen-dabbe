@@ -1,9 +1,9 @@
 import { ABOVE_TEN, inTwoWords, isCounting } from './numbers.ts'
+import { sameCry, sameLoan } from './loans.ts'
+import { consonants, lips, mergedIn, swap, toDevanagari } from './sounds.ts'
 import { grownTogether, hung, inOneSpelling } from './spelt.ts'
 import type { Beat, Face, Pair, WordCheck } from './types.ts'
 
-/** First code point of each Indic block that runs parallel to Devanagari. */
-const BLOCKS = [0x0980, 0x0a00, 0x0a80, 0x0b00, 0x0b80, 0x0c00, 0x0c80, 0x0d00]
 const NUKTA = /[\u093C\u09BC\u0A3C\u0ABC\u0B3C]/g
 
 /** Same word, different spelling habits: these differences are not mistakes. */
@@ -32,7 +32,7 @@ export function toWords(text: string): string[] {
     .filter(Boolean)
 }
 
-function distance(a: string[], b: string[]): number {
+export function distance(a: string[], b: string[]): number {
   let row = Array.from({ length: b.length + 1 }, (_, j) => j)
   for (let i = 1; i <= a.length; i++) {
     const next = [i]
@@ -59,7 +59,7 @@ for (const [word, n] of ABOVE_TEN) NUMBERS.set(normalise(word), n)
 NUMBERS.set('দু', '2')
 const isNumber = (w: string): boolean => /^\p{N}+$/u.test(w)
 /** "३" and "तीन" both become "3". */
-const asNumber = (w: string): string | undefined =>
+export const asNumber = (w: string): string | undefined =>
   NUMBERS.get(w) ?? (isNumber(w) ? [...w].map((c) => (/[0-9]/.test(c) ? c : String((c.codePointAt(0)! - 0x66) % 0x80))).join('') : undefined)
 
 const TWICE = new Map([['double', 2], ['triple', 3], ['डबल', 2], ['ट्रिपल', 3]])
@@ -171,7 +171,7 @@ export function matchWord(a: string, b: string): Match {
   if (saysNot(a) !== saysNot(b)) return null
   if (sameMixed(a, b) || sameMixed(b, a)) return 'spelt'
   if (/^[a-z]+$/.test(a) !== /^[a-z]+$/.test(b) && !isNumber(a) && !isNumber(b)) return sameSounds(a, b) ? 'spelt' : null
-  if (spelling(a) === spelling(b) || inWriting(a) === inWriting(b)) return 'spelt'
+  if (spelling(a) === spelling(b) || inWriting(a) === inWriting(b) || sameCry(a, b) || sameLoan(a, b)) return 'spelt'
   const x = [...a]
   const y = [...b]
   const longer = Math.max(x.length, y.length)
@@ -201,42 +201,18 @@ function matchJoined(whole: string, first: string, second: string): Match {
   return far === 0 ? 'same' : spelling(whole) === spelling(first + second) ? 'spelt' : 'near'
 }
 
-/** Letters of any Indic script moved onto Devanagari, so one rule covers all. */
-export function toDevanagari(word: string): string {
-  return [...word]
-    .map((ch) => {
-      const cp = ch.codePointAt(0)!
-      const block = BLOCKS.find((b) => cp >= b && cp < b + 0x80)
-      return block === undefined ? ch : String.fromCodePoint(cp - block + 0x0900)
-    })
-    .join('')
-}
-
-/** English letters and Indian ones, brought down to the same few sounds. */
-export const HEARD_AS: [RegExp, string][] = [
-  [/[कख\u097F]/u, 'k'], [/[गघ]/u, 'g'], [/[चछ]/u, 'c'], [/[जझ]/u, 'j'], [/[शषस]/u, 's'], [/[टठतथ\u094E]/u, 't'], [/[डढदध]/u, 'd'], [/[पफ]/u, 'p'], [/[बभ]/u, 'b'], [/व/u, 'v'],
-  [/म/u, 'm'], [/[नणङञऩ\u0902\u097A\u097B]/u, 'n'], [/[लळऴ\u097D\u097E]/u, 'l'], [/[रऱऋ\u0943\u097C]/u, 'r'],
-]
+/** An English word, brought down to the sounds of `HEARD_AS`. */
 const SPELT: [RegExp, string][] = [
   [/sch/g, 'sk'], [/tion|sion/g, 'sn'], [/dg/g, 'j'], [/tch|ch/g, '1'], [/sh/g, 's'], [/ph/g, 'p'], [/gh(?=t)/g, ''], [/^kn/, 'n'], [/ck/g, 'k'],
   // The w of "cow" is a vowel, the w of "tower" is not.
   [/(?<=[aeo])w(?![aeiou])/g, ''],
   [/c(?=[eiy])/g, 's'], [/x/g, 'ks'], [/[cq]/g, 'k'], [/1/g, 'c'], [/z/g, 'j'], [/f/g, 'p'], [/w/g, 'v'], [/([a-z])\1/g, '$1'],
 ]
-/** Some scripts write one letter for two sounds: a Tamil "ப" is the p in "paper" and the b in "bus", a Bengali "ভ" is b and v. */
-const ONE_LETTER: [RegExp, [RegExp, string][]][] = [
-  [/[\u0B80-\u0BFF]/, [[/g/g, 'k'], [/d/g, 't'], [/b/g, 'p'], [/[cj]/g, 's']]],
-  [/[\u0980-\u09FF\u0B00-\u0B7F]/, [[/v/g, 'b']]],
-]
-const swap = (word: string, rules: [RegExp, string][]) => rules.reduce((w, [from, to]) => w.replace(from, to), word)
-// Before a lip sound the dot of an Indian script is an m: "नंबर".
-const lips = (w: string) => w.replace(/n(?=[pb])/g, 'm')
-
 /** The consonants alone. "cycle" and "साइकिल" are both "skl". The g of "gift" is not the g of "magic", nor the th of "three" that of "mother", so an English word may have several. */
 function sameSounds(a: string, b: string): boolean {
   const [english, indian] = /^[a-z]+$/.test(a) ? [a, b] : [b, a]
-  const merge = ONE_LETTER.find(([script]) => script.test(indian))?.[1] ?? []
-  const there = swap(lips([...toDevanagari(indian).replace(/(.)्\1/gu, '$1')].map((c, i) => (c === 'ह' && i === 0 ? 'h' : (HEARD_AS.find(([r]) => r.test(c))?.[1] ?? ''))).join('')), merge)
+  const merge = mergedIn(indian)
+  const there = consonants(indian)
   if (!there) return false
   return [english, english.replace(/g(?=[eiy])/g, 'j')].some((g) =>
     [g, g.replace(/th/g, 'd')].some((w) => swap(lips(swap(w, SPELT).replace(/(?!^h)[aeiouyh]/g, '')), merge) === there))
@@ -347,6 +323,12 @@ export function compareWords(said: string, heard: string, face?: Face): WordChec
 /** Where two hearings of one recording differ: a word lost, added, or perhaps another one. The first hearing's words are on the left. */
 export function differences(one: string, other: string): Pair[] {
   return align(toWords(one), toWords(other)).flatMap((op): Pair[] => (op.as === 'same' || op.as === 'spelt' ? [] : [[op.said ?? [], op.heard ?? []]]))
+}
+
+/** Words of `other` that stand nowhere in `line`, whatever their order. They may mean the same. */
+export function newWords(line: string, other: string): string[] {
+  const there = toWords(line)
+  return differences(line, other).flatMap(([, now]) => now).filter((w) => !there.some((x) => ['same', 'spelt'].includes(matchWord(x, w) ?? '')))
 }
 
 /** A line as it is written on the page, word by word. */

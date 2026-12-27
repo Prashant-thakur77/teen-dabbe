@@ -92,7 +92,7 @@ export function Maker({ id, ownerKey, view, names, reload, switcher }: Props) {
           </div>
         </div>
         {four && !seen && (
-          <GuessBox key="four" box={four} next={t.seeAll} onNext={() => { setSeen(true); void show.show() }} onGuess={async (f) => { await api.guessComic(id, 4, f, ownerKey); await reload() }} />
+          <GuessBox key="four" box={four} family={view.childLang} next={t.seeAll} onNext={() => { setSeen(true); void show.show() }} onGuess={async (f) => { await api.guessComic(id, 4, f, ownerKey); await reload() }} />
         )}
         <Strip boxes={boxes} names={names} show={show} coming={!four} />
         {all && !four && <>{film}{paper}</>}

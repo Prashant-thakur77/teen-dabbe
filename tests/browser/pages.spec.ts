@@ -270,7 +270,7 @@ test('for builders: a moment opens the boxes of the models it needs, in their or
   await expect(page.locator('.strip-line')).toHaveText('என் மாம்பழம் எங்கே போச்சு?')
   await expect(page.locator('.strip-line')).toHaveClass(/angry/)
   // Three carry it over at once, and the watchman compares each. The helper on the box is the one whose code makes the call.
-  await expect(steps).toHaveCount(8)
+  await expect(steps).toHaveCount(9)
   await expect(page.locator('.wires-run [data-who=Dubhashi]')).toHaveCount(4)
   await expect(steps.nth(4)).toContainText('3 calls')
   await page.getByRole('group', { name: 'What a listener sees' }).getByRole('button', { name: 'After' }).click()
@@ -432,7 +432,7 @@ test('what somebody says at the end of a page stays on the page, on every screen
 test('at the foot every link stands inside the page, one row for each group on a wide screen', async ({ page }) => {
   for (const at of ['/', '/how', '/builders', '/nope']) {
     await open(page, at)
-    for (const width of [1280, 1366, 1440, 1920]) {
+    for (const width of [1280, 1366, 1440, 1561, 1920]) {
       await page.setViewportSize({ width, height: 800 })
       const room = (await page.locator('.foot-ways').boundingBox())!
       for (const group of await page.locator('.foot-ways > div:not(.foot-make)').all()) {

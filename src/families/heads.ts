@@ -1,7 +1,7 @@
 import type { Picture } from '../stage/Crayon.tsx'
 
-/** You, her grandfather, the makers of the page, and nobody. */
-export const HEADS: Record<'you' | 'nana' | 'us' | 'nobody', Picture> = {
+/** You, her grandfather, the makers of the page, and one that is only dashes: Sarvam, which things pass through. */
+export const HEADS: Record<'you' | 'nana' | 'us' | 'sarvam', Picture> = {
   you: { w: 300, h: 300, ground: 'transparent', floor: ['transparent', 300], strokes: [
     { c: 0, w: 30, p: [49, 251, 39, 211, 37, 180, 38, 157, 35, 126, 42, 107, 48, 91, 56, 74, 68, 57, 74, 52, 92, 39, 105, 34, 118, 25, 131, 25, 153, 26, 166, 25, 181, 30, 198, 37, 207, 38, 221, 45, 238, 60, 247, 69, 249, 91, 259, 108, 266, 131, 265, 152, 261, 182, 261, 217, 252, 246] },
     { c: 0, w: 26, p: [56, 194, 54, 172, 52, 154, 57, 132, 60, 118, 62, 107, 72, 94, 83, 81, 90, 73, 99, 69, 110, 64, 119, 60, 128, 56, 132, 54, 146, 51, 152, 48, 167, 48, 178, 52, 186, 60, 196, 64, 206, 71, 213, 75, 220, 87, 227, 97, 234, 109, 240, 129, 243, 147, 248, 166, 250, 193] },
@@ -53,7 +53,7 @@ export const HEADS: Record<'you' | 'nana' | 'us' | 'nobody', Picture> = {
     { c: 4, w: 26, p: [86, 30, 88, 32] },
     { c: 1, w: 26, p: [216, 30, 218, 32] },
   ] },
-  nobody: { w: 300, h: 300, ground: 'transparent', floor: ['transparent', 300], strokes: [
+  sarvam: { w: 300, h: 300, ground: 'transparent', floor: ['transparent', 300], strokes: [
     { c: 0, w: 13, p: [256, 157, 257, 165, 254, 172, 253, 180, 252, 187] },
     { c: 0, w: 13, p: [242, 208, 238, 215, 234, 221, 228, 227, 222, 232] },
     { c: 0, w: 13, p: [202, 246, 196, 249, 189, 252, 182, 256, 173, 257] },

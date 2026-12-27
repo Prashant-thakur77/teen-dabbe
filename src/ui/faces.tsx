@@ -1,11 +1,13 @@
 import { useEffect, useRef } from 'react'
-import { FACES, type Face } from '../../shared/types.ts'
+import { webLang } from '../../shared/languages.ts'
+import { FACES, type Face, type Lang } from '../../shared/types.ts'
 import { en } from '../text/en.ts'
-import { useText } from '../text/index.tsx'
+import { useLetters, useText } from '../text/index.tsx'
 import { FEATURES, HEAD, SKIN } from './faceArt.ts'
+import { FACE_WORDS } from './faceWords.ts'
 
-/** On the English pages each face also carries its Hindi word. */
-export const HINDI: Record<Face, string> = { angry: 'गुस्सा', sad: 'उदास', laugh: 'हँसी', whisper: 'फुसफुसाहट' }
+/** On the English pages each face also carries a word of the family's own language, and its Hindi word where that language is not known. */
+export const HINDI = FACE_WORDS['hi-IN']
 export const faceWord = (face: Face): string => en.faces[face].toLowerCase()
 
 type Place = { x: number; y: number; width: number; height: number }
@@ -33,10 +35,19 @@ type Props = {
   /** Off when another picker on the page uses the keys. */
   keys?: boolean
   label: string
+  /** The language of the family, where it is known. */
+  family?: Lang
+}
+
+/** The second word under a face. Only the Hindi ones are in the label typeface. */
+function Second({ face, lang }: { face: Face; lang: Exclude<Lang, 'en-IN'> }) {
+  const word = FACE_WORDS[lang][face]
+  const font = useLetters(word, lang)
+  return <span lang={webLang(lang)} className={lang === 'hi-IN' ? 'second print' : 'second'} style={font ? { fontFamily: `'${font}', system-ui, sans-serif` } : undefined}>{word}</span>
 }
 
 /** The four faces. Keys 1 to 4 pick them too. */
-export function FacePicker({ onPick, locked = false, chosen = null, meant = null, only = FACES, keys = true, label }: Props) {
+export function FacePicker({ onPick, locked = false, chosen = null, meant = null, only = FACES, keys = true, label, family = 'hi-IN' }: Props) {
   const t = useText()
   const me = useRef(Symbol())
   useEffect(() => {
@@ -66,7 +77,7 @@ export function FacePicker({ onPick, locked = false, chosen = null, meant = null
         >
           <FaceIcon face={face} />
           <span>{t.faces[face]}</span>
-          {t === en && <span lang="hi" className="second print">{HINDI[face]}</span>}
+          {t === en && family !== 'en-IN' && <Second face={face} lang={family} />}
         </button>
       ))}
     </div></div>

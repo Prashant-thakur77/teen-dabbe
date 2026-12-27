@@ -1,6 +1,8 @@
 import { langOf } from './languages.ts'
 import type { Lang } from './types.ts'
 
+const set = (words: string): Set<string> => new Set(words.normalize('NFC').split(' '))
+
 /** The small sound a listener makes to keep a story going. Code adds it, so it is never made up. */
 export const HMM: Record<Lang, string> = {
   'hi-IN': 'हूँ!', 'en-IN': 'Hmm!', 'bn-IN': 'হুঁ!', 'gu-IN': 'હં!', 'kn-IN': 'ಹೂಂ!', 'ml-IN': 'ഉം!', 'mr-IN': 'हं!', 'od-IN': 'ହୁଁ!', 'pa-IN': 'ਹੂੰ!', 'ta-IN': 'ம்ம்!', 'te-IN': 'ఊఁ!',
@@ -26,13 +28,14 @@ export function oneQuestion(raw: string, lang: Lang): string | null {
 export const withoutHmm = (line: string, lang: Lang): string => (line.startsWith(HMM[lang]) ? line.slice(HMM[lang].length) : line).trim()
 
 /** I, my and we. A listener who says "my cat" speaks as if she were the child. */
-const ME = new Set(
-  ('i me my mine we us our ours मैं मैंने मुझे मुझको मुझसे मेरा मेरी मेरे हम हमने हमें हमारा हमारी हमारे मी मला माझा माझी माझे माझं माझ्या आम्ही आमचा आमची आमचं ' +
-    'আমি আমার আমাকে আমরা আমাদের હું મેં મને મારો મારી મારું મારા અમે અમારો અમારી અમારું ਮੈਂ ਮੈਨੂੰ ਮੇਰਾ ਮੇਰੀ ਮੇਰੇ ਅਸੀਂ ਸਾਡਾ ਸਾਡੀ ਸਾਡੇ ମୁଁ ମୋ ମୋର ମୋତେ ଆମେ ଆମର ' +
-    'நான் என் என்னை எனக்கு என்னோட என்னுடைய எனது நாங்கள் நாம் எங்கள் நம்ம నేను నా నాకు నన్ను నాది మేము మా మన ನಾನು ನನ್ನ ನನಗೆ ನಂಗೆ ನನ್ನನ್ನು ನಾವು ನಮ್ಮ ഞാൻ എന്റെ എനിക്ക് എന്നെ ഞങ്ങൾ ഞങ്ങളുടെ നമ്മുടെ').normalize('NFC').split(' '),
-)
+export const ME: Record<Lang, Set<string>> = {
+  'en-IN': set('i me my mine we us our ours'), 'hi-IN': set('मैं मैंने मुझे मुझको मुझसे मेरा मेरी मेरे हम हमने हमें हमारा हमारी हमारे'), 'mr-IN': set('मी मला माझा माझी माझे माझं माझ्या आम्ही आमचा आमची आमचं'),
+  'bn-IN': set('আমি আমার আমাকে আমরা আমাদের'), 'gu-IN': set('હું મેં મને મારો મારી મારું મારા અમે અમારો અમારી અમારું'), 'pa-IN': set('ਮੈਂ ਮੈਨੂੰ ਮੇਰਾ ਮੇਰੀ ਮੇਰੇ ਅਸੀਂ ਸਾਡਾ ਸਾਡੀ ਸਾਡੇ'), 'od-IN': set('ମୁଁ ମୋ ମୋର ମୋତେ ଆମେ ଆମର'),
+  'ta-IN': set('நான் என் என்னை எனக்கு என்னோட என்னுடைய எனது நாங்கள் நாம் எங்கள் நம்ம'), 'te-IN': set('నేను నా నాకు నన్ను నాది మేము మా మన'), 'kn-IN': set('ನಾನು ನನ್ನ ನನಗೆ ನಂಗೆ ನನ್ನನ್ನು ನಾವು ನಮ್ಮ'), 'ml-IN': set('ഞാൻ എന്റെ എനിക്ക് എന്നെ ഞങ്ങൾ ഞങ്ങളുടെ നമ്മുടെ'),
+}
+const ALL_ME = new Set(Object.values(ME).flatMap((words) => [...words]))
 const wordsOf = (q: string): string[] => q.normalize('NFC').toLowerCase().split(/[^\p{L}\p{M}\p{N}\u200c\u200d]+/u).filter(Boolean)
-export const speaksAsHer = (question: string): boolean => wordsOf(question).some((w) => ME.has(w))
+export const speaksAsHer = (question: string): boolean => wordsOf(question).some((w) => ALL_ME.has(w))
 
 /** The same question again: one word more or less, or one other word among four or more. */
 export function sameAgain(question: string, earlier: string[]): boolean {

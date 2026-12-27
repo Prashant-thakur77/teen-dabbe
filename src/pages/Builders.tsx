@@ -22,7 +22,7 @@ const READ = [
   ['shared/words.ts', 'Compares what was said with what was meant, word by word, in eleven languages.'],
   ['worker/comic-room.ts', 'One private comic. It hides the faces, deletes itself, and remembers only that it ended.'],
   ['shared/motion.ts', 'Turns the loudness of a voice into the way a crayon figure moves.'],
-  ['docs/EVAL.md', 'How each figure is measured, written down before the first run.'],
+  ['docs/EVAL.md', 'How each figure is measured, written down before the run, with one exception that it names.'],
 ] as const
 
 export function Builders() {
