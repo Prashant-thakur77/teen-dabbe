@@ -56,7 +56,7 @@ export function Try() {
             <Both />
             <Step n={3} title="Make your own" art={<div className="scrawl"><Crayon picture={HALF} wait={400} /></div>}>
               <p>Draw anything and touch who is talking. Say a line, or type <b>{IN_ENGLISH_LETTERS[0]}</b> and see it turn into Hindi letters. Then pick a face.</p>
-              <p>From here, each finished box also has a "Behind the curtain" list with every call to Sarvam it took.</p>
+              <p>From here, each finished box also has a "Behind the curtain" list of the steps it took.</p>
               <a className="button" href="/make?curtain">Draw box one</a>
             </Step>
           </ol>

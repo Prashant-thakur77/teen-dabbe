@@ -18,7 +18,7 @@ const DO: Record<string, () => Request> = {
   letters: () => json('/api/letters', { line: 'mera aam', lang: 'hi-IN' }),
   perform: () => json('/api/perform', king),
   carry: () => json('/api/carry', { ...king, to: 'ta-IN' }),
-  ask: () => json('/api/ask', { story: [{ line: king.line, face: 'angry' }], lang: 'hi-IN', last: false }),
+  ask: () => json('/api/ask', { story: [{ line: 'राजा का आम गुम हो गया', face: 'angry' }], lang: 'hi-IN', last: false }),
   paper: () => form('/api/paper', { lang: 'hi-IN', 'line-1.png': new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47, ...new Uint8Array(60)])], 'x.png', { type: 'image/png' }) }),
 }
 

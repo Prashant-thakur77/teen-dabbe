@@ -41,12 +41,12 @@ const table = Object.fromEntries(Object.keys(KIN).map((l) => [l, named(l as Lang
 
 /** Cries. "ও মা!" is "oh my!" and calls nobody, so no mother is looked for in the translation. Only set phrases: "अरे पापा" may well be her father. */
 const CRIES: Record<Lang, string> = {
-  'hi-IN': 'हाय माँ, हाय मेरी माँ, हाय मम्मी, ओ माँ, ओ मेरी माँ, उई माँ, ऊई माँ, माँ रे, हे माँ',
+  'hi-IN': 'ओह माँ, हाय माँ, हाय मेरी माँ, हाय मम्मी, ओ माँ, ओ मेरी माँ, उई माँ, ऊई माँ, माँ रे, हे माँ',
   'mr-IN': 'अरे बाबा, अरे बाबा रे, रे बाबा, बाबा रे, बाबा गं, ओ बाबा, अगं आई, अग आई, आई गं, आई ग, ओ आई',
-  'bn-IN': 'ও মা, ওরে মা, হায় মা, মা গো, মা রে, ও বাবা, ওরে বাবা, আরে বাবা, উরে বাবা, বাবা রে, বাবা গো, না বাবা',
-  'gu-IN': 'ઓ મા, ઓય મા, હાય મા, અરે મા, મા રે, ઓ મા રે, ઓ બા રે',
-  'pa-IN': 'ਹਾਏ ਮਾਂ, ਹਾਏ ਮੇਰੀ ਮਾਂ, ਓ ਮਾਂ, ਉਈ ਮਾਂ, ਹਾਏ ਮੰਮੀ, ਓ ਬਾਬਾ, ਅਰੇ ਬਾਬਾ, ਨਾ ਬਾਬਾ',
-  'od-IN': 'ଓ ମା, ହାୟ ମା, ମା ଲୋ, ବୋଉ ଲୋ, ଆଲୋ ମା, ଆରେ ବାପା, ଆରେ ବାପା ରେ, ବାପା ରେ, ବାପା ଲୋ, ଓ ବାପା',
+  'bn-IN': 'ওহ মা, ওহ বাবা, ও মা, ওরে মা, হায় মা, মা গো, মা রে, ও বাবা, ওরে বাবা, আরে বাবা, উরে বাবা, বাবা রে, বাবা গো, না বাবা',
+  'gu-IN': 'ઓહ મા, ઓ મા, ઓય મા, હાય મા, અરે મા, મા રે, ઓ મા રે, ઓ બા રે',
+  'pa-IN': 'ਓਹ ਮਾਂ, ਹਾਏ ਮਾਂ, ਹਾਏ ਮੇਰੀ ਮਾਂ, ਓ ਮਾਂ, ਉਈ ਮਾਂ, ਹਾਏ ਮੰਮੀ, ਓ ਬਾਬਾ, ਅਰੇ ਬਾਬਾ, ਨਾ ਬਾਬਾ',
+  'od-IN': 'ଓହ ମା, ଓ ମା, ହାୟ ମା, ମା ଲୋ, ବୋଉ ଲୋ, ଆଲୋ ମା, ଆରେ ବାପା, ଆରେ ବାପା ରେ, ବାପା ରେ, ବାପା ଲୋ, ଓ ବାପା',
   'ta-IN': 'ஐயோ அம்மா, அய்யோ அம்மா, ஐயையோ அம்மா, அய்யய்யோ அம்மா, ஐயோ அப்பா, அய்யோ அப்பா, ஓ அம்மா',
   'te-IN': 'అయ్యో అమ్మ, అయ్యో అమ్మా, ఓ అమ్మ, ఓ అమ్మా, అమ్మ బాబోయ్, ఓరి నాన్న, ఓరి నాన్నో, ఓరి నాయనో',
   'kn-IN': 'ಅಯ್ಯೋ ಅಮ್ಮ, ಅಯ್ಯೋ ಅಮ್ಮಾ, ಓ ಅಮ್ಮ, ಅಯ್ಯೋ ಅಪ್ಪ, ಅಯ್ಯೋ ಅಪ್ಪಾ',
@@ -64,6 +64,15 @@ function cried(words: string[], lang: Lang): Set<number> {
 function whoIs(word: string, lang: Lang): Who[] {
   return table[lang].filter((k) => word === k.word || (word.startsWith(k.word) && ENDING[lang].test(word.slice(k.word.length))) || (lang === 'ml-IN' && k.word.endsWith('ൻ') && word.startsWith(stem(k.word) + 'ന'))).map((k) => k.who)
 }
+
+/** Everything she said but her cries. */
+export function apartFromCries(line: string, lang: Lang): string[] {
+  const words = toWords(line)
+  const cry = cried(words, lang)
+  return words.filter((_, i) => !cry.has(i))
+}
+/** The words of a line that name somebody of the family. */
+export const familyIn = (words: string[], lang: Lang): string[] => words.filter((w) => whoIs(w, lang).length > 0)
 
 /** The first of her family who is somebody else, or nobody, in the translation. */
 export function lostKin(line: string, from: Lang, carried: string, to: Lang): string | null {

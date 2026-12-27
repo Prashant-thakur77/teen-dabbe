@@ -1,3 +1,4 @@
+import { bringsFamily, isAbout } from '../shared/about.ts'
 import { CAST } from '../shared/cast.ts'
 import { LANGUAGES } from '../shared/languages.ts'
 import { asksHerOwn, asksOurExample, HMM, oneQuestion, sameAgain, speaksAsHer } from '../shared/question.ts'
@@ -22,6 +23,7 @@ Write three different questions, the best one first. Each helps the child think 
 - Each is one sentence of at most ten words, ending in a question mark.
 - Take what the child said and ask more about just that. For "The goat sings." good questions are "Why does the goat sing?", "Who hears the goat?" and "What will the goat do now?".
 - Ask about somebody or something that is named in the newest box, the last one in "story". Name it in your question.
+- A cry such as "oh, mother!" calls nobody. Do not ask about a mother who is not in the story.
 - "asked_before", if it is there, holds questions the child has already heard. Ask about something else.
 - Never write I, my, me or we. If the child says "my cat", you say "the cat".
 - Ask openly, with one of these words: ${OPEN[lang]}. Never a question that yes or no can answer, and never a choice between two things.
@@ -31,18 +33,23 @@ Write three different questions, the best one first. Each helps the child think 
 
 export type Attempt = { question: string; guard: OnlyAsks }[]
 
-/** Good questions often get no more than 0.35 from the watchman, and broken ones less. Mostly it is used to pick the clearest. */
-const SENSE = 0.3
+/** Below this the page's own question is the better one. Some good ones are lost, and few broken ones get by. */
+const SENSE = 0.5
 
-/** At most three tries, three questions in each. Of those that leave the story to her, the clearest is asked. The others are thrown away. */
+/** At most three tries, three questions in each. Of those that leave the story to her, the clearest about the newest box is asked. The others are thrown away. */
 export async function findQuestion(t: Transport, story: Told[], lang: Lang, last: boolean, trace: Trace[] = [], before: string[] = []): Promise<{ question: string | null; attempts: Attempt[] }> {
   const attempts: Attempt[] = []
+  const lines = story.map((told) => told.says)
+  const newest = (q: string) => Number(isAbout(q, lines.at(-1)!, lang))
+  /** Code sees to what a model forgets: one question, in her language, about her story, with nobody new in it. */
+  const plainOnes = (wrote: string[]) => [...new Set(wrote.slice(0, 3).flatMap((raw) => oneQuestion(raw, lang) ?? []))].filter((q) =>
+    lines.some((line) => isAbout(q, line, lang)) && !bringsFamily(q, lines, lang) && !asksOurExample(q, lines) && !speaksAsHer(q) && !sameAgain(q, not) && !lines.some((line) => asksHerOwn(q, line)))
   /** What the child has heard, and what was turned down a moment ago. The second try has to look elsewhere. */
   let not = before
   while (attempts.length < 3) {
     const t0 = Date.now()
     const wrote = await writeQuestions(t, rules(lang, last), story, not)
-    const plain = [...new Set(wrote.slice(0, 3).flatMap((raw) => oneQuestion(raw, lang) ?? []))].filter((q) => !asksOurExample(q, story.map((told) => told.says)) && !speaksAsHer(q) && !sameAgain(q, not) && !story.some((told) => asksHerOwn(q, told.says)))
+    const plain = plainOnes(wrote)
     trace.push({ who: 'Hunkara', product: 'Sarvam 105B', did: attempts.length === 0 ? 'thought of three questions' : 'thought of three more', ms: Date.now() - t0, result: plain.length ? `${plain.length} of 3 plain enough` : 'none plain enough' })
     const t1 = Date.now()
     const tried = await Promise.all(plain.map(async (question) => ({ question, guard: await onlyAsks(t, story, question) })))
@@ -53,8 +60,8 @@ export async function findQuestion(t: Transport, story: Told[], lang: Lang, last
     if (!fine.length) continue
     const t2 = Date.now()
     const weighed = await Promise.all(fine.map(async ({ question }) => ({ question, ...(await fitsStory(t, story, question)) })))
-    const open = weighed.filter((q) => !q.told && q.sense >= SENSE).sort((a, b) => b.sense - a.sense)
-    trace.push({ who: 'Pehredaar', product: 'Sarvam Prism', did: 'checked that she has not said it already, and that it makes sense', ms: Date.now() - t2, result: open.length ? `${open.length} of ${fine.length} fit, the clearest is asked` : 'none fits' })
+    const open = weighed.filter((q) => !q.told && q.sense >= SENSE).sort((a, b) => newest(b.question) - newest(a.question) || b.sense - a.sense)
+    trace.push({ who: 'Pehredaar', product: 'Sarvam Prism', did: 'checked that she has not said it already, and that it makes sense', ms: Date.now() - t2, result: open.length ? `${open.length} of ${fine.length} fit, the clearest about the newest box is asked` : 'none fits' })
     if (open[0]) return { question: open[0].question, attempts }
   }
   return { question: null, attempts }

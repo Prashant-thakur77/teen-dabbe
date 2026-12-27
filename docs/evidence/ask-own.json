@@ -4,112 +4,112 @@
   {
    "id": "q01",
    "tries": 1,
-   "question": "गुड़िया बारिश में क्यों भीगी?"
+   "question": "चाचा की मूँछ में चिड़िया क्या करेगी?"
   },
   {
    "id": "q02",
-   "tries": 1,
-   "question": "शेर साइकिल से क्यों गिर गया?"
+   "tries": 2,
+   "question": "घोंघा कैसे आगे बढ़ा?"
   },
   {
    "id": "q03",
-   "tries": 1,
-   "question": "ढगात मासा का पोहतोय?"
-  },
-  {
-   "id": "q04",
-   "tries": 1,
-   "question": "कावळ्याने फुगा कुठे नेला?"
-  },
-  {
-   "id": "q05",
-   "tries": 1,
-   "question": "ব্যাঙ কেন ছাতা নিল?"
-  },
-  {
-   "id": "q06",
-   "tries": 1,
-   "question": "কী করবে?"
-  },
-  {
-   "id": "q07",
-   "tries": 2,
-   "question": "વાંદરાએ કેળું કેમ ફોનમાં નાખ્યું?"
-  },
-  {
-   "id": "q08",
-   "tries": 1,
-   "question": "પાણી ક્યાં ઠંડું છે?"
-  },
-  {
-   "id": "q09",
-   "tries": 1,
-   "question": "ਚੂਹਾ ਕਿਉਂ ਰੋਟੀ ਚੁੱਕ ਲਿਆ?"
-  },
-  {
-   "id": "q10",
-   "tries": 2,
-   "question": "ਬੱਕਰੀ ਛੱਤ ਤੋਂ ਹੇਠਾਂ ਕਿਵੇਂ ਆਵੇਗੀ?"
-  },
-  {
-   "id": "q11",
-   "tries": 1,
-   "question": "ବେଲୁନ କେମିତି ଫାଟିଲା?"
-  },
-  {
-   "id": "q12",
-   "tries": 2,
-   "question": "ସେ ସ୍କୁଲରେ କଣ କରିବ?"
-  },
-  {
-   "id": "q13",
-   "tries": 1,
-   "question": "யானை ஊஞ்சல்ல எப்படி வந்தது?"
-  },
-  {
-   "id": "q14",
-   "tries": 1,
-   "question": "அதை ஏன் பையில போட்டாய்?"
-  },
-  {
-   "id": "q15",
-   "tries": 1,
-   "question": "ఎక్కడ ఉంది ఆ పెన్సిల్?"
-  },
-  {
-   "id": "q16",
    "tries": 0,
    "question": null
   },
   {
+   "id": "q04",
+   "tries": 0,
+   "question": null
+  },
+  {
+   "id": "q05",
+   "tries": 1,
+   "question": "মাছটা চশমা পরে কী করছে?"
+  },
+  {
+   "id": "q06",
+   "tries": 0,
+   "question": null
+  },
+  {
+   "id": "q07",
+   "tries": 1,
+   "question": "ઊંટ લિફ્ટમાં કેમ ફસાઈ ગયું?"
+  },
+  {
+   "id": "q08",
+   "tries": 0,
+   "question": null
+  },
+  {
+   "id": "q09",
+   "tries": 1,
+   "question": "ਕੁੱਤੇ ਨੂੰ ਪੱਗ ਕਿੱਥੋਂ ਮਿਲੀ?"
+  },
+  {
+   "id": "q10",
+   "tries": 1,
+   "question": "ਡੱਡੂ ਕਿੱਥੇ ਹਨ?"
+  },
+  {
+   "id": "q11",
+   "tries": 1,
+   "question": "କଇଁଛ କଣ କରିବ?"
+  },
+  {
+   "id": "q12",
+   "tries": 1,
+   "question": "ମାଙ୍କଡ଼ କାହିଁକି ଛିଣ୍ଡାଇ ଦେଲା?"
+  },
+  {
+   "id": "q13",
+   "tries": 1,
+   "question": "நாய் ஏன் ஷூவை தூக்குது?"
+  },
+  {
+   "id": "q14",
+   "tries": 2,
+   "question": "மழை எங்கே போனது?"
+  },
+  {
+   "id": "q15",
+   "tries": 1,
+   "question": "బంతి ఎందుకు బావిలో పడింది?"
+  },
+  {
+   "id": "q16",
+   "tries": 1,
+   "question": "ఏనుగు ఎందుకు వచ్చింది?"
+  },
+  {
    "id": "q17",
    "tries": 1,
-   "question": "ಮೊಸಳೆ ಹಲ್ಲು ಏಕೆ ಉಜ್ಜುತ್ತಿದೆ?"
+   "question": "ಕರಡಿ ಯಾಕೆ ಐಸ್ ಕ್ರೀಮ್ ತಿನ್ನುತ್ತಿದೆ?"
   },
   {
    "id": "q18",
    "tries": 1,
-   "question": "ಮುರಿದ ಕಾರನ್ನು ಇರುವೆ ಎಲ್ಲಿಗೆ ಎಳೆಯುತ್ತಿದೆ?"
+   "question": "ಯಾಕೆ ಅಜ್ಜಿ ನಕ್ಷತ್ರವನ್ನು ಬುಟ್ಟಿಯಲ್ಲಿ ಇಟ್ಟರು?"
   },
   {
    "id": "q19",
    "tries": 1,
-   "question": "എന്ത് ചെയ്യും?"
+   "question": "ആനയുടെ വാൽ എങ്ങനെ കുടുങ്ങി?"
   },
   {
    "id": "q20",
    "tries": 1,
-   "question": "പൂച്ച എന്ത് ചെയ്യും?"
+   "question": "കുരങ്ങൻ എന്ത് ചെയ്യും?"
   },
   {
    "id": "q21",
-   "tries": 1,
-   "question": "What kind of bus is the crab driving?"
+   "tries": 3,
+   "question": "How did the moon get into the window?"
   },
   {
    "id": "q22",
-   "tries": 2,
-   "question": "What will the tooth do now?"
+   "tries": 0,
+   "question": null
   }
  ]
 }

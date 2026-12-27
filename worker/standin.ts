@@ -1,6 +1,8 @@
+import { isAbout } from '../shared/about.ts'
 import { HOME, HOME_FOUR } from '../shared/lines.ts'
 import { mumble, readMumble } from '../shared/mumble.ts'
 import type { Face } from '../shared/types.ts'
+import { toWords } from '../shared/words.ts'
 import { toBase64 } from './bytes.ts'
 import type { Transport } from './sarvam.ts'
 
@@ -44,7 +46,11 @@ export const standin: Transport = async (call) => {
       const [rules, about] = call.json!.messages as { content: string }[]
       const { line } = JSON.parse(about!.content) as { line?: string }
       if (line) return ok({ choices: [{ message: { content: JSON.stringify({ translation: carried(line, / into Tamil,/.test(rules!.content) ? 'ta-IN' : / into Hindi,/.test(rules!.content) ? 'hi-IN' : '') }) } }] })
-      const question = JSON.stringify(call.json!.messages).includes('Write in Tamil') ? 'பிறகு ராஜா என்ன செய்தார்?' : 'फिर राजा ने क्या किया?'
+      // It asks after the first thing she named, as a real question has to.
+      const tamil = JSON.stringify(call.json!.messages).includes('Write in Tamil')
+      const newest = (JSON.parse(about!.content) as { story?: { says: string }[] }).story?.at(-1)?.says ?? ''
+      const named = toWords(newest).find((w) => isAbout(`${w}?`, newest, tamil ? 'ta-IN' : 'hi-IN')) ?? 'राजा'
+      const question = tamil ? `${named} பிறகு எங்கே போகும்?` : `फिर ${named} का क्या हुआ?`
       return ok({ choices: [{ message: { content: JSON.stringify({ questions: [question] }) } }] })
     }
     case '/v2/systemone':

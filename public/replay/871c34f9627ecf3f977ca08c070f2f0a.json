@@ -1,0 +1,1 @@
+{"status":200,"body":{"model":"sarvam-prism","answers":{"tells":{"type":"noul","noul":0.9582914113998413},"closed":{"type":"noul","noul":0.027231205254793167},"yes_or_no":{"type":"noul","noul":0.03349589183926582},"unfit":{"type":"noul","noul":0.026611456647515297}},"usage":{"input_tokens":196,"output_tokens":0}}}

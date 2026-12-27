@@ -4,8 +4,8 @@
   "lang": "hi-IN",
   "story": [
    {
-    "says": "मेरी गुड़िया बारिश में भीग गई",
-    "feeling": "sad"
+    "says": "चाचा की मूँछ में चिड़िया बैठी है",
+    "feeling": "laugh"
    }
   ]
  },
@@ -14,12 +14,12 @@
   "lang": "hi-IN",
   "story": [
    {
-    "says": "शेर साइकिल सीख रहा है",
+    "says": "मैंने घोंघे से दौड़ लगाई",
     "feeling": "laugh"
    },
    {
-    "says": "धड़ाम! गिर गया",
-    "feeling": "laugh"
+    "says": "हाय माँ! मैं हार गया",
+    "feeling": "sad"
    }
   ]
  },
@@ -28,8 +28,8 @@
   "lang": "mr-IN",
   "story": [
    {
-    "says": "ढगात मासा पोहतोय",
-    "feeling": "whisper"
+    "says": "माझी चप्पल नदीत गेली",
+    "feeling": "sad"
    }
   ]
  },
@@ -38,12 +38,12 @@
   "lang": "mr-IN",
   "story": [
    {
-    "says": "माझा फुगा उडाला",
-    "feeling": "sad"
+    "says": "हत्ती झाडामागे लपलाय",
+    "feeling": "whisper"
    },
    {
-    "says": "कावळ्याने तो पकडला",
-    "feeling": "angry"
+    "says": "आई गं! काटा टोचला",
+    "feeling": "sad"
    }
   ]
  },
@@ -52,8 +52,8 @@
   "lang": "bn-IN",
   "story": [
    {
-    "says": "ব্যাঙ আমার ছাতা নিয়ে গেছে",
-    "feeling": "angry"
+    "says": "মাছটা চশমা পরেছে",
+    "feeling": "laugh"
    }
   ]
  },
@@ -62,11 +62,11 @@
   "lang": "bn-IN",
   "story": [
    {
-    "says": "চুপ! ইঁদুরটা ঘুমোচ্ছে",
-    "feeling": "whisper"
+    "says": "আমার নৌকা ডুবে গেছে",
+    "feeling": "sad"
    },
    {
-    "says": "বাঘ এসে গেছে",
+    "says": "ও মা! একটা কুমির",
     "feeling": "whisper"
    }
   ]
@@ -76,7 +76,7 @@
   "lang": "gu-IN",
   "story": [
    {
-    "says": "વાંદરાએ કેળું ફોનમાં નાખ્યું",
+    "says": "ઊંટ લિફ્ટમાં ફસાઈ ગયું",
     "feeling": "laugh"
    }
   ]
@@ -86,12 +86,12 @@
   "lang": "gu-IN",
   "story": [
    {
-    "says": "મારે નહાવું નથી",
+    "says": "મારો લાડુ કીડી લઈ ગઈ",
     "feeling": "angry"
    },
    {
-    "says": "પાણી બહુ ઠંડું છે",
-    "feeling": "sad"
+    "says": "હું એની પાછળ દોડ્યો",
+    "feeling": "angry"
    }
   ]
  },
@@ -100,8 +100,8 @@
   "lang": "pa-IN",
   "story": [
    {
-    "says": "ਚੂਹੇ ਨੇ ਰੋਟੀ ਚੁੱਕ ਲਈ",
-    "feeling": "angry"
+    "says": "ਕੁੱਤੇ ਨੇ ਪੱਗ ਬੰਨ੍ਹੀ ਹੈ",
+    "feeling": "laugh"
    }
   ]
  },
@@ -110,12 +110,12 @@
   "lang": "pa-IN",
   "story": [
    {
-    "says": "ਮੇਰੀ ਬੱਕਰੀ ਛੱਤ ਤੇ ਚੜ੍ਹ ਗਈ",
-    "feeling": "laugh"
+    "says": "ਟਰੈਕਟਰ ਚਿੱਕੜ ਵਿੱਚ ਫਸ ਗਿਆ",
+    "feeling": "sad"
    },
    {
-    "says": "ਹੁਣ ਉਹ ਰੋ ਰਹੀ ਹੈ",
-    "feeling": "sad"
+    "says": "ਡੱਡੂ ਹੱਸਣ ਲੱਗ ਪਏ",
+    "feeling": "laugh"
    }
   ]
  },
@@ -124,8 +124,8 @@
   "lang": "od-IN",
   "story": [
    {
-    "says": "ମୋ ବେଲୁନ ଫାଟିଗଲା",
-    "feeling": "sad"
+    "says": "କଇଁଛ ବସ୍ ଚଢ଼ିଲା",
+    "feeling": "laugh"
    }
   ]
  },
@@ -134,12 +134,12 @@
   "lang": "od-IN",
   "story": [
    {
-    "says": "ବିଲେଇ ଜୋତା ପିନ୍ଧିଛି",
-    "feeling": "laugh"
+    "says": "ମୋ ପତଙ୍ଗ ଗଛରେ ଲାଗିଗଲା",
+    "feeling": "sad"
    },
    {
-    "says": "ସେ ସ୍କୁଲ ଯାଉଛି",
-    "feeling": "laugh"
+    "says": "ମାଙ୍କଡ଼ ତାକୁ ଛିଣ୍ଡାଇ ଦେଲା",
+    "feeling": "angry"
    }
   ]
  },
@@ -148,8 +148,8 @@
   "lang": "ta-IN",
   "story": [
    {
-    "says": "யானை என் ஊஞ்சல்ல உட்கார்ந்துடுச்சு",
-    "feeling": "laugh"
+    "says": "நாய் என் ஷூவை தூக்கிட்டு ஓடுது",
+    "feeling": "angry"
    }
   ]
  },
@@ -158,12 +158,12 @@
   "lang": "ta-IN",
   "story": [
    {
-    "says": "நிலா கீழே விழுந்துடுச்சு",
-    "feeling": "whisper"
+    "says": "மீன் குடை பிடிச்சிருக்கு",
+    "feeling": "laugh"
    },
    {
-    "says": "நான் அதை பையில போட்டேன்",
-    "feeling": "whisper"
+    "says": "மழை நின்னுடுச்சு",
+    "feeling": "sad"
    }
   ]
  },
@@ -172,8 +172,8 @@
   "lang": "te-IN",
   "story": [
    {
-    "says": "నా పెన్సిల్ పారిపోయింది",
-    "feeling": "angry"
+    "says": "నా బంతి బావిలో పడింది",
+    "feeling": "sad"
    }
   ]
  },
@@ -182,12 +182,12 @@
   "lang": "te-IN",
   "story": [
    {
-    "says": "చేప చెట్టు ఎక్కింది",
-    "feeling": "laugh"
+    "says": "ఏనుగు మా ఇంటికి వచ్చింది",
+    "feeling": "whisper"
    },
    {
-    "says": "కాకి నవ్వింది",
-    "feeling": "laugh"
+    "says": "అది నా అన్నం తినేసింది",
+    "feeling": "angry"
    }
   ]
  },
@@ -196,7 +196,7 @@
   "lang": "kn-IN",
   "story": [
    {
-    "says": "ಮೊಸಳೆ ಹಲ್ಲು ಉಜ್ಜುತ್ತಿದೆ",
+    "says": "ಕರಡಿ ಐಸ್ ಕ್ರೀಮ್ ತಿನ್ನುತ್ತಿದೆ",
     "feeling": "laugh"
    }
   ]
@@ -206,11 +206,11 @@
   "lang": "kn-IN",
   "story": [
    {
-    "says": "ನನ್ನ ಕಾರು ಮುರಿದುಹೋಯಿತು",
-    "feeling": "sad"
+    "says": "ನಕ್ಷತ್ರ ನಮ್ಮ ತೋಟದಲ್ಲಿ ಬಿತ್ತು",
+    "feeling": "whisper"
    },
    {
-    "says": "ಇರುವೆ ಅದನ್ನು ಎಳೆಯುತ್ತಿದೆ",
+    "says": "ಅಜ್ಜಿ ಅದನ್ನು ಬುಟ್ಟಿಯಲ್ಲಿ ಇಟ್ಟರು",
     "feeling": "whisper"
    }
   ]
@@ -220,8 +220,8 @@
   "lang": "ml-IN",
   "story": [
    {
-    "says": "മയിൽ എന്റെ തൊപ്പി കൊത്തി",
-    "feeling": "angry"
+    "says": "ആനയുടെ വാൽ കുടുങ്ങി",
+    "feeling": "sad"
    }
   ]
  },
@@ -230,12 +230,12 @@
   "lang": "ml-IN",
   "story": [
    {
-    "says": "പൂച്ച കടലിൽ ചാടി",
+    "says": "കുരങ്ങൻ ഡ്രം കൊട്ടുന്നു",
     "feeling": "laugh"
    },
    {
-    "says": "അയ്യോ! തണുക്കുന്നു",
-    "feeling": "sad"
+    "says": "കുഞ്ഞ് ഉണർന്നു",
+    "feeling": "angry"
    }
   ]
  },
@@ -244,8 +244,8 @@
   "lang": "en-IN",
   "story": [
    {
-    "says": "A crab is driving the bus",
-    "feeling": "laugh"
+    "says": "The moon is stuck in our window",
+    "feeling": "whisper"
    }
   ]
  },
@@ -254,11 +254,11 @@
   "lang": "en-IN",
   "story": [
    {
-    "says": "My tooth fell in the soup",
-    "feeling": "sad"
+    "says": "A lizard ate my homework",
+    "feeling": "angry"
    },
    {
-    "says": "Grandpa drank it",
+    "says": "Oh brother! Now it can count",
     "feeling": "laugh"
    }
   ]

@@ -8,7 +8,7 @@ const ask = (json: unknown) =>
   exports.default.fetch(
     new Request('https://td.test/api/ask', { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': `10.7.0.${address}` }, body: JSON.stringify(json) }),
   )
-const told = { line: 'मेरा आम कहाँ गया?', face: 'angry' }
+const told = { line: 'राजा का आम गुम हो गया', face: 'angry' }
 const story = { story: [told], lang: 'hi-IN', last: false }
 const says = (...questions: string[]) => ({ body: { choices: [{ message: { content: JSON.stringify({ questions }) } }] } })
 const read = async (res: Response) => (await res.json()) as { asked: Asked | null; trace: Trace[] }
@@ -22,7 +22,7 @@ describe('Hunkara asks', () => {
     const res = await ask(story)
     expect(res.status).toBe(200)
     const { asked, trace } = await read(res)
-    expect(s.to('/v2/chat/completions')[0]!.json).toMatchObject({ model: 'sarvam-105b', reasoning_effort: null, messages: [{ role: 'system' }, { role: 'user', content: '{"story":[{"says":"मेरा आम कहाँ गया?","feeling":"angry"}]}' }] })
+    expect(s.to('/v2/chat/completions')[0]!.json).toMatchObject({ model: 'sarvam-105b', reasoning_effort: null, messages: [{ role: 'system' }, { role: 'user', content: '{"story":[{"says":"राजा का आम गुम हो गया।","feeling":"angry"}]}' }] })
     expect(asked).toMatchObject({ line: 'हूँ! राजा ने आम कहाँ ढूँढा?', lang: 'hi-IN' })
     // The small sound at the front, and five words with their times.
     expect(asked!.beats).toHaveLength(6)
@@ -50,6 +50,25 @@ describe('Hunkara asks', () => {
       return undefined
     })
     expect((await read(await ask(story))).asked!.line).toBe('हूँ! राजा अब कहाँ जाएगा?')
+  })
+
+  it.each([
+    ['nobody', 'क्या करेगा?'],
+    ['somebody who is not in the story', 'मुर्गी अब कहाँ जाएगी?'],
+    ['a mother who is not in the story', 'माँ राजा को क्यों बुलाएगी?'],
+  ])('never asks about %s', async (_, question) => {
+    const s = fakeSarvam((c) => (c.path === '/v2/chat/completions' ? says(question) : undefined))
+    expect((await read(await ask(story))).asked).toBeNull()
+    expect(s.to('/text-to-speech')).toHaveLength(0)
+  })
+
+  it('asks about the newest box before an older one, even when that question is a little clearer', async () => {
+    fakeSarvam((c) => {
+      if (c.path === '/v2/chat/completions') return says('राजा अब कहाँ जाएगा?', 'बंदर ने टोपी क्यों ली?')
+      if (c.path === '/v2/systemone' && 'told' in (c.json!.questions as object)) return { body: { answers: { told: { noul: 0.05 }, sense: { noul: JSON.stringify(c.json).includes('कहाँ जाएगा') ? 0.9 : 0.7 } } } }
+      return undefined
+    })
+    expect((await read(await ask({ ...story, story: [told, { line: 'बंदर टोपी ले गया', face: 'laugh' }] }))).asked!.line).toBe('हूँ! बंदर ने टोपी क्यों ली?')
   })
 
   it.each([
