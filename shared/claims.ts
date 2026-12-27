@@ -2,6 +2,7 @@ import outside from '../docs/evidence/outside.json' with { type: 'json' }
 import { ACTED, readActed } from './acted.ts'
 import { CARRY, CARRY_BEFORE, CARRY_FIRST, CARRY_FIRST_MARKS, DARK_ROWS, readCarried, readTold, TOLD_ROWS } from './carried.ts'
 import { share, wilson, type Tally } from './count.ts'
+import { recountEleven } from './recount.ts'
 import { ASK, ELEVEN, FIT, GUARD, LISTENING, readControls, readEleven, readPanel, SILENT, WORDS } from './evidence.ts'
 import { LANGUAGES } from './languages.ts'
 import { LASTING, LASTING_HELD, LASTING_WHISPER, readLasting, type LastingRow } from './lasting.ts'
@@ -24,6 +25,7 @@ export function claims(): Claim[] {
   const p = readPanel(LISTENING.rows)
   const c = readControls()
   const e = readEleven()
+  const again = recountEleven()
   const a = readActed()
   const l = readLasting()
   const w = readLasting(LASTING_WHISPER.rows)
@@ -40,7 +42,7 @@ export function claims(): Claim[] {
     row('words', 'Does the voice keep her words?', 'words.json', WORDS.ran,
       c.words && `In the stored clips a word was lost, added or perhaps changed in ${c.words.firstTake} of ${c.words.clips} first takes, and in ${c.words.kept} of ${c.words.clips} after it listened to itself and tried once more.`),
     row('eleven', 'Does it keep them in every language?', 'eleven.json', ELEVEN.ran,
-      e && `Three short lines in ${LANGS.length} languages, first take, no retry. Performed in four feelings, every word came back in ${of(e.latest)}. Read plainly, in ${of(e.flat)}.`),
+      e && `Three short lines in ${LANGS.length} languages, first take, no retry. Performed in four feelings, every word came back in ${of(e.latest)}. Read plainly, in ${of(e.flat)}. Counted again after the check had learned more spellings, some of them from these clips: ${of(again!.latest)} and ${of(again!.flat)}.`),
     row('acted', 'Does the sound change with the face?', 'acted.json', ACTED.ran,
       a && `The same clips, measured in plain code: pitch, loudness, length and breath, each against the plain reading of the same line. A rule that learned from ten languages named the feeling in the eleventh in ${of(a.all)} clips, where luck gets ${a.all.total / FACES.length}. Without the laughing face: ${of(a.noLaugh)}, luck ${a.noLaugh.total / (FACES.length - 1)}. This is a ruler and not a listener.`),
     row('lasting', 'Does the feeling last to the end of a long line?', 'lasting-held.json', LASTING_HELD.ran,
@@ -103,12 +105,12 @@ const lastingTable = (rows: LastingRow[]): string => {
 }
 
 const elevenTable = (): string => {
-  const e = readEleven()
-  if (!e) return NOT_YET
+  const [e, again] = [readEleven(), recountEleven()]
+  if (!e || !again) return NOT_YET
   return [
-    '| Every word came back | Performed | Plain |', '|---|---|---|',
-    ...e.byLang.map((l) => `| ${LANGUAGES[l.lang].english} | ${of(l.latest)} | ${of(l.flat)} |`),
-    ...e.byFace.map((f) => `| ${NAMES[f.face]}, all languages | ${of(f.whole)} | |`),
+    '| Every word came back | Performed | Plain | Performed, counted again | Plain, counted again |', '|---|---|---|---|---|',
+    ...e.byLang.map((l, i) => `| ${LANGUAGES[l.lang].english} | ${of(l.latest)} | ${of(l.flat)} | ${of(again.byLang[i]!.latest)} | ${of(again.byLang[i]!.flat)} |`),
+    ...e.byFace.map((f, i) => `| ${NAMES[f.face]}, all languages | ${of(f.whole)} | | ${of(again.byFace[i]!.whole)} | |`),
   ].join('\n')
 }
 
@@ -119,8 +121,7 @@ const voiceLessons = (): string => {
   const [best, ...rest] = [...a.byFace].sort((x, y) => y.named.right - x.named.right)
   const worst = rest.at(-1)!
   const mixed = FACES.filter((f) => f !== worst.face).sort((x, y) => a.instead[worst.face][y] - a.instead[worst.face][x])[0]!
-  const hard = [...e.byLang].sort((x, y) => x.latest.right - y.latest.right)[0]!
-  const whole = e.byLang.filter((x) => x.latest.right === x.latest.total).length
+  const again = recountEleven()!
   const last = (list: typeof w, k: number) => list[k]!.named[2]!
   return [
     `- **The sound changes with the feeling in every language we tried.** Our ruler learned each feeling from ten languages and still named it in the eleventh in ${of(a.all)} clips.`,
@@ -129,7 +130,7 @@ const voiceLessons = (): string => {
     `- **Asking again does not help.** Naming the feeling in every sentence gave ${of(last(l, 1))} in the last third. Naming it once gave ${of(last(l, 0))}.`,
     ...(n?.each['sarvam-105b'] ? [`- **A child's line is carried best by the large model.** Given six short rules, Sarvam 105B had ${of(n.each['sarvam-105b'])} new lines right, Mayura ${of(n.each.mayura!)} and Sarvam Translate ${of(n.each['sarvam-translate']!)}. They fail on different lines, so the app asks all three and lets Prism compare.`] : []),
     ...(x ? [`- **Mayura's chat mode keeps English words.** In \`modern-colloquial\`, ${of(x.mixed)} translations into an Indian language had English words in English letters, such as "என் cow". \`classic-colloquial\` with \`output_script: fully-native\` had none.`] : []),
-    `- **Acting hardly costs words in a short line.** ${whole} of ${e.byLang.length} languages lost none. ${LANGUAGES[hard.lang].english} was the hardest, with every word back in ${of(hard.latest)}.`,
+    `- **Acting hardly costs words in a short line.** Every word came back in ${of(e.latest)} clips. ${again.latest.right - e.latest.right} of the ${e.latest.total - e.latest.right} others were only spelt another way by the listener, such as ગયા for ગયાં.`,
   ].join('\n')
 }
 

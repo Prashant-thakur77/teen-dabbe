@@ -1,4 +1,5 @@
 import { ABOVE_TEN, inTwoWords, isCounting } from './numbers.ts'
+import { grownTogether, hung, inOneSpelling } from './spelt.ts'
 import type { Beat, Face, Pair, WordCheck } from './types.ts'
 
 /** First code point of each Indic block that runs parallel to Devanagari. */
@@ -92,7 +93,8 @@ function sameCount(a: string, b: string): boolean {
 /** "cow-টা" and "কাউটা": an English word in English letters with an ending of her own language. */
 function sameMixed(a: string, b: string): boolean {
   const [, english, ending] = /^([a-z]+)([\u0900-\u0D7F]+)$/.exec(a) ?? []
-  return !!english && !!ending && b.length > ending.length && b.endsWith(ending) && sameSounds(english, b.slice(0, -ending.length))
+  // "bus-এ" is "বাসে": the ending hangs on the word as a sign.
+  return !!english && !!ending && [ending, hung(ending)].some((end) => !!end && b.length > end.length && b.endsWith(end) && sameSounds(english, b.slice(0, -end.length)))
 }
 
 /**
@@ -126,7 +128,7 @@ function respell(word: string): string {
   // Kannada writes "all" with a long end or a short one.
   word = word.replace(/ಲ್ಲಾ$/, 'ಲ್ಲ')
   if (/^[a-z]+$/.test(word)) return word.replace(/our(?=$|s$|ed$|ful$)/, 'or').replace(/is(?=e$|es$|ed$|ing$)/, 'iz').replace(/ll/g, 'l').replace(/^gray$/, 'grey')
-  return toDevanagari(/[\u0B80-\u0BFF]/.test(word) ? inSpokenTamil(word) : word)
+  return toDevanagari(/[\u0B80-\u0BFF]/.test(word) ? inSpokenTamil(word) : inOneSpelling(word))
     .replace(/[\u097A-\u097F]/g, (c) => ({ '\u097A': 'ण्', '\u097B': 'न्', '\u097C': 'र्', '\u097D': 'ल्', '\u097E': 'ळ्', '\u097F': 'क्' })[c]!)
     .replace(/[ङञणनम]्(?=[क-ह])/g, 'ं')
     .replace(/ः/g, '')
@@ -189,6 +191,7 @@ function matchJoined(whole: string, first: string, second: string): Match {
   const isEnglish = (w: string) => /^[a-z]+$/.test(w)
   if (isEnglish(first) && isEnglish(second) && !isEnglish(whole)) return sameSounds(first + second, whole) ? 'spelt' : null
   if (isEnglish(whole) && !isEnglish(first) && !isEnglish(second)) return sameSounds(whole, first + second) ? 'spelt' : null
+  if (grownTogether(first, second).some((one) => spelling(one) === spelling(whole))) return 'spelt'
   const x = [...whole]
   const both = [...(first + second)]
   // Most pairs end here, long before any counting.

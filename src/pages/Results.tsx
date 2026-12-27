@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { readActed } from '../../shared/acted.ts'
 import { share, wilson, type Tally } from '../../shared/count.ts'
+import { recountEleven } from '../../shared/recount.ts'
 import { LISTENING, mostMixedUp, readEleven, readPanel, tally, whatPeopleHeard, type Count, type Heard } from '../../shared/evidence.ts'
 import { LANGUAGES } from '../../shared/languages.ts'
 import { FACES, LANGS, type Face } from '../../shared/types.ts'
@@ -19,6 +20,7 @@ import '../results/results.css'
 
 const PANEL = readPanel(LISTENING.rows)
 const ELEVEN = readEleven()
+const AGAIN = recountEleven()
 const ACTED = readActed()
 /** Under this many guesses a share would mislead, so only the counts are shown. */
 const ENOUGH = 20
@@ -276,6 +278,7 @@ function Languages() {
       <div>
       <h2>Does every word survive the acting?</h2>
       <p className="big">Every word came back in {ELEVEN.latest.right} of {ELEVEN.latest.total} performed clips, and in {ELEVEN.flat.right} of {ELEVEN.flat.total} plain ones.</p>
+      {AGAIN && <p>In {AGAIN.latest.right - ELEVEN.latest.right} of the {ELEVEN.latest.total - ELEVEN.latest.right} others no word was lost. The listener had only spelt one another way. The check knows those spellings now, but the first count stays.</p>}
       <p>Three short lines in eleven languages, first take, no second try. Another model writes down what it hears. A word that is lost in the plain clip too was probably lost by the listener, or by our spelling.</p>
       {ACTED && <p>And do they sound different? By the sound alone, a simple rule named the feeling in {ACTED.all.right} of the {ACTED.all.total}, where luck gets {ACTED.all.total / FACES.length}. <a href="/voices#rulers">See it on four rulers</a>.</p>}
       </div>

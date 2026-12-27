@@ -198,6 +198,29 @@ describe('the way Hindi is spoken', () => {
       expect(compareWords(said, heard).clean, `${said} / ${heard}`).toBe(true)
     }
   })
+  it('takes two spellings that sound alike in her language, without a second take', () => {
+    for (const [said, heard] of [
+      ['দিদা teacher-কে bus-এ ঘুম পাড়িয়ে দিল', 'দিদা টিচারকে বাসে ঘুম পাড়িয়ে দিল'],
+      ['আমি আসব', 'আমি আসবো'],
+      ['ഞാൻ വരും മോളേ', 'ഞാൻ വരും മോളെ'],
+      ['പൂച്ച തൊപ്പി ഇട്ട്', 'പൂച്ച തൊപ്പിയിട്ട്'],
+      ['ఒక దెయ్యం', 'ఒక దయ్యం'],
+      ['అమ్మమ్మ ఇంటికి వచ్చింది', 'అమ్మమ్మా ఇంటికి వచ్చింది'],
+      ['నేను ఎక్కడ', 'నేనెక్కడ'],
+      ['પતંગ ઊડી ગઈ', 'પતંગ ઉડી ગઈ'],
+      ['દાદી ઘરે આવી ગયાં', 'દાદી ઘરે આવી ગયા'],
+    ] as const) {
+      const check = compareWords(said, heard)
+      expect(check, said).toMatchObject({ clean: true, missing: [], added: [], changed: [] })
+      expect(check.near, said).not.toEqual([])
+    }
+  })
+  it('does not let a lost word hide in one that grew together', () => {
+    expect(compareWords('തൊപ്പി ഇട്ട്', 'തൊപ്പി').missing).toEqual(['ഇട്ട്'])
+    expect(compareWords('నేను ఎక్కడ', 'నేను').missing).toEqual(['ఎక్కడ'])
+    expect(compareWords('bus-এ ঘুম', 'বাস ঘুম').clean).toBe(false)
+    expect(compareWords('મા ઘરમાં છે', 'માં ઘરમાં છે').clean).toBe(false)
+  })
   it('still hears another word, and does not take this for that', () => {
     expect(compareWords('यह मेरा आम है।', 'यह मेरा नाम है।').clean).toBe(false)
     expect(compareWords('यह मेरा आम है।', 'वह मेरा आम है।').clean).toBe(false)

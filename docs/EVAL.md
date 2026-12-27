@@ -7,7 +7,7 @@ Each method below was written before its run, except one that part 4 names. Rows
 |---|---|
 | Can adults hear the feeling? | Not measured yet. |
 | Does the voice keep her words? | In the stored clips a word was lost, added or perhaps changed in 3 of 56 first takes, and in 2 of 56 after it listened to itself and tried once more. |
-| Does it keep them in every language? | Three short lines in 11 languages, first take, no retry. Performed in four feelings, every word came back in 123 of 132. Read plainly, in 32 of 33. |
+| Does it keep them in every language? | Three short lines in 11 languages, first take, no retry. Performed in four feelings, every word came back in 123 of 132. Read plainly, in 32 of 33. Counted again after the check had learned more spellings, some of them from these clips: 128 of 132 and 33 of 33. |
 | Does the sound change with the face? | The same clips, measured in plain code: pitch, loudness, length and breath, each against the plain reading of the same line. A rule that learned from ten languages named the feeling in the eleventh in 101 of 132 clips, where luck gets 33. Without the laughing face: 90 of 99, luck 33. This is a ruler and not a listener. |
 | Does the feeling last to the end of a long line? | Not a whisper. Of 18 whispered lines of three sentences, 9 were still named a whisper in the last third. Spoken part by part it was 18, so the app does that now, at the price of a word off in 4 clips and not 2. For all four feelings together the gain was too small to act on: 22 of 36 against 19 of 36. Long lines also lose more words: every one came back in 24 of 36, most misses in Tamil. |
 | Does it stay quiet when nobody speaks? | 19 of 20 recordings with no speech gave no words. |
@@ -46,24 +46,26 @@ Three short lines, written for this test in each of the eleven languages: "The m
 
 The plain clips are the control. A word that is lost there too was probably lost by the listener, or by our spelling, and not by the feeling. The lines are in [evidence/eleven-set.json](evidence/eleven-set.json). What was heard for each clip stands in [evidence/eleven.json](evidence/eleven.json), so a speaker of the language can check it. No native speaker has read the lines yet.
 
+**Counted again on 27 December.** Most of the clips that were off had no word lost. The listener had spelt one another way: ગયા for ગયાં, అమ్మమ్మా for అమ్మమ్మ. The same happened to live lines on the page, which then took a second take for nothing. So the check has learned more such pairs for Bengali, Gujarati, Odia and the four southern languages ([shared/spelt.ts](../shared/spelt.ts)). Some of these rules come from the clips below, so the second count is no fresh test. It stands beside the first and does not replace it.
+
 <!-- figures:eleven -->
-| Every word came back | Performed | Plain |
-|---|---|---|
-| Hindi | 12 of 12 | 3 of 3 |
-| English | 12 of 12 | 3 of 3 |
-| Bengali | 12 of 12 | 3 of 3 |
-| Gujarati | 8 of 12 | 2 of 3 |
-| Kannada | 12 of 12 | 3 of 3 |
-| Malayalam | 12 of 12 | 3 of 3 |
-| Marathi | 12 of 12 | 3 of 3 |
-| Odia | 10 of 12 | 3 of 3 |
-| Punjabi | 12 of 12 | 3 of 3 |
-| Tamil | 11 of 12 | 3 of 3 |
-| Telugu | 10 of 12 | 3 of 3 |
-| angry, all languages | 31 of 33 | |
-| sad, all languages | 30 of 33 | |
-| laughing, all languages | 32 of 33 | |
-| whispering, all languages | 30 of 33 | |
+| Every word came back | Performed | Plain | Performed, counted again | Plain, counted again |
+|---|---|---|---|---|
+| Hindi | 12 of 12 | 3 of 3 | 12 of 12 | 3 of 3 |
+| English | 12 of 12 | 3 of 3 | 12 of 12 | 3 of 3 |
+| Bengali | 12 of 12 | 3 of 3 | 12 of 12 | 3 of 3 |
+| Gujarati | 8 of 12 | 2 of 3 | 11 of 12 | 3 of 3 |
+| Kannada | 12 of 12 | 3 of 3 | 12 of 12 | 3 of 3 |
+| Malayalam | 12 of 12 | 3 of 3 | 12 of 12 | 3 of 3 |
+| Marathi | 12 of 12 | 3 of 3 | 12 of 12 | 3 of 3 |
+| Odia | 10 of 12 | 3 of 3 | 10 of 12 | 3 of 3 |
+| Punjabi | 12 of 12 | 3 of 3 | 12 of 12 | 3 of 3 |
+| Tamil | 11 of 12 | 3 of 3 | 11 of 12 | 3 of 3 |
+| Telugu | 10 of 12 | 3 of 3 | 12 of 12 | 3 of 3 |
+| angry, all languages | 31 of 33 | | 33 of 33 | |
+| sad, all languages | 30 of 33 | | 30 of 33 | |
+| laughing, all languages | 32 of 33 | | 33 of 33 | |
+| whispering, all languages | 30 of 33 | | 32 of 33 | |
 <!-- end -->
 
 ## 4. Does the sound change with the face?
