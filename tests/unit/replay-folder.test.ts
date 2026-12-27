@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { DEMO, walkDemo } from '../../scripts/demo-path.ts'
+import { DEMO, walkDemo, walkQuestions } from '../../scripts/demo-path.ts'
 import { callKey, type Reply, type Transport } from '../../worker/sarvam.ts'
 
 const DIR = 'public/replay'
@@ -19,8 +19,10 @@ describe('the saved replies', () => {
     // A changed question or prompt changes the name of its reply. Then run: npm run record
     const walked = await walkDemo({ transport: saved, latestModel: 'latest', secret: 'x' }).catch(() => [])
     expect(missing).toEqual([])
-    // One line stays in Hindi for a Tamil reader, because the guard doubts all three translations. The app then says so.
-    expect(walked.filter((w) => w.went).length).toBeGreaterThanOrEqual(DEMO.flatMap((d) => d.to).length - 1)
+    // Every sample line crosses. Where the guard doubts all three translations, the one we wrote by hand steps in.
+    expect(walked.filter((w) => w.went)).toHaveLength(DEMO.flatMap((d) => d.to).length)
+    // After most pairs of faces there is a question of its own. For the rest the page asks "And then what happened?".
+    expect((await walkQuestions({ transport: saved })).filter((q) => q !== null).length).toBeGreaterThanOrEqual(15)
     expect(readdirSync(DIR).filter((f) => !used.has(f)), 'saved and never asked for').toEqual([])
   })
 })

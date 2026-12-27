@@ -1,9 +1,11 @@
 // Everything the app asks Sarvam for when somebody plays with the sample lines and has no key.
 // `npm run record` walks it once with a key and saves the answers. A test walks it again on the saved ones.
 import { HOME, HOME_FOUR, IN_ENGLISH_LETTERS } from '../shared/lines.ts'
-import { FACES, type Lang, type VoiceId } from '../shared/types.ts'
+import { oneQuestion, withoutHmm } from '../shared/question.ts'
+import { FACES, type Asked, type Lang, type Told, type VoiceId } from '../shared/types.ts'
 import { mayGoOn } from '../worker/door.ts'
 import { dubhashiCarries } from '../worker/dubhashi.ts'
+import { hunkaraAsks } from '../worker/hunkara.ts'
 import { natakPerforms, type Stage } from '../worker/natak.ts'
 import { transliterate } from '../worker/sarvam.ts'
 
@@ -12,6 +14,19 @@ export const DEMO: { line: string; lang: Lang; voice: VoiceId; to: Lang[] }[] = 
   ...[...HOME, HOME_FOUR].map((l) => ({ line: l.line, lang: 'hi-IN' as Lang, voice: l.voice, to: ['ta-IN', 'en-IN'] as Lang[] })),
   { line: HOME_FOUR.tamil, lang: 'ta-IN', voice: HOME_FOUR.voice, to: ['hi-IN'] },
 ]
+
+/** What Hunkara asks after box one, and after box two, for the sample lines in every pair of faces. The second question knows the first. */
+export async function walkQuestions({ transport }: Pick<Stage, 'transport'>): Promise<(Asked | null)[]> {
+  const [one, two] = HOME
+  const asked: (Asked | null)[] = []
+  for (const first of FACES) {
+    const story: Told[] = [{ says: one!.line, feeling: first }]
+    const { asked: q } = await hunkaraAsks(transport, story, 'hi-IN', false)
+    const before = q ? [oneQuestion(withoutHmm(q.line, 'hi-IN'), 'hi-IN')].filter((x) => x !== null) : []
+    asked.push(q, ...(await Promise.all(FACES.map(async (feeling) => (await hunkaraAsks(transport, [...story, { says: two!.line, feeling }], 'hi-IN', true, before)).asked))))
+  }
+  return asked
+}
 
 export type Walked = { line: string; to: Lang; went: string | null }
 
@@ -27,6 +42,7 @@ export async function walkDemo(stage: Stage, tell: (w: Walked) => void = () => {
       tell(walked.at(-1)!)
     }
   }
+  await walkQuestions(stage)
   for (const typed of IN_ENGLISH_LETTERS) await transliterate(stage.transport, typed, 'hi-IN')
   return walked
 }

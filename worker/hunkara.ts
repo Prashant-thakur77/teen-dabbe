@@ -1,6 +1,6 @@
 import { CAST } from '../shared/cast.ts'
 import { LANGUAGES } from '../shared/languages.ts'
-import { asksHerOwn, HMM, oneQuestion, sameAgain, speaksAsHer } from '../shared/question.ts'
+import { asksHerOwn, asksOurExample, HMM, oneQuestion, sameAgain, speaksAsHer } from '../shared/question.ts'
 import type { Asked, Lang, Told, Trace } from '../shared/types.ts'
 import { bestOfTwo } from './natak.ts'
 import { onlyAsks, type OnlyAsks } from './pehredaar.ts'
@@ -34,16 +34,19 @@ export type Attempt = { question: string; guard: OnlyAsks }[]
 /** At most two tries, three questions in each. The first that leaves the story to her is asked. The others are thrown away. */
 export async function findQuestion(t: Transport, story: Told[], lang: Lang, last: boolean, trace: Trace[] = [], before: string[] = []): Promise<{ question: string | null; attempts: Attempt[] }> {
   const attempts: Attempt[] = []
+  /** What the child has heard, and what was turned down a moment ago. The second try has to look elsewhere. */
+  let not = before
   while (attempts.length < 2) {
     const t0 = Date.now()
-    const wrote = await writeQuestions(t, rules(lang, last), story, before)
-    const plain = [...new Set(wrote.slice(0, 3).flatMap((raw) => oneQuestion(raw, lang) ?? []))].filter((q) => !speaksAsHer(q) && !sameAgain(q, before) && !story.some((told) => asksHerOwn(q, told.says)))
+    const wrote = await writeQuestions(t, rules(lang, last), story, not)
+    const plain = [...new Set(wrote.slice(0, 3).flatMap((raw) => oneQuestion(raw, lang) ?? []))].filter((q) => !asksOurExample(q, story.map((told) => told.says)) && !speaksAsHer(q) && !sameAgain(q, not) && !story.some((told) => asksHerOwn(q, told.says)))
     trace.push({ who: 'Hunkara', product: 'Sarvam 105B', did: attempts.length === 0 ? 'thought of three questions' : 'thought of three more', ms: Date.now() - t0, result: plain.length ? `${plain.length} of 3 plain enough` : 'none plain enough' })
     const t1 = Date.now()
     const tried = await Promise.all(plain.map(async (question) => ({ question, guard: await onlyAsks(t, story, question) })))
     const fine = tried.filter((q) => q.guard.passed)
     if (plain.length) trace.push({ who: 'Pehredaar', product: 'Sarvam Prism', did: 'checked that they only ask', ms: Date.now() - t1, result: fine.length ? 'one tells nothing' : 'all turned down' })
     attempts.push(tried)
+    not = [...not, ...wrote.slice(0, 3).flatMap((raw) => oneQuestion(raw, lang) ?? [])]
     if (fine[0]) return { question: fine[0].question, attempts }
   }
   return { question: null, attempts }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import set from '../../docs/evidence/ask-set.json' with { type: 'json' }
-import { asksHerOwn, HMM, offersChoice, oneQuestion, sameAgain, speaksAsHer, withoutHmm } from '../../shared/question.ts'
+import { asksHerOwn, asksOurExample, HMM, offersChoice, oneQuestion, sameAgain, speaksAsHer, withoutHmm } from '../../shared/question.ts'
 import { LANGS, type Lang } from '../../shared/types.ts'
 
 describe('one question', () => {
@@ -35,6 +35,12 @@ describe('a listener', () => {
     expect(sameAgain('राजा कहाँ गया?', ['आम कहाँ गया?'])).toBe(false)
     expect(sameAgain('What is in the box?', ['Who sits on the big box?'])).toBe(false)
     expect(sameAgain('What is in the box?', [])).toBe(false)
+  })
+  it('turns down the goat of our own instructions, unless she has one', () => {
+    expect(asksOurExample('What will the goat do now?', ['Nobody can see me now.'])).toBe(true)
+    expect(asksOurExample('What will the goat do now?', ['The goat ate my homework.'])).toBe(false)
+    expect(asksOurExample('बकरी क्यों गाती है?', ['शेर सो रहा है।'])).toBe(true)
+    expect(asksOurExample('யார் ஆடும்?', ['ராஜா வந்தார்.'])).toBe(false)
   })
   it('does not ask her own question back', () => {
     expect(asksHerOwn('Why does the moon follow us?', 'Why is the moon following us?')).toBe(true)

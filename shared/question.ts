@@ -54,6 +54,10 @@ export function asksHerOwn(question: string, line: string): boolean {
   return shared / now.length > 0.6
 }
 
+/** The example in the instructions is about a goat, and the model now and then hands it back. If she has no goat, it is not about her story. */
+const GOAT = /(?<!\p{L})(goat|बकरी|शेळी|બકરી|ਬੱਕਰੀ|ছাগল|ଛେଳି|ஆட்டுக்குட்டி|ஆட்டை|ஆடு(?![\p{L}\p{M}])|మేక|ಮೇಕೆ|ಆಡು(?!\p{L})|ആട്)/iu
+export const asksOurExample = (question: string, story: string[]): boolean => GOAT.test(question) && !story.some((line) => GOAT.test(line))
+
 /** The word for "or", where it can mean nothing else. */
 const OR = new Set('या or नाकि নাকি অথবা কিংবা અથવા કે ಅಥವಾ അതോ അല്ലെങ്കിൽ അഥവാ किंवा କିମ୍ବା ਜਾਂ அல்லது లేదా లేక'.split(' '))
 /** "Big or small?" gives her two answers to pick from. */
