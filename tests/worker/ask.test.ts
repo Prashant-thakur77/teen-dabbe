@@ -64,8 +64,8 @@ describe('Hunkara asks', () => {
     })
     expect((await read(await ask(story))).asked!.line).toBe('हूँ! राजा अब कहाँ जाएगा?')
     expect(s.to('/v2/chat/completions')).toHaveLength(1)
-    // The one that says "my" never gets as far as the watchman.
-    expect(s.to('/v2/systemone')).toHaveLength(2)
+    // The one that says "my" never gets as far as the watchman. Before that he looked at her own line, twice.
+    expect(s.to('/v2/systemone')).toHaveLength(2 + 2)
   })
 
   it('never speaks as if it were the child, and does not ask the same again', async () => {
@@ -79,7 +79,7 @@ describe('Hunkara asks', () => {
   })
 
   it('takes silence from the guard as a no', async () => {
-    const s = fakeSarvam((c) => (c.path === '/v2/systemone' ? { body: { answers: { tells: { noul: 0.1 }, closed: null, yes_or_no: { noul: 0.1 }, unfit: { noul: 0.1 } } } } : undefined))
+    const s = fakeSarvam((c) => (c.path === '/v2/systemone' && 'tells' in (c.json!.questions as object) ? { body: { answers: { tells: { noul: 0.1 }, closed: null, yes_or_no: { noul: 0.1 }, unfit: { noul: 0.1 } } } } : undefined))
     expect((await read(await ask(story))).asked).toBeNull()
     expect(s.to('/text-to-speech')).toHaveLength(0)
   })

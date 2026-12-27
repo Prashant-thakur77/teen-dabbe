@@ -80,6 +80,8 @@ export const api = {
   perform: (p: Part, engine?: 'plain', signal?: AbortSignal) => ask<{ take: Take; proof: string; trace: Trace[] }>('POST', '/api/perform', { ...p, engine }, { signal, wait: LONG }),
   carry: (p: Part, to: Lang) => ask<{ carried: Carried; trace: Trace[] }>('POST', '/api/carry', { ...p, to }, { wait: LONG }),
   ask: (story: { line: string; face: Face | null }[], lang: Lang, last: boolean, before: string[] = []) => ask<{ asked: Asked | null; trace: Trace[] }>('POST', '/api/ask', { story, lang, last, before }, { wait: LONG }),
+  /** May these words go on stage? It fails with the reason when they may not. */
+  fit: (line: string, lang: Lang, signal?: AbortSignal) => ask<{ trace: Trace[] }>('POST', '/api/fit', { line, lang }, { signal }),
   letters: (line: string, lang: Lang) => ask<{ line: string; trace: Trace[] }>('POST', '/api/letters', { line, lang }),
 
   /** Only pictures of the written lines go out. The drawings stay here. */

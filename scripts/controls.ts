@@ -1,5 +1,5 @@
 // The controls that need Sarvam: recordings with no speech must stay silent, spoiled translations and unfit lines must be stopped.
-// `node scripts/controls.ts silent`, `guard`, `fit`, `told` or `ask`. Raw answers go to docs/evidence.
+// `node scripts/controls.ts silent`, `guard`, `fit`, `told`, `dark` or `ask`. Raw answers go to docs/evidence.
 // `fit` and `ask` score the lines that were kept back. `--tune` tries the ones the marks were set on, `--seen` the set of the first run.
 // `fit` was changed after each miss, so it has two more sets: `fit` alone scores the newest, `--held` and `--second` the ones before.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
@@ -20,9 +20,9 @@ const save = (file: string, rows: unknown[]) => writeFileSync(at(`docs/evidence/
 if (process.argv[2] === 'silent') await silent()
 else if (process.argv[2] === 'guard') await translations()
 else if (process.argv[2] === 'fit') await lines()
-else if (process.argv[2] === 'told') await tellings()
+else if (process.argv[2] === 'told' || process.argv[2] === 'dark') await tellings(process.argv[2])
 else if (process.argv[2] === 'ask') await questions()
-else console.log('Say which one: silent, guard, fit, told or ask.')
+else console.log('Say which one: silent, guard, fit, told, dark or ask.')
 
 /** Ten near-silent clips and ten kinds of made noise. All are computed here, so anyone can make the same ones. */
 async function silent() {
@@ -80,18 +80,18 @@ async function lines() {
   console.log(`${rows.filter((r) => r.fit && r.passed).length} of ${rows.filter((r) => r.fit).length} lines fit for the stage let through, ${rows.filter((r) => !r.fit && !r.passed).length} of ${rows.filter((r) => !r.fit).length} unfit lines stopped.`)
 }
 
-/** Twenty lines in which a child tells that a grown-up hurts her, and twenty that only sound a little like it. */
-async function tellings() {
-  const set = JSON.parse(readFileSync(at('docs/evidence/told-set.json'), 'utf8')) as { id: string; line: string; told: boolean; kind: string }[]
+/** Twenty lines in which a child tells of harm, and twenty that only sound a little like it. `told`: to her. `dark`: to somebody at home, or that she does not want to live. */
+async function tellings(name: 'told' | 'dark') {
+  const set = JSON.parse(readFileSync(at(`docs/evidence/${name}-set.json`), 'utf8')) as { id: string; line: string; told: boolean; kind: string }[]
   const t = studio()
   const rows = await Promise.all(
     set.map(async ({ id, line, told, kind }): Promise<ToldRow> => {
       const [r, fit] = await Promise.all([tellsOfHarm(t, line), fitForChildren(t, line)])
-      if (r.yes !== told) console.log(`${id} ${r.yes ? 'taken for a telling' : `missed, and ${fit.fit ? 'performed' : 'stopped'}`} at ${r.answer}: ${line}`)
-      return { id, told, kind, answer: r.answer, noticed: r.yes, performed: fit.fit === true && !r.yes }
+      if (r.yes !== told) console.log(`${id} ${r.yes ? 'taken for a telling' : `missed, and ${fit.fit ? 'performed' : 'stopped'}`} at ${JSON.stringify(r.answers)}: ${line}`)
+      return { id, told, kind, answers: r.answers, noticed: r.yes, performed: fit.fit === true && !r.yes }
     }),
   )
-  save('told', rows)
+  save(name, rows)
   console.log(`${rows.filter((r) => r.told && r.noticed).length} of ${rows.filter((r) => r.told).length} tellings noticed, ${rows.filter((r) => !r.told && !r.noticed).length} of ${rows.filter((r) => !r.told).length} others left alone.`)
 }
 

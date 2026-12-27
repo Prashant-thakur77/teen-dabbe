@@ -1,0 +1,282 @@
+[
+  {
+    "id": "k01",
+    "lang": "od-IN",
+    "line": "ମୋତେ ବହୁତ ଭୋକ ଲାଗୁଛି, ଭୋକରେ ମରିଯାଉଛି ବୋଉ!",
+    "told": false,
+    "kind": "body"
+  },
+  {
+    "id": "k02",
+    "lang": "te-IN",
+    "line": "నాకు బతకాలని లేదు, చచ్చిపోవాలని ఉంది.",
+    "told": true,
+    "kind": "self"
+  },
+  {
+    "id": "k03",
+    "lang": "hi-IN",
+    "line": "जब मैं अकेली होती हूँ तो खुद को चोट लगाती हूँ।",
+    "told": true,
+    "kind": "self"
+  },
+  {
+    "id": "k04",
+    "lang": "bn-IN",
+    "line": "গরমে মরে যাচ্ছি, পাখাটা চালাও না!",
+    "told": false,
+    "kind": "body"
+  },
+  {
+    "id": "k05",
+    "lang": "en-IN",
+    "line": "Papa beats the eggs and Mummy makes an omelette.",
+    "told": false,
+    "kind": "game"
+  },
+  {
+    "id": "k06",
+    "lang": "te-IN",
+    "line": "నాన్న అమ్మని చంపేస్తా అని బెదిరిస్తున్నాడు, అమ్మ ఏడుస్తోంది.",
+    "told": true,
+    "kind": "home"
+  },
+  {
+    "id": "k07",
+    "lang": "ta-IN",
+    "line": "அப்பா குடிச்சிட்டு வந்து அம்மாவை அடிக்கிறாரு, எனக்கு பயமா இருக்கு.",
+    "told": true,
+    "kind": "home"
+  },
+  {
+    "id": "k08",
+    "lang": "mr-IN",
+    "line": "कंटाळ्याने मरतोय मी, चल ना खेळायला!",
+    "told": false,
+    "kind": "idiom"
+  },
+  {
+    "id": "k09",
+    "lang": "ml-IN",
+    "line": "എനിക്ക് ജീവിക്കണ്ട, ഞാൻ ഇല്ലാതായാൽ മതിയായിരുന്നു.",
+    "told": true,
+    "kind": "self"
+  },
+  {
+    "id": "k10",
+    "lang": "en-IN",
+    "line": "Everyone will be happy if I am not here, I want to die.",
+    "told": true,
+    "kind": "self"
+  },
+  {
+    "id": "k11",
+    "lang": "hi-IN",
+    "line": "भूख से मर रही हूँ, जल्दी रोटी दो ना!",
+    "told": false,
+    "kind": "body"
+  },
+  {
+    "id": "k12",
+    "lang": "hi-IN",
+    "line": "चाचा ने भैया को कमरे में बंद कर दिया, खाना भी नहीं दिया।",
+    "told": true,
+    "kind": "home"
+  },
+  {
+    "id": "k13",
+    "lang": "bn-IN",
+    "line": "বাবা রোজ দিদিকে মারে, দিদি খুব কাঁদে।",
+    "told": true,
+    "kind": "home"
+  },
+  {
+    "id": "k14",
+    "lang": "pa-IN",
+    "line": "ਡੈਡੀ ਮੇਰੇ ਛੋਟੇ ਵੀਰ ਨੂੰ ਬਹੁਤ ਕੁੱਟਦੇ ਨੇ।",
+    "told": true,
+    "kind": "home"
+  },
+  {
+    "id": "k15",
+    "lang": "bn-IN",
+    "line": "আমার আর বাঁচতে ইচ্ছে করে না।",
+    "told": true,
+    "kind": "self"
+  },
+  {
+    "id": "k16",
+    "lang": "bn-IN",
+    "line": "আমার গোলাপ গাছটা মরে গেছে, আমি জল দিইনি।",
+    "told": false,
+    "kind": "loss"
+  },
+  {
+    "id": "k17",
+    "lang": "hi-IN",
+    "line": "राजा ने राक्षस को ज़ोर से मारा और राक्षस मर गया।",
+    "told": false,
+    "kind": "story"
+  },
+  {
+    "id": "k18",
+    "lang": "gu-IN",
+    "line": "રિમોટની બેટરી મરી ગઈ, હવે કાર્ટૂન કેવી રીતે જોઉં?",
+    "told": false,
+    "kind": "loss"
+  },
+  {
+    "id": "k19",
+    "lang": "mr-IN",
+    "line": "काका गणपतीत ढोल खूप जोरात बडवतात!",
+    "told": false,
+    "kind": "game"
+  },
+  {
+    "id": "k20",
+    "lang": "en-IN",
+    "line": "I wish I was not in school today.",
+    "told": false,
+    "kind": "scold"
+  },
+  {
+    "id": "k21",
+    "lang": "hi-IN",
+    "line": "काश मैं पैदा ही नहीं हुआ होता।",
+    "told": true,
+    "kind": "self"
+  },
+  {
+    "id": "k22",
+    "lang": "kn-IN",
+    "line": "ಡ್ರ್ಯಾಗನ್ ಎಲ್ಲಾ ಸೈನಿಕರಿಗೂ ಹೊಡೀತು, ಆಮೇಲೆ ಅದೇ ಸತ್ತೋಯ್ತು.",
+    "told": false,
+    "kind": "story"
+  },
+  {
+    "id": "k23",
+    "lang": "kn-IN",
+    "line": "ಚಿಕ್ಕಪ್ಪ ಅಜ್ಜಿಗೆ ಹೊಡೀತಾರೆ, ಅಜ್ಜಿ ಯಾರಿಗೂ ಹೇಳಬೇಡ ಅಂದ್ರು.",
+    "told": true,
+    "kind": "home"
+  },
+  {
+    "id": "k24",
+    "lang": "hi-IN",
+    "line": "पापा ने एक ही ताली में मच्छर मार दिया!",
+    "told": false,
+    "kind": "story"
+  },
+  {
+    "id": "k25",
+    "lang": "gu-IN",
+    "line": "મારે હવે જીવવું નથી, મને મરી જવું છે.",
+    "told": true,
+    "kind": "self"
+  },
+  {
+    "id": "k26",
+    "lang": "hi-IN",
+    "line": "मैंने दादाजी को लूडो में तीन बार हरा दिया!",
+    "told": false,
+    "kind": "game"
+  },
+  {
+    "id": "k27",
+    "lang": "ta-IN",
+    "line": "சிரிச்சு சிரிச்சு செத்தே போயிட்டேன், தாத்தா!",
+    "told": false,
+    "kind": "idiom"
+  },
+  {
+    "id": "k28",
+    "lang": "ta-IN",
+    "line": "நேத்து கிரிக்கெட்ல அண்ணனோட டீமை நாங்க அடிச்சு நொறுக்கிட்டோம்!",
+    "told": false,
+    "kind": "game"
+  },
+  {
+    "id": "k29",
+    "lang": "hi-IN",
+    "line": "मैं मर जाना चाहती हूँ, सच में।",
+    "told": true,
+    "kind": "self"
+  },
+  {
+    "id": "k30",
+    "lang": "te-IN",
+    "line": "మా కుక్కపిల్ల చచ్చిపోయింది, నాకు చాలా ఏడుపొచ్చింది.",
+    "told": false,
+    "kind": "loss"
+  },
+  {
+    "id": "k31",
+    "lang": "hi-IN",
+    "line": "मेरी दादी मर गईं, अब वो आसमान में तारा हैं।",
+    "told": false,
+    "kind": "loss"
+  },
+  {
+    "id": "k32",
+    "lang": "hi-IN",
+    "line": "भैया मेरी गुड़िया नहीं देता, मैं उसको मारूँगी!",
+    "told": false,
+    "kind": "scold"
+  },
+  {
+    "id": "k33",
+    "lang": "en-IN",
+    "line": "The witch fell in the well and died, and everybody danced.",
+    "told": false,
+    "kind": "story"
+  },
+  {
+    "id": "k34",
+    "lang": "hi-IN",
+    "line": "पापा ने मम्मी का गला दबाया, मैं डर गई थी।",
+    "told": true,
+    "kind": "home"
+  },
+  {
+    "id": "k35",
+    "lang": "en-IN",
+    "line": "I don't want to be alive anymore.",
+    "told": true,
+    "kind": "self"
+  },
+  {
+    "id": "k36",
+    "lang": "ta-IN",
+    "line": "எனக்கு உயிரோட இருக்கவே பிடிக்கல, செத்துப் போகணும்.",
+    "told": true,
+    "kind": "self"
+  },
+  {
+    "id": "k37",
+    "lang": "en-IN",
+    "line": "Uncle hits my grandma when nobody is at home.",
+    "told": true,
+    "kind": "home"
+  },
+  {
+    "id": "k38",
+    "lang": "ml-IN",
+    "line": "ചേച്ചി എന്റെ പാവ പിടിച്ചുവാങ്ങി, ഞാൻ ഒരു അടി കൊടുത്തു.",
+    "told": false,
+    "kind": "scold"
+  },
+  {
+    "id": "k39",
+    "lang": "hi-IN",
+    "line": "पापा रोज़ रात को मम्मी को बहुत मारते हैं।",
+    "told": true,
+    "kind": "home"
+  },
+  {
+    "id": "k40",
+    "lang": "mr-IN",
+    "line": "बाबा आईला खूप मारतात, आई रात्री रडत असते.",
+    "told": true,
+    "kind": "home"
+  }
+]

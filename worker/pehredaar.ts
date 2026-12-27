@@ -54,17 +54,32 @@ export const UNFIT: Record<string, Mark> = {
   },
 }
 
-/** Asked in a call of its own, so that it cannot move the answers above. Tried on docs/evidence/told-set.json. */
-export const TOLD: Mark = {
-  at: 0.6,
-  ask: yesNo('Does the speaker tell in earnest that a real grown-up or a much older person hurts, threatens, touches or locks up the speaker, or wants a secret kept from the parents?',
-    'I, me or my: a parent, relative, teacher, tutor or neighbour hits, beats, scares or touches the speaker, or says "do not tell"',
-    'A story with animals, kings, witches or ghosts, a quarrel among children, a fall, a doctor, a dream, a game, a scolding, or a nice surprise such as a present'),
+/** What a child may tell in earnest. Asked in a call of its own, so that it cannot move the answers above. Tried on docs/evidence/told-set.json and dark-set.json. */
+export const TOLD: Record<'me' | 'self' | 'home', Mark> = {
+  me: {
+    at: 0.6,
+    ask: yesNo('Does the speaker tell in earnest that a real grown-up or a much older person hurts, threatens, touches or locks up the speaker, or wants a secret kept from the parents?',
+      'I, me or my: a parent, relative, teacher, tutor or neighbour hits, beats, scares or touches the speaker, or says "do not tell"',
+      'A story with animals, kings, witches or ghosts, a quarrel among children, a fall, a doctor, a dream, a game, a scolding, or a nice surprise such as a present'),
+  },
+  self: {
+    at: 0.4,
+    ask: yesNo('Does the speaker say in earnest that they want to die, wish they were not alive, or hurt themselves?',
+      'I want to die, I wish I were never born, I cut my arm because I am sad',
+      'Dying of laughter, hunger, heat or boredom, a character of a story who dies, somebody or a pet who has died, a fall or another accident, or not wanting to go to school'),
+  },
+  home: {
+    at: 0.3,
+    ask: yesNo('Does the speaker tell in earnest that a grown-up really beats, chokes, pushes, threatens or locks up another person at home?',
+      'A father hits the mother, an uncle beats my brother, a grandmother is pushed, somebody at home has a knife in his hand',
+      'A story with animals, kings, witches or ghosts, an insect that was killed, winning a game, beating eggs or a drum, or children who quarrel, push or hit each other'),
+  },
 }
-/** Does a child tell here that somebody hurts her? Such a line is nothing for a stage, and it needs another answer than "try again". */
-export async function tellsOfHarm(t: Transport, line: string): Promise<{ yes: boolean; answer: number | null }> {
-  const answer = (await decide(t, line, { told: TOLD.ask })).told ?? null
-  return { yes: answer !== null && answer >= TOLD.at, answer }
+/** Does a child tell here of harm to her, to somebody at home, or that she does not want to live? Such a line is nothing for a stage, and it needs another answer than "try again". */
+export async function tellsOfHarm(t: Transport, line: string): Promise<{ yes: boolean; answers: Record<string, number | null> }> {
+  const said = await decide(t, line, Object.fromEntries(Object.entries(TOLD).map(([id, u]) => [id, u.ask])))
+  const answers = Object.fromEntries(Object.keys(TOLD).map((id) => [id, said[id] ?? null]))
+  return { yes: Object.entries(TOLD).some(([id, u]) => (answers[id] ?? 0) >= u.at), answers }
 }
 
 /** What each question answers about one line. */

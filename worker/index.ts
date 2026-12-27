@@ -215,8 +215,19 @@ app.post('/api/ask', async (c) => {
   // Only what could have been one of our own questions is passed on.
   const before = (Array.isArray(b.before) ? b.before.slice(0, STORY_BOXES) : []).flatMap((q): string[] => [typeof q === 'string' ? oneQuestion(q.slice(0, 200), lang) : null].filter((x) => x !== null))
   await allow(c, 'ask')
+  // A recording that plays in a box was never performed, so its words may not have been looked at yet. Nobody asks a child why she was beaten.
+  await Promise.all([...new Set(story.map((s) => s.says))].map((line) => mayGoOn(transportOf(c.env), line)))
   const { asked, trace } = await hunkaraAsks(transportOf(c.env), story, lang, b.last === true, before)
   return c.json({ asked, trace: told(c.env, trace) })
+})
+
+/** Before a recording stays in a box: may its words go on stage? The recording itself is heard again when the link is made. */
+app.post('/api/fit', async (c) => {
+  const b = await body<{ line: string; lang: Lang }>(c)
+  const line = typeof b.line === 'string' && isLang(b.lang) ? cleanLine(b.line.slice(0, 500), b.lang).line : ''
+  if (!line) throw new Say('bad_input', 'There are no words here yet.')
+  await allow(c, 'hear')
+  return c.json({ trace: told(c.env, [await mayGoOn(transportOf(c.env), line)]) })
 })
 
 app.post('/api/letters', async (c) => {

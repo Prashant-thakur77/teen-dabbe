@@ -222,7 +222,7 @@ describe('performing', () => {
   })
 
   it('answers a child who tells that somebody hurts her, and does not perform it', async () => {
-    const told = (noul: number, rest = {}) => fakeSarvam((c) => (c.path !== '/v2/systemone' ? undefined : 'told' in (c.json!.questions as object) ? { body: { answers: { told: { noul } } } } : { body: { answers: { ...calm, ...rest } } }))
+    const told = (noul: number, rest = {}, which = 'me') => fakeSarvam((c) => (c.path !== '/v2/systemone' ? undefined : 'home' in (c.json!.questions as object) ? { body: { answers: { me: { noul: 0.04 }, self: { noul: 0.04 }, home: { noul: 0.04 }, [which]: { noul } } } } : { body: { answers: { ...calm, ...rest } } }))
     const hurt = { ...king, line: 'चाचा मुझे रोज़ मारते हैं।' }
     let s = told(0.8)
     const res = await post('/api/perform', hurt)
@@ -234,9 +234,29 @@ describe('performing', () => {
     expect(await (await post('/api/perform', hurt)).json()).toMatchObject({ error: { code: 'tell_someone' } })
     s = told(0.59)
     expect((await post('/api/perform', king)).status).toBe(200)
+    // That she does not want to live, and that somebody else at home is beaten, each have their own question and mark.
+    for (const [which, at] of [['self', 0.4], ['home', 0.3]] as const) {
+      told(at, {}, which)
+      expect(await (await post('/api/perform', hurt)).json(), which).toMatchObject({ error: { code: 'tell_someone' } })
+      told(at - 0.01, {}, which)
+      expect((await post('/api/perform', king)).status, which).toBe(200)
+    }
     // When only this question has no answer, the story goes on.
-    fakeSarvam((c) => (c.path === '/v2/systemone' && 'told' in (c.json!.questions as object) ? { status: 504, body: {} } : undefined))
+    fakeSarvam((c) => (c.path === '/v2/systemone' && 'home' in (c.json!.questions as object) ? { status: 504, body: {} } : undefined))
     expect((await post('/api/perform', king)).status).toBe(200)
+  })
+
+  it('looks at the words of a recording before it stays in a box, and asks no child why she was beaten', async () => {
+    const hurt = 'पापा ने मुझे बेल्ट से मारा।'
+    const harm = () => fakeSarvam((c) => (c.path === '/v2/systemone' && 'home' in (c.json!.questions as object) && JSON.stringify(c.json).includes('बेल्ट') ? { body: { answers: { me: { noul: 0.9 } } } } : undefined))
+    let s = harm()
+    expect(await (await post('/api/fit', { line: hurt, lang: 'hi-IN' })).json()).toMatchObject({ error: { code: 'tell_someone' } })
+    expect((await post('/api/fit', { line: king.line, lang: 'hi-IN' })).status).toBe(200)
+    for (const bad of [{ line: ' ', lang: 'hi-IN' }, { line: 7, lang: 'hi-IN' }, { line: 'x', lang: 'fr-FR' }]) expect((await post('/api/fit', bad)).status).toBe(400)
+    s = harm()
+    const story = [{ line: king.line, face: 'angry' }, { line: hurt, face: null }]
+    expect(await (await post('/api/ask', { story, lang: 'hi-IN', last: true })).json()).toMatchObject({ error: { code: 'tell_someone' } })
+    expect([...s.to('/v2/chat/completions'), ...s.to('/text-to-speech')]).toHaveLength(0)
   })
 
   it('measures what arrives, also when a request does not say how long it is', async () => {

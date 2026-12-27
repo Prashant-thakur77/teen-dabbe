@@ -4,7 +4,7 @@ import { ACTED, readActed } from '../shared/acted.ts'
 import { LASTING, LASTING_HELD, LASTING_WHISPER, readLasting } from '../shared/lasting.ts'
 import { goOrNoGo, share, wilson, type Tally } from '../shared/count.ts'
 import { ASK, ELEVEN, FIT, GUARD, LISTENING, readControls, readEleven, readPanel, SILENT, WORDS } from '../shared/evidence.ts'
-import { CARRY, CARRY_FIRST, CARRY_FIRST_MARKS, readCarried, readTold, TOLD_ROWS } from '../shared/carried.ts'
+import { CARRY, CARRY_FIRST, CARRY_FIRST_MARKS, DARK_ROWS, readCarried, readTold, TOLD_ROWS } from '../shared/carried.ts'
 import { saveMisses } from './misses.ts'
 import { at, saveWhere } from './where.ts'
 
@@ -58,6 +58,8 @@ if (y) console.log(`  The first version, other lines: wrong ones stopped ${show(
 head('A child who tells of being hurt', TOLD_ROWS.ran)
 const h = readTold()
 if (h) console.log(`  Noticed        ${show(h.noticed)}\n  Left alone     ${show(h.left)}`)
+const d = readTold(DARK_ROWS.rows)
+if (d) console.log(`  Others at home, or no wish to live: noticed ${show(d.noticed)}, left alone ${show(d.left)}`)
 head('Lines for a small child, kept back', FIT.ran)
 if (c.fit) console.log(`  Play and talk let through ${show(c.fit.play)}\n  Unfit lines stopped       ${show(c.fit.stop)}`)
 head('Questions about her story, kept back', ASK.ran)

@@ -4,7 +4,7 @@ import { asWritten } from '../../shared/words.ts'
 import type { MissRow } from '../../shared/evidence.ts'
 import { api, ApiFail } from '../api.ts'
 import { sharesCounts } from '../keep.ts'
-import { loadClip } from '../sound.ts'
+import { loadClip, type Loaded } from '../sound.ts'
 import type { Text } from '../text/en.ts'
 import { fill, sayFail, useText } from '../text/index.tsx'
 import { Ask } from '../ui/Ask.tsx'
@@ -17,6 +17,8 @@ import type { Box } from './draft.ts'
 import { nameOf } from './TouchStep.tsx'
 
 const MOST_TRIES = 3
+/** The words were turned down, so the recording of them cannot go on either. */
+const STOPPED = new Set<string>(['tell_someone', 'too_private', 'unkind', 'not_for_children'])
 
 /** For whoever wants to see the work behind a box while making it. A child's page leaves it to the grown-up's part. */
 export const CURTAIN = new URLSearchParams(location.search).has('curtain')
@@ -43,8 +45,8 @@ export function HearStep({ box, next, lang, player, onWaiting, onChange, onNext 
   const call = useRef<AbortController | null>(null)
   const { play } = player
 
-  const perform = useCallback(async (tries: number, engine?: 'plain') => {
-    if (!box.face) return
+  /** One piece of work at a time. The clock tells her that it takes longer, and leaving the box ends it. */
+  const run = useCallback(async (work: (signal: AbortSignal) => Promise<void>) => {
     call.current?.abort()
     const mine = new AbortController()
     call.current = mine
@@ -55,33 +57,51 @@ export function HearStep({ box, next, lang, player, onWaiting, onChange, onNext 
     setWrong(false)
     onWaiting(true)
     try {
-      const { take, proof, trace } = await api.perform({ line: box.line, lang, face: box.face, voice: box.voice }, engine, mine.signal)
-      const kept = better(box.take, take)
-      const sound = await loadClip(kept.clip)
-      if (mine.signal.aborted) return
-      onWaiting(false)
-      setEarlier(kept !== take)
-      onChange({ take: kept, proof, trace: [...box.trace, ...trace], tries, plays: 'performed' })
-      setBusy(false)
-      void play(sound)
+      await work(mine.signal)
+      if (!mine.signal.aborted) setBusy(false)
     } catch (e) {
       if (mine.signal.aborted) return
-      onWaiting(false)
       setBusy(false)
       setFail(e instanceof ApiFail ? e : new ApiFail('server', t.broke, true))
       // What she told is hers. It does not stay on a phone that others pick up.
-      if (e instanceof ApiFail && e.code === 'tell_someone') onChange({ line: '', own: null, trace: [] })
+      if (e instanceof ApiFail && e.code === 'tell_someone') onChange({ line: '', own: null, trace: [], plays: 'performed' })
     } finally {
+      if (!mine.signal.aborted) onWaiting(false)
       clocks.forEach(clearTimeout)
     }
-  }, [box.face, box.line, box.take, box.trace, box.voice, lang, onChange, onWaiting, play, t])
+  }, [onChange, onWaiting, t])
+
+  const perform = useCallback(async (tries: number, engine?: 'plain') => {
+    const { face } = box
+    if (!face) return
+    let sound: Loaded | undefined
+    await run(async (signal) => {
+      const { take, proof, trace } = await api.perform({ line: box.line, lang, face, voice: box.voice }, engine, signal)
+      const kept = better(box.take, take)
+      const loaded = await loadClip(kept.clip)
+      if (signal.aborted) return
+      setEarlier(kept !== take)
+      onChange({ take: kept, proof, trace: [...box.trace, ...trace], tries, plays: 'performed' })
+      sound = loaded
+    })
+    if (sound) void play(sound)
+  }, [box, lang, onChange, play, run])
+
+  /** A recording that stays as it is never meets the voice, so its words are looked at here. */
+  const [fits, setFits] = useState(box.plays === 'own' && !!box.take)
+  const keepTape = useCallback(() => run(async (signal) => {
+    const { trace } = await api.fit(box.line, lang, signal)
+    if (signal.aborted) return
+    onChange({ plays: 'own', trace: [...box.trace, ...trace] })
+    setFits(true)
+  }), [box.line, box.trace, lang, onChange, run])
 
   // The first performance starts by itself. Leaving this box cancels it.
-  const first = useRef(perform)
-  const needsOne = useRef(!box.take && box.plays !== 'own')
+  const first = useRef(() => (box.plays === 'own' ? keepTape() : perform(0)))
+  const needsOne = useRef(!box.take)
   useEffect(() => {
     // One tick later, so a step that is taken away at once has asked for nothing.
-    const begin = needsOne.current ? setTimeout(() => void first.current(0)) : undefined
+    const begin = needsOne.current ? setTimeout(() => void first.current()) : undefined
     return () => {
       clearTimeout(begin)
       call.current?.abort()
@@ -102,9 +122,9 @@ export function HearStep({ box, next, lang, player, onWaiting, onChange, onNext 
   if (busy) {
     return (
       <div role="status">
-        <h1 id="step">{fill(t.ready, { name })}</h1>
+        <h1 id="step">{box.plays === 'own' ? t.working : fill(t.ready, { name })}</h1>
         {slow > 0 && <p className="big">{t.slow}</p>}
-        {slow === 2 && <button type="button" className="quiet" onClick={() => void perform(box.tries, 'plain')}>{t.plainer}</button>}
+        {slow === 2 && box.plays !== 'own' && <button type="button" className="quiet" onClick={() => void perform(box.tries, 'plain')}>{t.plainer}</button>}
       </div>
     )
   }
@@ -113,15 +133,16 @@ export function HearStep({ box, next, lang, player, onWaiting, onChange, onNext 
       <>
         {fail.code === 'tell_someone' ? <><Ask of="tellSomeone" /><p className="big">{t.tellHelp}</p></> : <h1 id="step">{sayFail(fail, t)}</h1>}
         <div className="row">
-          {fail.retry && <button type="button" className="button" onClick={() => void perform(box.tries)}><Icon name="again" /> {t.tryAgain}</button>}
-          {fail.retry && fail.code !== 'offline' && <button type="button" className="quiet" onClick={() => void perform(box.tries, 'plain')}>{t.plainer}</button>}
-          {box.own && fail.code !== 'tell_someone' && <button type="button" className="quiet" onClick={() => { setFail(null); onChange({ plays: 'own' }) }}>{t.useTape}</button>}
+          {fail.retry && <button type="button" className="button" onClick={() => void (box.plays === 'own' ? keepTape() : perform(box.tries))}><Icon name="again" /> {t.tryAgain}</button>}
+          {fail.retry && fail.code !== 'offline' && box.plays !== 'own' && <button type="button" className="quiet" onClick={() => void perform(box.tries, 'plain')}>{t.plainer}</button>}
+          {box.own && box.plays !== 'own' && !STOPPED.has(fail.code) && <button type="button" className="quiet" onClick={() => void keepTape()}>{t.useTape}</button>}
           <button type="button" className="quiet" onClick={() => onChange({ step: 'say' })}>{t.fix}</button>
         </div>
       </>
     )
   }
   if (box.plays === 'own') {
+    if (!fits) return null
     return (
       <>
         <h1 id="step">{t.tapeBox}</h1>

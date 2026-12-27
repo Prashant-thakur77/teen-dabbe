@@ -12,7 +12,7 @@ export const MOMENTS: Moment[] = [
     { to: 'letters', does: 'writes it as मेरा आम' },
   ], or: 'The new letters are shown first. Nothing is performed that nobody has seen.' },
   { id: 'perform', when: 'The king performs', calls: [
-    { to: 'prism', times: 2, does: 'says how likely the line is unfit for a child, and if a child tells here that somebody hurts her' },
+    { to: 'prism', times: 2, does: 'says how likely the line is unfit for a child, and if a child tells here of harm at home' },
     { to: 'latest', does: 'says it with the face she picked' },
     { to: 'saaras', does: 'writes down what was really said, with the time of each word' },
   ], or: 'A line that is stopped never reaches the voice. If a word is off, the last two run once more. If the latest voice is out of reach, Bulbul v4 Flash steps in and the page says so.' },
@@ -26,6 +26,7 @@ export const MOMENTS: Moment[] = [
     { to: 'saaras', does: 'listens to that too' },
   ], or: 'Plain code keeps the one in least doubt. If all are in doubt, he hears her Hindi, with a label.' },
   { id: 'ask', when: 'She is stuck', calls: [
+    { to: 'prism', times: 2, does: 'looks at her line, also when it is a recording' },
     { to: 'llm', does: 'thinks of one question about her own story' },
     { to: 'prism', does: 'checks that it tells her nothing, needs more than yes or no, and suits a child' },
     { to: 'flash', does: 'reads it out' },

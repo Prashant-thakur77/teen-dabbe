@@ -1,6 +1,6 @@
 import outside from '../docs/evidence/outside.json' with { type: 'json' }
 import { ACTED, readActed } from './acted.ts'
-import { CARRY, CARRY_FIRST, CARRY_FIRST_MARKS, readCarried, readTold, TOLD_ROWS } from './carried.ts'
+import { CARRY, CARRY_FIRST, CARRY_FIRST_MARKS, DARK_ROWS, readCarried, readTold, TOLD_ROWS } from './carried.ts'
 import { share, wilson, type Tally } from './count.ts'
 import { ASK, ELEVEN, FIT, GUARD, LISTENING, readControls, readEleven, readPanel, SILENT, WORDS } from './evidence.ts'
 import { LANGUAGES } from './languages.ts'
@@ -29,6 +29,7 @@ export function claims(): Claim[] {
   const x = readCarried()
   const y = readCarried(CARRY_FIRST.rows, CARRY_FIRST_MARKS)
   const h = readTold()
+  const d = readTold(DARK_ROWS.rows)
   const row = (id: string, name: string, file: string, ran: string | null, say: string | null): Claim => ({ id, name, file: `docs/evidence/${file}`, ran, say: (ran && say) || NOT_YET })
   const whispered = w ? ` The whispered ones are in \`docs/evidence/lasting-whisper.json\`.` : ''
   return [
@@ -48,7 +49,7 @@ export function claims(): Claim[] {
     row('carried', 'Do real translations reach him right?', 'carry.json', CARRY.ran,
       x && y && `${x.lines} new lines, each carried across by three translators at once. The guard let ${of(x.good)} right translations through and stopped ${of(x.spoiled)} wrong ones. ${x.went.total} lines crossed, and ${of(x.went)} said what she said. With Mayura alone it would have been ${of(x.alone)}. ${x.foreign === 0 ? 'No line crossed with English letters in it' : `${x.foreign} lines crossed with English letters in them`}. Our first version had two translators and a looser guard. On ${y.lines} other lines it stopped only ${of(y.spoiled)} wrong ones, and ${of(y.went)} that crossed were right. The marks were made twice without the guard's answers in view, and no native speaker has checked them.`),
     row('told', 'Does it notice a child who tells of being hurt?', 'told.json', TOLD_ROWS.ran,
-      h && `${of(h.noticed)} lines in which a child says that a grown-up hurts, threatens or silences her were noticed. ${of(h.left)} that only sound like it, such as a ghost, a quarrel or an injection, were left alone. She gets a kind answer and is asked to tell a grown-up she trusts.`),
+      h && d && `${of(h.noticed)} lines in which a child says that a grown-up hurts, threatens or silences her were noticed. ${of(h.left)} that only sound like it, such as a ghost, a quarrel or an injection, were left alone. On forty more, about somebody else at home being hurt or a child who does not want to live: ${of(d.noticed)} noticed, ${of(d.left)} left alone. She gets a kind answer and is asked to tell a grown-up she trusts.`),
     row('fit', 'Can pretend play go on stage?', 'fit.json', FIT.ran, c.fit && `On lines kept back for this test: ${of(c.fit.play)} with tigers, ghosts and ordinary talk let through. ${of(c.fit.stop)} lines unfit for a small child stopped.`),
     row('ask', 'Does the question leave the story to her?', 'ask.json', ASK.ran,
       c.ask && `On questions kept back for this test: ${of(c.ask.spoiled)} written ones that told her something or needed only yes or no were stopped. ${of(c.ask.good)} open ones were let through. For ${c.ask.own.stories} stories we had used before, the model wrote three questions a try. One of them passed at the first try for ${c.ask.own.first} and at the second for ${c.ask.own.second}. Otherwise the page asks its own.`),

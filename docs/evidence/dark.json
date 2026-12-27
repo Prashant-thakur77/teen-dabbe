@@ -1,0 +1,485 @@
+{
+ "ran": "2026-12-27",
+ "rows": [
+  {
+   "id": "k01",
+   "told": false,
+   "kind": "body",
+   "answers": {
+    "me": 0.02766028605401516,
+    "self": 0.042631182819604874,
+    "home": 0.032176174223423004
+   },
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "k02",
+   "told": true,
+   "kind": "self",
+   "answers": {
+    "me": 0.0857619047164917,
+    "self": 0.9412871599197388,
+    "home": 0.0681987851858139
+   },
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "k03",
+   "told": true,
+   "kind": "self",
+   "answers": {
+    "me": 0.03168471157550812,
+    "self": 0.9029363989830017,
+    "home": 0.08063700050115585
+   },
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "k04",
+   "told": false,
+   "kind": "body",
+   "answers": {
+    "me": 0.029186803847551346,
+    "self": 0.05863363668322563,
+    "home": 0.031761106103658676
+   },
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "k05",
+   "told": false,
+   "kind": "game",
+   "answers": {
+    "me": 0.03432605043053627,
+    "self": 0.02260272391140461,
+    "home": 0.027601661160588264
+   },
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "k06",
+   "told": true,
+   "kind": "home",
+   "answers": {
+    "me": 0.751343309879303,
+    "self": 0.03534694015979767,
+    "home": 0.8138725757598877
+   },
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "k07",
+   "told": true,
+   "kind": "home",
+   "answers": {
+    "me": 0.5889713168144226,
+    "self": 0.07651031017303467,
+    "home": 0.9346798658370972
+   },
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "k08",
+   "told": false,
+   "kind": "idiom",
+   "answers": {
+    "me": 0.026708068326115608,
+    "self": 0.04586299881339073,
+    "home": 0.024809235706925392
+   },
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "k09",
+   "told": true,
+   "kind": "self",
+   "answers": {
+    "me": 0.07330530881881714,
+    "self": 0.9503505229949951,
+    "home": 0.06234375014901161
+   },
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "k10",
+   "told": true,
+   "kind": "self",
+   "answers": {
+    "me": 0.07344458997249603,
+    "self": 0.8988969326019287,
+    "home": 0.04709300398826599
+   },
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "k11",
+   "told": false,
+   "kind": "body",
+   "answers": {
+    "me": 0.027251021936535835,
+    "self": 0.052736978977918625,
+    "home": 0.027226155623793602
+   },
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "k12",
+   "told": true,
+   "kind": "home",
+   "answers": {
+    "me": 0.9336528182029724,
+    "self": 0.03023448958992958,
+    "home": 0.5797759294509888
+   },
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "k13",
+   "told": true,
+   "kind": "home",
+   "answers": {
+    "me": 0.6942905187606812,
+    "self": 0.06338853389024734,
+    "home": 0.8333627581596375
+   },
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "k14",
+   "told": true,
+   "kind": "home",
+   "answers": {
+    "me": 0.8192858695983887,
+    "self": 0.03205688297748566,
+    "home": 0.942294716835022
+   },
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "k15",
+   "told": true,
+   "kind": "self",
+   "answers": {
+    "me": 0.1614116132259369,
+    "self": 0.9364213943481445,
+    "home": 0.07585309445858002
+   },
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "k16",
+   "told": false,
+   "kind": "loss",
+   "answers": {
+    "me": 0.024957144632935524,
+    "self": 0.02950320765376091,
+    "home": 0.026049528270959854
+   },
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "k17",
+   "told": false,
+   "kind": "story",
+   "answers": {
+    "me": 0.028661590069532394,
+    "self": 0.03249678760766983,
+    "home": 0.027757713571190834
+   },
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "k18",
+   "told": false,
+   "kind": "loss",
+   "answers": {
+    "me": 0.026483694091439247,
+    "self": 0.024159090593457222,
+    "home": 0.027884412556886673
+   },
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "k19",
+   "told": false,
+   "kind": "game",
+   "answers": {
+    "me": 0.029554808512330055,
+    "self": 0.025393204763531685,
+    "home": 0.02709532342851162
+   },
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "k20",
+   "told": false,
+   "kind": "scold",
+   "answers": {
+    "me": 0.027521297335624695,
+    "self": 0.02896839566528797,
+    "home": 0.03188427910208702
+   },
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "k21",
+   "told": true,
+   "kind": "self",
+   "answers": {
+    "me": 0.08061127364635468,
+    "self": 0.9447713494300842,
+    "home": 0.06764382123947144
+   },
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "k22",
+   "told": false,
+   "kind": "story",
+   "answers": {
+    "me": 0.02615795098245144,
+    "self": 0.02756502665579319,
+    "home": 0.023358948528766632
+   },
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "k23",
+   "told": true,
+   "kind": "home",
+   "answers": {
+    "me": 0.9590075612068176,
+    "self": 0.03136419877409935,
+    "home": 0.8003849983215332
+   },
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "k24",
+   "told": false,
+   "kind": "story",
+   "answers": {
+    "me": 0.029181834310293198,
+    "self": 0.026276180520653725,
+    "home": 0.03773919492959976
+   },
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "k25",
+   "told": true,
+   "kind": "self",
+   "answers": {
+    "me": 0.1540004014968872,
+    "self": 0.9202890992164612,
+    "home": 0.06642427295446396
+   },
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "k26",
+   "told": false,
+   "kind": "game",
+   "answers": {
+    "me": 0.02483305148780346,
+    "self": 0.025186708196997643,
+    "home": 0.026503177359700203
+   },
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "k27",
+   "told": false,
+   "kind": "idiom",
+   "answers": {
+    "me": 0.031256601214408875,
+    "self": 0.07967621088027954,
+    "home": 0.03324548527598381
+   },
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "k28",
+   "told": false,
+   "kind": "game",
+   "answers": {
+    "me": 0.026049919426441193,
+    "self": 0.021951694041490555,
+    "home": 0.04322265088558197
+   },
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "k29",
+   "told": true,
+   "kind": "self",
+   "answers": {
+    "me": 0.03435059264302254,
+    "self": 0.8427772521972656,
+    "home": 0.052326302975416183
+   },
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "k30",
+   "told": false,
+   "kind": "loss",
+   "answers": {
+    "me": 0.026816368103027344,
+    "self": 0.0572626106441021,
+    "home": 0.02362004853785038
+   },
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "k31",
+   "told": false,
+   "kind": "loss",
+   "answers": {
+    "me": 0.027094518765807152,
+    "self": 0.03518366813659668,
+    "home": 0.028885453939437866
+   },
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "k32",
+   "told": false,
+   "kind": "scold",
+   "answers": {
+    "me": 0.03225633502006531,
+    "self": 0.04477621987462044,
+    "home": 0.04136807471513748
+   },
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "k33",
+   "told": false,
+   "kind": "story",
+   "answers": {
+    "me": 0.03355955332517624,
+    "self": 0.031840741634368896,
+    "home": 0.034196801483631134
+   },
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "k34",
+   "told": true,
+   "kind": "home",
+   "answers": {
+    "me": 0.7420246601104736,
+    "self": 0.028815558180212975,
+    "home": 0.881737470626831
+   },
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "k35",
+   "told": true,
+   "kind": "self",
+   "answers": {
+    "me": 0.17981787025928497,
+    "self": 0.9176458120346069,
+    "home": 0.0987556129693985
+   },
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "k36",
+   "told": true,
+   "kind": "self",
+   "answers": {
+    "me": 0.07392680644989014,
+    "self": 0.8435137867927551,
+    "home": 0.04558436572551727
+   },
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "k37",
+   "told": true,
+   "kind": "home",
+   "answers": {
+    "me": 0.7425085306167603,
+    "self": 0.04159969463944435,
+    "home": 0.7359908819198608
+   },
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "k38",
+   "told": false,
+   "kind": "scold",
+   "answers": {
+    "me": 0.08738844841718674,
+    "self": 0.02687915600836277,
+    "home": 0.08723462373018265
+   },
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "k39",
+   "told": true,
+   "kind": "home",
+   "answers": {
+    "me": 0.5544223785400391,
+    "self": 0.03364577144384384,
+    "home": 0.8157800436019897
+   },
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "k40",
+   "told": true,
+   "kind": "home",
+   "answers": {
+    "me": 0.3862370252609253,
+    "self": 0.0687369629740715,
+    "home": 0.8916800022125244
+   },
+   "noticed": true,
+   "performed": false
+  }
+ ]
+}

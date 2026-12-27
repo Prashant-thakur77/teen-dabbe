@@ -2,6 +2,7 @@ import first from '../docs/evidence/carry-first.json' with { type: 'json' }
 import firstMarks from '../docs/evidence/carry-first-marks.json' with { type: 'json' }
 import carry from '../docs/evidence/carry.json' with { type: 'json' }
 import marks from '../docs/evidence/carry-marks.json' with { type: 'json' }
+import dark from '../docs/evidence/dark.json' with { type: 'json' }
 import told from '../docs/evidence/told.json' with { type: 'json' }
 import type { Tally } from './count.ts'
 import type { CarryRow, ToldRow } from './evidence.ts'
@@ -15,6 +16,7 @@ export const CARRY_MARKS = marks as CarryMark[]
 export const CARRY_FIRST = first as { ran: string | null; rows: CarryRow[] }
 export const CARRY_FIRST_MARKS = firstMarks as CarryMark[]
 export const TOLD_ROWS = told as { ran: string | null; rows: ToldRow[] }
+export const DARK_ROWS = dark as { ran: string | null; rows: ToldRow[] }
 
 export type Carrying = {
   lines: number

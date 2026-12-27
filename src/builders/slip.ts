@@ -13,6 +13,6 @@ export const SLIPS: Record<string, Slip[]> = {
   letters: [{ text: 'mera aam kahan gaya?', lang: 'en' }, hi],
   perform: [hi, hi, { ...hi, as: 'angry' }, { ...hi, as: 'angry', lit: true }],
   carry: [hi, hi, ta, ta, ta, ta, { ...ta, as: 'angry' }, { ...ta, as: 'angry', lit: true }],
-  ask: [{ text: 'her two boxes', lang: 'en' }, asks, asks, asks, { ...asks, lit: true }],
+  ask: [{ text: 'her two boxes', lang: 'en' }, { text: 'her two boxes', lang: 'en' }, asks, asks, asks, { ...asks, lit: true }],
   paper: [{ text: 'a photo of the strips', lang: 'en' }, hi],
 }

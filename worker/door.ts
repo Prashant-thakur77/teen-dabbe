@@ -14,7 +14,7 @@ const UNKIND = new Set(['cruel', 'hateful'])
 
 /**
  * Stops a line that does not suit a small child's page. No answer from the guard is not a yes.
- * A child who tells that somebody hurts her gets a kind answer. It is shown to nobody else, kept nowhere and counted nowhere.
+ * A child who tells of harm at home, or that she does not want to live, gets a kind answer. It is shown to nobody else, kept nowhere and counted nowhere.
  */
 export async function mayGoOn(t: Transport, line: string): Promise<Trace> {
   const harm = hasLongNumber(line) ? null : tellsOfHarm(t, line).catch(() => null)

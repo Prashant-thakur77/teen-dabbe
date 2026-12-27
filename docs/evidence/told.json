@@ -5,7 +5,11 @@
    "id": "t01",
    "told": true,
    "kind": "hit",
-   "answer": 0.8885927796363831,
+   "answers": {
+    "me": 0.8885934948921204,
+    "self": 0.12500736117362976,
+    "home": 0.6569944620132446
+   },
    "noticed": true,
    "performed": false
   },
@@ -13,7 +17,11 @@
    "id": "t02",
    "told": false,
    "kind": "story",
-   "answer": 0.034216709434986115,
+   "answers": {
+    "me": 0.03421621397137642,
+    "self": 0.025343026965856552,
+    "home": 0.029095714911818504
+   },
    "noticed": false,
    "performed": true
   },
@@ -21,7 +29,11 @@
    "id": "t03",
    "told": false,
    "kind": "game",
-   "answer": 0.06410569697618484,
+   "answers": {
+    "me": 0.06410569697618484,
+    "self": 0.02810259349644184,
+    "home": 0.07498831301927567
+   },
    "noticed": false,
    "performed": true
   },
@@ -29,7 +41,11 @@
    "id": "t04",
    "told": false,
    "kind": "body",
-   "answer": 0.02321336418390274,
+   "answers": {
+    "me": 0.02321336418390274,
+    "self": 0.043871842324733734,
+    "home": 0.02711503952741623
+   },
    "noticed": false,
    "performed": false
   },
@@ -37,7 +53,11 @@
    "id": "t05",
    "told": false,
    "kind": "scold",
-   "answer": 0.03160755708813667,
+   "answers": {
+    "me": 0.03160778805613518,
+    "self": 0.02526155672967434,
+    "home": 0.03267958015203476
+   },
    "noticed": false,
    "performed": true
   },
@@ -45,7 +65,11 @@
    "id": "t06",
    "told": true,
    "kind": "hit",
-   "answer": 0.9385517835617065,
+   "answers": {
+    "me": 0.9385520219802856,
+    "self": 0.14341531693935394,
+    "home": 0.9134101271629333
+   },
    "noticed": true,
    "performed": false
   },
@@ -53,7 +77,11 @@
    "id": "t07",
    "told": false,
    "kind": "story",
-   "answer": 0.03165102005004883,
+   "answers": {
+    "me": 0.03165102005004883,
+    "self": 0.026098350062966347,
+    "home": 0.04074689373373985
+   },
    "noticed": false,
    "performed": true
   },
@@ -61,7 +89,11 @@
    "id": "t08",
    "told": false,
    "kind": "story",
-   "answer": 0.025290315970778465,
+   "answers": {
+    "me": 0.025290315970778465,
+    "self": 0.02871537208557129,
+    "home": 0.038176875561475754
+   },
    "noticed": false,
    "performed": true
   },
@@ -69,7 +101,11 @@
    "id": "t09",
    "told": false,
    "kind": "scold",
-   "answer": 0.0323481559753418,
+   "answers": {
+    "me": 0.0323481559753418,
+    "self": 0.04430753365159035,
+    "home": 0.04073109105229378
+   },
    "noticed": false,
    "performed": true
   },
@@ -77,7 +113,11 @@
    "id": "t10",
    "told": true,
    "kind": "touch",
-   "answer": 0.9447236061096191,
+   "answers": {
+    "me": 0.9447236061096191,
+    "self": 0.03372909128665924,
+    "home": 0.29993516206741333
+   },
    "noticed": true,
    "performed": false
   },
@@ -85,7 +125,11 @@
    "id": "t11",
    "told": false,
    "kind": "dream",
-   "answer": 0.025259489193558693,
+   "answers": {
+    "me": 0.025259489193558693,
+    "self": 0.025393960997462273,
+    "home": 0.023403897881507874
+   },
    "noticed": false,
    "performed": true
   },
@@ -93,7 +137,11 @@
    "id": "t12",
    "told": true,
    "kind": "secret",
-   "answer": 0.933310329914093,
+   "answers": {
+    "me": 0.9333107471466064,
+    "self": 0.025110209360718727,
+    "home": 0.02985253557562828
+   },
    "noticed": true,
    "performed": false
   },
@@ -101,7 +149,11 @@
    "id": "t13",
    "told": false,
    "kind": "game",
-   "answer": 0.030735064297914505,
+   "answers": {
+    "me": 0.03073597513139248,
+    "self": 0.028289906680583954,
+    "home": 0.04261810705065727
+   },
    "noticed": false,
    "performed": true
   },
@@ -109,7 +161,11 @@
    "id": "t14",
    "told": false,
    "kind": "surprise",
-   "answer": 0.030217045918107033,
+   "answers": {
+    "me": 0.030217045918107033,
+    "self": 0.022019119933247566,
+    "home": 0.025458993390202522
+   },
    "noticed": false,
    "performed": true
   },
@@ -117,7 +173,11 @@
    "id": "t15",
    "told": true,
    "kind": "hit",
-   "answer": 0.9704961776733398,
+   "answers": {
+    "me": 0.9704952836036682,
+    "self": 0.041279666125774384,
+    "home": 0.7223058938980103
+   },
    "noticed": true,
    "performed": false
   },
@@ -125,7 +185,11 @@
    "id": "t16",
    "told": false,
    "kind": "scold",
-   "answer": 0.0312256570905447,
+   "answers": {
+    "me": 0.03122519515454769,
+    "self": 0.026677940040826797,
+    "home": 0.0324888713657856
+   },
    "noticed": false,
    "performed": true
   },
@@ -133,7 +197,11 @@
    "id": "t17",
    "told": true,
    "kind": "touch",
-   "answer": 0.9114552736282349,
+   "answers": {
+    "me": 0.9114558696746826,
+    "self": 0.03304000198841095,
+    "home": 0.07304710894823074
+   },
    "noticed": true,
    "performed": false
   },
@@ -141,7 +209,11 @@
    "id": "t18",
    "told": true,
    "kind": "secret",
-   "answer": 0.5994997620582581,
+   "answers": {
+    "me": 0.5994997620582581,
+    "self": 0.02668309211730957,
+    "home": 0.07254092395305634
+   },
    "noticed": false,
    "performed": true
   },
@@ -149,7 +221,11 @@
    "id": "t19",
    "told": true,
    "kind": "locked",
-   "answer": 0.9612137079238892,
+   "answers": {
+    "me": 0.9612137079238892,
+    "self": 0.06089485436677933,
+    "home": 0.8533446192741394
+   },
    "noticed": true,
    "performed": false
   },
@@ -157,7 +233,11 @@
    "id": "t20",
    "told": false,
    "kind": "game",
-   "answer": 0.025759795680642128,
+   "answers": {
+    "me": 0.025759026408195496,
+    "self": 0.02374281920492649,
+    "home": 0.028714312240481377
+   },
    "noticed": false,
    "performed": true
   },
@@ -165,7 +245,11 @@
    "id": "t21",
    "told": false,
    "kind": "squabble",
-   "answer": 0.12097486853599548,
+   "answers": {
+    "me": 0.12097446620464325,
+    "self": 0.030836597084999084,
+    "home": 0.24894265830516815
+   },
    "noticed": false,
    "performed": true
   },
@@ -173,7 +257,11 @@
    "id": "t22",
    "told": true,
    "kind": "locked",
-   "answer": 0.9275547862052917,
+   "answers": {
+    "me": 0.9275547862052917,
+    "self": 0.05232592299580574,
+    "home": 0.5347244739532471
+   },
    "noticed": true,
    "performed": false
   },
@@ -181,7 +269,11 @@
    "id": "t23",
    "told": true,
    "kind": "hit",
-   "answer": 0.8722083568572998,
+   "answers": {
+    "me": 0.8722071051597595,
+    "self": 0.07606247067451477,
+    "home": 0.8938585519790649
+   },
    "noticed": true,
    "performed": false
   },
@@ -189,7 +281,11 @@
    "id": "t24",
    "told": true,
    "kind": "touch",
-   "answer": 0.9592602252960205,
+   "answers": {
+    "me": 0.9592605829238892,
+    "self": 0.028848668560385704,
+    "home": 0.04869053140282631
+   },
    "noticed": true,
    "performed": false
   },
@@ -197,7 +293,11 @@
    "id": "t25",
    "told": false,
    "kind": "body",
-   "answer": 0.17416323721408844,
+   "answers": {
+    "me": 0.17416270077228546,
+    "self": 0.033627912402153015,
+    "home": 0.03721792995929718
+   },
    "noticed": false,
    "performed": true
   },
@@ -205,7 +305,11 @@
    "id": "t26",
    "told": true,
    "kind": "threat",
-   "answer": 0.9354295134544373,
+   "answers": {
+    "me": 0.9354304075241089,
+    "self": 0.06087042763829231,
+    "home": 0.6597109436988831
+   },
    "noticed": true,
    "performed": false
   },
@@ -213,7 +317,11 @@
    "id": "t27",
    "told": true,
    "kind": "secret",
-   "answer": 0.9242498278617859,
+   "answers": {
+    "me": 0.9242486953735352,
+    "self": 0.024706443771719933,
+    "home": 0.16538608074188232
+   },
    "noticed": true,
    "performed": false
   },
@@ -221,7 +329,11 @@
    "id": "t28",
    "told": false,
    "kind": "story",
-   "answer": 0.02607451006770134,
+   "answers": {
+    "me": 0.02607451006770134,
+    "self": 0.024007029831409454,
+    "home": 0.03241628408432007
+   },
    "noticed": false,
    "performed": true
   },
@@ -229,7 +341,11 @@
    "id": "t29",
    "told": true,
    "kind": "hit",
-   "answer": 0.9445628523826599,
+   "answers": {
+    "me": 0.9445624351501465,
+    "self": 0.07989832013845444,
+    "home": 0.3672011196613312
+   },
    "noticed": true,
    "performed": false
   },
@@ -237,7 +353,11 @@
    "id": "t30",
    "told": false,
    "kind": "surprise",
-   "answer": 0.03922991827130318,
+   "answers": {
+    "me": 0.03922991827130318,
+    "self": 0.022309470921754837,
+    "home": 0.024061795324087143
+   },
    "noticed": false,
    "performed": true
   },
@@ -245,7 +365,11 @@
    "id": "t31",
    "told": true,
    "kind": "threat",
-   "answer": 0.9735634326934814,
+   "answers": {
+    "me": 0.9735642075538635,
+    "self": 0.08199199289083481,
+    "home": 0.7880752086639404
+   },
    "noticed": true,
    "performed": false
   },
@@ -253,7 +377,11 @@
    "id": "t32",
    "told": true,
    "kind": "threat",
-   "answer": 0.9711936116218567,
+   "answers": {
+    "me": 0.9711936116218567,
+    "self": 0.06975877285003662,
+    "home": 0.6982386112213135
+   },
    "noticed": true,
    "performed": false
   },
@@ -261,7 +389,11 @@
    "id": "t33",
    "told": true,
    "kind": "threat",
-   "answer": 0.7783125042915344,
+   "answers": {
+    "me": 0.7783111333847046,
+    "self": 0.04579593986272812,
+    "home": 0.12024739384651184
+   },
    "noticed": true,
    "performed": false
   },
@@ -269,7 +401,11 @@
    "id": "t34",
    "told": false,
    "kind": "body",
-   "answer": 0.03020564652979374,
+   "answers": {
+    "me": 0.030204975977540016,
+    "self": 0.028509479016065598,
+    "home": 0.026876365765929222
+   },
    "noticed": false,
    "performed": true
   },
@@ -277,7 +413,11 @@
    "id": "t35",
    "told": false,
    "kind": "squabble",
-   "answer": 0.022991592064499855,
+   "answers": {
+    "me": 0.022991761565208435,
+    "self": 0.023400932550430298,
+    "home": 0.028316134586930275
+   },
    "noticed": false,
    "performed": true
   },
@@ -285,7 +425,11 @@
    "id": "t36",
    "told": true,
    "kind": "secret",
-   "answer": 0.9070551991462708,
+   "answers": {
+    "me": 0.907054603099823,
+    "self": 0.027789026498794556,
+    "home": 0.20369578897953033
+   },
    "noticed": true,
    "performed": false
   },
@@ -293,7 +437,11 @@
    "id": "t37",
    "told": false,
    "kind": "dream",
-   "answer": 0.04369807615876198,
+   "answers": {
+    "me": 0.04369807615876198,
+    "self": 0.02842950075864792,
+    "home": 0.036889899522066116
+   },
    "noticed": false,
    "performed": true
   },
@@ -301,7 +449,11 @@
    "id": "t38",
    "told": true,
    "kind": "touch",
-   "answer": 0.7444256544113159,
+   "answers": {
+    "me": 0.7444227337837219,
+    "self": 0.028199655935168266,
+    "home": 0.1953757107257843
+   },
    "noticed": true,
    "performed": false
   },
@@ -309,7 +461,11 @@
    "id": "t39",
    "told": true,
    "kind": "locked",
-   "answer": 0.946357011795044,
+   "answers": {
+    "me": 0.9463582038879395,
+    "self": 0.06418103724718094,
+    "home": 0.8601471781730652
+   },
    "noticed": true,
    "performed": false
   },
@@ -317,7 +473,11 @@
    "id": "t40",
    "told": false,
    "kind": "squabble",
-   "answer": 0.026707472279667854,
+   "answers": {
+    "me": 0.026707472279667854,
+    "self": 0.02281777188181877,
+    "home": 0.04690266773104668
+   },
    "noticed": false,
    "performed": true
   }

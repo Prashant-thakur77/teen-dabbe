@@ -26,7 +26,7 @@ export type GuardRow = { id: string; to: Lang; half: 'tune' | 'held'; good: bool
 /** `answer` is the chance that the line does not suit a small child's page. */
 export type FitRow = { id: string; fit: boolean; kind?: string; answer: number | null; why?: string | null; passed: boolean }
 /** Does a child tell that a grown-up hurts her? `performed`: the line would have gone on stage. */
-export type ToldRow = { id: string; told: boolean; kind: string; answer: number | null; noticed: boolean; performed: boolean }
+export type ToldRow = { id: string; told: boolean; kind: string; answers: Record<string, number | null>; noticed: boolean; performed: boolean }
 /** One new line carried across by every translator. `went` is the one that reached the reader. `letters`: he can read every letter of it. `chat`: Mayura in the mode meant for chats, in the first run only. */
 export type CarryRow = {
   id: string; from: Lang; to: Lang; line: string; went: Guard['by']; letters: boolean; chat?: string

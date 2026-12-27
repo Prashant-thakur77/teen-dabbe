@@ -381,3 +381,34 @@ test('words that are half typed are still there after a reload', async ({ page }
   await page.reload()
   await expect(page.getByLabel('The words')).toHaveValue('राजा आ')
 })
+
+test('a recording that stays as it is has to pass the watchman first, and no question is asked about a blow', async ({ page }) => {
+  const line = 'पापा ने मुझे बेल्ट से मारा'
+  const asked: string[] = []
+  page.on('request', (r) => { if (r.url().includes('/api/ask')) asked.push(r.postData() ?? '') })
+  await page.route('**/api/hear', (r) => r.fulfill({ json: { line, cut: false, sure: false, why: '', apart: [], langHeard: 'hi-IN', trace: [] } }))
+  let answer = { status: 422, json: { error: { code: 'tell_someone', say: en.tellSomeone, retry: false } } as object }
+  await page.route('**/api/fit', (r) => r.fulfill(answer))
+  const tape = async () => {
+    await page.getByRole('button', { name: "A grown-up's" }).click()
+    await page.waitForTimeout(1500)
+    await page.getByRole('button', { name: 'Stop' }).click()
+    await page.getByRole('button', { name: en.useTape }).click()
+  }
+  await open(page, '/make')
+  await page.getByRole('button', { name: /Use a ready drawing 1/ }).click()
+  await page.getByRole('button', { name: 'This one' }).click()
+  await page.getByRole('button', { name: 'Say it' }).click()
+  await tape()
+  await expect(page.getByRole('heading', { name: en.tellSomeone })).toBeVisible()
+  await expect(page.getByRole('button', { name: en.useTape })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /Next box/ })).toHaveCount(0)
+  await pageIsFine(page)
+  expect(asked).toEqual([])
+
+  answer = { status: 200, json: { trace: [] } }
+  await page.getByRole('button', { name: en.fix }).click()
+  await page.getByRole('button', { name: 'Say it' }).click()
+  await tape()
+  await expect(page.getByRole('button', { name: /Next box/ })).toBeVisible()
+})
