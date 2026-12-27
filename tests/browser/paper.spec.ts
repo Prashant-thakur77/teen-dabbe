@@ -98,6 +98,14 @@ test('what is typed while the lines are read stays, and an old sheet does not co
   await expect(page.locator('.found')).toHaveCount(0)
 })
 
+test('a sheet with an empty box and long lines stays inside the page', async ({ page, browser }) => {
+  await open(page, '/paper')
+  await give(page, await madePhoto(browser, page, { figures: ['king', null, null], lines: [true, false, false], faces: ['angry', null, null] }))
+  await expect(page.locator('.found, .alert')).toBeVisible()
+  await expect(page.locator('.alert')).toHaveCount(0)
+  await pageIsFine(page)
+})
+
 /** Every way a phone may see the sheet. Each one must give the same three boxes. */
 const GOOD: [string, Shot][] = [
   ['straight from above', {}],
