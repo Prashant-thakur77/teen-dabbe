@@ -83,7 +83,7 @@ export type StoredBox = {
   lang: Lang
   /** What is said in a box that plays her own recording. */
   line?: string
-  /** The same in the other reader's language. Written by the server, and only when the guard passed it. */
+  /** The same in the other reader's language. Written by the server, and only when whoever sent the box had seen it. */
   caption?: Caption
   take: Take | null
   carried: Carried | null

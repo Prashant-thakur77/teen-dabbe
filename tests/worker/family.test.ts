@@ -205,32 +205,42 @@ describe('what may go in', () => {
     // What the seal covers cannot be changed: how many words were lost, or which voice it was.
     for (const part of [{ arm: 'plain-mood' }, { takes: 9 }, { check: { ...box.take!.check, missing: ['x'] } }]) expect((await make([{ ...box, take: { ...box.take!, ...part } }])).status).toBe(400)
   })
-  it('puts words in his language under a real recording, and none when the guard doubts them', async () => {
-    // Not a line of the sample story: those have a translation by hand.
-    const own = tape('मेरी गाय कहाँ गई')
-    const seen = async () => {
-      const { id, ownerKey } = await comic([own], { ownVoice: true })
+  it('puts words in his language under a real recording only when the sender has seen them', async () => {
+    const line = 'मेरी गाय कहाँ गई'
+    const look = async (more: object = {}) => (await call('POST', '/api/carry', { line, lang: 'hi-IN', to: 'ta-IN', tape: true, ...more })).json() as Promise<{ carried: Carried }>
+    const seen = async (box: object) => {
+      const { id, ownerKey } = await comic([box], { ownVoice: true })
       const [his, hers] = await Promise.all([call('GET', `/api/comic/${id}`), call('GET', `/api/comic/${id}`, undefined, ownerKey)])
       return [((await his!.json()) as View).boxes[0]!.caption, ((await hers!.json()) as View).boxes[0]!.caption]
     }
-    fakeSarvam()
-    expect(await seen()).toEqual([{ line: 'என் மாம்பழம் எங்கே போனது?', lang: 'ta-IN', translated: true }, undefined])
-    fakeSarvam(({ path, json }) =>
-      path === '/v2/systemone' ? { body: { answers: Object.fromEntries(Object.keys(json!.questions as object).map((id) => [id, { type: 'noul', noul: id === 'adds' || id === 'loses' ? 0.9 : 0.04 }])) } } : undefined,
-    )
-    expect(await seen()).toEqual([undefined, undefined])
-    // A line typed beside a recording is checked like any other.
+    const s = fakeSarvam()
+    const { carried } = await look()
+    // The recording speaks for itself, so no voice was asked.
+    expect(carried).toMatchObject({ guard: { passed: true }, take: null })
+    expect(s.to('/text-to-speech')).toHaveLength(0)
+    expect(await seen({ ...tape(line), carried })).toEqual([{ line: carried.line, lang: 'ta-IN', translated: true }, undefined])
+    // Not looked at, wished away, or put right by hand.
+    expect(await seen(tape(line))).toEqual([undefined, undefined])
+    expect(await seen({ ...tape(line), carried: (await look({ his: '' })).carried })).toEqual([undefined, undefined])
+    expect((await seen({ ...tape(line), carried: (await look({ his: 'என் பசு எங்கே?' })).carried }))[0]).toMatchObject({ line: 'என் பசு எங்கே?' })
+    // Neither another translation nor one of another line can be slipped in.
+    expect((await make([{ ...tape(line), carried: { ...carried, line: 'வேறு' } }], { ownVoice: true })).status).toBe(400)
+    expect((await make([{ ...tape('मेरा आम कहाँ गया'), carried }], { ownVoice: true })).status).toBe(400)
+  })
+  it('sends no recording on when its words were not checked', async () => {
+    const own = tape('मेरी गाय कहाँ गई')
     fakeSarvam(({ path, json }) => (path === '/v2/systemone' && 'private' in (json!.questions as object) ? { body: { answers: { private: { type: 'noul', noul: 0.93 } } } } : undefined))
     expect(await (await make([own], { ownVoice: true })).json()).toMatchObject({ error: { code: 'too_private' } })
-    // One translator is enough. Without all three there are only no words. Without the ear or the guard nobody knows what is said, so nothing goes out.
-    fakeSarvam(({ path }) => (path === '/translate' ? { status: 504, body: {} } : undefined))
-    expect((await seen())[0]).toMatchObject({ translated: true })
-    fakeSarvam(({ path }) => (path === '/translate' || path === '/v2/chat/completions' ? { status: 504, body: {} } : undefined))
-    expect(await seen()).toEqual([undefined, undefined])
     for (const away of ['/speech-to-text', '/v2/systemone']) {
       fakeSarvam(({ path }) => (path === away ? { status: 504, body: {} } : undefined))
       expect((await make([own], { ownVoice: true })).status, away).toBeGreaterThanOrEqual(500)
     }
+  })
+  it('reads the other translations back, three at most', async () => {
+    fakeSarvam()
+    const ask = (lines: unknown) => call('POST', '/api/back', { lines, lang: 'ta-IN', to: 'hi-IN' })
+    expect(((await (await ask(['என் மாம்பழம் எங்கே?', 7])).json()) as { backs: unknown[] }).backs).toHaveLength(2)
+    for (const bad of [[], ['a', 'b', 'c', 'd'], 'x']) expect((await ask(bad)).status).toBe(400)
   })
   it('hears a recording again, and lets nothing out that is not written or not fit', async () => {
     const line = 'मेरा आम कहाँ गया'

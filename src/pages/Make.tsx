@@ -29,7 +29,7 @@ export function Make() {
   const [hers, setHers] = useState(() => hersIsShown(lang))
   const { mine, takeOver } = useOnlyTab()
   /** Drawn already: from here on the language of her words can be changed in the bar. */
-  const [talks, setTalks] = useState(false)
+  const [talks, setTalks] = useState<Talks>(null)
   if (mine === null) return null
   return (
     <InLanguage lang={hers ? lang : 'en-IN'}>
@@ -37,7 +37,7 @@ export function Make() {
         <header className="top">
           <Brand />
           <div className="speaks">
-            {talks && WIDE() && <Speaks lang={lang} onLang={setLang} />}
+            {talks && WIDE() && <Speaks who={talks} lang={lang} onLang={setLang} />}
             <Aloud />
             <PageLang lang={lang} hers={hers} onHers={(yes) => { setHers(yes); showHers(yes) }} />
           </div>
@@ -49,15 +49,18 @@ export function Make() {
   )
 }
 
+/** Whose words the page is waiting for: a child's, or those of a grandparent who makes one back. */
+type Talks = 'child' | 'maker' | null
+
 /** Wide enough for one more choice in the bar. */
 const WIDE = () => matchMedia('(min-width: 1100px)').matches
 
 /** Asked where the first words are about to be said, so it is never taken for the language of the page. */
-function Speaks({ lang, onLang }: { lang: Lang; onLang(l: Lang): void }) {
+function Speaks({ who, lang, onLang }: { who: Talks; lang: Lang; onLang(l: Lang): void }) {
   const t = useText()
   return (
     <label className="speaks">
-      <span>{t.childSpeaks}</span>
+      <span>{who === 'maker' ? t.iSpeak : t.childSpeaks}</span>
       <select value={lang} onChange={(e) => onLang(e.target.value as Lang)}>
         {LANGS.map((l) => <option key={l} value={l} lang={webLang(l)}>{LANGUAGES[l].own}</option>)}
       </select>
@@ -75,7 +78,7 @@ function Elsewhere({ onHere }: { onHere(): void }) {
   )
 }
 
-function Maker({ lang, onLang, onTalks }: { lang: Lang; onLang(l: Lang): void; onTalks(yes: boolean): void }) {
+function Maker({ lang, onLang, onTalks }: { lang: Lang; onLang(l: Lang): void; onTalks(who: Talks): void }) {
   const t = useText()
   const [draft] = useState(loadDraft)
   const [boxes, setBoxes] = useState<Box[]>(draft.boxes)
@@ -86,9 +89,10 @@ function Maker({ lang, onLang, onTalks }: { lang: Lang; onLang(l: Lang): void; o
   /** The link that was just made. Whoever opens a box again leaves it. */
   const [made, setMade] = useState<Made | null>(null)
   const box = boxes[at] ?? null
+  const who: Talks = about.back ? 'maker' : 'child'
   const talks = !!box && box.step !== 'draw'
   useTop(at)
-  useEffect(() => onTalks(talks), [talks, onTalks])
+  useEffect(() => onTalks(talks ? who : null), [talks, who, onTalks])
 
   useEffect(() => saveDraft({ lang, boxes, at, about }), [lang, boxes, at, about])
   const know = useCallback((part: About) => setAbout((a) => ({ ...a, ...part })), [])
@@ -143,7 +147,7 @@ function Maker({ lang, onLang, onTalks }: { lang: Lang; onLang(l: Lang): void; o
           title={at === 0 && about.before ? 'then' : TITLES[at]!}
           under={about.back ? t.anyScribble : t.childHolds}
           cast={cast}
-          speaks={talks && WIDE() ? null : <Speaks lang={lang} onLang={onLang} />}
+          speaks={talks && WIDE() ? null : <Speaks who={who} lang={lang} onLang={onLang} />}
           next={at === 2 ? t.seeComic : t.nextBox}
           boardLabel={`${fill(t.box, { n: at + 1 })}. ${t.crayons}: ${box.strokes.length}`}
           onChange={change}

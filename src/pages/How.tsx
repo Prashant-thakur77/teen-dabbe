@@ -65,7 +65,7 @@ export function How() {
           </Station>
           <Station wide n={4} title="The line crosses into Tamil" play={<><Crossing /><Watchman border cases={ACROSS} pass="Send it" stop="Stop it" /></>}>
             <p>Three carry it over at the same time: Sarvam 105B, Mayura and Sarvam Translate. About each the watchman asks five questions, such as: is a thing another thing now, does somebody else do it?</p>
-            <p>Plain code keeps the one in least doubt. If all are in doubt, he hears her own Hindi, with a label that says so. Her parent sees every line before the link goes out, with what it says when it is carried back into Hindi. They can hear it and put it right.</p>
+            <p>Plain code keeps the one in least doubt. If all are in doubt, he hears her own Hindi, with a label that says so. Her parent sees every line before the link goes out, with what it says when it is carried back into Hindi. They can hear it, take another translation or write a better one.</p>
           </Station>
           <Station n={5} title="The answer stays locked up" play={<Locked />}>
             <p>He gets the drawing and the voice, and then he has to guess. The face she picked stays on the server until he has.</p>

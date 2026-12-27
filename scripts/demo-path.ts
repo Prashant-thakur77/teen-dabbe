@@ -4,7 +4,7 @@ import { HOME, HOME_FOUR, IN_ENGLISH_LETTERS } from '../shared/lines.ts'
 import { oneQuestion, withoutHmm } from '../shared/question.ts'
 import { FACES, type Asked, type Lang, type Told, type VoiceId } from '../shared/types.ts'
 import { mayGoOn } from '../worker/door.ts'
-import { dubhashiCarries, readBack } from '../worker/dubhashi.ts'
+import { dubhashiCarries, readBack, theOthers } from '../worker/dubhashi.ts'
 import { hunkaraAsks } from '../worker/hunkara.ts'
 import { natakPerforms, type Stage } from '../worker/natak.ts'
 import { transliterate } from '../worker/sarvam.ts'
@@ -38,7 +38,8 @@ export async function walkDemo(stage: Stage, tell: (w: Walked) => void = () => {
     await Promise.all(FACES.map((face) => natakPerforms(stage, { line, lang, face, voice })))
     for (const his of to) {
       const across = await dubhashiCarries(stage.transport, line, lang, his, voice)
-      if (across.guard.passed) await Promise.all([readBack(stage.transport, across.line, his, lang), ...FACES.map((face) => natakPerforms(stage, { line: across.line, lang: his, face, voice }))])
+      await Promise.all([across, ...theOthers(across, line)].map(({ line }) => readBack(stage.transport, line, his, lang)))
+      if (across.guard.passed) await Promise.all([...FACES.map((face) => natakPerforms(stage, { line: across.line, lang: his, face, voice }))])
       walked.push({ line, to: his, went: across.guard.passed ? across.line : null })
       tell(walked.at(-1)!)
     }

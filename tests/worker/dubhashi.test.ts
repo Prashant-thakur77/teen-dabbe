@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { inHisLetters } from '../../shared/languages.ts'
-import { asTheFamilySays, dubhashiCarries, leastBad, readBack } from '../../worker/dubhashi.ts'
+import { asTheFamilySays, dubhashiCarries, readBack, theOthers, unsureIn } from '../../worker/dubhashi.ts'
 import { live } from '../../worker/sarvam.ts'
 import { fakeSarvam, type Seen } from './fake-sarvam.ts'
 
@@ -108,7 +108,8 @@ describe('Dubhashi', () => {
     expect(across.trace.map((t) => t.result)).toContain('not "முர்கி"')
     // Alone it may still cross, because the answer about one word is often wrong. Two such words stop it.
     stage({ llm: copied }, {}, odd)
-    expect((await carries(hen)).line).toBe(copied)
+    const only = await carries(hen)
+    expect([only.line, unsureIn(only)]).toEqual([copied, { unsure: ['मुर्गी'] }])
     stage({ llm: 'முர்கி நாச்னே லகி.' }, {}, odd)
     expect(await carries(hen)).toMatchObject({ line: hen, guard: { by: 'none' } })
     // What two of them wrote is taken for a word of his.
@@ -121,17 +122,23 @@ describe('Dubhashi', () => {
     stage({ llm: 'அம்மா தூங்குறாங்க.', mayura: 'பாட்டி தூங்குறாங்க.' }, { பாட்டி: 0.12 })
     expect((await carries(line)).line).toBe('பாட்டி தூங்குறாங்க.')
     stage({ llm: 'அம்மா தூங்குறாங்க.' })
-    expect(await carries(line)).toMatchObject({ line, guard: { by: 'none' } })
+    const across = await carries(line)
+    expect(across).toMatchObject({ line, guard: { by: 'none' } })
+    // The parent is told which word it was.
+    expect(theOthers(across, line)).toEqual([{ line: 'அம்மா தூங்குறாங்க.', unsure: ['दादी'] }])
   })
   it('has a translation by hand for the sample story, when all three are in doubt', async () => {
     stage({})
     expect(await carries('आम तो राजा की टोपी में है।')).toMatchObject({ line: 'மாம்பழம் ராஜாவோட தொப்பியில இருக்கு.', guard: { by: 'us', passed: true } })
   })
   it('shows the parent the least doubtful one, and takes their own words as they are', async () => {
-    stage(ALL, { [LLM]: 0.9, [MAYURA]: 0.5, [OTHER]: 0.9 })
-    expect(leastBad(await carries(), HERS)).toBe(MAYURA)
+    stage(ALL, { [LLM]: 0.9, [MAYURA]: 0.3, [OTHER]: 0.9 })
+    // What is surely wrong is not offered at all.
+    expect(theOthers(await carries(), HERS)).toEqual([{ line: MAYURA }])
+    // When one went on, the other two are still there for whoever sees that it is wrong.
     stage(ALL)
-    expect(leastBad(await carries(), HERS)).toBeUndefined()
+    const across = await carries()
+    expect(theOthers(across, HERS).map((o) => o.line).sort()).toEqual([LLM, MAYURA, OTHER].filter((l) => l !== across.line).sort())
     expect(asTheFamilySays(HERS, OTHER)).toMatchObject({ line: OTHER, guard: { by: 'family', passed: true } })
     expect(asTheFamilySays(HERS, '')).toMatchObject({ line: HERS, guard: { by: 'none', passed: false } })
   })

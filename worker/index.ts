@@ -12,7 +12,7 @@ import { checkBox, isSoundKind } from './box.ts'
 import { hex, randomId, sha256 } from './bytes.ts'
 import type { Comic } from './comic-room.ts'
 import { heardFirst, mayGoOn } from './door.ts'
-import { asTheFamilySays, dubhashiCarries, leastBad, readBack } from './dubhashi.ts'
+import { asTheFamilySays, dubhashiCarries, theOthers, unsureIn, readBack } from './dubhashi.ts'
 import type { Env } from './env.ts'
 import { Say } from './errors.ts'
 import type { Action } from './gate.ts'
@@ -40,7 +40,6 @@ const DAY = 86_400_000
 const ROUND_LIVES = 30 * 60_000
 /** Somebody may do half of the listening test tonight and the rest next week. Each line still counts once. */
 const PANEL_LIVES = 30 * DAY
-const CAPTION_WAITS = 12_000
 const PNG = [0x89, 0x50, 0x4e, 0x47]
 
 // ---------- shared by all routes ----------
@@ -113,9 +112,12 @@ async function gate(c: C, action: Action, times = 1): Promise<'ok' | 'you' | 'ev
   return c.env.GATE.get(c.env.GATE.idFromName(today)).use(c.req.header('cf-connecting-ip') ?? 'local', action, more, judge, times)
 }
 
+/** Run at home, with one's own key. Online every request carries the mark of Cloudflare's door, and none can get in under this name. */
+const atHome = (c: C) => ['localhost', '127.0.0.1'].includes(new URL(c.req.url).hostname) && !c.req.header('cf-ray')
+
 async function allow(c: C, action: Action, times = 1): Promise<void> {
-  // Saved answers cost nothing, so nobody has to stop.
-  if (c.env.REPLAY === '1') return
+  // Saved answers cost nothing, and one's own key is one's own to use up. The limit is there for strangers.
+  if (c.env.REPLAY === '1' || atHome(c)) return
   const answer = await gate(c, action, times)
   if (answer === 'you') throw new Say('limit_you', 'That is all for you today. The samples still play.')
   if (answer === 'everyone') throw new Say('limit_all', 'The stage is full for today. The samples still play.')
@@ -182,22 +184,27 @@ app.post('/api/perform', async (c) => {
 /** Shows that a performance really took place, for a later "Not like that". It has no words in it. */
 type Proof = { id: string; row: Omit<MissRow, 'kind' | 'take'> }
 
-/** `his`: the line as the parent wrote it for him. Empty when he is to hear hers as it is. */
+/**
+ * `his`: the line as the parent wrote it for him. Empty when he is to hear hers as it is.
+ * `tape`: the words go under a real recording, so no voice says them.
+ */
 app.post('/api/carry', async (c) => {
-  const b = await body<{ line: string; lang: Lang; face: Face; voice: VoiceId; to: Lang; his: string }>(c)
-  const p = lineFrom(b)
+  const b = await body<{ line: string; lang: Lang; face: Face; voice: VoiceId; to: Lang; his: string; tape: boolean }>(c)
+  const tape = b.tape === true
+  const p = lineFrom(tape ? { ...b, face: 'laugh', voice: 'dost' } : b)
   if (!isLang(b.to) || b.to === p.lang) throw new Say('bad_input', 'Pick another language to carry it into.')
   if (b.his !== undefined && typeof b.his !== 'string') throw new Say('bad_input', 'That could not be read.')
   const his = b.his === undefined ? undefined : cleanLine(b.his.slice(0, 2000), b.to).line
   // Translated, compared and performed: twice the work of a line in her own language.
-  if (his !== '') await allow(c, 'perform', his ? 1 : 2)
+  if (his !== '') await allow(c, 'perform', his || tape ? 1 : 2)
   const stage = stageOf(c.env)
   const checked = his === '' ? [] : [await mayGoOn(stage.transport, his ?? p.line)]
   const across = his === undefined ? await dubhashiCarries(stage.transport, p.line, p.lang, b.to, p.voice) : asTheFamilySays(p.line, his)
-  const maybe = leastBad(across, p.line)
+  const [maybe, ...rest] = theOthers(across, p.line)
+  const { passed } = across.guard
   const [done, back] = await Promise.all([
-    across.guard.passed ? natakPerforms(stage, { ...p, line: across.line, lang: b.to }) : null,
-    his === undefined ? readBack(stage.transport, across.guard.passed ? across.line : maybe, b.to, p.lang) : undefined,
+    passed && !tape ? natakPerforms(stage, { ...p, line: across.line, lang: b.to }) : null,
+    readBack(stage.transport, passed ? across.line : maybe?.line, b.to, p.lang, p.line),
   ])
   const carried: Carried = await sealCarried(stage.secret, p.line, {
     lang: b.to,
@@ -205,7 +212,17 @@ app.post('/api/carry', async (c) => {
     guard: across.guard,
     take: done?.take ?? null,
   })
-  return c.json({ carried, maybe, back, trace: told(c.env, [...checked, ...across.trace, ...(done?.trace ?? [])]) })
+  const others = passed && maybe ? [maybe, ...rest] : rest
+  return c.json({ carried, ...(passed ? unsureIn(across) : { maybe }), back, others, trace: told(c.env, [...checked, ...across.trace, ...(done?.trace ?? [])]) })
+})
+
+/** What the other translations say in her language. Asked only when somebody opens them. */
+app.post('/api/back', async (c) => {
+  const { lines, lang, to, hers } = await body<{ lines: unknown[]; lang: Lang; to: Lang; hers: string }>(c)
+  if (!isLang(lang) || !isLang(to) || lang === to || !Array.isArray(lines) || !lines.length || lines.length > 3) throw new Say('bad_input', 'There are no words here yet.')
+  await allow(c, 'hear')
+  const t = transportOf(c.env)
+  return c.json({ backs: await Promise.all(lines.map(async (l) => (await readBack(t, typeof l === 'string' ? cleanLine(l.slice(0, 500), lang).line : undefined, lang, to, typeof hers === 'string' ? hers : '')) ?? null)) })
 })
 
 /** Three boxes, and the four of the comic they carry on from. */
@@ -309,22 +326,20 @@ async function openComic(env: Env, about: Pick<Comic, 'childLang' | 'elderLang' 
 }
 
 /**
- * Words under a real recording, in the other reader's language. In doubt, or after 12 seconds, there are none.
+ * Words under a real recording, in the other reader's language: only those that whoever sends it has seen, and that were sealed then.
  * A recording that could not be checked does not go out at all.
  */
 async function captioned(c: C, boxes: StoredBox[], to: Lang): Promise<StoredBox[]> {
   return Promise.all(
-    boxes.map(async (box) => {
-      if (box.plays !== 'own' || !box.line) return box
+    boxes.map(async (raw) => {
+      if (raw.plays !== 'own') return raw
+      const { carried, ...box } = { ...raw }
       const { line, own } = box
-      if (!own) return box
+      if (!line || !own) return raw
       await allow(c, 'perform')
-      const t = transportOf(c.env)
-      await heardFirst(t, { ...box, line, own })
-      if (box.lang === to) return { ...box, caption: { line, lang: to, translated: false } }
-      const late = new Promise<null>((done) => setTimeout(done, CAPTION_WAITS, null))
-      const across = await Promise.race([dubhashiCarries(t, line, box.lang, to, 'dost'), late]).catch(() => null)
-      return across?.guard.passed ? { ...box, caption: { line: across.line, lang: to, translated: true } } : box
+      await heardFirst(transportOf(c.env), { ...raw, line, own })
+      const seen = box.lang === to ? { line, lang: to, translated: false } : carried?.guard.passed && carried.lang === to ? { line: carried.line, lang: to, translated: true } : null
+      return { ...box, carried: null, ...(seen ? { caption: seen } : {}) }
     }),
   )
 }

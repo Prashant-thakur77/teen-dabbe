@@ -244,7 +244,7 @@ We also tried to ask the large model again when all three were turned down. It h
 
 **What changed after that run,** and is not in its score. Letters of every script are checked, as said above. And a translation that comes back in English letters is no longer thrown away: Sarvam's Transliterate puts it into the reader's own, and then the guard compares it like any other.
 
-**So a person has the last word.** Before the link is sent, the parent sees each line, can play it as it will be performed, and can write a better one or keep hers as she said it. If all three translators are in doubt, the page offers the least doubtful one. The same step comes before a grandparent sends box four.
+**So a person has the last word.** Before the link is sent, the parent sees each line, can play it as it will be performed, and can take another translation, write a better one or keep hers as she said it. The words under a real recording go through the same step. If all three translators are in doubt, the page offers the least doubtful one. The same step comes before a grandparent sends box four.
 
 Many parents cannot read the other language. So below each line stands what Sarvam 105B makes of it when it carries it back. We tried this on lines from the runs above. It shows many real mistakes at a glance: a grandmother who became a mother, or four pieces of mango that became four mangoes. It does not show all of them. A Hindi word that was only written in Kannada letters comes back as the same Hindi word and looks right, and now and then the way back adds a mistake of its own. We have not scored it, and nothing is decided by it. And her own words stay beside each box after the guess.
 

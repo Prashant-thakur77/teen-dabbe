@@ -195,8 +195,9 @@ describe('performing', () => {
     const his = 'ராஜா என் மாம்பழம் எங்கே?'
     const res = (await (await post('/api/carry', { ...king, to: 'ta-IN', his })).json()) as { carried: Carried }
     expect(res.carried).toMatchObject({ line: his, guard: { by: 'family', passed: true }, take: { line: his, lang: 'ta-IN' } })
-    // Nobody translates or compares it. The guard only reads what the parent wrote.
-    expect([...s.to('/translate'), ...s.to('/v2/chat/completions')]).toHaveLength(0)
+    // Nobody translates or compares it. The guard only reads what the parent wrote, and it is read back once.
+    expect(s.to('/translate')).toHaveLength(0)
+    expect(s.to('/v2/chat/completions')).toHaveLength(1)
     expect(s.to('/v2/systemone').every((c) => JSON.stringify(c.json).includes(his))).toBe(true)
     s = fakeSarvam()
     const kept = (await (await post('/api/carry', { ...king, to: 'ta-IN', his: '' })).json()) as { carried: Carried }

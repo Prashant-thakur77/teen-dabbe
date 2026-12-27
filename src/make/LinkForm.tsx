@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { LANGUAGES, webLang } from '../../shared/languages.ts'
 import { bothNames, cleanName, hasNames, type Names } from '../../shared/names.ts'
-import { LANGS, type Lang, type StoredBox, type Take } from '../../shared/types.ts'
+import { LANGS, type Lang, type StoredBox } from '../../shared/types.ts'
 import { api, ApiFail } from '../api.ts'
 import { Envelope } from '../comic/Envelope.tsx'
 import type { Loaded } from '../sound.ts'
@@ -11,7 +11,8 @@ import { dayIn, fill, langName, sayFail, useLang, useText } from '../text/index.
 import { Alert } from '../ui/Alert.tsx'
 import type { Crossed } from './Across.tsx'
 import { drawingOf, type About, type Box } from './draft.ts'
-import { Look, type Carry } from './Look.tsx'
+import { toCarry, type Going } from './going.ts'
+import { andStill, Look, type Carry } from './Look.tsx'
 import type { Made } from './Ready.tsx'
 import './letter.css'
 
@@ -38,11 +39,11 @@ export function LinkForm({ boxes, lang, about, onAbout, onMade, play, children }
   const allSilent = boxes.every((b) => b.plays === 'silent')
   const notYet = busy || !guardian || (playsOwn && !ownVoice) || allSilent
 
-  /** Boxes that have to be carried into his language. A take that was changed since is a new one, by its seal. */
-  const crossing = boxes.map((b, i) => ({ take: b.take, n: i + 1, performed: b.plays === 'performed' })).filter((x): x is typeof x & { take: Take } => x.performed && !!x.take && x.take.lang !== theirs)
-  const keyOf = (take: Take) => `${take.sig}:${theirs}`
-  const seen = crossing.length > 0 && crossing.every((x) => across.has(keyOf(x.take)))
-  const put = (take: Take, got: Carry) => setAcross((all) => new Map(all).set(keyOf(take), got))
+  /** Boxes whose words have to be carried into his language. What was changed since is a new one: a take by its seal, the words under a recording by themselves. */
+  const crossing = boxes.map((b, i) => toCarry(b, i + 1, lang)).filter((x): x is Going => !!x && x.said.lang !== theirs)
+  const keyOf = (x: Going) => `${x.key}:${theirs}`
+  const seen = crossing.length > 0 && crossing.every((x) => across.has(keyOf(x)))
+  const put = (x: Going, got: Carry) => setAcross((all) => new Map(all).set(keyOf(x), got))
 
   /** Says what went wrong, or nothing. */
   const trying = async (work: () => Promise<void>): Promise<string | null> => {
@@ -61,13 +62,13 @@ export function LinkForm({ boxes, lang, about, onAbout, onMade, play, children }
 
   const carry = async () => {
     // One after the other: three at once is what makes the voice say "too many". A box that already made it across is not asked for twice.
-    for (const { take } of crossing) {
-      if (!across.has(keyOf(take))) put(take, await api.carry(take, theirs))
+    for (const x of crossing) {
+      if (!across.has(keyOf(x))) put(x, await api.carry(x.said, theirs))
     }
   }
 
   const make = async () => {
-    const got = (b: Box) => (b.plays === 'performed' && b.take ? across.get(keyOf(b.take)) : undefined)
+    const got = (n: number) => crossing.filter((x) => x.n === n).map((x) => across.get(keyOf(x)))[0]
     const stored = boxes.map((b, i): StoredBox => ({
       n: (i + 1) as 1 | 2 | 3,
       by: 'child',
@@ -77,7 +78,7 @@ export function LinkForm({ boxes, lang, about, onAbout, onMade, play, children }
       lang: b.lang ?? lang,
       ...(b.line ? { line: b.line } : {}),
       take: b.plays === 'performed' ? b.take : null,
-      carried: got(b)?.carried ?? null,
+      carried: got(i + 1)?.carried ?? null,
       own: b.plays === 'own' ? b.own : null,
     }))
     const link = await api.makeComic({ boxes: stored, childLang: lang, elderLang: theirs, days, guardian, ownVoice, shareCounts, back: !!about.back })
@@ -85,12 +86,13 @@ export function LinkForm({ boxes, lang, about, onAbout, onMade, play, children }
     keepComic(comic)
     onAbout({ sent: true, to: theirs, link: comic.id })
     const crossed = boxes.map((b, i): Crossed => {
-      const c = got(b)?.carried
+      const c = got(i + 1)?.carried
       const own = b.line ? { line: b.take?.line ?? b.line, lang: b.take?.lang ?? b.lang ?? lang } : {}
       if (c?.take) return { n: i + 1, state: 'done', line: c.line, lang: theirs }
-      return { n: i + 1, state: b.plays === 'own' ? 'tape' : b.plays === 'silent' ? 'silent' : c ? (got(b)!.chosen ? 'same' : 'stays') : 'same', ...own }
+      if (b.plays === 'own' && c?.guard.passed) return { n: i + 1, state: 'tape', line: c.line, lang: theirs }
+      return { n: i + 1, state: b.plays === 'own' ? 'tape' : b.plays === 'silent' ? 'silent' : c ? (got(i + 1)!.chosen ? 'same' : 'stays') : 'same', ...own }
     })
-    onMade({ comic, theirs, crossed, trace: crossing.flatMap(({ take }) => across.get(keyOf(take))?.trace ?? []) })
+    onMade({ comic, theirs, crossed, trace: crossing.flatMap((x) => across.get(keyOf(x))?.trace ?? []) })
   }
 
   const before = myComics()
@@ -139,12 +141,13 @@ export function LinkForm({ boxes, lang, about, onAbout, onMade, play, children }
         <section className="looks" aria-labelledby="looks">
           <h3 id="looks">{t.theyHear}</h3>
           <ol className="across" aria-live="polite">
-            {crossing.map(({ take, n }) => {
-              const got = across.get(keyOf(take))
+            {crossing.map((x) => {
+              const { n } = x
+              const got = across.get(keyOf(x))
               if (!got) return <li key={n}><b>{fill(t.box, { n })}</b><small>{fill(t.crossing, { lang: langName(theirs, page) })}</small></li>
-              return <Look key={`${n}${got.carried.sig}`} n={n} take={take} got={got} theirs={theirs} play={play}
+              return <Look key={`${n}${got.carried.sig}`} n={n} said={x.said} tape={x.tape} mine={!!about.back} got={got} theirs={theirs} play={play}
                 onEditing={(now) => setOpen((all) => [...all.filter((x) => x !== n), ...(now ? [n] : [])])}
-                onHis={(his) => trying(async () => put(take, { ...(await api.carry(take, theirs, his)), chosen: !his }))} />
+                onHis={(his) => trying(async () => put(x, andStill(got, await api.carry(x.said, theirs, his), his)))} />
             })}
           </ol>
           {seen && <button type="button" className="button" aria-busy={busy} disabled={notYet || open.length > 0} onClick={() => void go(make)}>{busy ? t.working : t.makeLink}</button>}

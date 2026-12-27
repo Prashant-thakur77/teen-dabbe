@@ -1,5 +1,5 @@
 import { cleanLine } from '../shared/line.ts'
-import { isLang, LIMITS, type Drawing, type Sound, type StoredBox } from '../shared/types.ts'
+import { isLang, LIMITS, type Carried, type Drawing, type Sound, type StoredBox } from '../shared/types.ts'
 import { Say } from './errors.ts'
 import { bare, bareCarried, isOurCarried, isOurTake } from './seal.ts'
 
@@ -44,6 +44,12 @@ export async function checkBox(secret: string, raw: unknown, n: 1 | 2 | 3 | 4, b
     b.mouth && Number.isFinite(b.mouth.x) && Number.isFinite(b.mouth.y) ? { x: Number(b.mouth.x), y: Number(b.mouth.y) } : undefined
   const base = { n, by, drawing, lang: b.lang, ...(mouth ? { mouth } : {}) }
 
+  const itsOwn = async (carried: Carried | null | undefined, line: string) => {
+    if (!carried) return null
+    if (!(await isOurCarried(secret, line, carried))) throw bad('That translation was not made here.')
+    return bareCarried(carried)
+  }
+
   if (b.plays === 'silent') return { ...base, plays: 'silent', take: null, carried: null, own: null }
 
   if (b.plays === 'own') {
@@ -51,13 +57,12 @@ export async function checkBox(secret: string, raw: unknown, n: 1 | 2 | 3 | 4, b
     const line = typeof b.line === 'string' ? cleanLine(b.line, b.lang).line : ''
     // Without its words nobody can check what a recording says.
     if (!line) throw bad(`Write down what box ${n} says. A recording goes on a link only with its words.`)
-    return { ...base, plays: 'own', take: null, carried: null, own: checkSound(b.own), line }
+    // Its words in the other language, as they were looked at before sending. They are only ever read.
+    return { ...base, plays: 'own', take: null, carried: await itsOwn(b.carried, line), own: checkSound(b.own), line }
   }
 
   if (b.plays !== 'performed' || !b.take || !(await isOurTake(secret, b.take))) {
     throw bad(`Box ${n} has to be performed once more before it can go on a link. Open it and pick its face again.`)
   }
-  const carried = b.carried ?? null
-  if (carried && !(await isOurCarried(secret, b.take.line, carried))) throw bad('That translation was not made here.')
-  return { ...base, lang: b.take.lang, plays: 'performed', take: bare(b.take), carried: carried && bareCarried(carried), own: null }
+  return { ...base, lang: b.take.lang, plays: 'performed', take: bare(b.take), carried: await itsOwn(b.carried, b.take.line), own: null }
 }

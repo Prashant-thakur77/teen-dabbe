@@ -67,8 +67,10 @@ async function askOnce<T>(method: string, path: string, body: unknown, headers: 
 const owner = (key?: string): Record<string, string> => (key ? { 'x-owner-key': key } : {})
 
 export type Heard = { line: string; cut: boolean; sure: boolean; why: string; apart: Pair[]; langHeard: string | null; trace: Trace[] }
-/** `back` is his line, or `maybe`, carried back into her language. */
-export type Across = { carried: Carried; maybe?: string; back?: string; trace: Trace[] }
+/** A translation that did not go on. `unsure`: words of hers that he may not know. */
+export type Other = { line: string; unsure?: string[] }
+/** `maybe` was in doubt, and nothing better was found. `back` is his line, or `maybe`, carried back into her language. `others` are there for whoever sees that the first is wrong. */
+export type Across = { carried: Carried; unsure?: string[]; maybe?: Other; back?: string; others: Other[]; trace: Trace[] }
 export type Part = { line: string; lang: Lang; face: Face; voice: VoiceId }
 
 export const api = {
@@ -80,8 +82,10 @@ export const api = {
     return ask('POST', '/api/hear', form, { wait: LONG })
   },
   perform: (p: Part, engine?: 'plain', signal?: AbortSignal) => ask<{ take: Take; proof: string; trace: Trace[] }>('POST', '/api/perform', { ...p, engine }, { signal, wait: LONG }),
-  /** `his` is the line as a parent wrote it, or empty to let him hear hers. `maybe` is a translation that was in doubt, for the parent to read. */
-  carry: (p: Part, to: Lang, his?: string) => ask<Across>('POST', '/api/carry', { ...p, to, his }, { wait: LONG }),
+  /** `his` is the line as a parent wrote it, or empty to let him hear hers. For words under a recording there is no face and no voice. */
+  carry: (p: Part | Pick<Part, 'line' | 'lang'>, to: Lang, his?: string) => ask<Across>('POST', '/api/carry', { ...p, to, his, ...('face' in p ? {} : { tape: true }) }, { wait: LONG }),
+  /** What the other translations say in her language. */
+  backs: (lines: string[], lang: Lang, to: Lang, hers: string) => ask<{ backs: (string | null)[] }>('POST', '/api/back', { lines, lang, to, hers }, { wait: LONG }),
   ask: (story: { line: string; face: Face | null }[], lang: Lang, last: boolean, before: string[] = []) => ask<{ asked: Asked | null; trace: Trace[] }>('POST', '/api/ask', { story, lang, last, before }, { wait: LONG }),
   /** May these words go on stage? It fails with the reason when they may not. */
   fit: (line: string, lang: Lang, signal?: AbortSignal) => ask<{ trace: Trace[] }>('POST', '/api/fit', { line, lang }, { signal }),

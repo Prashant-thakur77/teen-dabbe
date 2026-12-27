@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { actorsIn } from '../../shared/figures.ts'
 import { webLang } from '../../shared/languages.ts'
-import type { StoredBox, Take, View } from '../../shared/types.ts'
+import type { StoredBox, View } from '../../shared/types.ts'
 import { api, ApiFail } from '../api.ts'
 import { makeFourKey } from '../keep.ts'
 import { Bench } from '../make/Bench.tsx'
 import { clearFour, drawingOf, emptyBox, hasInk, loadFour, saveFour, type Box, type Question } from '../make/draft.ts'
-import { Look, type Carry } from '../make/Look.tsx'
+import { toCarry, type Going } from '../make/going.ts'
+import { andStill, Look, type Carry } from '../make/Look.tsx'
 import { nameOf } from '../make/TouchStep.tsx'
 import { fill, sayFail, useText } from '../text/index.tsx'
 import { Alert } from '../ui/Alert.tsx'
@@ -24,8 +25,9 @@ export function BoxFour({ id, view, question, onSent }: { id: string; view: View
   const [across, setAcross] = useState<Carry & { of: string } | null>(null)
   const [open, setOpen] = useState(false)
   /** A line that has to be carried into her language. It is looked at first, as a parent looks at hers. */
-  const crossing = box.plays === 'performed' && box.take && box.take.lang !== view.childLang ? box.take : null
-  const got = crossing && across?.of === crossing.sig ? across : null
+  const going = toCarry(box, 4, view.elderLang)
+  const crossing = going && going.said.lang !== view.childLang ? going : null
+  const got = crossing && across?.of === crossing.key ? across : null
   const change = useCallback((p: Partial<Box>) => setBox((b) => ({ ...b, ...p })), [])
   const own = box.plays === 'own'
   // One who never draws can let her figure answer.
@@ -44,11 +46,13 @@ export function BoxFour({ id, view, question, onSent }: { id: string; view: View
       return sayFail(e instanceof ApiFail ? e : { code: 'server', message: t.broke }, t)
     }
   }
-  const carry = async ({ sig, line, lang, face, voice }: Take, his?: string) =>
-    setAcross({ ...(await api.carry({ line, lang, face, voice }, view.childLang, his)), chosen: his === '', of: sig })
-  const look = async (take: Take) => {
+  const carry = async ({ said, key }: Going, his?: string) => {
+    const now = await api.carry(said, view.childLang, his)
+    setAcross({ ...(his === undefined ? now : andStill(got, now, his)), of: key })
+  }
+  const look = async (x: Going) => {
     setBusy(true)
-    setSay((await trying(() => carry(take))) ?? '')
+    setSay((await trying(() => carry(x))) ?? '')
     setBusy(false)
   }
 
@@ -91,7 +95,7 @@ export function BoxFour({ id, view, question, onSent }: { id: string; view: View
           {got && (
             <section className="looks" aria-label={t.theyHear}>
               <ol className="across" aria-live="polite">
-                <Look key={got.carried.sig} n={4} take={crossing!} got={got} theirs={view.childLang} mine play={play} onEditing={setOpen} onHis={(his) => trying(() => carry(crossing!, his))} />
+                <Look key={got.carried.sig} n={4} said={crossing!.said} tape={own} got={got} theirs={view.childLang} mine play={play} onEditing={setOpen} onHis={(his) => trying(() => carry(crossing!, his))} />
               </ol>
             </section>
           )}
