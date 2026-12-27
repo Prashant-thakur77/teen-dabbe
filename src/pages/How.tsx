@@ -85,7 +85,7 @@ export function How() {
                 <Crayon picture={FIGURES[h.who]!} />
                 <h3><span lang="hi" className="print">{h.hi}</span> <span>{h.who}, {h.means}</span></h3>
                 <p>{h.job}</p>
-                <p className="behind">Works with {PRODUCTS.filter((p) => p.who === h.who).map((p) => p.product).join(' and ')}</p>
+                <p className="behind">Works with {PRODUCTS.filter((p) => p.who.includes(h.who)).map((p) => p.product).join(', ').replace(/, (?=[^,]*$)/, ' and ')}</p>
               </li>
             ))}
           </ul>

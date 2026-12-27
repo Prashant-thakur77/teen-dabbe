@@ -1,5 +1,7 @@
+/** `times`: so many calls to it at once. `by`: the product whose helper and code make this call, when it is not its own. */
+type Call = { to: string; does: string; times?: number; by?: string }
 /** What sets off which calls to Sarvam, in order. A test counts the real calls and compares them with this list. */
-export type Moment = { id: string; when: string; calls: { to: string; does: string }[]; or: string }
+export type Moment = { id: string; when: string; calls: Call[]; or: string }
 
 export const MOMENTS: Moment[] = [
   { id: 'hear', when: 'She says her line', calls: [
@@ -10,20 +12,16 @@ export const MOMENTS: Moment[] = [
     { to: 'letters', does: 'writes it as मेरा आम' },
   ], or: 'The new letters are shown first. Nothing is performed that nobody has seen.' },
   { id: 'perform', when: 'The king performs', calls: [
-    { to: 'prism', does: 'says how likely the line is unfit for a child' },
-    { to: 'prism', does: 'says if a child tells here that somebody hurts her' },
+    { to: 'prism', times: 2, does: 'says how likely the line is unfit for a child, and if a child tells here that somebody hurts her' },
     { to: 'latest', does: 'says it with the face she picked' },
     { to: 'saaras', does: 'writes down what was really said, with the time of each word' },
   ], or: 'A line that is stopped never reaches the voice. If a word is off, the last two run once more. If the latest voice is out of reach, Bulbul v4 Flash steps in and the page says so.' },
   { id: 'carry', when: 'It crosses into Tamil', calls: [
-    { to: 'prism', does: 'checks the line for a child, as before' },
-    { to: 'prism', does: 'and asks again if she tells of being hurt' },
-    { to: 'llm', does: 'carries it over, by our rules for a child\'s line' },
+    { to: 'prism', times: 2, does: 'looks at her line first, as before' },
+    { to: 'llm', by: 'translate', does: 'carries it over, by our rules for a child\'s line' },
     { to: 'mayura', does: 'carries it over as well, in everyday speech' },
     { to: 'translate', does: 'and so does the third, all at the same time' },
-    { to: 'prism', does: 'is asked about the first: is a thing, a person or an action another one now?' },
-    { to: 'prism', does: 'is asked the same about the second' },
-    { to: 'prism', does: 'and about the third' },
+    { to: 'prism', times: 3, does: 'compares each of the three with hers' },
     { to: 'latest', does: 'says the Tamil line with her face' },
     { to: 'saaras', does: 'listens to that too' },
   ], or: 'Plain code keeps the one in least doubt. If all are in doubt, he hears her Hindi, with a label.' },

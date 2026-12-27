@@ -14,7 +14,7 @@ const TRIP_MS = 2400
 /** On a box they stand without their floor. */
 const ON_BOX: Record<string, Picture> = Object.fromEntries(Object.entries(FIGURES).map(([who, p]) => [who, { ...p, floor: [p.ground, p.h] }]))
 
-/** One matchbox for each call, in the order they run and tied together by a line. A strip of paper goes through them. The models that rest lie below, shut. */
+/** One matchbox for each step, in the order they run and tied together by a line. A strip of paper goes through them. The models that rest lie below, shut. */
 export function Wires() {
   const [at, setAt] = useState(2)
   const [run, setRun] = useState(0)
@@ -36,12 +36,12 @@ export function Wires() {
           <Strip box={Math.min(step >> 1, now.calls.length - 1)} inside={inside >= 0} slip={slip} />
           <ol className="wires-run">
             {now.calls.map((c, i) => {
-              const p = of(c.to)
+              const p = of(c.to), at = of(c.by ?? c.to), who = at.who[0]!
               return (
-                <li key={i} data-who={p.who} className={i === inside ? 'busy' : undefined} style={{ '--turn': i } as React.CSSProperties}>
+                <li key={i} data-who={who} className={i === inside ? 'busy' : undefined} style={{ '--turn': i } as React.CSSProperties}>
                   {i > 0 && <svg className="wire" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 16C14 2 24 2 34 15s22 14 32 1 22-12 34-1" /></svg>}
-                  <div className="matchbox"><i aria-hidden="true">{i + 1}</i><b><Crayon picture={ON_BOX[p.who]!} share={0.1} /><span>{p.product}</span></b></div>
-                  <p>{c.does[0]!.toUpperCase() + c.does.slice(1)}{c.does.endsWith('?') ? '' : '.'} <a href={`${REPO}/blob/main/${p.file}#L${p.line}`}><code>{p.file.split('/')[0]}/<wbr />{`${p.file.split('/').slice(1).join('/')}:${p.line}`}</code></a></p>
+                  <div className="matchbox"><i aria-hidden="true">{i + 1}</i><b><Crayon picture={ON_BOX[who]!} share={0.1} /><span>{p.product}</span>{c.times && <em>{c.times} calls</em>}</b></div>
+                  <p>{c.does[0]!.toUpperCase() + c.does.slice(1)}{c.does.endsWith('?') ? '' : '.'} <a href={`${REPO}/blob/main/${at.file}#L${at.line}`}><code>{at.file.split('/')[0]}/<wbr />{`${at.file.split('/').slice(1).join('/')}:${at.line}`}</code></a></p>
                 </li>
               )
             })}

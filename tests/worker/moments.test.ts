@@ -46,6 +46,6 @@ describe('the list of calls on the page for builders', () => {
       : undefined)
     const res = await exports.default.fetch(DO[id]!())
     expect(res.status, await res.clone().text()).toBe(200)
-    expect(s.calls.map(product).filter(Boolean).sort()).toEqual(calls.map((c) => c.to).sort())
+    expect(s.calls.map(product).filter(Boolean).sort()).toEqual(calls.flatMap((c) => Array<string>(c.times ?? 1).fill(c.to)).sort())
   })
 })

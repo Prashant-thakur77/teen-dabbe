@@ -14,7 +14,7 @@ export function Crew() {
             <Crayon picture={picture} />
             <h3><a href="/how#helpers"><span lang="hi" className="print">{h.hi}</span> <span>{h.who}, {h.means}</span></a></h3>
             <p>{h.job}</p>
-            <ul>{PRODUCTS.filter((p) => p.who === h.who).map((p) => <li key={p.id}><b>{p.product}</b> <code>{p.file}:{p.line}</code></li>)}</ul>
+            <ul>{PRODUCTS.filter((p) => p.who.includes(h.who)).map((p) => <li key={p.id}><b>{p.product}</b> <code>{p.file}:{p.line}</code></li>)}</ul>
           </li>
         )
       })}

@@ -27,7 +27,7 @@
 .command .quiet:hover { color: var(--navy); background: var(--cream); }
 .command :focus-visible { outline-color: var(--lion); }
 
-/* One matchbox for each call, tied together in the order they run. The others lie below, shut. */
+/* One matchbox for each step, tied together in the order they run. The others lie below, shut. */
 .calls { display: grid; gap: clamp(26px, 4.4vh, 44px); padding: var(--air) clamp(24px, 6vw, 110px); color: var(--cream); background: var(--teal); }
 .wires { display: grid; gap: clamp(28px, 4.4vh, 44px); }
 .wires-when { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -46,6 +46,9 @@
 .wires-run:not(:has(li:nth-child(3))):has(li:nth-child(2)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .wires-run:has(li:nth-child(4)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .wires-run:has(li:nth-child(5)) { --tall: clamp(184px, 16vw, 260px); grid-template-columns: repeat(5, minmax(0, 1fr)); }
+/* Two rows of four. The line does not run back from the end of the first to the start of the second. */
+.wires-run:has(li:nth-child(6)) { --tall: clamp(210px, 17vw, 270px); grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 92px; }
+.wires-run:has(li:nth-child(6)) li:nth-child(4n + 1) .wire { display: none; }
 .wires-run li { --col: var(--sun); position: relative; display: grid; gap: 18px; align-content: start; }
 .wires-run [data-who='Natak'] { --col: #ff9a80; } .wires-run [data-who='Hunkara'] { --col: var(--pink-pale); } .wires-run [data-who='Dubhashi'] { --col: var(--teal-pale); } .wires-run [data-who='Pehredaar'] { --col: #ffc75a; } .wires-run [data-who='Munshi'] { --col: #a9cbe6; }
 .matchbox { --out: 44px; position: relative; z-index: 2; height: var(--tall); color: var(--navy); }
@@ -53,13 +56,14 @@
 .matchbox i { left: 24px; display: grid; justify-items: end; align-items: center; padding-right: 11px; font-size: 1.7rem; font-weight: 800; font-style: normal; line-height: 1; background: var(--paper); }
 .matchbox b { right: var(--out); height: 100%; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); justify-items: start; padding: 14px 14px 12px; overflow: clip; font-size: clamp(1.15rem, 1.6vw, 1.6rem); font-weight: 780; font-stretch: 86%; line-height: 1.08; background: var(--col); }
 .matchbox canvas { display: block; width: auto; height: 100%; min-height: 0; max-width: 100%; max-height: 190px; margin-inline: auto; object-fit: contain; object-position: 50% 100%; transform-origin: 50% 100%; }
+.matchbox em { position: absolute; top: 10px; left: 10px; padding: 1px 9px 2px; font-size: 1.02rem; font-style: normal; font-weight: 700; line-height: 1.35; color: var(--paper); background: var(--navy); border-radius: var(--cut); }
 .busy .matchbox b { background: var(--cream); }
 .busy .matchbox canvas { background: none !important; }
 .wire { position: absolute; z-index: 1; right: 100%; top: calc(var(--tall) / 2 - 15px); width: calc(var(--gap) + 8px); height: 30px; margin-right: -4px; overflow: visible; fill: none; stroke: var(--sun); stroke-width: 6; stroke-linecap: round; }
 .wire path { vector-effect: non-scaling-stroke; }
 .wires-run p { font-size: 1.14rem; line-height: 1.4; }
 .wires-run li:only-child p { font-size: clamp(1.4rem, 2.2vw, 2rem); font-weight: 600; line-height: 1.25; }
-.wires-run code { display: block; margin-top: 6px; overflow-wrap: normal; font-size: .86rem; opacity: .92; }
+.wires-run code { display: block; margin-top: 6px; overflow-wrap: normal; font-size: .86rem; }
 .wires-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 40px; }
 .wires-or { flex: 1 1 24em; max-width: 42em; }
 .wires-again { --ink: var(--cream); --edge: var(--cream); color: var(--cream); background: none; }
@@ -130,16 +134,18 @@
   .wires-when button { padding: 7px 10px; font-size: .96rem; }
   /* The chain hangs down the left side, and the words stand beside it. */
   .wires-now { min-height: 0; }
-  .wires-run:is(*, :has(li:nth-child(4)), :has(li:nth-child(5)), :not(:has(li:nth-child(3))):has(li:nth-child(2))) { --gap: 72px; --tall: 132px; grid-template-columns: minmax(0, 1fr); }
+  .wires-run:is(*, :has(li:nth-child(4)), :has(li:nth-child(5)), :has(li:nth-child(6)), :not(:has(li:nth-child(3))):has(li:nth-child(2))) { --gap: 72px; --tall: 132px; grid-template-columns: minmax(0, 1fr); row-gap: var(--gap); }
   .wires-run li:is(*, :only-child) { grid-template-columns: 138px minmax(0, 1fr); gap: 16px; align-items: center; }
   .wires-run li:only-child p { font-size: 1.24rem; }
   .wires-stage { padding-top: 60px; }
   .strip-line { font-size: 1.3rem; padding: 4px 12px; }
+  .strip-line:lang(ta) { font-size: 1.02rem; font-stretch: 100%; }
   .matchbox { --out: 28px; }
   .wires-rest ul { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wires-rest li { min-height: 60px; }
   .matchbox canvas { max-height: 78px; }
   .matchbox b { padding: 7px 8px; font-size: 1.02rem; font-stretch: 80%; }
+  .matchbox em { top: 5px; left: 5px; padding: 0 5px 1px; font-size: .82rem; }
   .matchbox i { padding-right: 6px; font-size: 1.3rem; }
   .wire { display: none; }
   .wires-run li + li::before { content: ''; position: absolute; z-index: -1; left: 60px; bottom: 50%; width: 6px; height: calc(50% + var(--gap) + 48px); background: var(--sun); }

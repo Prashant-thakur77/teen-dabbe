@@ -269,6 +269,10 @@ test('for builders: a moment opens the boxes of the models it needs, in their or
   await page.getByRole('button', { name: 'It crosses into Tamil' }).click()
   await expect(page.locator('.strip-line')).toHaveText('என் மாம்பழம் எங்கே போச்சு?')
   await expect(page.locator('.strip-line')).toHaveClass(/angry/)
+  // Three carry it over at once, and the watchman compares each. The helper on the box is the one whose code makes the call.
+  await expect(steps).toHaveCount(7)
+  await expect(page.locator('.wires-run [data-who=Dubhashi]')).toHaveCount(3)
+  await expect(steps.nth(4)).toContainText('3 calls')
   await page.getByRole('group', { name: 'What a listener sees' }).getByRole('button', { name: 'After' }).click()
   await expect(page.locator('.kit-screens img')).toHaveAttribute('alt', /thank you/)
   await pageIsFine(page)
