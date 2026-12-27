@@ -11,7 +11,8 @@ const RULES: [RegExp, [RegExp, string][]][] = [
   // Called out loud, the last vowel of a name gets longer: "అమ్మమ్మ" and "అమ్మమ్మా", "മോളെ" and "മോളേ".
   [/[\u0C00-\u0C7F]/, [[/(?<=[\u0C15-\u0C39])ా$/, ''], [/ే$/, 'ె'], [/ో$/, 'ొ'], [/ెయ్య/g, 'య్య']]],
   [/[\u0C80-\u0CFF]/, [[/(?<=[\u0C95-\u0CB9])ಾ$/, ''], [/ೇ$/, 'ೆ'], [/ೋ$/, 'ೊ']]],
-  [/[\u0D00-\u0D7F]/, [[/(?<=[\u0D15-\u0D39])ാ$/, ''], [/േ$/, 'െ'], [/ോ$/, 'ൊ']]],
+  // "എന്റെ" and "എൻ്റെ" are one word, typed in two ways.
+  [/[\u0D00-\u0D7F]/, [[/ൻ്റ|ൻറ/g, 'ന്റ'], [/(?<=[\u0D15-\u0D39])ാ$/, ''], [/േ$/, 'െ'], [/ോ$/, 'ൊ']]],
 ]
 
 export function inOneSpelling(word: string): string {

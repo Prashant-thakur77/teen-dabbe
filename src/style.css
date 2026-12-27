@@ -340,7 +340,9 @@ input[type='checkbox'], input[type='radio'] { flex: none; width: 26px; height: 2
 .film .count { font-variant-numeric: tabular-nums; }
 .names { font-size: 1.5rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
 .two-faces { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px 14px; }
-.two-faces dt { overflow-wrap: anywhere; }
+.two-faces dt { position: relative; overflow-wrap: anywhere; }
+/* After a long name it would stand outside the page, and the page would scroll sideways. */
+.two-faces dt .unseen { inset: 0 auto auto 0; }
 .two-faces dd { display: flex; align-items: center; gap: 8px; margin: 0; min-height: 40px; overflow-wrap: break-word; line-height: 1.25; }
 .two-faces .face-icon { width: 38px; flex: none; }
 .alert { padding: 10px 16px; font-weight: 600; color: var(--navy); background: #ffd9d0; border: 3px solid var(--navy); rotate: -.5deg; }
@@ -571,7 +573,7 @@ button.words:has(.icon) { display: inline-flex; gap: 6px; align-items: center; }
   .crayons { --tray-h: 54px; --up: 66px; padding: 0 5px 5px; }
   .stick { padding-top: 18px; } .stick svg { width: 34px; }
   .crayons .tool { width: 44px; height: 44px; }
-  .crayons .tool.given { width: auto; padding: 0 9px 0 6px; font-size: .92rem; }
+  .crayons .tool.given { width: auto; padding: 0 9px 0 6px; font-size: min(.92rem, 16px); }
   /* The paper stays where it is when the question over it changes. */
   .bench-head .hides { padding-bottom: 52px; }
   .bench-paper { width: min(100%, max(230px, 100svh - 420px)); }

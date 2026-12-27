@@ -240,7 +240,7 @@ export function SayStep({ box, lang, adult = false, speaks, play, stop, onChange
         {box.tapeLost && !tape && <p className="hint" role="status">{t.tapeLost}</p>}
         <label className="field">
           <span>{t.words}</span>
-          <textarea value={text} rows={2} lang={webLang(lang)} maxLength={LIMITS.line} autoFocus onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.currentTarget.form?.requestSubmit() } }} />
+          <textarea value={text} rows={2} lang={webLang(lang)} maxLength={LIMITS.line} autoFocus onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form?.requestSubmit() } }} />
         </label>
         {left < 30 && <p className="hint">{text.length} / {LIMITS.line}</p>}
         {lang !== 'en-IN' && /[a-z]{2}/i.test(text) && !inEnglishLetters(text, lang) && (

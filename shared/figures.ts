@@ -74,6 +74,9 @@ const length = (s: Stroke): number => {
   return sum
 }
 
+/** A hat that hovers over the head is this close at most. */
+const BESIDE = 40
+
 /** The strokes that make up the figure she touched. Empty when she touched bare paper. */
 export function figureAt(strokes: Stroke[], touch: Point, reach = 200): number[] {
   const groups = joinFeatures(strokes, groupStrokes(strokes))
@@ -92,8 +95,14 @@ export function figureAt(strokes: Stroke[], touch: Point, reach = 200): number[]
   const chosen = strokes.map((_, i) => i).filter((i) => groups[i] === groups[best])
   const ink = (list: number[]) => list.reduce((sum, i) => sum + length(strokes[i]!), 0)
   const all = strokes.map((_, i) => i)
-  // When nearly everything is one figure, the few loose strokes belong to it too.
-  return ink(chosen) > ink(all) * 0.85 ? all : chosen
+  if (ink(chosen) <= ink(all) * 0.85) return chosen
+  // When nearly everything is one figure, the few loose strokes on it or right beside it belong to it too. The sun in the corner does not.
+  const { x, y, w, h } = boundsOf(chosen.map((i) => strokes[i]!))
+  const beside = (i: number) => {
+    const s = boundsOf([strokes[i]!])
+    return s.x < x + w + BESIDE && s.x + s.w > x - BESIDE && s.y < y + h + BESIDE && s.y + s.h > y - BESIDE
+  }
+  return all.filter((i) => groups[i] === groups[best] || beside(i))
 }
 
 /** One who has been in the story: only the figure, without what was drawn around it. */

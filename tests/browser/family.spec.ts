@@ -172,6 +172,12 @@ test('she sends it, he guesses in Tamil and draws box four, she guesses his face
   await pageIsFine(look)
   await look.close()
 
+  const stale = await his.context().newPage()
+  await open(stale, new URL(url).pathname + new URL(url).hash)
+  await stale.getByRole('button', { name: ta.open }).click()
+  await stale.locator('.paper').click()
+  await expect(stale.getByRole('button', { name: ta.faces.laugh })).toBeEnabled()
+
   // The letter unfolds into her three boxes, and closes on the first of them by itself.
   await his.getByRole('button', { name: ta.open }).click()
   await expect(his.locator('.opening .env-fold')).toHaveCount(3)
@@ -216,6 +222,13 @@ test('she sends it, he guesses in Tamil and draws box four, she guesses his face
   await expect(other.locator('.two-faces')).toContainText(ta.faces.angry)
   await pageIsFine(other)
   await other.close()
+
+  // A second tab of his own that was left open since before he guessed. Another face there gets no "yes": the guess that counts is shown.
+  expect(await stale.locator('.face').count()).toBe(4)
+  await stale.getByRole('button', { name: ta.faces.laugh }).click()
+  await expect(stale.getByRole('heading', { name: ta.guessedBefore })).toBeVisible()
+  await expect(stale.locator('.two-faces')).toContainText(ta.faces.angry)
+  await stale.close()
 
   await his.getByRole('button', { name: ta.draw.replace('.', '') }).click()
   // Hunkara has heard the three boxes in his language, and asks him for the fourth.

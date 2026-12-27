@@ -7,6 +7,7 @@ import { clearDraft, drawingOf, emptyBox, feltIn, hasInk, loadDraft, saveDraft, 
 import { GrownUp } from '../make/GrownUp.tsx'
 import { Ready, type Made } from '../make/Ready.tsx'
 import { useAsked } from '../make/useAsked.ts'
+import { useSteps } from '../make/useSteps.ts'
 import { hersIsShown, showHers } from '../keep.ts'
 import { useOnlyTab } from '../onlyTab.ts'
 import { hush, loadClip, type Loaded } from '../sound.ts'
@@ -115,6 +116,11 @@ function Maker({ lang, onLang, onTalks }: { lang: Lang; onLang(l: Lang): void; o
     setMade(null)
     setAt(n)
   }
+  // The page with the link stands behind the whole comic. It is not opened again by the button: a link is made once.
+  useSteps(made ? boxes.length + 1 : at, box?.step ?? null, ({ box: n, step }) => {
+    if (step) return change({ step, ...(step === 'draw' ? { mouth: undefined } : {}) })
+    if (n <= boxes.length) goTo(n)
+  })
   const startAgain = () => {
     clearDraft()
     setOld({ boxes, about })

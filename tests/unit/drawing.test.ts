@@ -30,9 +30,10 @@ describe('which strokes are the figure', () => {
     const joined = [...king, ...cat, line(340, 500, 690, 600)]
     expect(new Set(groupStrokes(joined)).size).toBe(1)
   })
-  it('moves the whole drawing when nearly all of it is one figure', () => {
+  it('takes a hat that hovers over the figure along, and leaves the sun in the corner where it is', () => {
     const many = Array.from({ length: 12 }, () => circle(400, 400, 150))
-    expect(figureAt([...many, line(900, 60, 920, 60)], { x: 400, y: 250 })).toHaveLength(13)
+    const [hat, sun] = [line(330, 218, 470, 218), line(900, 60, 920, 60)]
+    expect(figureAt([...many, hat, sun], { x: 400, y: 250 })).toEqual([...many.keys(), 12])
   })
   it('measures', () => {
     expect(boundsOf([line(100, 200, 300, 600)])).toEqual({ x: 95, y: 195, w: 210, h: 410 })

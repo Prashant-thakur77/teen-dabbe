@@ -39,6 +39,8 @@ type Props = {
 export function Guest({ id, view, names, look, reload }: Props) {
   const t = useText()
   const [tried, setTried] = useState<Partial<Record<number, Face>>>({})
+  /** What was tapped here for a box that had been guessed before. In a second tab it still looks open. */
+  const [late, setLate] = useState<Partial<Record<number, Face>>>({})
   const boxes = look ? view.boxes.map((b) => pretend(b, tried[b.n])) : view.boxes
   const three = boxes.filter((b) => b.by === 'child')
   const four = boxes.find((b) => b.n === 4)
@@ -71,7 +73,10 @@ export function Guest({ id, view, names, look, reload }: Props) {
     const again = doneHere(id, n)
     keepDone(id, n)
     const { first } = await api.guessComic(id, n, face)
-    if (!first && !again) dropDone(id, n)
+    if (!first) {
+      setLate((all) => ({ ...all, [n]: face }))
+      if (!again) dropDone(id, n)
+    }
     await reload()
   }
   /** The same two people, the other way round, and the story goes on. */
@@ -101,7 +106,7 @@ export function Guest({ id, view, names, look, reload }: Props) {
             key={at}
             box={three[at]!}
             family={view.childLang}
-            elsewhere={!look && !!three[at]!.guess && !doneHere(id, three[at]!.n)}
+            elsewhere={!look && !!three[at]!.guess && (!doneHere(id, three[at]!.n) || (late[three[at]!.n] ?? three[at]!.guess!.face) !== three[at]!.guess!.face)}
             onGuess={(f) => guess(three[at]!.n, f)}
             next={t.next}
             onNext={() => setAt(at + 1 < three.length ? at + 1 : 'score')}

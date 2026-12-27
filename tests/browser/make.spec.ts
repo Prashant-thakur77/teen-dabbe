@@ -276,6 +276,40 @@ test('on an English page the faces carry a word of the family\'s own language to
   await pageIsFine(page)
 })
 
+test('the back button goes back one step, and leaves the page only from the first', async ({ page }) => {
+  await open(page, '/families')
+  await page.goto('/make')
+  await makeBox(page, 'राजा आ गया', 'Angry')
+  await page.getByRole('button', { name: en.nextBox }).click()
+  const bench = page.locator('.bench')
+  await expect(bench).toHaveAttribute('data-step', 'draw')
+  await page.goBack()
+  // Box one is finished, and says so. From there it goes back through what was done in it.
+  await expect(page.getByRole('heading', { name: en.boxReady.replace('{n}', '1') })).toBeVisible()
+  for (const step of ['face', 'say', 'touch', 'draw']) {
+    await page.goBack()
+    await expect(bench).toHaveAttribute('data-step', step)
+  }
+  await page.goBack()
+  await expect(page).toHaveURL(/families/)
+  // Nothing is lost by it.
+  await page.goto('/make')
+  await expect(page.getByRole('button', { name: 'Done drawing' })).toBeEnabled()
+})
+
+test('an Indian keyboard that is still composing a word sends nothing', async ({ page }) => {
+  await open(page, '/make')
+  await page.getByRole('button', { name: 'Use a ready drawing 1' }).click()
+  await page.getByRole('button', { name: 'This one' }).click()
+  await page.getByRole('button', { name: 'Type it' }).click()
+  const words = page.getByLabel('The words')
+  await words.fill('राजा')
+  await words.dispatchEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true, cancelable: true })
+  await expect(words).toBeVisible()
+  await words.press('Enter')
+  await expect(page.getByRole('button', { name: /Angry/ })).toBeVisible()
+})
+
 test('a second tab does not write over the first', async ({ page, context }) => {
   await open(page, '/make')
   await page.getByRole('button', { name: 'Use a ready drawing 1' }).click()
