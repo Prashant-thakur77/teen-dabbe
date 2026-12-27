@@ -10,12 +10,15 @@ type Props = {
   width: number
   onStroke(s: Stroke): void
   label: string
+  /** A box in the middle of a page. Until it is tapped, a finger on it only scrolls past. A mouse or a pen draws at once. */
+  asleep?: boolean
+  onWake?(): void
 }
 
 const steady = () => 0.5
 
 /** The paper she draws on. One finger draws; the palm and other fingers do nothing. */
-export function Board({ strokes, image, colour, width, onStroke, label }: Props) {
+export function Board({ strokes, image, colour, width, onStroke, label, asleep = false, onWake }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const now = useRef<{ id: number; stroke: Stroke } | null>(null)
   const size = 1000
@@ -44,10 +47,11 @@ export function Board({ strokes, image, colour, width, onStroke, label }: Props)
         ref={canvas}
         width={size}
         height={size}
-        className="paper-canvas board"
+        className={`paper-canvas board${asleep ? ' asleep' : ''}`}
         role="img"
         aria-label={label}
         onPointerDown={(e) => {
+          if (asleep && e.pointerType === 'touch') return
           if (now.current || strokes.length >= LIMITS.strokes) return
           e.currentTarget.setPointerCapture(e.pointerId)
           const [x, y] = at(e)
@@ -66,6 +70,8 @@ export function Board({ strokes, image, colour, width, onStroke, label }: Props)
           redraw()
         }}
         onPointerUp={(e) => {
+          // A scroll ends in pointercancel, so a finger that lifts here has tapped.
+          if (asleep && e.pointerType === 'touch') return onWake?.()
           const n = now.current
           if (!n || n.id !== e.pointerId) return
           now.current = null

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { likelyMouth } from '../../shared/acting.ts'
 import { DRAWINGS, MOUTHS } from '../../shared/drawings.ts'
 import { AND_THEN, andThenClip } from '../../shared/lines.ts'
@@ -43,6 +43,14 @@ export function Scribble() {
   /** The face it talked with last. Null while somebody draws. */
   const [face, setFace] = useState<Face | null>(null)
   const { playing, play, stop } = usePlayer()
+  /** A finger draws only after a tap, so scrolling past leaves no mark. Out of sight, the box waits for a tap again. */
+  const [awake, setAwake] = useState(false)
+  const paper = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const sight = new IntersectionObserver(([e]) => !e?.isIntersecting && setAwake(false))
+    sight.observe(paper.current!)
+    return () => sight.disconnect()
+  }, [])
   /** Nobody drawn yet? Then the cat steps in. */
   const mine = strokes.length > 0
   const drawing = useMemo(() => (mine ? { strokes } : DRAWINGS.cat), [mine, strokes])
@@ -55,16 +63,21 @@ export function Scribble() {
     stop()
     setFace(null)
   }
+  const wake = () => {
+    draw()
+    setAwake(true)
+  }
   const go = () => {
     if (beginWith(strokes)) location.href = '/make'
     else setKept(false)
   }
   return (
     <div className="scribble">
-      <div className={`paper${face ? ' talks' : ''}`} data-face={face ?? undefined} onPointerDownCapture={draw}>
-        <Board strokes={strokes} colour={colour} width={26} onStroke={(s) => setStrokes((all) => [...all, s])} label="An empty box. Draw in it." />
+      <div ref={paper} className={`paper${face ? ' talks' : ''}`} data-face={face ?? undefined} onPointerDownCapture={(e) => (awake || e.pointerType !== 'touch') && draw()}>
+        <Board strokes={strokes} colour={colour} width={26} onStroke={(s) => setStrokes((all) => [...all, s])} label="An empty box. Draw in it." asleep={!awake} onWake={wake} />
         {face && <Felt drawing={drawing} mouth={mouth} face={face} playing={playing} atOnce />}
-        {!mine && !face && <><Peek /><span className="scribble-hint">Draw here</span></>}
+        {!mine && !face && <><Peek /><span className={`scribble-hint${awake ? '' : ' by-hand'}`}>Draw here</span></>}
+        {!awake && !face && <span className="scribble-hint by-finger">Tap to draw</span>}
         {face && <div className={`scribble-says acts print as-${face}`}><SpokenLine line={AND_THEN.line} lang="hi-IN" beats={beatsIn(andThenClip(face))} playing={playing} /></div>}
         {mine && <button type="button" className="tool" aria-label="Take back the last line" onClick={() => { draw(); setStrokes((all) => all.slice(0, -1)) }}><Icon name="undo" /></button>}
       </div>

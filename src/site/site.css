@@ -407,6 +407,8 @@ button.scene { cursor: pointer; }
 .scribble { display: grid; gap: 16px; justify-items: start; width: min(100%, 460px); justify-self: end; --edge: var(--cream); }
 .scribble .paper { border-color: var(--cream); outline: 6px dashed #8d93c4; outline-offset: 8px; }
 .scribble-hint { position: absolute; inset: 0; display: grid; place-items: end center; padding-bottom: 5%; font-size: 1.6rem; font-weight: 750; color: #6a6f9c; pointer-events: none; }
+.by-finger { display: none; }
+@media (hover: none) and (pointer: coarse) { .by-finger { display: grid; } .by-hand { display: none; } }
 .scribble .paper { transition: background-color .3s, outline-color .3s; }
 /* It talks: the crayon drawing takes the place of the wet lines, and the box takes the ink of the feeling. */
 .scribble .talks { background: color-mix(in oklab, var(--told) 26%, #fffdf6); outline-color: var(--told); }

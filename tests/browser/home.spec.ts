@@ -211,6 +211,40 @@ test('a drawing begun at the foot of the page is box one of her comic', async ({
   await expect(foot.locator('.scribble .hint')).toContainText('already have a comic')
 })
 
+test('a finger that scrolls past the last box leaves no mark, and after a tap it draws', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'Needs a touch screen')
+  await open(page, '/')
+  const foot = page.getByRole('contentinfo')
+  const board = foot.locator('.board')
+  const undo = foot.getByRole('button', { name: 'Take back the last line' })
+  const touch = await page.context().newCDPSession(page)
+  const drag = async (dx: number, dy: number) => {
+    const at = (await board.boundingBox())!
+    const x = at.x + at.width * 0.3, y = at.y + at.height * 0.75
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+    for (let k = 1; k <= 10; k++) await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + (dx * k) / 10, y: y + (dy * k) / 10 }] })
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  }
+  const down = () => page.evaluate(() => scrollY)
+  await board.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  const before = await down()
+  await drag(4, -120)
+  await expect.poll(down).toBeGreaterThan(before + 40)
+  await expect(undo).toBeHidden()
+
+  await board.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  await board.tap()
+  await expect(board).not.toHaveClass(/asleep/)
+  const still = await down()
+  await drag(40, -120)
+  await expect(undo).toBeVisible()
+  expect(await down()).toBe(still)
+
+  // Out of sight and back: the box waits for a tap again.
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
+  await expect(board).toHaveClass(/asleep/)
+})
+
 test('whatever is drawn in the last box talks with the face that is picked', async ({ page }) => {
   const { sounds } = await open(page, '/')
   const box = page.getByRole('contentinfo').locator('.scribble')
