@@ -94,7 +94,7 @@ export function GrownUp({ boxes, lang, about, play, onAbout, onChange, onFix, on
   return (
     <div className="grown">
       {!sure && words}
-      <LinkForm boxes={boxes} lang={lang} about={about} onAbout={onAbout} onMade={onMade}>
+      <LinkForm boxes={boxes} lang={lang} about={about} onAbout={onAbout} onMade={onMade} play={play}>
         {sure && words}
         <KeepFilm key={boxes.map((b) => `${b.plays}${b.take?.sig ?? ''}`).join()} scenes={() => scenesOf(boxes)} names={about.names} />
       </LinkForm>

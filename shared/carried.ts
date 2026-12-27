@@ -1,11 +1,16 @@
 import first from '../docs/evidence/carry-first.json' with { type: 'json' }
 import firstMarks from '../docs/evidence/carry-first-marks.json' with { type: 'json' }
+import second from '../docs/evidence/carry-second.json' with { type: 'json' }
+import secondMarks from '../docs/evidence/carry-second-marks.json' with { type: 'json' }
+import third from '../docs/evidence/carry-third.json' with { type: 'json' }
+import thirdMarks from '../docs/evidence/carry-third-marks.json' with { type: 'json' }
 import carry from '../docs/evidence/carry.json' with { type: 'json' }
 import marks from '../docs/evidence/carry-marks.json' with { type: 'json' }
 import dark from '../docs/evidence/dark.json' with { type: 'json' }
 import told from '../docs/evidence/told.json' with { type: 'json' }
 import type { Tally } from './count.ts'
 import type { CarryRow, ToldRow } from './evidence.ts'
+import { inHisLetters } from './languages.ts'
 import type { Guard } from './types.ts'
 
 /** Real translations of 40 new lines, those of the first run, and lines in which a child tells that somebody hurts her. Counted from the raw rows. */
@@ -15,6 +20,12 @@ export const CARRY_MARKS = marks as CarryMark[]
 /** Two translators and a looser guard. Its lines were used to set the mark that is in use now. */
 export const CARRY_FIRST = first as { ran: string | null; rows: CarryRow[] }
 export const CARRY_FIRST_MARKS = firstMarks as CarryMark[]
+/** Every earlier run, each on forty lines of its own. The second had three translators and today's guard. The third had two checks more, in a stricter form. */
+export const CARRY_BEFORE = [
+  { rows: CARRY_FIRST.rows, marks: CARRY_FIRST_MARKS },
+  { rows: second.rows as CarryRow[], marks: secondMarks as CarryMark[] },
+  { rows: third.rows as CarryRow[], marks: thirdMarks as CarryMark[] },
+]
 export const TOLD_ROWS = told as { ran: string | null; rows: ToldRow[] }
 export const DARK_ROWS = dark as { ran: string | null; rows: ToldRow[] }
 
@@ -54,7 +65,7 @@ export function readCarried(rows = CARRY.rows, by = CARRY_MARKS): Carrying | nul
     spoiled: { right: bad.filter((x) => !x.passed).length, total: bad.length },
     went: { right: crossed.filter(Boolean).length, total: crossed.length },
     alone: { right: first.filter((x) => x.right).length, total: first.length },
-    foreign: rows.filter((r) => !r.letters).length,
+    foreign: rows.filter((r) => r.went !== 'none' && !inHisLetters(r.tried.find((x) => x.by === r.went)?.line ?? '', r.line, r.to)).length,
     mixed: { right: chat.filter((r) => /\p{Script=Latin}/u.test(r.chat!)).length, total: chat.length },
   }
 }

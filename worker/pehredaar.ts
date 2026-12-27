@@ -1,3 +1,4 @@
+import type { Copied } from '../shared/borrowed.ts'
 import guard from '../shared/guard.json' with { type: 'json' }
 import { LANGUAGES } from '../shared/languages.ts'
 import { offersChoice } from '../shared/question.ts'
@@ -142,6 +143,23 @@ const COMPARES: Record<string, Question> = {
   same: yesNo('Does the translation mean the same as the original?',
     'Everything the original tells is told, by the right one, with the same things and actions',
     'Something is another thing, another action, another person, is missing or makes no sense'),
+}
+
+/** Set on the words of 80 translations that were marked before, docs/evidence/carry-first.json and carry.json. */
+const NO_WORD_OF_HIS = { word: 0.52, free: 0.42 }
+
+/** Is a word of the translation really a word of his language, or only hers in his letters? A name or a sound may cross as it is. No answer counts as no. */
+export async function isHisWord(t: Transport, line: string, { hers, his }: Copied, from: Lang, to: Lang): Promise<boolean> {
+  const [mine, theirs] = [LANGUAGES[from].english, LANGUAGES[to].english]
+  const said = await decide(t, { word: his, language: theirs, line, stands_for: hers, which_is: mine }, {
+    word: yesNo(`Is this word an ordinary word of ${theirs} that a grandparent who knows only ${theirs} would understand here?`,
+      `It stands in a ${theirs} dictionary or everybody who speaks ${theirs} says it, also when it came from another language`,
+      `It is only the ${mine} word written in ${theirs} letters, and people say another word for it in ${theirs}`),
+    free: yesNo("Is this word somebody's name, or only the imitation of a sound?",
+      'Ravi, Munni, Chanda, Tommy, or boom, achoo, quack, splash',
+      'An animal, a thing, a relative, an action or any other word with a meaning'),
+  })
+  return (said.word ?? 0) >= NO_WORD_OF_HIS.word || (said.free ?? 0) >= NO_WORD_OF_HIS.free
 }
 
 export type Compared = { doubt: number | null; passed: boolean; said: Record<string, number | null> }

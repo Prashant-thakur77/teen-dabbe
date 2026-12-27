@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest'
+import { soundsCopied } from '../../shared/borrowed.ts'
+import { lostKin } from '../../shared/kin.ts'
+
+describe('the people of her family', () => {
+  it.each([
+    ['दादा जी, मुझे आपकी याद आती है।', 'hi-IN', 'দাদা, তোমার কথা মনে পড়ে।', 'bn-IN', 'दादा'],
+    ['दादा जी, मुझे आपकी याद आती है।', 'hi-IN', 'दादा, मला तुमची आठवण येते.', 'mr-IN', 'दादा'],
+    ['नानी कहाँ हैं?', 'hi-IN', 'ନାନୀ କେଉଁଠି?', 'od-IN', 'नानी'],
+    ['दादा आला', 'mr-IN', 'दादा आए', 'hi-IN', 'दादा'],
+    ['दादी आ गईं', 'hi-IN', 'ಅಜ್ಜ ಬಂದರು', 'kn-IN', 'दादी'],
+    ['दादा आ गए', 'hi-IN', 'ಅಜ್ಜಿ ಬಂದರು', 'kn-IN', 'दादा'],
+    ['அக்கா வந்தாங்க', 'ta-IN', 'My brother came', 'en-IN', 'அக்கா'],
+    ['అమ్మమ్మా, రా!', 'te-IN', 'அம்மா, வா!', 'ta-IN', 'అమ్మమ్మా'],
+  ] as const)('"%s" is somebody else in "%s"', (line, from, carried, to, who) => expect(lostKin(line, from, carried, to)).toBe(who))
+  it.each([
+    ['दादा जी, आइए', 'hi-IN', 'দাদু, এসো', 'bn-IN'],
+    ['दादा जी को दो', 'hi-IN', 'आजोबांना दे', 'mr-IN'],
+    ['अच्छा दादा', 'hi-IN', 'ಅಜ್ಜನಿಗೆ', 'kn-IN'],
+    ['അച്ഛന്റെ ബക്കറ്റ്', 'ml-IN', 'पापा की बाल्टी', 'hi-IN'],
+    ['मामा आए', 'hi-IN', 'My uncle came', 'en-IN'],
+    ['బాతు తన అమ్మను చూసింది', 'te-IN', 'The duck saw its mother', 'en-IN'],
+    // Rice, a meal, and "there" begin like a sister and a brother.
+    ['ಅಕ್ಕಿ ಬೇಕು', 'kn-IN', 'I need rice', 'en-IN'],
+    ['అన్నం తిన్నాను', 'te-IN', 'I ate my food', 'en-IN'],
+    ['అక్కడ ఉంది', 'te-IN', 'It is there', 'en-IN'],
+    ['आईस्क्रीम दे', 'mr-IN', 'Give me ice cream', 'en-IN'],
+  ] as const)('"%s" may be "%s"', (line, from, carried, to) => expect(lostKin(line, from, carried, to)).toBeNull())
+})
+
+describe('words of hers in his letters', () => {
+  const his = (...a: [string, string]) => soundsCopied(...a).map((c) => c.his)
+  it('are found across alphabets', () => {
+    expect(his('मुर्गी नाचने लगी', 'ಮುರ್ಗಿ ನಾಚ್ನೇ ಲಗಿ')).toEqual(['ಮುರ್ಗಿ', 'ನಾಚ್ನೇ', 'ಲಗಿ'])
+    expect(his('हाथी नहा रहा है', 'ഹതി കുളിക്കുന്നു')).toEqual(['ഹതി'])
+    expect(his('மணி அடிச்சுது', 'मणि बजी')).toEqual(['मणि'])
+  })
+  it('are not seen in a real translation, nor in a sound that is said twice', () => {
+    expect(his('मुर्गी नाचने लगी', 'ಕೋಳಿ ಕುಣಿಯತೊಡಗಿತು')).toEqual([])
+    expect(his('ढोल बजा ढम-ढम', 'ಡೊಳ್ಳು ಬಾರಿಸಿತು ಢಮ್-ಢಮ್')).not.toContain('ಢಮ್')
+    expect(his('My cow ate grass', 'मेरी काउ ने घास खाई')).toEqual([])
+  })
+})

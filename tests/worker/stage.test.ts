@@ -1,7 +1,7 @@
 import { exports } from 'cloudflare:workers'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { reopen } from '../../worker/natak.ts'
-import { LIMITS, type Take } from '../../shared/types.ts'
+import { LIMITS, type Carried, type Take } from '../../shared/types.ts'
 import { en } from '../../src/text/en.ts'
 import { fakeSarvam } from './fake-sarvam.ts'
 
@@ -188,6 +188,23 @@ describe('performing', () => {
     fakeSarvam((c) => (c.path === '/v2/systemone' && 'threat' in (c.json!.questions as object) ? { body: { answers: { threat: { noul: 0.93 } } } } : undefined))
     const res = await post('/api/carry', { ...king, to: 'ta-IN' })
     expect(await res.json()).toMatchObject({ error: { code: 'not_for_children' } })
+  })
+
+  it('performs the line as a parent wrote it, but not one that a child should not hear', async () => {
+    let s = fakeSarvam()
+    const his = 'ராஜா என் மாம்பழம் எங்கே?'
+    const res = (await (await post('/api/carry', { ...king, to: 'ta-IN', his })).json()) as { carried: Carried }
+    expect(res.carried).toMatchObject({ line: his, guard: { by: 'family', passed: true }, take: { line: his, lang: 'ta-IN' } })
+    // Nobody translates or compares it. The guard only reads what the parent wrote.
+    expect([...s.to('/translate'), ...s.to('/v2/chat/completions')]).toHaveLength(0)
+    expect(s.to('/v2/systemone').every((c) => JSON.stringify(c.json).includes(his))).toBe(true)
+    s = fakeSarvam()
+    const kept = (await (await post('/api/carry', { ...king, to: 'ta-IN', his: '' })).json()) as { carried: Carried }
+    expect(kept.carried).toMatchObject({ guard: { by: 'none', passed: false }, take: null })
+    expect(s.calls).toHaveLength(0)
+    fakeSarvam((c) => (c.path === '/v2/systemone' && 'threat' in (c.json!.questions as object) ? { body: { answers: { threat: { noul: 0.93 } } } } : undefined))
+    expect((await post('/api/carry', { ...king, to: 'ta-IN', his })).status).toBe(422)
+    expect((await post('/api/carry', { ...king, to: 'ta-IN', his: 7 })).status).toBe(400)
   })
 
   it('never sends sound to a speech-making path, and never names the model', async () => {

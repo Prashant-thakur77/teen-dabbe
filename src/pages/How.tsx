@@ -57,14 +57,14 @@ export function How() {
             </Watchman>
           )}>
             <p>Our own code stops phone numbers. Then Sarvam Prism answers six questions about the line. One bad answer stops it, except for the unkind ones: there two answers have to agree. A line that is stopped never reaches the voice.</p>
-            <p>A seventh question looks for a child who tells that somebody hurts her. She gets a kind answer and the number of the Child Helpline, and we keep nothing of it.</p>
+            <p>Three more questions look for a child who tells that she or somebody at home is being hurt, or that she wants to hurt herself. She gets a kind answer and the number of the Child Helpline, and we keep nothing of it.</p>
           </Station>
           <Station wide n={3} title="The king performs, and is checked" play={<Forget />}>
             <p>Sarvam's latest TTS model says the line with the face she picked. Nobody hears it yet. Saaras listens first, and plain code lays its words next to hers.</p>
           </Station>
           <Station wide n={4} title="The line crosses into Tamil" play={<><Crossing /><Watchman border cases={ACROSS} pass="Send it" stop="Stop it" /></>}>
             <p>Three carry it over at the same time: Sarvam 105B, Mayura and Sarvam Translate. About each the watchman asks five questions, such as: is a thing another thing now, does somebody else do it?</p>
-            <p>Plain code keeps the one in least doubt. If all are in doubt, he hears her own Hindi, with a label that says so.</p>
+            <p>Plain code keeps the one in least doubt. If all are in doubt, he hears her own Hindi, with a label that says so. Her parent hears every line before the link goes out, and can put it right.</p>
           </Station>
           <Station n={5} title="The answer stays locked up" play={<Locked />}>
             <p>He gets the drawing and the voice, and then he has to guess. The face she picked stays on the server until he has.</p>

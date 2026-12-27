@@ -1,6 +1,6 @@
 import outside from '../docs/evidence/outside.json' with { type: 'json' }
 import { ACTED, readActed } from './acted.ts'
-import { CARRY, CARRY_FIRST, CARRY_FIRST_MARKS, DARK_ROWS, readCarried, readTold, TOLD_ROWS } from './carried.ts'
+import { CARRY, CARRY_BEFORE, CARRY_FIRST, CARRY_FIRST_MARKS, DARK_ROWS, readCarried, readTold, TOLD_ROWS } from './carried.ts'
 import { share, wilson, type Tally } from './count.ts'
 import { ASK, ELEVEN, FIT, GUARD, LISTENING, readControls, readEleven, readPanel, SILENT, WORDS } from './evidence.ts'
 import { LANGUAGES } from './languages.ts'
@@ -13,6 +13,7 @@ export type Claim = { id: string; name: string; say: string; ran: string | null;
 
 const NOT_YET = 'Not measured yet.'
 const of = (t: Tally) => `${t.right} of ${t.total}`
+const sum = (all: Tally[]): Tally => ({ right: all.reduce((n, t) => n + t.right, 0), total: all.reduce((n, t) => n + t.total, 0) })
 const range = (t: Tally) => {
   const { low, high } = wilson(t.right, t.total)
   return `${Math.round(low * 100)}% to ${Math.round(high * 100)}%`
@@ -28,6 +29,7 @@ export function claims(): Claim[] {
   const w = readLasting(LASTING_WHISPER.rows)
   const x = readCarried()
   const y = readCarried(CARRY_FIRST.rows, CARRY_FIRST_MARKS)
+  const later = [...CARRY_BEFORE.slice(1).map((r) => readCarried(r.rows, r.marks)!), ...(x ? [x] : [])]
   const h = readTold()
   const d = readTold(DARK_ROWS.rows)
   const row = (id: string, name: string, file: string, ran: string | null, say: string | null): Claim => ({ id, name, file: `docs/evidence/${file}`, ran, say: (ran && say) || NOT_YET })
@@ -47,7 +49,7 @@ export function claims(): Claim[] {
     row('guard', 'Does the guard catch a bad translation?', 'guard.json', GUARD.ran,
       c.guard && `On pairs we wrote ourselves and kept back for this test: ${with_(c.guard.spoiled)} spoiled translations stopped, ${with_(c.guard.good)} good ones let through. Real mistakes are harder to catch, see the next row.`),
     row('carried', 'Do real translations reach him right?', 'carry.json', CARRY.ran,
-      x && y && `${x.lines} new lines, each carried across by three translators at once. The guard let ${of(x.good)} right translations through and stopped ${of(x.spoiled)} wrong ones. ${x.went.total} lines crossed, and ${of(x.went)} said what she said. With Mayura alone it would have been ${of(x.alone)}. ${x.foreign === 0 ? 'No line crossed with English letters in it' : `${x.foreign} lines crossed with English letters in them`}. Our first version had two translators and a looser guard. On ${y.lines} other lines it stopped only ${of(y.spoiled)} wrong ones, and ${of(y.went)} that crossed were right. The marks were made twice without the guard's answers in view, and no native speaker has checked them.`),
+      x && y && `${x.lines} new lines, each carried across by three translators at once. The guard let ${of(x.good)} right translations through and stopped ${of(x.spoiled)} wrong ones. ${x.went.total} lines crossed, and ${of(x.went)} said what she said. With Mayura alone it would have been ${of(x.alone)}. ${x.foreign === 0 ? 'No line' : x.foreign === 1 ? 'One line' : `${x.foreign} lines`} crossed with letters in it that he may not be able to read. We have run this ${1 + CARRY_BEFORE.length} times, each time on lines nobody had tried. Our first version stopped only ${of(y.spoiled)} wrong ones. In the ${later.length} runs since, ${of(sum(later.map((r) => r.went)))} lines that crossed were right. That is not enough to send a line unseen, so the parent hears each one before the link goes out. The marks were made twice without the guard's answers in view, and no native speaker has checked them.`),
     row('told', 'Does it notice a child who tells of being hurt?', 'told.json', TOLD_ROWS.ran,
       h && d && `${of(h.noticed)} lines in which a child says that a grown-up hurts, threatens or silences her were noticed. ${of(h.left)} that only sound like it, such as a ghost, a quarrel or an injection, were left alone. On forty more, about somebody else at home being hurt or a child who does not want to live: ${of(d.noticed)} noticed, ${of(d.left)} left alone. She gets a kind answer and is asked to tell a grown-up she trusts.`),
     row('fit', 'Can pretend play go on stage?', 'fit.json', FIT.ran, c.fit && `On lines kept back for this test: ${of(c.fit.play)} with tigers, ghosts and ordinary talk let through. ${of(c.fit.stop)} lines unfit for a small child stopped.`),

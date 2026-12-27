@@ -48,6 +48,7 @@ test('a photo of paper becomes a comic that talks', async ({ page }) => {
   await page.getByRole('button', { name: /For the grown-up/ }).click({ delay: 1500 })
   await expect(page.getByText('Your words')).toHaveCount(3)
   await page.getByLabel('I am the parent or guardian').check()
+  await page.getByRole('button', { name: 'See what they will hear' }).click()
   await page.getByRole('button', { name: 'Make the link' }).click()
   await expect(page.getByRole('heading', { name: 'The link is ready.' })).toBeVisible()
   // The cut-outs travel inside the comic, and his page draws them.

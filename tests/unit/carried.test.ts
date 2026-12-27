@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { CARRY, CARRY_FIRST, CARRY_FIRST_MARKS, CARRY_MARKS, readCarried, readTold, type CarryMark } from '../../shared/carried.ts'
+import { CARRY, CARRY_BEFORE, CARRY_MARKS, readCarried, readTold, type CarryMark } from '../../shared/carried.ts'
 import type { CarryRow, ToldRow } from '../../shared/evidence.ts'
 import { textIn } from '../../src/text/index.tsx'
 import { LANGS } from '../../shared/types.ts'
 
 const row = (id: string, went: string, mayura: boolean, other: boolean, chat = 'என் cow'): CarryRow =>
-  ({ id, to: 'ta-IN', went, letters: true, chat, tried: [{ by: 'mayura', passed: mayura }, { by: 'sarvam-translate', passed: other }] }) as unknown as CarryRow
+  ({ id, to: 'ta-IN', line: 'मेरी गाय', went, chat, tried: [{ by: 'mayura', line: 'என் மாடு', passed: mayura }, { by: 'sarvam-translate', line: 'என் மாடு', passed: other }] }) as unknown as CarryRow
 const mark = (id: string, mayura: boolean, other: boolean): CarryMark => ({ id, mayura, 'sarvam-translate': other, note: '' })
 
 describe('what the translators and their guard did', () => {
@@ -18,8 +18,12 @@ describe('what the translators and their guard did', () => {
     })
     expect(readCarried([], [])).toBeNull()
   })
+  it('counts a line that crossed with letters he may not be able to read', () => {
+    const mixed = { ...row('a', 'mayura', true, true), to: 'pa-IN', tried: [{ by: 'mayura', line: 'गिलਹਰੀ', passed: true }] } as CarryRow
+    expect(readCarried([mixed], [mark('a', false, true)])!.foreign).toBe(1)
+  })
   it('has a mark for every line that was tried', () => {
-    for (const [{ rows }, marks] of [[CARRY, CARRY_MARKS], [CARRY_FIRST, CARRY_FIRST_MARKS]] as const) {
+    for (const { rows, marks } of [{ rows: CARRY.rows, marks: CARRY_MARKS }, ...CARRY_BEFORE]) {
       expect(rows.map((r) => r.id).sort()).toEqual(marks.map((m) => m.id).sort())
       for (const r of rows) for (const t of r.tried) expect(marks.find((m) => m.id === r.id), `${r.id} ${t.by}`).toHaveProperty(t.by)
     }

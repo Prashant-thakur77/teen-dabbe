@@ -86,7 +86,7 @@ describe('the link', () => {
     const s = fakeSarvam((c) =>
       c.path === '/v2/systemone' && 'adds' in (c.json!.questions as object) ? { body: { answers: { adds: { noul: 0.9 }, loses: { noul: 0.1 } } } } : undefined,
     )
-    const box = await performed()
+    const box = await performed('laugh', 'मेरी गाय भाग गई!')
     expect(box.carried).toMatchObject({ take: null, guard: { by: 'none', passed: false } })
     expect(s.to('/translate').map((c) => c.json!.model)).toEqual(['mayura:v1', 'sarvam-translate:v1'])
     expect(s.to('/v2/chat/completions')).toHaveLength(1)
@@ -206,7 +206,8 @@ describe('what may go in', () => {
     for (const part of [{ arm: 'plain-mood' }, { takes: 9 }, { check: { ...box.take!.check, missing: ['x'] } }]) expect((await make([{ ...box, take: { ...box.take!, ...part } }])).status).toBe(400)
   })
   it('puts words in his language under a real recording, and none when the guard doubts them', async () => {
-    const own = tape('मेरा आम कहाँ गया')
+    // Not a line of the sample story: those have a translation by hand.
+    const own = tape('मेरी गाय कहाँ गई')
     const seen = async () => {
       const { id, ownerKey } = await comic([own], { ownVoice: true })
       const [his, hers] = await Promise.all([call('GET', `/api/comic/${id}`), call('GET', `/api/comic/${id}`, undefined, ownerKey)])

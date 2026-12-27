@@ -4,7 +4,7 @@ import { ACTED, readActed } from '../shared/acted.ts'
 import { LASTING, LASTING_HELD, LASTING_WHISPER, readLasting } from '../shared/lasting.ts'
 import { goOrNoGo, share, wilson, type Tally } from '../shared/count.ts'
 import { ASK, ELEVEN, FIT, GUARD, LISTENING, readControls, readEleven, readPanel, SILENT, WORDS } from '../shared/evidence.ts'
-import { CARRY, CARRY_FIRST, CARRY_FIRST_MARKS, DARK_ROWS, readCarried, readTold, TOLD_ROWS } from '../shared/carried.ts'
+import { CARRY, CARRY_BEFORE, CARRY_FIRST, CARRY_FIRST_MARKS, DARK_ROWS, readCarried, readTold, TOLD_ROWS } from '../shared/carried.ts'
 import { saveMisses } from './misses.ts'
 import { at, saveWhere } from './where.ts'
 
@@ -55,6 +55,10 @@ const x = readCarried()
 const y = readCarried(CARRY_FIRST.rows, CARRY_FIRST_MARKS)
 if (x) console.log(`  Right ones let through   ${show(x.good)}\n  Wrong ones stopped       ${show(x.spoiled)}\n  Crossed and right        ${show(x.went)}\n  With Mayura alone        ${show(x.alone)}`)
 if (y) console.log(`  The first version, other lines: wrong ones stopped ${show(y.spoiled)}, crossed and right ${show(y.went)}\n  English letters in the chat mode  ${show(y.mixed)}, in ours ${y.foreign}`)
+for (const [i, r] of CARRY_BEFORE.slice(1).entries()) {
+  const b = readCarried(r.rows, r.marks)!
+  console.log(`  Run ${i + 2}, other lines: right ones through ${show(b.good)}, wrong ones stopped ${show(b.spoiled)}, crossed and right ${show(b.went)}`)
+}
 head('A child who tells of being hurt', TOLD_ROWS.ran)
 const h = readTold()
 if (h) console.log(`  Noticed        ${show(h.noticed)}\n  Left alone     ${show(h.left)}`)

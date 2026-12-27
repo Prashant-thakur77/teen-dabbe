@@ -31,6 +31,14 @@ const LETTERS: [RegExp, Lang][] = [
 ]
 
 /**
+ * Can somebody who reads only this language read every letter? "cow" in the middle of a Tamil line is not for him, and neither is
+ * a Punjabi word that starts in Hindi letters. English words may stay where she used some herself.
+ */
+export const inHisLetters = (line: string, hers: string, to: Lang): boolean =>
+  LETTERS.every(([letters, lang]) => lang === to || (lang === 'hi-IN' && to === 'mr-IN') || !line.match(letters)) &&
+  (to === 'en-IN' || !/\p{Script=Latin}/u.test(line) || /\p{Script=Latin}/u.test(hers))
+
+/**
  * The language a line is in. Its letters win over the picked language, so a Hindi line is never
  * spoken as Tamil. Latin letters may stand for any of them, and then the picked one holds.
  */

@@ -12,7 +12,7 @@ import { checkBox, isSoundKind } from './box.ts'
 import { hex, randomId, sha256 } from './bytes.ts'
 import type { Comic } from './comic-room.ts'
 import { heardFirst, mayGoOn } from './door.ts'
-import { dubhashiCarries } from './dubhashi.ts'
+import { asTheFamilySays, dubhashiCarries, leastBad } from './dubhashi.ts'
 import type { Env } from './env.ts'
 import { Say } from './errors.ts'
 import type { Action } from './gate.ts'
@@ -180,15 +180,18 @@ app.post('/api/perform', async (c) => {
 /** Shows that a performance really took place, for a later "Not like that". It has no words in it. */
 type Proof = { id: string; row: Omit<MissRow, 'kind' | 'take'> }
 
+/** `his`: the line as the parent wrote it for him. Empty when he is to hear hers as it is. */
 app.post('/api/carry', async (c) => {
-  const b = await body<{ line: string; lang: Lang; face: Face; voice: VoiceId; to: Lang }>(c)
+  const b = await body<{ line: string; lang: Lang; face: Face; voice: VoiceId; to: Lang; his: string }>(c)
   const p = lineFrom(b)
   if (!isLang(b.to) || b.to === p.lang) throw new Say('bad_input', 'Pick another language to carry it into.')
+  if (b.his !== undefined && typeof b.his !== 'string') throw new Say('bad_input', 'That could not be read.')
+  const his = b.his === undefined ? undefined : cleanLine(b.his.slice(0, 2000), b.to).line
   // Translated, compared and performed: twice the work of a line in her own language.
-  await allow(c, 'perform', 2)
+  if (his !== '') await allow(c, 'perform', his ? 1 : 2)
   const stage = stageOf(c.env)
-  const checked = await mayGoOn(stage.transport, p.line)
-  const across = await dubhashiCarries(stage.transport, p.line, p.lang, b.to, p.voice)
+  const checked = his === '' ? [] : [await mayGoOn(stage.transport, his ?? p.line)]
+  const across = his === undefined ? await dubhashiCarries(stage.transport, p.line, p.lang, b.to, p.voice) : asTheFamilySays(p.line, his)
   const done = across.guard.passed ? await natakPerforms(stage, { ...p, line: across.line, lang: b.to }) : null
   const carried: Carried = await sealCarried(stage.secret, p.line, {
     lang: b.to,
@@ -196,7 +199,7 @@ app.post('/api/carry', async (c) => {
     guard: across.guard,
     take: done?.take ?? null,
   })
-  return c.json({ carried, trace: told(c.env, [checked, ...across.trace, ...(done?.trace ?? [])]) })
+  return c.json({ carried, maybe: leastBad(across, p.line), trace: told(c.env, [...checked, ...across.trace, ...(done?.trace ?? [])]) })
 })
 
 /** Three boxes, and the four of the comic they carry on from. */

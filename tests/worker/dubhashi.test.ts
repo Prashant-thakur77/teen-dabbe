@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { dubhashiCarries, inHisLetters } from '../../worker/dubhashi.ts'
+import { inHisLetters } from '../../shared/languages.ts'
+import { asTheFamilySays, dubhashiCarries, leastBad } from '../../worker/dubhashi.ts'
 import { live } from '../../worker/sarvam.ts'
 import { fakeSarvam, type Seen } from './fake-sarvam.ts'
 
@@ -70,9 +71,53 @@ describe('Dubhashi', () => {
       expect(await carries()).toMatchObject({ line: HERS, guard: { by: 'none', passed: false } })
     }
   })
+  it('asks about a word that only one of them copied, and moves that line behind the others', async () => {
+    // "முர்கி" is the Hindi word for a hen in Tamil letters.
+    const hen = 'मुर्गी नाचने लगी।'
+    const copied = 'முர்கி ஆட ஆரம்பிச்சுது.'
+    const real = 'கோழி ஆட ஆரம்பிச்சுது.'
+    const odd = (id: string, d: number) => (id === 'word' ? 0.1 : id === 'free' ? 0.1 : id === 'same' ? 1 - d : d)
+    const s = stage({ llm: copied, mayura: real, other: real }, { [copied]: 0.02 }, odd)
+    const across = await carries(hen)
+    expect(across).toMatchObject({ line: real, guard: { by: 'mayura' } })
+    expect(s.to('/v2/systemone').filter((c) => 'word' in (c.json!.questions as object))).toHaveLength(1)
+    expect(across.trace.map((t) => t.result)).toContain('not "முர்கி"')
+    // Alone it may still cross, because the answer about one word is often wrong. Two such words stop it.
+    stage({ llm: copied }, {}, odd)
+    expect((await carries(hen)).line).toBe(copied)
+    stage({ llm: 'முர்கி நாச்னே லகி.' }, {}, odd)
+    expect(await carries(hen)).toMatchObject({ line: hen, guard: { by: 'none' } })
+    // What two of them wrote is taken for a word of his.
+    const both = stage({ llm: copied, mayura: copied }, {}, odd)
+    expect((await carries(hen)).line).toBe(copied)
+    expect(both.to('/v2/systemone')).toHaveLength(2)
+  })
+  it('does not turn her grandmother into somebody else, however sure the guard is', async () => {
+    const line = 'दादी सो रही हैं।'
+    stage({ llm: 'அம்மா தூங்குறாங்க.', mayura: 'பாட்டி தூங்குறாங்க.' }, { பாட்டி: 0.12 })
+    expect((await carries(line)).line).toBe('பாட்டி தூங்குறாங்க.')
+    stage({ llm: 'அம்மா தூங்குறாங்க.' })
+    expect(await carries(line)).toMatchObject({ line, guard: { by: 'none' } })
+  })
+  it('has a translation by hand for the sample story, when all three are in doubt', async () => {
+    stage({})
+    expect(await carries('आम तो राजा की टोपी में है।')).toMatchObject({ line: 'மாம்பழம் ராஜாவோட தொப்பியில இருக்கு.', guard: { by: 'us', passed: true } })
+  })
+  it('shows the parent the least doubtful one, and takes their own words as they are', async () => {
+    stage(ALL, { [LLM]: 0.9, [MAYURA]: 0.5, [OTHER]: 0.9 })
+    expect(leastBad(await carries(), HERS)).toBe(MAYURA)
+    stage(ALL)
+    expect(leastBad(await carries(), HERS)).toBeUndefined()
+    expect(asTheFamilySays(HERS, OTHER)).toMatchObject({ line: OTHER, guard: { by: 'family', passed: true } })
+    expect(asTheFamilySays(HERS, '')).toMatchObject({ line: HERS, guard: { by: 'none', passed: false } })
+  })
   it('leaves her an English word she used herself, and any letters for an English reader', () => {
     expect(inHisLetters('என் cow எங்கே?', 'मेरी cow कहाँ है?', 'ta-IN')).toBe(true)
     expect(inHisLetters('என் cow எங்கே?', HERS, 'ta-IN')).toBe(false)
     expect(inHisLetters('Where is my cow?', HERS, 'en-IN')).toBe(true)
+    // Found in the last test on new lines: the squirrel began in Hindi letters and ended in Punjabi ones.
+    expect(inHisLetters('गिलਹਰੀ ਨੇ ਮੂੰਗਫਲੀ ਕੱਢ ਲਈ।', HERS, 'pa-IN')).toBe(false)
+    expect(inHisLetters('ਗਿਲਹਰੀ ਨੇ ਮੂੰਗਫਲੀ ਕੱਢ ਲਈ।', HERS, 'pa-IN')).toBe(true)
+    expect(inHisLetters('माझा आंबा कुठे आहे?', HERS, 'mr-IN')).toBe(true)
   })
 })

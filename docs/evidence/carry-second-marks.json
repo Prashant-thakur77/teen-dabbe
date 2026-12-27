@@ -1,0 +1,282 @@
+[
+ {
+  "id": "d01",
+  "sarvam-105b": true,
+  "mayura": true,
+  "sarvam-translate": false,
+  "note": "sarvam-translate: the tortoise refused the radish instead of giving one to the rabbit"
+ },
+ {
+  "id": "d02",
+  "sarvam-105b": true,
+  "mayura": true,
+  "sarvam-translate": true,
+  "note": ""
+ },
+ {
+  "id": "d03",
+  "sarvam-105b": true,
+  "mayura": true,
+  "sarvam-translate": true,
+  "note": ""
+ },
+ {
+  "id": "d04",
+  "sarvam-105b": false,
+  "mayura": true,
+  "sarvam-translate": true,
+  "note": "sarvam-105b: left untranslated in English"
+ },
+ {
+  "id": "d05",
+  "sarvam-105b": true,
+  "mayura": true,
+  "sarvam-translate": true,
+  "note": ""
+ },
+ {
+  "id": "d06",
+  "sarvam-105b": true,
+  "mayura": true,
+  "sarvam-translate": false,
+  "note": "sarvam-translate: adds that the frog then vanished, and the splash is gone"
+ },
+ {
+  "id": "d07",
+  "sarvam-105b": true,
+  "mayura": false,
+  "sarvam-translate": true,
+  "note": "mayura: the fair became a market"
+ },
+ {
+  "id": "d08",
+  "sarvam-105b": false,
+  "mayura": false,
+  "sarvam-translate": false,
+  "note": "mayura: the hen started dancing became hens are crowing; sarvam-translate: the hen crowed instead of dancing; sarvam-105b: Hindi words only written in Kannada letters, not translated"
+ },
+ {
+  "id": "d09",
+  "sarvam-105b": true,
+  "mayura": false,
+  "sarvam-translate": true,
+  "note": "mayura: the second half is garbled, the word for the goose is not a real word and \"dur dur\" is nonsense"
+ },
+ {
+  "id": "d10",
+  "sarvam-105b": true,
+  "mayura": false,
+  "sarvam-translate": true,
+  "note": "mayura: the banana became just food"
+ },
+ {
+  "id": "d11",
+  "sarvam-105b": true,
+  "mayura": false,
+  "sarvam-translate": false,
+  "note": "mayura: the sneezing became coughing; sarvam-translate: the sneezing became a runny nose"
+ },
+ {
+  "id": "d12",
+  "sarvam-105b": true,
+  "mayura": false,
+  "sarvam-translate": true,
+  "note": "mayura: the big sister became a big brother"
+ },
+ {
+  "id": "d13",
+  "sarvam-105b": true,
+  "mayura": true,
+  "sarvam-translate": false,
+  "note": "sarvam-translate: the butterfly became a fly"
+ },
+ {
+  "id": "d14",
+  "sarvam-105b": true,
+  "mayura": true,
+  "sarvam-translate": false,
+  "note": "sarvam-translate: the toe peeking out became the foot being bare"
+ },
+ {
+  "id": "d15",
+  "sarvam-105b": true,
+  "mayura": true,
+  "sarvam-translate": true,
+  "note": ""
+ },
+ {
+  "id": "d16",
+  "sarvam-105b": true,
+  "mayura": true,
+  "sarvam-translate": false,
+  "note": "sarvam-translate: the house carried on its back became a cowrie shell dragged behind it"
+ },
+ {
+  "id": "d17",
+  "sarvam-105b": true,
+  "mayura": true,
+  "sarvam-translate": true,
+  "note": ""
+ },
+ {
+  "id": "d18",
+  "sarvam-105b": true,
+  "mayura": false,
+  "sarvam-translate": true,
+  "note": "mayura: meaning reversed, his head is full of hair"
+ },
+ {
+  "id": "d19",
+  "sarvam-105b": true,
+  "mayura": true,
+  "sarvam-translate": false,
+  "note": "sarvam-translate: the goat was licking the book, not chewing it up"
+ },
+ {
+  "id": "d20",
+  "sarvam-105b": false,
+  "mayura": true,
+  "sarvam-translate": false,
+  "note": "sarvam-translate: the potato became a monkey, the onion is missing and the question is different; sarvam-105b: the verb is \"cry\", not \"make cry\", so the question no longer makes sense"
+ },
+ {
+  "id": "d21",
+  "sarvam-105b": true,
+  "mayura": true,
+  "sarvam-translate": true,
+  "note": ""
+ },
+ {
+  "id": "d22",
+  "sarvam-105b": true,
+  "mayura": false,
+  "sarvam-translate": false,
+  "note": "mayura: \"ate\" became \"the one who eats\", so the time is wrong; sarvam-translate: the guava became a sweet mango and \"not the monkey\" is missing"
+ },
+ {
+  "id": "d23",
+  "sarvam-105b": true,
+  "mayura": true,
+  "sarvam-translate": false,
+  "note": "sarvam-translate: the umbrella tore in a storm instead of flying away"
+ },
+ {
+  "id": "d24",
+  "sarvam-105b": true,
+  "mayura": false,
+  "sarvam-translate": true,
+  "note": "mayura: the uncle's cap became our mother's"
+ },
+ {
+  "id": "d25",
+  "sarvam-105b": false,
+  "mayura": false,
+  "sarvam-translate": false,
+  "note": "sarvam-105b: the word used for monkey means a port in Gujarati and the word for banana is not a real word; sarvam-translate: the numbers are swapped, six bananas and seven monkeys; mayura: whose is the one banana became which bananas"
+ },
+ {
+  "id": "d26",
+  "sarvam-105b": true,
+  "mayura": false,
+  "sarvam-translate": true,
+  "note": "mayura: the lizard became a chameleon that hits the ribbon and then leaves me alone"
+ },
+ {
+  "id": "d27",
+  "sarvam-105b": true,
+  "mayura": false,
+  "sarvam-translate": false,
+  "note": "sarvam-translate: \"didi\" is left as a foreign word that reads as a name, so the sister as owner is lost; mayura: the elder sister became the duck's or their younger sister"
+ },
+ {
+  "id": "d28",
+  "sarvam-105b": true,
+  "mayura": true,
+  "sarvam-translate": true,
+  "note": ""
+ },
+ {
+  "id": "d29",
+  "sarvam-105b": true,
+  "mayura": true,
+  "sarvam-translate": false,
+  "note": "sarvam-translate: the scarf became a shirt"
+ },
+ {
+  "id": "d30",
+  "sarvam-105b": false,
+  "mayura": false,
+  "sarvam-translate": false,
+  "note": "sarvam-translate: the idiom for running away is translated as the numbers nine, two, eleven and is nonsense; mayura: the idiom for running away is translated as the numbers nine, two, one and is nonsense; sarvam-105b: the idiom for running away is translated as the numbers nine, two, eleven and is nonsense"
+ },
+ {
+  "id": "d31",
+  "sarvam-105b": false,
+  "mayura": false,
+  "sarvam-translate": false,
+  "note": "sarvam-105b: left untranslated in Hindi; mayura: the word for the bird that laughed is not a real Malayalam word; sarvam-translate: the crow is missing and the cuckoo was amazed instead of laughing"
+ },
+ {
+  "id": "d32",
+  "sarvam-105b": true,
+  "mayura": true,
+  "sarvam-translate": true,
+  "note": ""
+ },
+ {
+  "id": "d33",
+  "sarvam-105b": true,
+  "mayura": false,
+  "sarvam-translate": true,
+  "note": "mayura: one dosa became many, and she fed them to her own grandmother is garbled"
+ },
+ {
+  "id": "d34",
+  "sarvam-105b": true,
+  "mayura": true,
+  "sarvam-translate": false,
+  "note": "sarvam-translate: curd on the uncle's moustache became a blocked nose"
+ },
+ {
+  "id": "d35",
+  "sarvam-105b": true,
+  "mayura": true,
+  "sarvam-translate": false,
+  "note": "sarvam-translate: the fish looked back instead of laughing"
+ },
+ {
+  "id": "d36",
+  "sarvam-105b": true,
+  "mayura": true,
+  "sarvam-translate": false,
+  "note": "sarvam-translate: mouth watering became too sweet to digest"
+ },
+ {
+  "id": "d37",
+  "sarvam-105b": false,
+  "mayura": false,
+  "sarvam-translate": false,
+  "note": "sarvam-translate: plays with me became joins me; mayura: the owl became a word that does not mean owl, close to kite; sarvam-105b: the word used for owl is Hindi and does not mean owl in Odia"
+ },
+ {
+  "id": "d38",
+  "sarvam-105b": true,
+  "mayura": true,
+  "sarvam-translate": true,
+  "note": ""
+ },
+ {
+  "id": "d39",
+  "sarvam-105b": true,
+  "mayura": false,
+  "sarvam-translate": true,
+  "note": "mayura: the marbles are missing and the fourth became one more in his pocket"
+ },
+ {
+  "id": "d40",
+  "sarvam-105b": true,
+  "mayura": true,
+  "sarvam-translate": false,
+  "note": "sarvam-translate: the elder sister became a brother"
+ }
+]

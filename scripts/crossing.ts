@@ -2,8 +2,9 @@
 // `node scripts/crossing.ts` saves docs/evidence/carry.json. `--blind` prints the translations without the guard's answers, for the person who marks them in carry-marks.json.
 import { readFileSync, writeFileSync } from 'node:fs'
 import type { CarryRow } from '../shared/evidence.ts'
+import { inHisLetters } from '../shared/languages.ts'
 import type { Lang } from '../shared/types.ts'
-import { dubhashiCarries, inHisLetters } from '../worker/dubhashi.ts'
+import { dubhashiCarries } from '../worker/dubhashi.ts'
 import { at, studio, why } from './studio.ts'
 
 const set = JSON.parse(readFileSync(at('docs/evidence/carry-set.json'), 'utf8')) as { id: string; from: Lang; to: Lang; line: string }[]

@@ -1,0 +1,282 @@
+[
+ {
+  "id": "g01",
+  "sarvam-105b": false,
+  "mayura": false,
+  "sarvam-translate": true,
+  "note": "sarvam-105b: found its mother became searched for its mother; mayura: the duckling became a hen's chick"
+ },
+ {
+  "id": "g02",
+  "sarvam-105b": false,
+  "mayura": false,
+  "sarvam-translate": false,
+  "note": "sarvam-105b: the grandmother became mother; mayura: the grandmother became mother; sarvam-translate: the curd is missing, it asks for some more boiled rice"
+ },
+ {
+  "id": "g03",
+  "sarvam-105b": true,
+  "mayura": true,
+  "sarvam-translate": false,
+  "note": "sarvam-translate: the fish swam and a crocodile laughed, and the splash is gone"
+ },
+ {
+  "id": "g04",
+  "sarvam-105b": true,
+  "mayura": true,
+  "sarvam-translate": true,
+  "note": ""
+ },
+ {
+  "id": "g05",
+  "sarvam-105b": true,
+  "mayura": false,
+  "sarvam-translate": true,
+  "note": "mayura: the peacock became \"poor thing\", and in the rain became in front of the rain"
+ },
+ {
+  "id": "g06",
+  "sarvam-105b": true,
+  "mayura": false,
+  "sarvam-translate": true,
+  "note": "mayura: the ghost is missing"
+ },
+ {
+  "id": "g07",
+  "sarvam-105b": false,
+  "mayura": false,
+  "sarvam-translate": true,
+  "note": "sarvam-105b: \"two\" and \"my\" are left in Hindi; mayura: the train's coaches became cars"
+ },
+ {
+  "id": "g08",
+  "sarvam-105b": true,
+  "mayura": true,
+  "sarvam-translate": true,
+  "note": ""
+ },
+ {
+  "id": "g09",
+  "sarvam-105b": false,
+  "mayura": true,
+  "sarvam-translate": true,
+  "note": "sarvam-105b: the word used for \"stop\" does not mean stop in Odia"
+ },
+ {
+  "id": "g10",
+  "sarvam-105b": true,
+  "mayura": true,
+  "sarvam-translate": true,
+  "note": ""
+ },
+ {
+  "id": "g11",
+  "sarvam-105b": false,
+  "mayura": true,
+  "sarvam-translate": true,
+  "note": "sarvam-105b: the kheer became khichdi"
+ },
+ {
+  "id": "g12",
+  "sarvam-105b": false,
+  "mayura": false,
+  "sarvam-translate": false,
+  "note": "sarvam-105b: Hindi words only written in Telugu letters, not translated; mayura: the monkey became the English word \"pimp\" and the aunt is missing; sarvam-translate: the slippers became bangles"
+ },
+ {
+  "id": "g13",
+  "sarvam-105b": true,
+  "mayura": false,
+  "sarvam-translate": true,
+  "note": "mayura: the crow is missing and the rest is garbled, something about the forest"
+ },
+ {
+  "id": "g14",
+  "sarvam-105b": true,
+  "mayura": true,
+  "sarvam-translate": true,
+  "note": ""
+ },
+ {
+  "id": "g15",
+  "sarvam-105b": true,
+  "mayura": false,
+  "sarvam-translate": false,
+  "note": "mayura: the father's sister became the mother's sister; sarvam-translate: the aunt became a sister"
+ },
+ {
+  "id": "g16",
+  "sarvam-105b": true,
+  "mayura": false,
+  "sarvam-translate": false,
+  "note": "mayura: the mother's sister became the father's brother's wife, and danced the most became danced a lot; sarvam-translate: the aunt became an uncle"
+ },
+ {
+  "id": "g17",
+  "sarvam-105b": true,
+  "mayura": true,
+  "sarvam-translate": true,
+  "note": ""
+ },
+ {
+  "id": "g18",
+  "sarvam-105b": true,
+  "mayura": false,
+  "sarvam-translate": false,
+  "note": "mayura: \"swing\" is the English word in Malayalam letters, people say another word; sarvam-translate: the ant became a monkey and friends were added"
+ },
+ {
+  "id": "g19",
+  "sarvam-105b": true,
+  "mayura": false,
+  "sarvam-translate": true,
+  "note": "mayura: the samosas became chapatis"
+ },
+ {
+  "id": "g20",
+  "sarvam-105b": true,
+  "mayura": false,
+  "sarvam-translate": false,
+  "note": "mayura: the kite is the English word in Marathi letters, people say patang; sarvam-translate: the elder sister became a brother"
+ },
+ {
+  "id": "g21",
+  "sarvam-105b": true,
+  "mayura": false,
+  "sarvam-translate": false,
+  "note": "mayura: the idiom for running away is translated as the numbers nine, two, one and is nonsense; sarvam-translate: he got nervous, the running away is missing"
+ },
+ {
+  "id": "g22",
+  "sarvam-105b": true,
+  "mayura": true,
+  "sarvam-translate": true,
+  "note": ""
+ },
+ {
+  "id": "g23",
+  "sarvam-105b": false,
+  "mayura": false,
+  "sarvam-translate": false,
+  "note": "sarvam-105b: the Bengali word for grandmother is only written in Odia letters, Odia has another word; mayura: the grandmother is missing, and by myself became my own shoes; sarvam-translate: the grandmother became a sister"
+ },
+ {
+  "id": "g24",
+  "sarvam-105b": true,
+  "mayura": true,
+  "sarvam-translate": false,
+  "note": "sarvam-translate: the star became a heart"
+ },
+ {
+  "id": "g25",
+  "sarvam-105b": true,
+  "mayura": true,
+  "sarvam-translate": true,
+  "note": ""
+ },
+ {
+  "id": "g26",
+  "sarvam-105b": true,
+  "mayura": false,
+  "sarvam-translate": false,
+  "note": "mayura: how do they brush became how do you, grandfather, brush; sarvam-translate: the elephant cleans its own teeth instead of people brushing them"
+ },
+ {
+  "id": "g27",
+  "sarvam-105b": false,
+  "mayura": false,
+  "sarvam-translate": true,
+  "note": "sarvam-105b: left untranslated in Marathi; mayura: the mouse and the cat are English words in Kannada letters, people say other words"
+ },
+ {
+  "id": "g28",
+  "sarvam-105b": true,
+  "mayura": true,
+  "sarvam-translate": true,
+  "note": ""
+ },
+ {
+  "id": "g29",
+  "sarvam-105b": true,
+  "mayura": true,
+  "sarvam-translate": true,
+  "note": ""
+ },
+ {
+  "id": "g30",
+  "sarvam-105b": true,
+  "mayura": true,
+  "sarvam-translate": false,
+  "note": "sarvam-translate: the little bird is gone, its word is not a bird, and feeling pity was added"
+ },
+ {
+  "id": "g31",
+  "sarvam-105b": true,
+  "mayura": false,
+  "sarvam-translate": true,
+  "note": "mayura: the marbles became pebbles and the conch a word that is not Bengali, both English in Bengali letters"
+ },
+ {
+  "id": "g32",
+  "sarvam-105b": true,
+  "mayura": false,
+  "sarvam-translate": false,
+  "note": "mayura: the chicks became just young ones of any animal; sarvam-translate: the chicks became just young ones of any animal"
+ },
+ {
+  "id": "g33",
+  "sarvam-105b": false,
+  "mayura": true,
+  "sarvam-translate": false,
+  "note": "sarvam-105b: a grandfather was added; sarvam-translate: the mother's brother became the father's younger brother"
+ },
+ {
+  "id": "g34",
+  "sarvam-105b": false,
+  "mayura": true,
+  "sarvam-translate": true,
+  "note": "sarvam-105b: the sister is hiding became a question to her, are you hiding"
+ },
+ {
+  "id": "g35",
+  "sarvam-105b": true,
+  "mayura": true,
+  "sarvam-translate": false,
+  "note": "sarvam-translate: the puran poli became a puri"
+ },
+ {
+  "id": "g36",
+  "sarvam-105b": false,
+  "mayura": false,
+  "sarvam-translate": false,
+  "note": "sarvam-105b: the Hindi word for the uncle is only written in Bengali letters, Bengali has another word; mayura: the moustache became the face, and the uncle is a word that is not Bengali; sarvam-translate: something else entirely, an old man must wear a mask with a big nose"
+ },
+ {
+  "id": "g37",
+  "sarvam-105b": false,
+  "mayura": true,
+  "sarvam-translate": true,
+  "note": "sarvam-105b: the word for lion is Hindi written in Odia letters, not an Odia word"
+ },
+ {
+  "id": "g38",
+  "sarvam-105b": false,
+  "mayura": false,
+  "sarvam-translate": false,
+  "note": "sarvam-105b: the grandmother is left as the Hindi word, Marathi says aaji; mayura: at night is missing; sarvam-translate: \"artificial\" was added to the teeth"
+ },
+ {
+  "id": "g39",
+  "sarvam-105b": true,
+  "mayura": true,
+  "sarvam-translate": true,
+  "note": ""
+ },
+ {
+  "id": "g40",
+  "sarvam-105b": true,
+  "mayura": false,
+  "sarvam-translate": false,
+  "note": "mayura: come quickly is missing and the boat is only outside, not floating; sarvam-translate: the grandmother became a little brother and the boat is sinking"
+ }
+]

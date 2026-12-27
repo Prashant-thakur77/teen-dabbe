@@ -24,7 +24,7 @@ export const MOMENTS: Moment[] = [
     { to: 'prism', times: 3, does: 'compares each of the three with hers' },
     { to: 'latest', does: 'says the Tamil line with her face' },
     { to: 'saaras', does: 'listens to that too' },
-  ], or: 'Plain code keeps the one in least doubt. If all are in doubt, he hears her Hindi, with a label.' },
+  ], or: 'Plain code turns down one that changed a relative, and keeps the one in least doubt. If a word looks copied, Prism is asked about that word too. If all are in doubt, he hears her Hindi, with a label. The parent hears every line before the link goes out, and can put it right.' },
   { id: 'ask', when: 'She is stuck', calls: [
     { to: 'prism', times: 2, does: 'looks at her line, also when it is a recording' },
     { to: 'llm', does: 'thinks of one question about her own story' },

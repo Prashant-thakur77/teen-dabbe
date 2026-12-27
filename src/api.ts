@@ -67,6 +67,7 @@ async function askOnce<T>(method: string, path: string, body: unknown, headers: 
 const owner = (key?: string): Record<string, string> => (key ? { 'x-owner-key': key } : {})
 
 export type Heard = { line: string; cut: boolean; sure: boolean; why: string; apart: Pair[]; langHeard: string | null; trace: Trace[] }
+export type Across = { carried: Carried; maybe?: string; trace: Trace[] }
 export type Part = { line: string; lang: Lang; face: Face; voice: VoiceId }
 
 export const api = {
@@ -78,7 +79,8 @@ export const api = {
     return ask('POST', '/api/hear', form, { wait: LONG })
   },
   perform: (p: Part, engine?: 'plain', signal?: AbortSignal) => ask<{ take: Take; proof: string; trace: Trace[] }>('POST', '/api/perform', { ...p, engine }, { signal, wait: LONG }),
-  carry: (p: Part, to: Lang) => ask<{ carried: Carried; trace: Trace[] }>('POST', '/api/carry', { ...p, to }, { wait: LONG }),
+  /** `his` is the line as a parent wrote it, or empty to let him hear hers. `maybe` is a translation that was in doubt, for the parent to read. */
+  carry: (p: Part, to: Lang, his?: string) => ask<Across>('POST', '/api/carry', { ...p, to, his }, { wait: LONG }),
   ask: (story: { line: string; face: Face | null }[], lang: Lang, last: boolean, before: string[] = []) => ask<{ asked: Asked | null; trace: Trace[] }>('POST', '/api/ask', { story, lang, last, before }, { wait: LONG }),
   /** May these words go on stage? It fails with the reason when they may not. */
   fit: (line: string, lang: Lang, signal?: AbortSignal) => ask<{ trace: Trace[] }>('POST', '/api/fit', { line, lang }, { signal }),

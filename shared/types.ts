@@ -60,7 +60,8 @@ export type Take = {
 }
 
 export type Guard = {
-  by: 'sarvam-105b' | 'mayura' | 'sarvam-translate' | 'none'
+  /** `us`: written by hand for a sample line. `family`: the parent wrote it, or changed it. */
+  by: 'sarvam-105b' | 'mayura' | 'sarvam-translate' | 'us' | 'family' | 'none'
   /** From 0 for the same to 1 for something else. Nothing when the guard gave no answer. */
   doubt: number | null
   passed: boolean

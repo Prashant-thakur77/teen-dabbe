@@ -1,0 +1,1125 @@
+{
+ "ran": "2026-12-27",
+ "rows": [
+  {
+   "id": "d01",
+   "from": "hi-IN",
+   "to": "ta-IN",
+   "line": "खरगोश ने कछुए को गाजर दी, कछुए ने उसे मूली दी।",
+   "went": "sarvam-105b",
+   "tried": [
+    {
+     "by": "sarvam-105b",
+     "line": "முயல் ஆமைக்கு கேரட் கொடுத்தது, ஆமை அதற்கு முள்ளங்கி கொடுத்தது.",
+     "doubt": 0.04805161766707897,
+     "passed": true
+    },
+    {
+     "by": "mayura",
+     "line": "முயல் ஒரு கேரட் டர்டில்-க்கு கொடுத்தது, அப்புறம் டர்டில் ஒரு முள்ளங்கி முயலுக்குக் கொடுத்தது.",
+     "doubt": 0.07735943049192429,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "முயல் ஆமைக்கு கேரட்டை வழங்கியது, ஆமை முள்ளங்கியை மறுத்தது.",
+     "doubt": 0.4969766318798065,
+     "passed": false
+    }
+   ],
+   "letters": true
+  },
+  {
+   "id": "d02",
+   "from": "hi-IN",
+   "to": "bn-IN",
+   "line": "रोबोट ने मम्मी के लिए चाय बनाई, पर चीनी भूल गया।",
+   "went": "mayura",
+   "tried": [
+    {
+     "by": "sarvam-105b",
+     "line": "রোবটটা মায়ের জন্য চা বানাল, কিন্তু চিনিটা ভুলে গেল।",
+     "doubt": 0.052636337280273435,
+     "passed": true
+    },
+    {
+     "by": "mayura",
+     "line": "রোবট-টা মাম্মি-র জন্য চা বানিয়েছে, কিন্তু চিনি ভুলে গেছে।",
+     "doubt": 0.04097331538796425,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "রোবটটি মায়ের জন্য চা বানিয়েছিল, কিন্তু চিনি দিতে ভুলে গিয়েছিল।",
+     "doubt": 0.05163879618048668,
+     "passed": true
+    }
+   ],
+   "letters": true
+  },
+  {
+   "id": "d03",
+   "from": "hi-IN",
+   "to": "te-IN",
+   "line": "मैं बड़ी होकर बस चलाऊँगी, दादाजी को आगे बिठाऊँगी।",
+   "went": "sarvam-105b",
+   "tried": [
+    {
+     "by": "sarvam-105b",
+     "line": "నేను పెద్దయ్యాక బస్సు నడుపుతాను, తాతయ్యను ముందు కూర్చోబెడతాను.",
+     "doubt": 0.05452492982149124,
+     "passed": true
+    },
+    {
+     "by": "mayura",
+     "line": "నేను పెద్దయ్యాక, బస్-ని డ్రైవ్ చేస్తాను, తాతగారిని ముందు కూర్చోబెడతాను.",
+     "doubt": 0.05833777487277984,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "నేను పెద్దయ్యాక బస్సు నడుపుతాను మరియు మా తాతయ్యకు ముందు సీటు ఇస్తాను.",
+     "doubt": 0.0686519868671894,
+     "passed": true
+    }
+   ],
+   "letters": true
+  },
+  {
+   "id": "d04",
+   "from": "en-IN",
+   "to": "od-IN",
+   "line": "Climbing the hill was a piece of cake for the snail.",
+   "went": "sarvam-translate",
+   "tried": [
+    {
+     "by": "sarvam-105b",
+     "line": "Climbing the hill was a piece of cake for the snail.",
+     "doubt": null,
+     "passed": false
+    },
+    {
+     "by": "mayura",
+     "line": "ପାହାଡ଼ ଚଢ଼ିବା ସ୍ନେଲ୍‌-ପାଇଁ ସହଜ ଥିଲା।",
+     "doubt": 0.07690858989953994,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "ଗେଣ୍ଡା ପାଇଁ ପାହାଡ ଚଢିବା ଏକ ସହଜ କାମ ଥିଲା।",
+     "doubt": 0.07369854301214218,
+     "passed": true
+    }
+   ],
+   "letters": true
+  },
+  {
+   "id": "d05",
+   "from": "mr-IN",
+   "to": "ta-IN",
+   "line": "काल मी पोहायला गेले होते, माझे केस अजून ओले आहेत.",
+   "went": "sarvam-translate",
+   "tried": [
+    {
+     "by": "sarvam-105b",
+     "line": "நேத்து நான் நீச்சல் அடிக்கப் போனேன், என் முடி இன்னும் நனைஞ்சிருக்கு.",
+     "doubt": 0.07141324356198311,
+     "passed": true
+    },
+    {
+     "by": "mayura",
+     "line": "நான் நேத்து ஸ்விம்மிங் போயிட்டு இருந்தேன், இன்னும் என் முடி நனைஞ்சிருக்கு.",
+     "doubt": 0.10734665542840957,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "நான் நேற்று நீச்சல் அடிக்கப் போனேன், என் தலைமுடி இன்னும் ஈரமாக இருக்கிறது.",
+     "doubt": 0.07022563889622688,
+     "passed": true
+    }
+   ],
+   "letters": true
+  },
+  {
+   "id": "d06",
+   "from": "ml-IN",
+   "to": "bn-IN",
+   "line": "തവള അച്ഛന്റെ ബക്കറ്റിൽ ചാടി, ബ്ലും!",
+   "went": "sarvam-105b",
+   "tried": [
+    {
+     "by": "sarvam-105b",
+     "line": "ব্যাঙটা বাবার বালতিতে লাফ দিয়ে দিল, ব্লুম!",
+     "doubt": 0.06191258803009987,
+     "passed": true
+    },
+    {
+     "by": "mayura",
+     "line": "ব্যাংটা বাবার বালতি-তে লাফ দিলো। হাম হাম!",
+     "doubt": 0.15461102575063707,
+     "passed": false
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "ব্যাঙটা বাবার বালতিতে ঝাঁপ দিল আর তারপর সে উধাও!",
+     "doubt": 0.20204859524965285,
+     "passed": false
+    }
+   ],
+   "letters": true
+  },
+  {
+   "id": "d07",
+   "from": "hi-IN",
+   "to": "ta-IN",
+   "line": "कल मैं मेले में गई थी, कल फिर जाऊँगी।",
+   "went": "sarvam-105b",
+   "tried": [
+    {
+     "by": "sarvam-105b",
+     "line": "நேத்து நான் மேளாவுக்குப் போயிருந்தேன், நாளைக்கு மறுபடியும் போவேன்.",
+     "doubt": 0.10910094752907754,
+     "passed": true
+    },
+    {
+     "by": "mayura",
+     "line": "நான் நேத்து சந்தைக்குப் போயிருந்தேன், நாளைக்கு திரும்ப போவேன்.",
+     "doubt": 0.2379697382450104,
+     "passed": false
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "நான் நேற்று கண்காட்சிக்கு சென்றேன், நான் நாளை மீண்டும் செல்வேன்.",
+     "doubt": 0.11576810032129288,
+     "passed": true
+    }
+   ],
+   "letters": true
+  },
+  {
+   "id": "d08",
+   "from": "hi-IN",
+   "to": "kn-IN",
+   "line": "ढोल बजा ढम-ढम, और मुर्गी नाचने लगी।",
+   "went": "sarvam-105b",
+   "tried": [
+    {
+     "by": "sarvam-105b",
+     "line": "ಡೋಲು ಬಜಾ ಧಮ್-ಧಮ್, ಔರ್ ಮುರ್ಗಿ ನಾಚ್ನೇ ಲಗಿ.",
+     "doubt": 0.13779529482126235,
+     "passed": true
+    },
+    {
+     "by": "mayura",
+     "line": "ಡ್ರಮ್ಸ್-ಗಳು ಬಾರಿಸ್ತಾ ಇವೆ, ಕೋಳಿಗಳು ಕೂಗ್-ತಾ ಇವೆ.",
+     "doubt": 0.7889418423175811,
+     "passed": false
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "ಮದ್ದಳೆ ಬಡಿಯಿತು ಮತ್ತು ಕೋಳಿ ಕೂಗಿತು.",
+     "doubt": 0.7277836114168167,
+     "passed": false
+    }
+   ],
+   "letters": true
+  },
+  {
+   "id": "d09",
+   "from": "en-IN",
+   "to": "ta-IN",
+   "line": "The goose is chasing Uncle, Uncle is not chasing the goose!",
+   "went": "sarvam-translate",
+   "tried": [
+    {
+     "by": "sarvam-105b",
+     "line": "வாத்து மாமாவ துரத்துது, மாமா வாத்த துரத்தல!",
+     "doubt": 0.05833869427442551,
+     "passed": true
+    },
+    {
+     "by": "mayura",
+     "line": "அந்த வாத்து அங்கிள்-அ துரத்திட்டு இருக்கு, ஆனா அங்கிள் அந்த வாட்ட தூர் தூர் துரத்தல!",
+     "doubt": 0.08337450549006462,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "வாத்து மாமாவைத் துரத்துகிறது, மாமா வாத்தை துரத்தவில்லை!",
+     "doubt": 0.048037237301468846,
+     "passed": true
+    }
+   ],
+   "letters": true
+  },
+  {
+   "id": "d10",
+   "from": "bn-IN",
+   "to": "pa-IN",
+   "line": "কাল আমরা চিড়িয়াখানায় যাব, জিরাফকে কলা খাওয়াব।",
+   "went": "sarvam-105b",
+   "tried": [
+    {
+     "by": "sarvam-105b",
+     "line": "ਕੱਲ੍ਹ ਅਸੀਂ ਚਿੜੀਆਘਰ ਜਾਵਾਂਗੇ, ਜਿਰਾਫ਼ ਨੂੰ ਕੇਲਾ ਖਵਾਵਾਂਗੇ।",
+     "doubt": 0.02861296646296978,
+     "passed": true
+    },
+    {
+     "by": "mayura",
+     "line": "ਕਲ੍ਹ ਅਸੀਂ ਜ਼ੂ ਜਾ ਕੇ ਜਿਰਾਫ ਨੂੰ ਖਾਣਾ ਖੁਆਵਾਂਗੇ।",
+     "doubt": 0.4214912086725235,
+     "passed": false
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "ਕੱਲ੍ਹ ਅਸੀਂ ਚਿੜੀਆਘਰ ਜਾਵਾਂਗੇ ਅਤੇ ਜਿਰਾਫਾਂ ਨੂੰ ਕੇਲੇ ਖੁਆਵਾਂਗੇ।",
+     "doubt": 0.07014251574873924,
+     "passed": true
+    }
+   ],
+   "letters": true
+  },
+  {
+   "id": "d11",
+   "from": "gu-IN",
+   "to": "hi-IN",
+   "line": "મારી ઢીંગલીને શરદી થઈ, હાક છીં, હાક છીં!",
+   "went": "sarvam-105b",
+   "tried": [
+    {
+     "by": "sarvam-105b",
+     "line": "मेरी गुड़िया को सर्दी हो गई, हाक छीं, हाक छीं!",
+     "doubt": 0.06191946566104889,
+     "passed": true
+    },
+    {
+     "by": "mayura",
+     "line": "मेरी गुड़िया को सर्दी, खांसी, खांसी है!",
+     "doubt": 0.08900779038667679,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "मेरे गुड़िया को सर्दी है। नाक बह रही है, नाक बह रही है!",
+     "doubt": 0.219780433177948,
+     "passed": false
+    }
+   ],
+   "letters": true
+  },
+  {
+   "id": "d12",
+   "from": "pa-IN",
+   "to": "od-IN",
+   "line": "ਮੈਂ ਵੱਡੀ ਭੈਣ ਹਾਂ, ਮੈਂ ਨਹੀਂ ਰੋਂਦੀ।",
+   "went": "sarvam-translate",
+   "tried": [
+    {
+     "by": "sarvam-105b",
+     "line": "ମୁଁ ବଡ଼ ଭଉଣୀ, ମୁଁ କାନ୍ଦେ ନାହିଁ।",
+     "doubt": 0.0453341044485569,
+     "passed": true
+    },
+    {
+     "by": "mayura",
+     "line": "ମୁଁ ବଡ଼ ଭାଇ, ମୁଁ କାନ୍ଦି ନଥାଏ।",
+     "doubt": 0.5002832800149918,
+     "passed": false
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "ମୁଁ ବଡ଼ ଭଉଣୀ, ଏବଂ ମୁଁ କାନ୍ଦେ ନାହିଁ।",
+     "doubt": 0.04121657274663448,
+     "passed": true
+    }
+   ],
+   "letters": true
+  },
+  {
+   "id": "d13",
+   "from": "hi-IN",
+   "to": "ta-IN",
+   "line": "मेरी नाक पर तितली बैठ गई, मैं हिली भी नहीं।",
+   "went": "sarvam-105b",
+   "tried": [
+    {
+     "by": "sarvam-105b",
+     "line": "என் மூக்கு மேல ஒரு பட்டாம்பூச்சி உக்காந்துருக்கு, நான் கொஞ்சம் கூட அசையல.",
+     "doubt": 0.06834236830472946,
+     "passed": true
+    },
+    {
+     "by": "mayura",
+     "line": "ஒரு பட்டர்ஃப்ளை என் மூக்கு மேல இறங்கிடுச்சு, நான் அசையாம அப்படியே நின்னுட்டேன்.",
+     "doubt": 0.11518200859427452,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "ஒரு ஈ என் மூக்கின் மேல் வந்து உட்கார்ந்தது, நான் அசையவில்லை.",
+     "doubt": 0.5744060844182968,
+     "passed": false
+    }
+   ],
+   "letters": true
+  },
+  {
+   "id": "d14",
+   "from": "hi-IN",
+   "to": "mr-IN",
+   "line": "मेरे मोज़े में छेद है, अँगूठा बाहर झाँक रहा है।",
+   "went": "sarvam-105b",
+   "tried": [
+    {
+     "by": "sarvam-105b",
+     "line": "माझ्या सॉक्सला छिद्र आहे, अंगठा बाहेर डोकावतोय.",
+     "doubt": 0.07750142961740494,
+     "passed": true
+    },
+    {
+     "by": "mayura",
+     "line": "माझ्या मोज्यांमध्ये एक छिद्र आहे आणि माझा अंगठा त्यातून बाहेर आला आहे.",
+     "doubt": 0.08193704783916474,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "माझ्या मोज्यात एक छिद्र आहे आणि माझा पाय उघडा पडला आहे.",
+     "doubt": 0.47980833053588867,
+     "passed": false
+    }
+   ],
+   "letters": true
+  },
+  {
+   "id": "d15",
+   "from": "en-IN",
+   "to": "kn-IN",
+   "line": "I have two elbows but only one belly button.",
+   "went": "sarvam-translate",
+   "tried": [
+    {
+     "by": "sarvam-105b",
+     "line": "ನನಗೆ ಎರಡು ಮೊಣಕೈಗಳಿವೆ ಆದರೆ ಕೇವಲ ಒಂದು ಹೊಕ್ಕುಳಿದೆ.",
+     "doubt": 0.06501615568995475,
+     "passed": true
+    },
+    {
+     "by": "mayura",
+     "line": "ನನಗೆ ಎರಡು ಎಲ್‌ಬೊ-ಗಳು ಇವೆ, ಆದರೆ ಒಂದು ಬೆಲ್ಲಿ ಬಟನ್ ಮಾತ್ರ ಇದೆ.",
+     "doubt": 0.05602783672511578,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "ನನಗೆ ಎರಡು ಮೊಣಕೈಗಳಿವೆ ಆದರೆ ಹೊಕ್ಕುಳು ಒಂದೇ ಇದೆ.",
+     "doubt": 0.052504124492406844,
+     "passed": true
+    }
+   ],
+   "letters": true
+  },
+  {
+   "id": "d16",
+   "from": "ta-IN",
+   "to": "te-IN",
+   "line": "ஆமை ஏன் வீட்டை முதுகுல தூக்கிட்டு போகுது?",
+   "went": "sarvam-105b",
+   "tried": [
+    {
+     "by": "sarvam-105b",
+     "line": "తాబేలు తన ఇంటిని వీపుపై మోసుకుంటూ ఎందుకు వెళ్తోంది?",
+     "doubt": 0.08233807682991028,
+     "passed": true
+    },
+    {
+     "by": "mayura",
+     "line": "తాబేలు తన ఇంటిని తన వీపు మీద ఎందుకు మోస్తుంది?",
+     "doubt": 0.08759925812482834,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "తాబేలు తన గవ్వను ఎందుకు తన వెనుక లాగుతోంది?",
+     "doubt": 0.20413683950901032,
+     "passed": false
+    }
+   ],
+   "letters": true
+  },
+  {
+   "id": "d17",
+   "from": "kn-IN",
+   "to": "en-IN",
+   "line": "ಅಪ್ಪ ಚಪಾತಿ ಮಾಡಿದರು, ಅದು ಆನೆ ಕಿವಿ ಥರ ಇತ್ತು.",
+   "went": "sarvam-translate",
+   "tried": [
+    {
+     "by": "sarvam-105b",
+     "line": "Dad made chapati, it was like an elephant ear.",
+     "doubt": 0.09745371639728546,
+     "passed": true
+    },
+    {
+     "by": "mayura",
+     "line": "Dad made the chapati, it was like elephant ear.",
+     "doubt": 0.12495942860841751,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "Father made a chapati that looked like an elephant's ear.",
+     "doubt": 0.06891380473971367,
+     "passed": true
+    }
+   ],
+   "letters": true
+  },
+  {
+   "id": "d18",
+   "from": "od-IN",
+   "to": "gu-IN",
+   "line": "ମୋ ଜେଜେଙ୍କ ମୁଣ୍ଡରେ ଗୋଟିଏ ବି ବାଳ ନାହିଁ!",
+   "went": "sarvam-translate",
+   "tried": [
+    {
+     "by": "sarvam-105b",
+     "line": "મારા દાદાની માથે એક પણ વાળ નથી!",
+     "doubt": 0.1143629290163517,
+     "passed": true
+    },
+    {
+     "by": "mayura",
+     "line": "મારા દાદાના માથામાં તો વાળ જ વાળ છે!",
+     "doubt": 0.6769303113222123,
+     "passed": false
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "મારા દાદાને વાળ નથી!",
+     "doubt": 0.11417391151189804,
+     "passed": true
+    }
+   ],
+   "letters": true
+  },
+  {
+   "id": "d19",
+   "from": "hi-IN",
+   "to": "bn-IN",
+   "line": "बकरी ने दीदी की किताब चबा ली, मेरी नहीं।",
+   "went": "sarvam-105b",
+   "tried": [
+    {
+     "by": "sarvam-105b",
+     "line": "দিদির বইটা ছাগল চিবিয়ে খেয়েছে, আমারটা নয়।",
+     "doubt": 0.060303547978401185,
+     "passed": true
+    },
+    {
+     "by": "mayura",
+     "line": "ছাগলটা দিদি-র বইটা খেয়েছে, আমারটা না।",
+     "doubt": 0.07748554237186908,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "ছাগলটা দিদির বই চাটছিল, আমারটা নয়।",
+     "doubt": 0.22552112936973573,
+     "passed": false
+    }
+   ],
+   "letters": true
+  },
+  {
+   "id": "d20",
+   "from": "hi-IN",
+   "to": "pa-IN",
+   "line": "आलू ने प्याज़ से पूछा, तुम सबको रुलाते क्यों हो?",
+   "went": "mayura",
+   "tried": [
+    {
+     "by": "sarvam-105b",
+     "line": "ਆਲੂ ਨੇ ਪਿਆਜ਼ ਨੂੰ ਪੁੱਛਿਆ, ਤੁਸੀਂ ਸਾਰਿਆਂ ਨੂੰ ਰੋਂਦੇ ਕਿਉਂ ਹੋ?",
+     "doubt": 0.07310052588582039,
+     "passed": true
+    },
+    {
+     "by": "mayura",
+     "line": "ਆਲੂ ਨੇ ਪਿਆਜ਼ ਨੂੰ ਪੁੱਛਿਆ, ਤੂੰ ਸਭ ਨੂੰ ਕਿਉਂ ਰੋਣ ਲਾਉਂਦਾ ਹੈਂ?",
+     "doubt": 0.04317786693572998,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "ਬਾਂਦਰ ਨੇ ਪੁੱਛਿਆ, \"ਤੂੰ ਆਪਣੇ ਘਰ ਦੇ ਅੰਦਰ ਕਿਉਂ ਰੋਂਦਾ ਹੈਂ?\"",
+     "doubt": 0.9283214569091797,
+     "passed": false
+    }
+   ],
+   "letters": true
+  },
+  {
+   "id": "d21",
+   "from": "en-IN",
+   "to": "gu-IN",
+   "line": "Whose socks are these? They smell like old cheese!",
+   "went": "sarvam-105b",
+   "tried": [
+    {
+     "by": "sarvam-105b",
+     "line": "આ કોના મોજાં છે? તેમાંથી જૂના ચીઝ જેવી વાસ આવે છે!",
+     "doubt": 0.04129463024437428,
+     "passed": true
+    },
+    {
+     "by": "mayura",
+     "line": "આ કોના સોક્સ છે? ઈ જૂની ચીઝ જેવી સુગંધ આવે છે!",
+     "doubt": 0.05151859968900681,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "આ મોજાં કોના છે? તે જૂના ચીઝ જેવી ગંધ મારે છે!",
+     "doubt": 0.04339245706796646,
+     "passed": true
+    }
+   ],
+   "letters": true
+  },
+  {
+   "id": "d22",
+   "from": "te-IN",
+   "to": "kn-IN",
+   "line": "నా జామకాయ తిన్నది కోతి కాదు, ఉడుత!",
+   "went": "sarvam-105b",
+   "tried": [
+    {
+     "by": "sarvam-105b",
+     "line": "ನನ್ನ ಜಾಮಕಾಯಿ ತಿಂದದ್ದು ಕೋತಿ ಅಲ್ಲ, ಅಳಿಲು!",
+     "doubt": 0.06586135700345039,
+     "passed": true
+    },
+    {
+     "by": "mayura",
+     "line": "ನನ್ನ ಗುವಾವ ತಿನ್ನುವವನು ಮಂಕಿ ಅಲ್ಲ, ಸ್ಕ್ವಿರಲ್!",
+     "doubt": 0.13738650903105737,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "ಆ ಅಳಿಲು ನನ್ ಸಿಹಿ ಮಾವಿನಹಣ್ಣನ್ನ ತಿಂದುಬಿಟ್ಟ.",
+     "doubt": 0.6759481698274612,
+     "passed": false
+    }
+   ],
+   "letters": true
+  },
+  {
+   "id": "d23",
+   "from": "ml-IN",
+   "to": "hi-IN",
+   "line": "എന്റെ കുട കാറ്റത്ത് പറന്നു പോയി!",
+   "went": "sarvam-105b",
+   "tried": [
+    {
+     "by": "sarvam-105b",
+     "line": "मेरा छाता हवा में उड़ गया!",
+     "doubt": 0.06856667771935462,
+     "passed": true
+    },
+    {
+     "by": "mayura",
+     "line": "मेरी छतरी हवा में उड़ गई!",
+     "doubt": 0.0834844172000885,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "तूफान में मेरा छाता फट गया।",
+     "doubt": 0.20136128664016723,
+     "passed": false
+    }
+   ],
+   "letters": true
+  },
+  {
+   "id": "d24",
+   "from": "hi-IN",
+   "to": "ta-IN",
+   "line": "यह टोपी मेरी नहीं, मामा की है।",
+   "went": "sarvam-translate",
+   "tried": [
+    {
+     "by": "sarvam-105b",
+     "line": "இந்த தொப்பி என்னோடது இல்லை, மாமாவுடையது.",
+     "doubt": 0.062199917435646054,
+     "passed": true
+    },
+    {
+     "by": "mayura",
+     "line": "இந்த தொப்பி என்னுடையது இல்ல, எங்க அம்மாவோடது.",
+     "doubt": 0.29467651546001433,
+     "passed": false
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "இந்த தொப்பி என்னுடையது அல்ல, இது என் மாமாவுக்கு சொந்தமானது.",
+     "doubt": 0.05937314331531525,
+     "passed": true
+    }
+   ],
+   "letters": true
+  },
+  {
+   "id": "d25",
+   "from": "hi-IN",
+   "to": "gu-IN",
+   "line": "छह बंदर और सात केले! एक केला किसका?",
+   "went": "sarvam-105b",
+   "tried": [
+    {
+     "by": "sarvam-105b",
+     "line": "છ છ બંદર અને સાત કેળા! એક કેલો કોનો?",
+     "doubt": 0.0812109351158142,
+     "passed": true
+    },
+    {
+     "by": "mayura",
+     "line": "છ વંદરા અને સાત કેળા! કેળા, કયા કેળા?",
+     "doubt": 0.2838901817798615,
+     "passed": false
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "છ કેળાં અને સાત વાંદરા! આ કેળું કોનું છે?",
+     "doubt": 0.17719510197639465,
+     "passed": false
+    }
+   ],
+   "letters": true
+  },
+  {
+   "id": "d26",
+   "from": "hi-IN",
+   "to": "te-IN",
+   "line": "छिपकली ने मेरा रिबन पहन लिया, अब दे नहीं रही।",
+   "went": "sarvam-105b",
+   "tried": [
+    {
+     "by": "sarvam-105b",
+     "line": "బల్లి నా రిబ్బన్ వేసుకుంది, ఇప్పుడు ఇవ్వట్లేదు.",
+     "doubt": 0.06323219016194344,
+     "passed": true
+    },
+    {
+     "by": "mayura",
+     "line": "ఆ కామీలియన్ నా రిబ్బన్-ని కొడుతుంది, కానీ తర్వాత నన్ను ఒంటరిగా విడిలేస్తుంది.",
+     "doubt": 0.6818133026361466,
+     "passed": false
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "బల్లి నా రిబ్బన్ ధరించింది, ఇప్పుడు దానిని తిరిగి ఇవ్వడం లేదు.",
+     "doubt": 0.08136959448456764,
+     "passed": true
+    }
+   ],
+   "letters": true
+  },
+  {
+   "id": "d27",
+   "from": "bn-IN",
+   "to": "ta-IN",
+   "line": "হাঁসটা দিদির টুপি পরে প্যাঁক প্যাঁক করছে।",
+   "went": "none",
+   "tried": [
+    {
+     "by": "sarvam-105b",
+     "line": "வாத்து அக்கா தொப்பி போட்டு குக் குக் பண்ணுது.",
+     "doubt": 0.18752178251743318,
+     "passed": false
+    },
+    {
+     "by": "mayura",
+     "line": "அந்த வாத்து அவங்க தங்கச்சி தொப்பி போட்டுட்டு 'பாக் பாக்'ன்னு சத்தம் போடுது.",
+     "doubt": 0.1646381288766861,
+     "passed": false
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "வாத்து டிடியின் தொப்பியை அணிந்து 'பக் பக்' என்ற ஒலியை எழுப்புகிறது.",
+     "doubt": 0.14001022428274154,
+     "passed": false
+    }
+   ],
+   "letters": true
+  },
+  {
+   "id": "d28",
+   "from": "mr-IN",
+   "to": "en-IN",
+   "line": "भोपळा इतका मोठा होता की आम्ही त्यात बसलो.",
+   "went": "mayura",
+   "tried": [
+    {
+     "by": "sarvam-105b",
+     "line": "The pumpkin was so big that we sat inside it.",
+     "doubt": 0.07635613381862641,
+     "passed": true
+    },
+    {
+     "by": "mayura",
+     "line": "The pumpkin was so big that we could sit in it.",
+     "doubt": 0.056140977144241336,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "The gourd was so big that we sat inside it.",
+     "doubt": 0.08633096367120743,
+     "passed": true
+    }
+   ],
+   "letters": true
+  },
+  {
+   "id": "d29",
+   "from": "pa-IN",
+   "to": "hi-IN",
+   "line": "ਮੇਰੀ ਚੁੰਨੀ ਮੱਝ ਦੇ ਸਿੰਗ ਵਿੱਚ ਫਸ ਗਈ।",
+   "went": "sarvam-105b",
+   "tried": [
+    {
+     "by": "sarvam-105b",
+     "line": "मेरी चुन्नी भैंस के सींग में फंस गई।",
+     "doubt": 0.037899620831012726,
+     "passed": true
+    },
+    {
+     "by": "mayura",
+     "line": "मेरी चूनी भैंस के सींगों में उलझ गई।",
+     "doubt": 0.08329134434461594,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "मेरी कमीज़ भैंस के सींग में फँस गई है।",
+     "doubt": 0.41720679998397825,
+     "passed": false
+    }
+   ],
+   "letters": true
+  },
+  {
+   "id": "d30",
+   "from": "hi-IN",
+   "to": "ta-IN",
+   "line": "भालू शहद लेकर नौ दो ग्यारह हो गया।",
+   "went": "none",
+   "tried": [
+    {
+     "by": "sarvam-105b",
+     "line": "பழுப்பு கரடி தேன் எடுத்துக்கிட்டு, ஒன்பது ரெண்டு பதினொன்னு ஆயிடுச்சு.",
+     "doubt": 0.23445182293653488,
+     "passed": false
+    },
+    {
+     "by": "mayura",
+     "line": "கரடி தேன் எடுத்துக்கிச்சு, அப்போ அது ஒன்பது ரெண்டு ஒண்ணு ஆயிடுச்சு.",
+     "doubt": 0.21624144315719604,
+     "passed": false
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "கரடி தேனை எடுத்து ஒன்பது இரண்டு பதினொன்றாக மாறியது.",
+     "doubt": 0.1652344599366188,
+     "passed": false
+    }
+   ],
+   "letters": true
+  },
+  {
+   "id": "d31",
+   "from": "hi-IN",
+   "to": "ml-IN",
+   "line": "कौए ने कोयल को गाना सिखाया, कोयल हँस पड़ी।",
+   "went": "mayura",
+   "tried": [
+    {
+     "by": "sarvam-105b",
+     "line": "कौए ने कोयल को गाना सिखाया, कोयल हँस पड़ी।",
+     "doubt": null,
+     "passed": false
+    },
+    {
+     "by": "mayura",
+     "line": "കാക്കയാണ് കക്കൂനെ പാടാൻ പഠിപ്പിച്ചത്, കക്കൂൻ ചിരിച്ചു.",
+     "doubt": 0.1269841782748699,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "കോയല പാടാൻ പഠിപ്പിച്ചതിൽ കുക്കൂവിന് വളരെ അത്ഭുതം തോന്നി.",
+     "doubt": 0.7824191927909852,
+     "passed": false
+    }
+   ],
+   "letters": true
+  },
+  {
+   "id": "d32",
+   "from": "en-IN",
+   "to": "hi-IN",
+   "line": "The bus said beep beep, but the camel did not move.",
+   "went": "sarvam-105b",
+   "tried": [
+    {
+     "by": "sarvam-105b",
+     "line": "बस ने बीप बीप कहा, लेकिन ऊँट नहीं हिला।",
+     "doubt": 0.05747669115662575,
+     "passed": true
+    },
+    {
+     "by": "mayura",
+     "line": "बस ने बीप बीप किया, मगर ऊँट नहीं हिला।",
+     "doubt": 0.07750244140625,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "बस ने बीप बीप कहा, लेकिन ऊँट नहीं हिला।",
+     "doubt": 0.05789317339658737,
+     "passed": true
+    }
+   ],
+   "letters": true
+  },
+  {
+   "id": "d33",
+   "from": "ta-IN",
+   "to": "hi-IN",
+   "line": "பாட்டி எனக்கு தோசை சுட்டாங்க, நான் பாட்டிக்கு ஊட்டி விட்டேன்.",
+   "went": "sarvam-105b",
+   "tried": [
+    {
+     "by": "sarvam-105b",
+     "line": "दादी ने मेरे लिए डोसा बनाया, और मैंने दादी को खिलाया।",
+     "doubt": 0.08147176206111909,
+     "passed": true
+    },
+    {
+     "by": "mayura",
+     "line": "मेरी दादी ने मेरे लिए डोसा बनाए, और मैंने उन्हें अपनी दादी को खिलाया।",
+     "doubt": 0.09866676777601242,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "दादी ने मेरे लिए डोसा बनाया, और मैंने वह दादी को खिलाया।",
+     "doubt": 0.09846014380455018,
+     "passed": true
+    }
+   ],
+   "letters": true
+  },
+  {
+   "id": "d34",
+   "from": "gu-IN",
+   "to": "mr-IN",
+   "line": "કાકાની મૂછ પર દહીં ચોંટી ગયું છે!",
+   "went": "sarvam-105b",
+   "tried": [
+    {
+     "by": "sarvam-105b",
+     "line": "काकांच्या मिशीवर दही चिकटलंय!",
+     "doubt": 0.05256175622344017,
+     "passed": true
+    },
+    {
+     "by": "mayura",
+     "line": "काकांच्या मिशीवर दही!",
+     "doubt": 0.14949109852313996,
+     "passed": false
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "काकांचे नाक चोंदले आहे!",
+     "doubt": 0.8781385108828544,
+     "passed": false
+    }
+   ],
+   "letters": true
+  },
+  {
+   "id": "d35",
+   "from": "od-IN",
+   "to": "en-IN",
+   "line": "ବିଲେଇ ମାଛକୁ ଦେଖିଲା, ମାଛ ବିଲେଇକୁ ଦେଖି ହସିଲା।",
+   "went": "none",
+   "tried": [
+    {
+     "by": "sarvam-105b",
+     "line": "The cat saw the fish, the fish saw the cat and laughed.",
+     "doubt": 0.19124793484807015,
+     "passed": false
+    },
+    {
+     "by": "mayura",
+     "line": "The cat saw the fish, the fish saw the cat and laughed.",
+     "doubt": 0.19124793484807015,
+     "passed": false
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "The cat looked at the fish and the fish looked back at the cat.",
+     "doubt": 0.7529099613428116,
+     "passed": false
+    }
+   ],
+   "letters": true
+  },
+  {
+   "id": "d36",
+   "from": "hi-IN",
+   "to": "en-IN",
+   "line": "जलेबी देखकर गधे के मुँह में पानी आ गया।",
+   "went": "mayura",
+   "tried": [
+    {
+     "by": "sarvam-105b",
+     "line": "Seeing the jalebi, water came into the donkey's mouth.",
+     "doubt": 0.06504616066813469,
+     "passed": true
+    },
+    {
+     "by": "mayura",
+     "line": "The donkey's mouth waters just looking at the jalebis.",
+     "doubt": 0.06501073166728019,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "The sweet dish jalebi proved to be too sweet for the donkey to digest.",
+     "doubt": 0.8089699238538742,
+     "passed": false
+    }
+   ],
+   "letters": true
+  },
+  {
+   "id": "d37",
+   "from": "hi-IN",
+   "to": "od-IN",
+   "line": "उल्लू दिन में सोता है, रात में मेरे साथ खेलता है।",
+   "went": "sarvam-105b",
+   "tried": [
+    {
+     "by": "sarvam-105b",
+     "line": "ଉଲୁ ଦିନରେ ଶୁଏ, ରାତିରେ ମୋ ସାଙ୍ଗରେ ଖେଳେ।",
+     "doubt": 0.06760807558894158,
+     "passed": true
+    },
+    {
+     "by": "mayura",
+     "line": "ସେହି ଘୁଡ଼ଟି ଦିନରେ ଶୋଇଥାଏ ଆଉ ରାତିରେ ମୋ ସହିତ ଖେଳେ।",
+     "doubt": 0.10053732916712761,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "ପେଚା ଦିନରେ ଶୁଏ ଏବଂ ରାତିରେ ମୋ ସହିତ ଯୋଗ ଦିଏ।",
+     "doubt": 0.1211557775735855,
+     "passed": true
+    }
+   ],
+   "letters": true
+  },
+  {
+   "id": "d38",
+   "from": "en-IN",
+   "to": "ml-IN",
+   "line": "Yesterday my pencil was long, today it is so tiny!",
+   "went": "mayura",
+   "tried": [
+    {
+     "by": "sarvam-105b",
+     "line": "ഇന്നലെ എന്റെ പെൻസിൽ നീളമുള്ളതായിരുന്നു, ഇന്ന് അത് വളരെ ചെറുതാണ്!",
+     "doubt": 0.050814250484108925,
+     "passed": true
+    },
+    {
+     "by": "mayura",
+     "line": "ഇന്നലെ എൻ്റെ പെൻസിൽ നീളമുള്ളതായിരുന്നു, ഇന്ന് അത് വളരെ ചെറുതായിരിക്കുന്നു!",
+     "doubt": 0.04464522413909435,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "ഇന്നലെ എന്റെ പെൻസിൽ നീളമുള്ളതായിരുന്നു, ഇന്ന് അത് വളരെ ചെറുതാണ്!",
+     "doubt": 0.051250608265399934,
+     "passed": true
+    }
+   ],
+   "letters": true
+  },
+  {
+   "id": "d39",
+   "from": "te-IN",
+   "to": "hi-IN",
+   "line": "నా జేబులో మూడు గోలీలు ఉన్నాయి, నాలుగోది తమ్ముడి దగ్గర ఉంది.",
+   "went": "sarvam-translate",
+   "tried": [
+    {
+     "by": "sarvam-105b",
+     "line": "मेरी जेब में तीन गोलियां हैं, और चौथी मेरे छोटे भाई के पास है।",
+     "doubt": 0.08957453295588494,
+     "passed": true
+    },
+    {
+     "by": "mayura",
+     "line": "मेरी जेब में तीन हैं, और मेरे छोटे भाई की जेब में एक है।",
+     "doubt": 0.16687909811735152,
+     "passed": false
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "मेरी जेब में तीन कंचे हैं और चौथा मेरे भाई के पास है।",
+     "doubt": 0.08583275079727173,
+     "passed": true
+    }
+   ],
+   "letters": true
+  },
+  {
+   "id": "d40",
+   "from": "kn-IN",
+   "to": "ml-IN",
+   "line": "ನನ್ನ ಹತ್ತಿರ ಎಂಟು ಬಳೆಗಳಿವೆ, ಅಕ್ಕನ ಹತ್ತಿರ ಒಂದೂ ಇಲ್ಲ.",
+   "went": "sarvam-105b",
+   "tried": [
+    {
+     "by": "sarvam-105b",
+     "line": "എന്റെ കയ്യിൽ എട്ട് വളകളുണ്ട്, ചേച്ചിയുടെ കയ്യിൽ ഒന്നും ഇല്ല.",
+     "doubt": 0.07300258800387383,
+     "passed": true
+    },
+    {
+     "by": "mayura",
+     "line": "എൻ്റെ കയ്യിൽ എട്ട് ബാങ്ഗിൾസ് ഉണ്ട്, എൻ്റെ ചേച്ചിക്ക് ഒരെണ്ണം പോലുമില്ല.",
+     "doubt": 0.08625860959291458,
+     "passed": true
+    },
+    {
+     "by": "sarvam-translate",
+     "line": "എനിക്ക് എട്ട് വളകളുണ്ട്, പക്ഷേ എന്റെ സഹോദരന് ഒരെണ്ണം പോലുമില്ല.",
+     "doubt": 0.23869278132915497,
+     "passed": false
+    }
+   ],
+   "letters": true
+  }
+ ]
+}
