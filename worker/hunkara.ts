@@ -1,6 +1,6 @@
 import { CAST } from '../shared/cast.ts'
 import { LANGUAGES } from '../shared/languages.ts'
-import { HMM, oneQuestion, sameAgain, speaksAsHer } from '../shared/question.ts'
+import { asksHerOwn, HMM, oneQuestion, sameAgain, speaksAsHer } from '../shared/question.ts'
 import type { Asked, Lang, Told, Trace } from '../shared/types.ts'
 import { bestOfTwo } from './natak.ts'
 import { onlyAsks, type OnlyAsks } from './pehredaar.ts'
@@ -37,7 +37,7 @@ export async function findQuestion(t: Transport, story: Told[], lang: Lang, last
   while (attempts.length < 2) {
     const t0 = Date.now()
     const wrote = await writeQuestions(t, rules(lang, last), story, before)
-    const plain = [...new Set(wrote.slice(0, 3).flatMap((raw) => oneQuestion(raw, lang) ?? []))].filter((q) => !speaksAsHer(q) && !sameAgain(q, before))
+    const plain = [...new Set(wrote.slice(0, 3).flatMap((raw) => oneQuestion(raw, lang) ?? []))].filter((q) => !speaksAsHer(q) && !sameAgain(q, before) && !story.some((told) => asksHerOwn(q, told.says)))
     trace.push({ who: 'Hunkara', product: 'Sarvam 105B', did: attempts.length === 0 ? 'thought of three questions' : 'thought of three more', ms: Date.now() - t0, result: plain.length ? `${plain.length} of 3 plain enough` : 'none plain enough' })
     const t1 = Date.now()
     const tried = await Promise.all(plain.map(async (question) => ({ question, guard: await onlyAsks(t, story, question) })))

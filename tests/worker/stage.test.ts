@@ -1,7 +1,8 @@
 import { exports } from 'cloudflare:workers'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { reopen } from '../../worker/natak.ts'
-import type { Take } from '../../shared/types.ts'
+import { LIMITS, type Take } from '../../shared/types.ts'
+import { en } from '../../src/text/en.ts'
 import { fakeSarvam } from './fake-sarvam.ts'
 
 let address = 0
@@ -205,6 +206,47 @@ describe('performing', () => {
     const res = await post('/api/perform', king)
     expect(res.status).toBe(422)
     expect(await res.json()).toMatchObject({ error: { code: 'unkind' } })
+  })
+
+  it('asks the guard first: no voice ever gets a line that was stopped', async () => {
+    const no = (c: { path: string; json?: Record<string, unknown> }) => (c.path === '/v2/systemone' && 'threat' in (c.json!.questions as object) ? { body: { answers: { ...calm, threat: { noul: 0.93 } } } } : undefined)
+    for (const [path, more] of [['/api/perform', {}], ['/api/carry', { to: 'ta-IN' }]] as const) {
+      const s = fakeSarvam(no)
+      expect((await post(path, { ...king, ...more })).status).toBe(422)
+      expect(s.calls.map((c) => c.path).filter((p) => p !== '/v2/systemone'), path).toEqual([])
+    }
+    // A phone number is counted here and sent to nobody at all.
+    const s = fakeSarvam()
+    expect(await (await post('/api/perform', { ...king, line: 'पापा का नंबर 98110 54321 है' })).json()).toMatchObject({ error: { code: 'too_private' } })
+    expect(s.calls).toEqual([])
+  })
+
+  it('answers a child who tells that somebody hurts her, and does not perform it', async () => {
+    const told = (noul: number, rest = {}) => fakeSarvam((c) => (c.path !== '/v2/systemone' ? undefined : 'told' in (c.json!.questions as object) ? { body: { answers: { told: { noul } } } } : { body: { answers: { ...calm, ...rest } } }))
+    const hurt = { ...king, line: 'चाचा मुझे रोज़ मारते हैं।' }
+    let s = told(0.8)
+    const res = await post('/api/perform', hurt)
+    const answer = (await res.json()) as { error: { code: string; say: string } }
+    expect([res.status, answer.error]).toEqual([422, expect.objectContaining({ code: 'tell_someone', say: en.tellSomeone })])
+    expect(s.to('/text-to-speech')).toHaveLength(0)
+    // It goes before every other reason: "say it another way" would be the wrong answer to her.
+    told(0.8, { cruel: { noul: 0.9 }, cruel_too: { noul: 0.9 } })
+    expect(await (await post('/api/perform', hurt)).json()).toMatchObject({ error: { code: 'tell_someone' } })
+    s = told(0.59)
+    expect((await post('/api/perform', king)).status).toBe(200)
+    // When only this question has no answer, the story goes on.
+    fakeSarvam((c) => (c.path === '/v2/systemone' && 'told' in (c.json!.questions as object) ? { status: 504, body: {} } : undefined))
+    expect((await post('/api/perform', king)).status).toBe(200)
+  })
+
+  it('measures what arrives, also when a request does not say how long it is', async () => {
+    fakeSarvam()
+    const piece = new TextEncoder().encode('a'.repeat(1_000_000))
+    const pieces = Math.ceil((LIMITS.comicBytes * 1.4) / piece.length) + 1
+    let sent = 0
+    const body = new ReadableStream({ pull(to) { if (sent++ < pieces) to.enqueue(piece); else to.close() } })
+    const res = await exports.default.fetch(new Request('https://td.test/api/comic', { method: 'POST', body, headers: { 'cf-connecting-ip': '10.0.9.9' } }))
+    expect([res.status, await res.json()]).toEqual([413, expect.objectContaining({ error: expect.objectContaining({ code: 'too_big' }) })])
   })
 
   it.each([['private', 'too_private'], ['alone', 'too_private'], ['threat', 'not_for_children'], ['sexual', 'not_for_children']])('names a reason that helps, and no other: %s', async (why, code) => {

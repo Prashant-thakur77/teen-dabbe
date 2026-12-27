@@ -5,7 +5,7 @@ import { ALLOWED } from '../../worker/gate.ts'
 import { reopen } from '../../worker/natak.ts'
 import type { Carried, StoredBox, Take } from '../../shared/types.ts'
 import type { View } from '../../shared/types.ts'
-import { fakeSarvam } from './fake-sarvam.ts'
+import { fakeSarvam, toClip } from './fake-sarvam.ts'
 
 let address = 0
 const call = (method: string, path: string, json?: unknown, key?: string, fourKey?: string) =>
@@ -16,6 +16,8 @@ const call = (method: string, path: string, json?: unknown, key?: string, fourKe
       ...(json ? { body: JSON.stringify(json) } : {}),
     }),
   )
+/** A recording in which somebody really says this. */
+const tape = (line: string, b64 = toClip(line)) => ({ n: 1, by: 'child', drawing, plays: 'own', lang: 'hi-IN', line, take: null, carried: null, own: { mime: 'audio/webm;codecs=opus', b64 } })
 const drawing = { strokes: [{ c: 1, w: 10, p: [100, 100, 200, 200] }] }
 
 async function performed(face = 'angry', line = 'मेरा आम कहाँ गया?', to: string | null = 'ta-IN'): Promise<StoredBox> {
@@ -80,13 +82,14 @@ describe('the link', () => {
     expect(((await (await call('GET', `/api/comic/${id}`)).json()) as View).boxes[0]!.guess).toBeUndefined()
   })
 
-  it('plays her own language when the guard doubts both translations', async () => {
+  it('plays her own language when the guard doubts every translation', async () => {
     const s = fakeSarvam((c) =>
       c.path === '/v2/systemone' && 'adds' in (c.json!.questions as object) ? { body: { answers: { adds: { noul: 0.9 }, loses: { noul: 0.1 } } } } : undefined,
     )
     const box = await performed()
     expect(box.carried).toMatchObject({ take: null, guard: { by: 'none', passed: false } })
     expect(s.to('/translate').map((c) => c.json!.model)).toEqual(['mayura:v1', 'sarvam-translate:v1'])
+    expect(s.to('/v2/chat/completions')).toHaveLength(1)
     const { id } = await comic([box])
     const seen = ((await (await call('GET', `/api/comic/${id}`)).json()) as View).boxes[0]!
     expect(seen.label).toBe('her-words')
@@ -159,14 +162,14 @@ describe('what may go in', () => {
   })
   it('refuses a real voice without the tick, and any link without a grown-up', async () => {
     fakeSarvam()
-    const own = { n: 1, by: 'child', drawing, plays: 'own', lang: 'hi-IN', line: 'मेरा आम कहाँ गया', take: null, carried: null, own: { mime: 'audio/webm;codecs=opus', b64: 'QUJD' } }
+    const own = tape('मेरा आम कहाँ गया')
     expect((await make([own])).status).toBe(403)
     expect((await make([own], { ownVoice: true })).status).toBe(201)
     expect((await make([own], { ownVoice: true, guardian: false })).status).toBe(403)
   })
   it('takes no recording whose words nobody has written down, or that nobody may check today', async () => {
     fakeSarvam()
-    const own = { n: 1, by: 'child', drawing, plays: 'own', lang: 'hi-IN', line: 'मेरा आम कहाँ गया', take: null, carried: null, own: { mime: 'audio/webm;codecs=opus', b64: 'QUJD' } }
+    const own = tape('मेरा आम कहाँ गया')
     for (const line of [undefined, '', ' (…) ']) expect((await make([{ ...own, line }], { ownVoice: true })).status).toBe(400)
     const today = new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10)
     await runInDurableObject(env.GATE.get(env.GATE.idFromName(today)), async (_, state) => {
@@ -203,7 +206,7 @@ describe('what may go in', () => {
     for (const part of [{ arm: 'plain-mood' }, { takes: 9 }, { check: { ...box.take!.check, missing: ['x'] } }]) expect((await make([{ ...box, take: { ...box.take!, ...part } }])).status).toBe(400)
   })
   it('puts words in his language under a real recording, and none when the guard doubts them', async () => {
-    const own = { n: 1, by: 'child', drawing, plays: 'own', lang: 'hi-IN', line: 'मेरा आम कहाँ गया', take: null, carried: null, own: { mime: 'audio/webm;codecs=opus', b64: 'QUJD' } }
+    const own = tape('मेरा आम कहाँ गया')
     const seen = async () => {
       const { id, ownerKey } = await comic([own], { ownVoice: true })
       const [his, hers] = await Promise.all([call('GET', `/api/comic/${id}`), call('GET', `/api/comic/${id}`, undefined, ownerKey)])
@@ -218,8 +221,31 @@ describe('what may go in', () => {
     // A line typed beside a recording is checked like any other.
     fakeSarvam(({ path, json }) => (path === '/v2/systemone' && 'private' in (json!.questions as object) ? { body: { answers: { private: { type: 'noul', noul: 0.93 } } } } : undefined))
     expect(await (await make([own], { ownVoice: true })).json()).toMatchObject({ error: { code: 'too_private' } })
-    fakeSarvam(() => ({ status: 500, body: {} }))
+    // One translator is enough. Without all three there are only no words. Without the ear or the guard nobody knows what is said, so nothing goes out.
+    fakeSarvam(({ path }) => (path === '/translate' ? { status: 504, body: {} } : undefined))
+    expect((await seen())[0]).toMatchObject({ translated: true })
+    fakeSarvam(({ path }) => (path === '/translate' || path === '/v2/chat/completions' ? { status: 504, body: {} } : undefined))
     expect(await seen()).toEqual([undefined, undefined])
+    for (const away of ['/speech-to-text', '/v2/systemone']) {
+      fakeSarvam(({ path }) => (path === away ? { status: 504, body: {} } : undefined))
+      expect((await make([own], { ownVoice: true })).status, away).toBeGreaterThanOrEqual(500)
+    }
+  })
+  it('hears a recording again, and lets nothing out that is not written or not fit', async () => {
+    const line = 'मेरा आम कहाँ गया'
+    fakeSarvam()
+    const other = await make([tape(line, toClip('पापा घर पर नहीं हैं'))], { ownVoice: true })
+    expect([other.status, ((await other.json()) as { error: { say: string } }).error.say]).toEqual([400, expect.stringContaining('box 1')])
+    // Three of four words are there, as when a small child is misheard.
+    expect((await make([tape(line, toClip('मेरा आम गया'))], { ownVoice: true })).status).toBe(201)
+    // Her words, and then some that nobody wrote down. The guard is asked about all that was heard.
+    const said = `${line} चाबी गमले के नीचे है`
+    const s = fakeSarvam(({ path, json }) =>
+      path === '/v2/systemone' && 'private' in (json!.questions as object) && JSON.stringify(json).includes('चाबी')
+        ? { body: { answers: Object.fromEntries(Object.keys(json!.questions as object).map((id) => [id, { type: 'noul', noul: id === 'private' ? 0.9 : 0.04 }])) } } : undefined)
+    expect(await (await make([tape(line, toClip(said))], { ownVoice: true })).json()).toMatchObject({ error: { code: 'too_private' } })
+    expect(s.to('/text-to-speech')).toHaveLength(0)
+    expect(s.to('/speech-to-text')).toHaveLength(1)
   })
   it('keeps a silent box silent', async () => {
     fakeSarvam()

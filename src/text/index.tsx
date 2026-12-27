@@ -94,6 +94,7 @@ export function sayFail(e: Pick<ApiFail, 'code' | 'message'>, t: Text): string {
     case 'not_for_children': return t.unfit
     case 'too_private': return t.tooPrivate
     case 'unkind': return t.unkind
+    case 'tell_someone': return t.tellSomeone
     case 'gone': return t.ended
     case 'not_found': return t.missing
     default: return t.broke

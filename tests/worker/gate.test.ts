@@ -1,5 +1,7 @@
+import { env } from 'cloudflare:workers'
+import { runInDurableObject } from 'cloudflare:test'
 import { describe, expect, it } from 'vitest'
-import { ALLOWED, CREDITS_A_DAY, household } from '../../worker/gate.ts'
+import { ALLOWED, CREDITS_A_DAY, household, KEPT } from '../../worker/gate.ts'
 
 describe('the day at the gate', () => {
   it('cannot cost more than its credits', () => {
@@ -8,6 +10,18 @@ describe('the day at the gate', () => {
   })
   it('is not closed for everybody by a handful of people', () => {
     for (const a of Object.values(ALLOWED)) expect(a.everyone / a.you).toBeGreaterThanOrEqual(5)
+  })
+  it('keeps the last part of the day for people who come for the first time', async () => {
+    const day = env.GATE.get(env.GATE.idFromName('a full day'))
+    const used = (n: number) => runInDurableObject(day, async (_, state) => void state.storage.sql.exec("INSERT INTO used VALUES ('*', 'perform', ?) ON CONFLICT (who, action) DO UPDATE SET n = excluded.n", n))
+    const { everyone, first } = ALLOWED.perform
+    for (let i = 0; i < first!; i++) expect(await day.use('10.0.0.1', 'perform')).toBe('ok')
+    await used(everyone * (1 - KEPT))
+    expect(await day.use('10.0.0.1', 'perform')).toBe('everyone')
+    expect(await day.use('10.0.0.2', 'perform')).toBe('ok')
+    expect(await day.use('10.0.0.1', 'perform', 5, true), 'a judge').toBe('ok')
+    await used(everyone)
+    expect(await day.use('10.0.0.3', 'perform')).toBe('everyone')
   })
   it('counts one home once, however many addresses it has', () => {
     const home = household('2401:4900:1c2b:7d01:aaaa:bbbb:cccc:0001')

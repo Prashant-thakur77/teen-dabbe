@@ -43,6 +43,17 @@ export function sameAgain(question: string, earlier: string[]): boolean {
   })
 }
 
+/** "Follow" and "following" begin alike. */
+const stem = (w: string): string => [...w].slice(0, /[a-z]/.test(w) ? 4 : 3).join('')
+/** She asked it herself. "Why is the moon following us?" needs no "Why does the moon follow you?" from a listener. */
+export function asksHerOwn(question: string, line: string): boolean {
+  if (!line.includes('?')) return false
+  const hers = wordsOf(line).map(stem)
+  const now = wordsOf(question).map(stem)
+  const shared = now.filter((w) => { const at = hers.indexOf(w); if (at >= 0) hers.splice(at, 1); return at >= 0 }).length
+  return shared / now.length > 0.6
+}
+
 /** The word for "or", where it can mean nothing else. */
 const OR = new Set('या or नाकि নাকি অথবা কিংবা અથવા કે ಅಥವಾ അതോ അല്ലെങ്കിൽ അഥവാ किंवा କିମ୍ବା ਜਾਂ அல்லது లేదా లేక'.split(' '))
 /** "Big or small?" gives her two answers to pick from. */

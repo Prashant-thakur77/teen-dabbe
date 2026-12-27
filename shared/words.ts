@@ -24,6 +24,8 @@ function normalise(word: string): string {
 export function toWords(text: string): string[] {
   return text
     .replace(/\([^)]*\)|\[[^\]]*\]/g, ' ')
+    // "cow-টা" is one word: an English one with a Bengali ending.
+    .replace(/(?<=[a-z])[-–](?=[\u0900-\u0D7F])/gi, '')
     .split(/[\s\-–—,.!?;:।॥|/]+/u)
     .map(normalise)
     .filter(Boolean)
@@ -85,6 +87,12 @@ const COUNTED = /^(\p{N}+)([^\p{N}]+)$/u
 function sameCount(a: string, b: string): boolean {
   const [, digits, rest] = COUNTED.exec(a) ?? []
   return !!digits && !!rest && b.endsWith(rest) && asNumber(b.slice(0, -rest.length)) === asNumber(digits)
+}
+
+/** "cow-টা" and "কাউটা": an English word in English letters with an ending of her own language. */
+function sameMixed(a: string, b: string): boolean {
+  const [, english, ending] = /^([a-z]+)([\u0900-\u0D7F]+)$/.exec(a) ?? []
+  return !!english && !!ending && b.length > ending.length && b.endsWith(ending) && sameSounds(english, b.slice(0, -ending.length))
 }
 
 /**
@@ -155,6 +163,7 @@ export function matchWord(a: string, b: string): Match {
   if (n !== undefined && m !== undefined) return n === m ? 'same' : null
   if (sameCount(a, b) || sameCount(b, a)) return 'same'
   if (saysNot(a) !== saysNot(b)) return null
+  if (sameMixed(a, b) || sameMixed(b, a)) return 'spelt'
   if (/^[a-z]+$/.test(a) !== /^[a-z]+$/.test(b) && !isNumber(a) && !isNumber(b)) return sameSounds(a, b) ? 'spelt' : null
   if (spelling(a) === spelling(b) || inWriting(a) === inWriting(b)) return 'spelt'
   const x = [...a]
@@ -199,6 +208,8 @@ const HEARD_AS: [RegExp, string][] = [
 ]
 const SPELT: [RegExp, string][] = [
   [/sch/g, 'sk'], [/tion|sion/g, 'sn'], [/dg/g, 'j'], [/tch|ch/g, '1'], [/sh/g, 's'], [/ph/g, 'p'], [/gh(?=t)/g, ''], [/^kn/, 'n'], [/ck/g, 'k'],
+  // The w of "cow" is a vowel, the w of "tower" is not.
+  [/(?<=[aeo])w(?![aeiou])/g, ''],
   [/c(?=[eiy])/g, 's'], [/x/g, 'ks'], [/[cq]/g, 'k'], [/1/g, 'c'], [/z/g, 'j'], [/f/g, 'p'], [/w/g, 'v'], [/([a-z])\1/g, '$1'],
 ]
 /** Some scripts write one letter for two sounds: a Tamil "ப" is the p in "paper" and the b in "bus", a Bengali "ভ" is b and v. */

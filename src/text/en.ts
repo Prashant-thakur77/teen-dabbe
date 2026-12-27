@@ -92,6 +92,8 @@ export const en = {
   unfit: 'This line cannot go on this stage. Try another?',
   tooPrivate: 'This tells something private, like a number, an address or who is at home. Leave that out, and it can go on.',
   unkind: 'This line would hurt somebody who hears it. Say it another way?',
+  tellSomeone: 'This is not for a story. Please tell it to a grown-up you trust.',
+  tellHelp: 'If somebody hurts or frightens a child in India, call Child Helpline 1098. It is free, day and night.',
   broke: 'Something went wrong. Try again.',
   // Making a comic
   keptEarlier: 'That try lost a word, so the earlier one stays.',
@@ -165,6 +167,7 @@ export const en = {
   madeBefore: 'Made here before',
   comicN: 'Comic {n}',
   linkReady: 'The link is ready.',
+  theyHear: 'What they will hear',
   sendOne: 'Send it to one person. It ends on {date}.',
   privateLink: 'Private link',
   copy: 'Copy the link',

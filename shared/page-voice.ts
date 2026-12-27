@@ -3,10 +3,11 @@ import type { Lang } from './types.ts'
 /**
  * The questions a page can read out, for a child or a grandparent who cannot read them.
  * Keys of the page text. None of them has a name or a number in it, so each is one stored clip.
+ * `tellSomeone` answers a child who tells that somebody hurts her.
  */
 export const SAID = [
   'hello', 'tap', 'which', 'silent', 'guessedBefore', 'yourTurn', 'sent', 'whole',
-  'draw', 'first', 'then', 'last', 'who', 'voice', 'what', 'whichFace', 'threeBoxes',
+  'draw', 'first', 'then', 'last', 'who', 'voice', 'what', 'whichFace', 'threeBoxes', 'tellSomeone',
 ] as const
 export type SaidKey = (typeof SAID)[number]
 

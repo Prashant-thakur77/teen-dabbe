@@ -1,4 +1,4 @@
-// Records the questions the pages read out, for people who cannot read them: 16 short lines in 11 languages.
+// Records the questions the pages read out, for people who cannot read them: 17 short lines in 11 languages.
 // Same rule as every other clip: speak, listen back, once more if a word is off, keep the better take.
 // Only lines whose words have changed are asked for again. `--new` asks for all of them.
 import { createHash } from 'node:crypto'

@@ -201,6 +201,14 @@ describe('the way Hindi is spoken', () => {
   })
 })
 
+describe('an English word in her language', () => {
+  it.each([['আমার cow-টা কোথায়?', 'আমার কাউটা কোথায়?'], ['मेरी cow कहाँ है?', 'मेरी काऊ कहाँ है?'], ['window खोलो', 'विंडो खोलो']])('%s is what was heard as %s', (said, heard) => {
+    expect(compareWords(said, heard)).toMatchObject({ clean: true, missing: [], added: [] })
+    expect(compareWords(heard, said).clean).toBe(true)
+  })
+  it.each([['আমার cow-টা কোথায়?', 'আমার আমটা কোথায়?'], ['मेरी cow कहाँ है?', 'मेरी गाय कहाँ है?'], ['tower गिरा', 'टायर गिरा']])('%s is not %s', (said, heard) => expect(compareWords(said, heard).clean).toBe(false))
+})
+
 describe('a phone number', () => {
   it.each(['पापा का नंबर है आठ आठ दो शून्य पाँच चार एक नौ छह तीन', '98110 54321 पर फ़ोन करना', 'ஒன்பது எட்டு நான்கு ஐந்து ஏழு இரண்டு ஒன்று', 'Call me (9811054321)', 'मेरा नंबर [98110 54321]', 'Call nine eight one one zero five four'])('is seen in %s', (l) => expect(hasLongNumber(l)).toBe(true))
   it.each(['एक, दो, तीन, चार, पाँच, छह, सात, आठ, नौ, दस!', 'ten nine eight seven six five four three two one', 'मेरे पास पाँच आम हैं और भैया के पास तीन।', 'दो दो रोटी दो', 'It cost 1500 rupees'])('is not seen in %s', (l) => expect(hasLongNumber(l)).toBe(false))

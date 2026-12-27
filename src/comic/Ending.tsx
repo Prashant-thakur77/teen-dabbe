@@ -44,7 +44,7 @@ export function Ending({ boxes, names, show: { now, ends, playing, show, ...rest
                 <Stamp face={b.truth?.meant ?? null} />
               </button>
               <figcaption {...(b.truth?.meant ? { className: `as-${b.truth.meant}` } : {})}>
-                {b.truth && <SpokenLine line={b.truth.line} beats={b.truth.beats} playing={now === i ? playing : null} />}
+                {b.truth && <SpokenLine line={b.truth.line} lang={b.truth.lang} beats={b.truth.beats} playing={now === i ? playing : null} />}
                 {b.plays === 'performed' ? <Pair box={b} names={names && (b.by === 'child' ? names : { from: names.to, to: names.from })} /> : <span>{b.plays === 'own' ? t.ownVoice : t.silent}</span>}
               </figcaption>
             </figure>

@@ -19,12 +19,13 @@ const BOXES: Box[] = [
       ['Does she have to read?', 'No. She draws, she talks and she taps a face. The page can read itself out. A grown-up picks the language and sends the link.'],
       ['Can she speak into the phone herself?', "Say her line for her, just as she said it. That is the normal way. A child's own voice needs a code, and we give it to a family after a parent has signed a consent form. We have not tested the page with the speech of five-year-olds yet."],
       ['What if she says something she should not send?', 'Each line is checked before anybody hears it. Pretend fights and ghosts are fine. An address, a phone number or a real threat is not, and the page asks for another line. We keep no record of it.'],
+      ['And if she tells it that somebody hurts her?', 'Then the page performs nothing. It asks her to tell a grown-up she trusts, and shows the number of the Child Helpline in India, 1098. We keep no record of it and pass it on to nobody, so the one she tells has to be a person. It noticed most such lines in our test, not all.'],
     ],
   },
   {
     name: 'The voices', ink: 'cat', drawing: DRAWINGS.cat, mouth: MOUTHS.cat,
     asks: [
-      ['Can I hear her real voice in the comic?', 'If you allow it, a box plays the recording just as it is, and the page says that it is a real one. A recording of a person is never given to a model that makes speech, so nobody here has a copy of her voice.'],
+      ['Can I hear her real voice in the comic?', 'If you allow it, a box plays the recording just as it is, and the page says that it is a real one. A recording of a person is never given to a model that makes speech, so no model can copy her voice. The recording itself stays in the comic until the comic is deleted. Before it goes on a link it is heard once more, and it has to say what the words under it say.'],
       ['And if the AI voice gets a word wrong?', 'Another model listens to each take, and code compares it with her line. If a word is off, the voice tries again. If it is off again, the box tells you which word. You can also let the real recording play.'],
       ['Which languages?', `${EVERY}. She can use one and he can use another. ${READ ? 'Native speakers have read all the pages.' : 'Machines helped with the pages in Indian languages. A page that no native speaker has read says so at its foot.'}`],
     ],

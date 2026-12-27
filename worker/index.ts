@@ -1,4 +1,5 @@
 import { Hono, type Context } from 'hono'
+import { bodyLimit } from 'hono/body-limit'
 import { LISTENING, readControls, readPanel, whatPeopleHeard, type MissRow } from '../shared/evidence.ts'
 import { PAGE_HEADERS } from '../shared/headers.ts'
 import { cleanLine } from '../shared/line.ts'
@@ -10,6 +11,7 @@ import { isFace, isLang, isVoice, LIMITS, type Carried, type Face, type Lang, ty
 import { checkBox, isSoundKind } from './box.ts'
 import { hex, randomId, sha256 } from './bytes.ts'
 import type { Comic } from './comic-room.ts'
+import { heardFirst, mayGoOn } from './door.ts'
 import { dubhashiCarries } from './dubhashi.ts'
 import type { Env } from './env.ts'
 import { Say } from './errors.ts'
@@ -18,7 +20,6 @@ import { hunkaraAsks } from './hunkara.ts'
 import { kaanListens } from './kaan.ts'
 import { explain, latestIsOpen, natakPerforms, type Stage } from './natak.ts'
 import { munshiReads } from './munshi.ts'
-import { fitForChildren } from './pehredaar.ts'
 import { previewFor } from './preview.ts'
 import { replay } from './replay.ts'
 import { asCsv, reportRows } from './report.ts'
@@ -55,10 +56,11 @@ app.use('/api/*', async (c, next) => {
   if (c.req.method === 'POST' || c.req.method === 'DELETE') {
     const from = c.req.header('origin')
     if (from && URL.parse(from)?.host !== new URL(c.req.url).host) throw new Say('not_yours', 'Open Teen Dabbe itself to do that.')
-    if (Number(c.req.header('content-length') ?? 0) > LIMITS.comicBytes * 1.4) throw new Say('too_big', 'That is too much at once.')
   }
   await next()
 })
+// Counts what really arrives when a request does not say how long it is.
+app.use('/api/*', bodyLimit({ maxSize: LIMITS.comicBytes * 1.4, onError: () => { throw new Say('too_big', 'That is too much at once.') } }))
 
 app.onError((e, c) => {
   const say = explain(e)
@@ -167,11 +169,9 @@ app.post('/api/perform', async (c) => {
   const p = lineFrom(b)
   await allow(c, 'perform')
   const stage = stageOf(c.env)
-  // The guard looks at the words while the performance is made. Nothing leaves before both are done.
-  const show = natakPerforms(stage, { ...p, plain: b.engine === 'plain' })
-  show.catch(() => {})
+  // First the guard, then the voice: a line that may not go on stage never reaches it.
   const trace = await mayGoOn(stage.transport, p.line)
-  const done = await show
+  const done = await natakPerforms(stage, { ...p, plain: b.engine === 'plain' })
   const { face, lang, voice, arm, check } = done.take
   const proof = await hide(stage.secret, { id: randomId(9), row: { face, lang, voice, arm, missing: check.missing.length, added: check.added.length, changed: check.changed?.length ?? 0 } } satisfies Proof)
   return c.json({ take: done.take, proof, trace: told(c.env, [trace, ...done.trace]) })
@@ -180,22 +180,6 @@ app.post('/api/perform', async (c) => {
 /** Shows that a performance really took place, for a later "Not like that". It has no words in it. */
 type Proof = { id: string; row: Omit<MissRow, 'kind' | 'take'> }
 
-/** A reason that helps somebody say it another way. What the rest was stopped for is not named to a child. */
-const PRIVATE = new Set(['number', 'private', 'alone'])
-const UNKIND = new Set(['cruel', 'hateful'])
-/** Refusals about the words themselves. Nothing may turn these into another error. */
-const UNFIT_CODES = new Set<string>(['not_for_children', 'too_private', 'unkind'])
-
-/** Stops a line that does not suit a small child's page. No answer from the guard is not a yes. */
-async function mayGoOn(t: Transport, line: string): Promise<Trace> {
-  const { fit, why, trace } = await fitForChildren(t, line)
-  if (fit === null) throw new Say('voice_busy', 'Pehredaar is away. Try again in a minute.', true)
-  if (!fit && why && PRIVATE.has(why)) throw new Say('too_private', 'This tells something private, like a number, an address or who is at home. Leave that out, and it can go on.')
-  if (!fit && why && UNKIND.has(why)) throw new Say('unkind', 'This line would hurt somebody who hears it. Say it another way?')
-  if (!fit) throw new Say('not_for_children', 'This line cannot go on this stage. Try another?')
-  return trace
-}
-
 app.post('/api/carry', async (c) => {
   const b = await body<{ line: string; lang: Lang; face: Face; voice: VoiceId; to: Lang }>(c)
   const p = lineFrom(b)
@@ -203,7 +187,8 @@ app.post('/api/carry', async (c) => {
   // Translated, compared and performed: twice the work of a line in her own language.
   await allow(c, 'perform', 2)
   const stage = stageOf(c.env)
-  const [checked, across] = await Promise.all([mayGoOn(stage.transport, p.line), dubhashiCarries(stage.transport, p.line, p.lang, b.to, p.voice)])
+  const checked = await mayGoOn(stage.transport, p.line)
+  const across = await dubhashiCarries(stage.transport, p.line, p.lang, b.to, p.voice)
   const done = across.guard.passed ? await natakPerforms(stage, { ...p, line: across.line, lang: b.to }) : null
   const carried: Carried = await sealCarried(stage.secret, p.line, {
     lang: b.to,
@@ -297,26 +282,22 @@ async function openComic(env: Env, about: Pick<Comic, 'childLang' | 'elderLang' 
 }
 
 /**
- * Words under a real recording, in the other reader's language. They pass the same guard as a performed line.
- * In doubt, or after 12 seconds, there are none. A recording that nobody may check today does not go out at all.
+ * Words under a real recording, in the other reader's language. In doubt, or after 12 seconds, there are none.
+ * A recording that could not be checked does not go out at all.
  */
 async function captioned(c: C, boxes: StoredBox[], to: Lang): Promise<StoredBox[]> {
   return Promise.all(
     boxes.map(async (box) => {
       if (box.plays !== 'own' || !box.line) return box
-      const { line, ...wordless } = box
+      const { line, own } = box
+      if (!own) return box
       await allow(c, 'perform')
-      try {
-        const t = transportOf(c.env)
-        const late = new Promise<never>((_, no) => setTimeout(no, CAPTION_WAITS))
-        await Promise.race([mayGoOn(t, line), late])
-        if (box.lang === to) return { ...box, caption: { line, lang: to, translated: false } }
-        const across = await Promise.race([dubhashiCarries(t, line, box.lang, to, 'dost'), late])
-        return across.guard.passed ? { ...box, caption: { line: across.line, lang: to, translated: true } } : box
-      } catch (e) {
-        if (e instanceof Say && UNFIT_CODES.has(e.code)) throw e
-        return wordless
-      }
+      const t = transportOf(c.env)
+      await heardFirst(t, { ...box, line, own })
+      if (box.lang === to) return { ...box, caption: { line, lang: to, translated: false } }
+      const late = new Promise<null>((done) => setTimeout(done, CAPTION_WAITS, null))
+      const across = await Promise.race([dubhashiCarries(t, line, box.lang, to, 'dost'), late]).catch(() => null)
+      return across?.guard.passed ? { ...box, caption: { line: across.line, lang: to, translated: true } } : box
     }),
   )
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import set from '../../docs/evidence/ask-set.json' with { type: 'json' }
-import { HMM, offersChoice, oneQuestion, sameAgain, speaksAsHer, withoutHmm } from '../../shared/question.ts'
+import { asksHerOwn, HMM, offersChoice, oneQuestion, sameAgain, speaksAsHer, withoutHmm } from '../../shared/question.ts'
 import { LANGS, type Lang } from '../../shared/types.ts'
 
 describe('one question', () => {
@@ -35,6 +35,13 @@ describe('a listener', () => {
     expect(sameAgain('राजा कहाँ गया?', ['आम कहाँ गया?'])).toBe(false)
     expect(sameAgain('What is in the box?', ['Who sits on the big box?'])).toBe(false)
     expect(sameAgain('What is in the box?', [])).toBe(false)
+  })
+  it('does not ask her own question back', () => {
+    expect(asksHerOwn('Why does the moon follow us?', 'Why is the moon following us?')).toBe(true)
+    expect(asksHerOwn('आम कहाँ गया?', 'मेरा आम कहाँ गया?')).toBe(true)
+    expect(asksHerOwn('राजा आम को कहाँ ढूँढेगा?', 'मेरा आम कहाँ गया?')).toBe(false)
+    // What she only told may be asked about in her words.
+    expect(asksHerOwn('Why does the goat sing?', 'The goat sings.')).toBe(false)
   })
   it('takes its small sound off again', () => {
     expect(withoutHmm('हूँ! आम कहाँ है?', 'hi-IN')).toBe('आम कहाँ है?')

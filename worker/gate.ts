@@ -10,20 +10,25 @@ export const CREDITS_A_DAY = 250
 /**
  * How often in one day. `credits` is what one of them usually costs at Sarvam: a line of about forty letters and two takes,
  * a recording of five seconds heard twice, a sheet with three written lines. What costs nothing has a wide limit.
+ * `first` is about one comic. The last part of the day is kept for those who have not had that much yet,
+ * so a few busy addresses cannot close the stage for everybody.
  */
-export const ALLOWED: Record<Action, { you: number; everyone: number; credits: number }> = {
-  hear: { you: 40, everyone: 400, credits: 0.1 },
-  perform: { you: 80, everyone: 400, credits: 0.4 },
+export const ALLOWED: Record<Action, { you: number; everyone: number; credits: number; first?: number }> = {
+  hear: { you: 40, everyone: 400, credits: 0.1, first: 6 },
+  perform: { you: 80, everyone: 400, credits: 0.4, first: 12 },
   // Links cost nothing at Sarvam, and a whole school or office can share one address.
   link: { you: 30, everyone: 1000, credits: 0 },
   four: { you: 30, everyone: 1000, credits: 0 },
   paper: { you: 6, everyone: 30, credits: 1 },
   family: { you: 5, everyone: 500, credits: 0 },
-  ask: { you: 20, everyone: 300, credits: 0.05 },
+  ask: { you: 20, everyone: 300, credits: 0.05, first: 4 },
   miss: { you: 60, everyone: 3000, credits: 0 },
   guess: { you: 200, everyone: 20_000, credits: 0 },
   sit: { you: 60, everyone: 2000, credits: 0 },
 }
+
+/** Three parts in ten of a day are for people who come for the first time. */
+export const KEPT = 0.3
 
 /** A home with IPv6 has endless addresses that all begin alike, so only the first half of one counts. */
 export function household(address: string): string {
@@ -53,8 +58,10 @@ export class Gate extends DurableObject<Env> {
       await this.ctx.storage.setAlarm(Date.now() + 36 * 3_600_000)
     }
     const who = hex(await sha256(salt + household(address))).slice(0, 16)
-    if (!always && this.count('*', action) >= ALLOWED[action].everyone) return 'everyone'
-    if (this.count(who, action) >= ALLOWED[action].you * more) return 'you'
+    const { you, everyone, first } = ALLOWED[action]
+    const [mine, all] = [this.count(who, action), this.count('*', action)]
+    if (!always && all >= (first && mine >= first ? everyone * (1 - KEPT) : everyone)) return 'everyone'
+    if (mine >= you * more) return 'you'
     if (!times) return 'ok'
     for (const w of [who, '*']) {
       this.ctx.storage.sql.exec(

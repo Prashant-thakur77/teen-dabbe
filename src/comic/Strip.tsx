@@ -27,7 +27,7 @@ export function Strip({ boxes, names, coming, show: { now, ends, playing, show }
             <Felt atOnce drawing={b.drawing} mouth={b.mouth} face={b.truth?.meant ?? null} playing={now === i ? playing : null} />
           </button>
           <figcaption {...(b.truth?.meant ? { className: `as-${b.truth.meant}` } : {})}>
-            {b.truth && <SpokenLine line={b.truth.line} beats={b.truth.beats} playing={now === i ? playing : null} />}
+            {b.truth && <SpokenLine line={b.truth.line} lang={b.truth.lang} beats={b.truth.beats} playing={now === i ? playing : null} />}
             {b.plays === 'performed' ? <TwoFaces row box={b} names={names && (b.by === 'child' ? names : { from: names.to, to: names.from })} /> : b.plays === 'own' ? t.ownVoice : t.silent}
           </figcaption>
         </figure>
