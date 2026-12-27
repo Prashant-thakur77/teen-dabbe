@@ -67,7 +67,8 @@ async function askOnce<T>(method: string, path: string, body: unknown, headers: 
 const owner = (key?: string): Record<string, string> => (key ? { 'x-owner-key': key } : {})
 
 export type Heard = { line: string; cut: boolean; sure: boolean; why: string; apart: Pair[]; langHeard: string | null; trace: Trace[] }
-export type Across = { carried: Carried; maybe?: string; trace: Trace[] }
+/** `back` is his line, or `maybe`, carried back into her language. */
+export type Across = { carried: Carried; maybe?: string; back?: string; trace: Trace[] }
 export type Part = { line: string; lang: Lang; face: Face; voice: VoiceId }
 
 export const api = {

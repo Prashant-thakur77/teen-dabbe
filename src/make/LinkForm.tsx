@@ -2,16 +2,16 @@ import { useState, type ReactNode } from 'react'
 import { LANGUAGES, webLang } from '../../shared/languages.ts'
 import { bothNames, cleanName, hasNames, type Names } from '../../shared/names.ts'
 import { LANGS, type Lang, type StoredBox, type Take } from '../../shared/types.ts'
-import { api, ApiFail, type Across } from '../api.ts'
+import { api, ApiFail } from '../api.ts'
 import { Envelope } from '../comic/Envelope.tsx'
-import { loadClip, type Loaded } from '../sound.ts'
+import type { Loaded } from '../sound.ts'
 import { keepComic, myComics, setSharesCounts, sharesCounts } from '../keep.ts'
 import { en, type Text } from '../text/en.ts'
 import { dayIn, fill, langName, sayFail, useLang, useText } from '../text/index.tsx'
 import { Alert } from '../ui/Alert.tsx'
 import type { Crossed } from './Across.tsx'
 import { drawingOf, type About, type Box } from './draft.ts'
-import { Look } from './Look.tsx'
+import { Look, type Carry } from './Look.tsx'
 import type { Made } from './Ready.tsx'
 import './letter.css'
 
@@ -29,7 +29,9 @@ export function LinkForm({ boxes, lang, about, onAbout, onMade, play, children }
   const [guardian, setGuardian] = useState(false)
   const [ownVoice, setOwnVoice] = useState(false)
   const [shareCounts, setShareCounts] = useState(sharesCounts)
-  const [across, setAcross] = useState(new Map<string, Across & { chosen?: boolean }>())
+  const [across, setAcross] = useState(new Map<string, Carry>())
+  /** Boxes whose line is being changed. The link waits for them. */
+  const [open, setOpen] = useState<number[]>([])
   const [busy, setBusy] = useState(false)
   const [say, setSay] = useState('')
   const playsOwn = boxes.some((b) => b.plays === 'own')
@@ -40,7 +42,7 @@ export function LinkForm({ boxes, lang, about, onAbout, onMade, play, children }
   const crossing = boxes.map((b, i) => ({ take: b.take, n: i + 1, performed: b.plays === 'performed' })).filter((x): x is typeof x & { take: Take } => x.performed && !!x.take && x.take.lang !== theirs)
   const keyOf = (take: Take) => `${take.sig}:${theirs}`
   const seen = crossing.length > 0 && crossing.every((x) => across.has(keyOf(x.take)))
-  const put = (take: Take, got: Across & { chosen?: boolean }) => setAcross((all) => new Map(all).set(keyOf(take), got))
+  const put = (take: Take, got: Carry) => setAcross((all) => new Map(all).set(keyOf(take), got))
 
   /** Says what went wrong, or nothing. */
   const trying = async (work: () => Promise<void>): Promise<string | null> => {
@@ -140,12 +142,13 @@ export function LinkForm({ boxes, lang, about, onAbout, onMade, play, children }
             {crossing.map(({ take, n }) => {
               const got = across.get(keyOf(take))
               if (!got) return <li key={n}><b>{fill(t.box, { n })}</b><small>{fill(t.crossing, { lang: langName(theirs, page) })}</small></li>
-              const { carried, maybe, chosen } = got
-              return <Look key={`${n}${carried.sig}`} theirs={theirs} row={{ n, hers: take.line, from: take.lang, his: carried.take && carried.line, chosen, maybe, ...(carried.take ? { play: () => void play(loadClip(carried.take!.clip)) } : {}) }}
+              return <Look key={`${n}${got.carried.sig}`} n={n} take={take} got={got} theirs={theirs} play={play}
+                onEditing={(now) => setOpen((all) => [...all.filter((x) => x !== n), ...(now ? [n] : [])])}
                 onHis={(his) => trying(async () => put(take, { ...(await api.carry(take, theirs, his)), chosen: !his }))} />
             })}
           </ol>
-          {seen && <button type="button" className="button" aria-busy={busy} disabled={notYet} onClick={() => void go(make)}>{busy ? t.working : t.makeLink}</button>}
+          {seen && <button type="button" className="button" aria-busy={busy} disabled={notYet || open.length > 0} onClick={() => void go(make)}>{busy ? t.working : t.makeLink}</button>}
+          {seen && open.length > 0 && <p className="hint" role="status">{t.finishFirst}</p>}
         </section>
       )}
       {say && <Alert>{say}</Alert>}

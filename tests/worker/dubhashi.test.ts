@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { inHisLetters } from '../../shared/languages.ts'
-import { asTheFamilySays, dubhashiCarries, leastBad } from '../../worker/dubhashi.ts'
+import { asTheFamilySays, dubhashiCarries, leastBad, readBack } from '../../worker/dubhashi.ts'
 import { live } from '../../worker/sarvam.ts'
 import { fakeSarvam, type Seen } from './fake-sarvam.ts'
 
@@ -58,6 +58,30 @@ describe('Dubhashi', () => {
     expect(across.line).toBe(OTHER)
     expect(across.trace.map((t) => t.result).join()).toContain('not in his letters')
     expect(s.to('/v2/systemone'), 'nothing to compare for the first two').toHaveLength(1)
+  })
+  it('puts a line that came in English letters into his, and compares it like any other', async () => {
+    const own = fakeSarvam((c) => {
+      if (c.path === '/transliterate') return { body: { transliterated_text: LLM } }
+      if (c.path === '/v2/chat/completions') return { body: { choices: [{ message: { content: '{"translation":"En pasu enge pochu?"}' } }] } }
+      return c.path === '/translate' ? { status: 504, body: {} } : undefined
+    })
+    const across = await carries()
+    expect(across).toMatchObject({ line: LLM, guard: { by: 'sarvam-105b', passed: true } })
+    expect(own.to('/transliterate')[0]!.json).toMatchObject({ target_language_code: 'ta-IN' })
+    expect(JSON.stringify(own.to('/v2/systemone')[0]!.json)).toContain(LLM)
+    expect(across.trace.some((x) => x.product === 'Transliterate')).toBe(true)
+  })
+  it('reads his line back into her language, and says nothing when that fails', async () => {
+    const s = stage({ llm: 'मेरी गाय कहाँ चली गई?' })
+    expect(await readBack(live('test-key'), LLM, 'ta-IN', 'hi-IN')).toBe('मेरी गाय कहाँ चली गई?')
+    expect((s.to('/v2/chat/completions')[0]!.json!.messages as { content: string }[])[0]!.content).toContain('from Tamil into Hindi')
+    stage({ llm: LLM })
+    expect(await readBack(live('test-key'), LLM, 'ta-IN', 'hi-IN'), 'Tamil is no answer in Hindi').toBeUndefined()
+    const away = stage({})
+    expect(await readBack(live('test-key'), LLM, 'ta-IN', 'hi-IN')).toBeUndefined()
+    away.calls.length = 0
+    expect(await readBack(live('test-key'), undefined, 'ta-IN', 'hi-IN')).toBeUndefined()
+    expect(away.calls).toHaveLength(0)
   })
   it('takes the average of five answers, and one that is missing for no answer', async () => {
     stage(ALL, {}, (id) => (id === 'same' ? 1 : id === 'act' ? 0.5 : 0))

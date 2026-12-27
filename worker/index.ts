@@ -12,7 +12,7 @@ import { checkBox, isSoundKind } from './box.ts'
 import { hex, randomId, sha256 } from './bytes.ts'
 import type { Comic } from './comic-room.ts'
 import { heardFirst, mayGoOn } from './door.ts'
-import { asTheFamilySays, dubhashiCarries, leastBad } from './dubhashi.ts'
+import { asTheFamilySays, dubhashiCarries, leastBad, readBack } from './dubhashi.ts'
 import type { Env } from './env.ts'
 import { Say } from './errors.ts'
 import type { Action } from './gate.ts'
@@ -194,14 +194,18 @@ app.post('/api/carry', async (c) => {
   const stage = stageOf(c.env)
   const checked = his === '' ? [] : [await mayGoOn(stage.transport, his ?? p.line)]
   const across = his === undefined ? await dubhashiCarries(stage.transport, p.line, p.lang, b.to, p.voice) : asTheFamilySays(p.line, his)
-  const done = across.guard.passed ? await natakPerforms(stage, { ...p, line: across.line, lang: b.to }) : null
+  const maybe = leastBad(across, p.line)
+  const [done, back] = await Promise.all([
+    across.guard.passed ? natakPerforms(stage, { ...p, line: across.line, lang: b.to }) : null,
+    his === undefined ? readBack(stage.transport, across.guard.passed ? across.line : maybe, b.to, p.lang) : undefined,
+  ])
   const carried: Carried = await sealCarried(stage.secret, p.line, {
     lang: b.to,
     line: across.line,
     guard: across.guard,
     take: done?.take ?? null,
   })
-  return c.json({ carried, maybe: leastBad(across, p.line), trace: told(c.env, [...checked, ...across.trace, ...(done?.trace ?? [])]) })
+  return c.json({ carried, maybe, back, trace: told(c.env, [...checked, ...across.trace, ...(done?.trace ?? [])]) })
 })
 
 /** Three boxes, and the four of the comic they carry on from. */

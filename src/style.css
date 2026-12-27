@@ -310,11 +310,12 @@ input[type='checkbox'], input[type='radio'] { flex: none; width: 26px; height: 2
 .across [data-state='stays'] small { font-weight: 700; }
 .looks { display: grid; gap: 18px; justify-items: start; width: min(100%, 44em); }
 .looks .across { width: 100%; gap: 22px; }
-.looks .across li { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 18px 20px 20px; background: var(--paper); border: var(--line) solid var(--ink); border-radius: var(--cut); }
+.looks .across li { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 18px 20px 20px; background: var(--paper); --ink: var(--navy); --edge: var(--navy); --soft: #4b3a1e; color: var(--navy); border: var(--line) solid var(--navy); border-radius: var(--cut); }
 .looks .across :is(q, small) { grid-column: 1; }
 .looks .across q { font-size: 1.25rem; }
 .crosses { display: grid; gap: 8px; justify-items: start; }
 .crosses .field { width: 100%; }
+.maybe { display: grid; gap: 8px; justify-items: start; padding-left: 14px; border-left: var(--line) dashed var(--ink); }
 .crosses-do { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-top: 6px; }
 .no-code { display: grid; place-content: center; padding: 14px; aspect-ratio: 1; font-size: 1rem; }
 .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 20px; width: min(100%, 40em); align-items: end; }

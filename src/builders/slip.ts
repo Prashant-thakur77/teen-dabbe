@@ -12,7 +12,8 @@ export const SLIPS: Record<string, Slip[]> = {
   hear: [{ text: 'her recording', lang: 'en' }, hi, { ...hi, lit: true }],
   letters: [{ text: 'mera aam kahan gaya?', lang: 'en' }, hi],
   perform: [hi, hi, { ...hi, as: 'angry' }, { ...hi, as: 'angry', lit: true }],
-  carry: [hi, hi, ta, ta, ta, ta, { ...ta, as: 'angry' }, { ...ta, as: 'angry', lit: true }],
-  ask: [{ text: 'her two boxes', lang: 'en' }, { text: 'her two boxes', lang: 'en' }, asks, asks, asks, { ...asks, lit: true }],
+  // What is carried back is only shown to her parent. The line that goes on is the Tamil one.
+  carry: [hi, hi, ta, ta, ta, ta, ta, { ...ta, as: 'angry' }, { ...ta, as: 'angry', lit: true }],
+  ask: [{ text: 'her two boxes', lang: 'en' }, { text: 'her two boxes', lang: 'en' }, asks, asks, asks, asks, { ...asks, lit: true }],
   paper: [{ text: 'a photo of the strips', lang: 'en' }, hi],
 }

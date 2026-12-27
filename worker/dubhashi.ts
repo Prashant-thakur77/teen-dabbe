@@ -1,13 +1,13 @@
 import { soundsCopied } from '../shared/borrowed.ts'
 import { CAST } from '../shared/cast.ts'
 import { lostKin } from '../shared/kin.ts'
-import { LANGUAGES, inHisLetters } from '../shared/languages.ts'
+import { LANGUAGES, inEnglishLetters, inHisLetters } from '../shared/languages.ts'
 import { cleanLine } from '../shared/line.ts'
 import { HOME, HOME_FOUR } from '../shared/lines.ts'
 import type { Guard, Lang, Trace, VoiceId } from '../shared/types.ts'
 import { matchWord } from '../shared/words.ts'
 import { compareTranslation, isHisWord } from './pehredaar.ts'
-import { carryByRules, translate, type Transport } from './sarvam.ts'
+import { carryByRules, translate, transliterate, type Transport } from './sarvam.ts'
 
 const PRODUCT = { 'sarvam-105b': 'Sarvam 105B', mayura: 'Mayura', 'sarvam-translate': 'Sarvam Translate' } as const
 type By = keyof typeof PRODUCT
@@ -30,14 +30,23 @@ type Across = Tried & { trace: Trace[]; tried: Tried[] }
 /** The lines of the sample story were carried over by hand. They are used when the guard doubts all three translators. */
 const BY_HAND = new Map<string, string>([...HOME, HOME_FOUR].flatMap((l) => [[`hi-IN ta-IN ${l.line}`, l.tamil], [`hi-IN en-IN ${l.line}`, l.english], [`ta-IN hi-IN ${l.tamil}`, l.line]] as const))
 
+/** Now and then the right words come back in English letters: "Meri lakdi kutta lekar bhag gaya". They are too good to throw away. */
+async function intoHisLetters(t: Transport, wrote: string, line: string, to: Lang): Promise<string> {
+  if (!inEnglishLetters(wrote, to) || /[a-z]/i.test(line)) return wrote
+  return (await transliterate(t, wrote, to).catch(() => '')) || wrote
+}
+
 async function tryWith(t: Transport, by: By, line: string, from: Lang, to: Lang, voice: VoiceId): Promise<Tried & { trace: Trace[] }> {
   const guard: Guard = { by, doubt: null, passed: false }
   const trace: Trace[] = []
   const t0 = Date.now()
   try {
     const raw = by === 'sarvam-105b' ? carryByRules(t, rules(LANGUAGES[from].english, LANGUAGES[to].english), line) : translate(t, by, line, from, to, CAST[voice].gender)
-    const carried = cleanLine(await raw, to)
+    const wrote = await raw
+    const inHis = await intoHisLetters(t, wrote, line, to)
+    const carried = cleanLine(inHis, to)
     const readable = !!carried.line && !carried.cut && inHisLetters(carried.line, line, to)
+    if (inHis !== wrote) trace.push({ who: 'Dubhashi', product: 'Transliterate', did: `put the line of ${PRODUCT[by]} into his letters`, ms: 0, result: carried.line })
     trace.push({
       who: 'Dubhashi', product: PRODUCT[by], did: 'carried the line across', ms: Date.now() - t0,
       result: !carried.line ? 'nothing usable' : readable ? carried.line : `${carried.line} (${carried.cut ? 'too long' : 'not in his letters'})`,
@@ -112,3 +121,10 @@ export function asTheFamilySays(line: string, his: string): Across {
 /** What to show the parent when nothing passed: the one in least doubt, for them to read and put right. */
 export const leastBad = ({ guard, tried }: Across, hers: string): string | undefined =>
   guard.passed ? undefined : tried.filter((x) => x.guard.doubt !== null && x.line !== hers).sort((a, b) => a.guard.doubt! - b.guard.doubt!)[0]?.line
+
+/** What his line says, carried back into her language, for a parent who cannot read his. It is a machine's reading too, so nothing is decided by it. */
+export async function readBack(t: Transport, his: string | undefined, to: Lang, from: Lang): Promise<string | undefined> {
+  if (!his) return undefined
+  const { line, cut } = cleanLine(await carryByRules(t, rules(LANGUAGES[to].english, LANGUAGES[from].english), his).catch(() => ''), from)
+  return line && !cut && inHisLetters(line, '', from) ? line : undefined
+}

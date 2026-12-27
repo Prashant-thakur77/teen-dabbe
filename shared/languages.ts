@@ -49,3 +49,6 @@ export function langOf(line: string, picked: Lang): Lang {
   // Marathi is written with the letters of Hindi.
   return most.lang === 'hi-IN' && picked === 'mr-IN' ? picked : most.lang
 }
+
+/** The line stands in English letters only, though another language is meant. The voice reads its own letters far better. */
+export const inEnglishLetters = (line: string, lang: Lang): boolean => lang !== 'en-IN' && /[a-z]{2}/i.test(line) && !/[\u0900-\u0D7F]/.test(line)

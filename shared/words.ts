@@ -145,6 +145,8 @@ function inSpokenTamil(word: string): string {
     .replace(/ற்ற/g, 'த்த').replace(/ார்ந்/g, 'ாந்').replace(/ந்தது$/, 'ந்துச்சு')
     .replace(/க்கிறது$/, 'க்குது').replace(/கிறது$/, 'து')
     .replace(/ார்கள்$/, 'ாங்க').replace(/ங்கள்$/, 'ங்க').replace(/(?<=..)ாக$/, 'ா')
+    // "Today", "some water" and "did not speak", each as it is written and as it is said.
+    .replace(/(?<=ை)க்கி$/, 'க்கு').replace(/(?<=...[யல])ை$/, '')
     .replace(/ுல$/, 'ில்').replace(/ில$/, 'ில்')
 }
 

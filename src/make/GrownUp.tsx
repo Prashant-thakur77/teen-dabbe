@@ -9,7 +9,7 @@ import { Marked } from '../ui/Marked.tsx'
 import { KeepFilm } from '../film/KeepFilm.tsx'
 import { Postage } from '../ui/Postage.tsx'
 import { drawingOf, hasInk, type About, type Box } from './draft.ts'
-import { differs } from './HearStep.tsx'
+import { Differs } from './HearStep.tsx'
 import { LinkForm } from './LinkForm.tsx'
 import type { Made } from './Ready.tsx'
 import { scenesOf } from './scenes.ts'
@@ -117,7 +117,7 @@ function Words({ box, lang }: { box: Box; lang: Lang }): ReactNode {
         <dt>{t.voiceSaid}</dt>
         <dd>{check.heard ? <span lang={webLang(said)}><Marked line={check.heard} words={check.added} near={near.flatMap(([, heard]) => heard)} /></span> : t.voiceNothing}</dd>
       </dl>
-      <p className={check.clean ? 'all-there' : 'off'}>{!check.clean ? differs(check, t, `${check.heard} ${box.line}`) : near.length ? t.nearly : t.allThere}</p>
+      <p className={check.clean ? 'all-there' : 'off'}>{!check.clean ? <Differs check={check} from={`${check.heard} ${box.line}`} lang={said} /> : near.length ? t.nearly : t.allThere}</p>
     </>
   )
 }

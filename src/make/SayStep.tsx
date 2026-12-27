@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { langOf, webLang } from '../../shared/languages.ts'
+import { inEnglishLetters, langOf, webLang } from '../../shared/languages.ts'
 import { LIMITS, type Lang, type Pair, type Trace } from '../../shared/types.ts'
 import { api, ApiFail, type Heard } from '../api.ts'
 import { loadClip, record, wake, type Loaded, type Recorder, type Recording } from '../sound.ts'
@@ -8,7 +8,7 @@ import { Ask } from '../ui/Ask.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { Marked } from '../ui/Marked.tsx'
 import type { Box } from './draft.ts'
-import { differs } from './HearStep.tsx'
+import { Differs } from './HearStep.tsx'
 import { NO_KEY, SampleLines, savedVoice } from './SampleLines.tsx'
 
 type Props = {
@@ -29,9 +29,6 @@ type Speaker = { whose: 'grown-up' | 'child'; code: string }
 const GROWN_UP: Speaker = { whose: 'grown-up', code: '' }
 /** Kept for this visit, so the child's next box takes one tap. */
 let familyCode = ''
-
-/** The line stands in English letters only, though another language is spoken. The voice reads its own letters far better. */
-const inEnglishLetters = (line: string, lang: Lang): boolean => lang !== 'en-IN' && /[a-z]{2}/i.test(line) && !/[\u0900-\u0D7F]/.test(line)
 
 /** Words that were typed but not sent yet outlive a reload, in this tab only. Leaving the step forgets them. */
 const TYPED = 'td.typed'
@@ -208,7 +205,7 @@ export function SayStep({ box, lang, adult = false, speaks, play, stop, onChange
       <>
         <h1 id="step">{heard.sure ? t.heard : t.notSure}</h1>
         <blockquote className="line"><p lang={webLang(lang)}><Marked line={heard.line} words={[]} near={heard.apart.flatMap(([one]) => one)} /></p></blockquote>
-        {heard.apart.length > 0 && <p className="hint">{differs(asCheck(heard.apart), t, heard.line)}</p>}
+        {heard.apart.length > 0 && <p className="hint"><Differs check={asCheck(heard.apart)} from={heard.line} lang={lang} /></p>}
         <div className="row">
           <button type="button" className="button" onClick={() => use(heard.line, true)}>{t.yesIt} <Icon name="next" /></button>
           <button type="button" className="quiet" onClick={() => void start()}><Icon name="mic" /> {t.sayAgain}</button>

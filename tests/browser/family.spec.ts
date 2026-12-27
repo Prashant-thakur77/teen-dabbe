@@ -156,6 +156,15 @@ test('she sends it, he guesses in Tamil and draws box four, she guesses his face
   await pageIsFine(his)
   await his.getByRole('button', { name: ta.faces.sad }).click()
   await his.getByRole('button', { name: ta.next }).click()
+  // He sees what she will hear before it goes, as her parent saw what he would.
+  await expect(his.getByRole('button', { name: ta.send })).toHaveCount(0)
+  await his.getByRole('button', { name: ta.lookFirst }).click()
+  await expect(his.locator('.looks q[lang=hi-IN]')).toHaveCount(1)
+  await pageIsFine(his)
+  await his.getByRole('button', { name: ta.fix }).first().click()
+  await expect(his.getByRole('button', { name: ta.send })).toBeDisabled()
+  await expect(his.getByRole('button', { name: ta.keepMine })).toBeVisible()
+  await his.getByRole('button', { name: ta.asItWas }).click()
   await his.getByRole('button', { name: ta.send }).click()
   await expect(his.getByRole('heading', { name: ta.sent })).toBeVisible()
 
@@ -277,7 +286,7 @@ test('a parent hears what he will hear, puts one line right and keeps another as
     if (++asked !== 2) return r.continue()
     const res = await r.fetch()
     const json = await res.json()
-    await r.fulfill({ response: res, json: { ...json, maybe: json.carried.line, carried: { ...json.carried, take: null, line: 'आम यहाँ है।', guard: { by: 'none', doubt: null, passed: false } } } })
+    await r.fulfill({ response: res, json: { ...json, maybe: json.carried.line, back: 'आम इधर है।', carried: { ...json.carried, take: null, line: 'आम यहाँ है।', guard: { by: 'none', doubt: null, passed: false } } } })
   })
   await page.getByRole('button', { name: en.lookFirst }).click()
   const row = (n: number) => page.locator('.looks li').nth(n - 1)
@@ -286,7 +295,15 @@ test('a parent hears what he will hear, puts one line right and keeps another as
   // Nothing went out so far.
   await expect(page.getByRole('heading', { name: en.linkReady })).toHaveCount(0)
 
+  // What was in doubt can be taken as it is, and one who cannot read Tamil sees what it says.
+  await expect(row(2).locator('.maybe q[lang=ta-IN]')).toHaveCount(1)
+  await expect(row(2).getByText('आम इधर है।')).toBeVisible()
+  await pageIsFine(page)
+
   await row(2).getByRole('button', { name: en.fix }).click()
+  // A change that is half made does not go out without its other half.
+  await expect(page.getByRole('button', { name: en.makeLink })).toBeDisabled()
+  await expect(page.getByText(en.finishFirst)).toBeVisible()
   const field = page.getByLabel(en.hisLine)
   await expect(field).not.toHaveValue('')
   await expect(field).toHaveAttribute('lang', 'ta-IN')
@@ -295,6 +312,17 @@ test('a parent hears what he will hear, puts one line right and keeps another as
   await row(2).getByRole('button', { name: en.useWords }).click()
   await expect(row(2).locator('q')).toHaveText('மாம்பழம் இங்கே இருக்கு.')
   await expect(row(2).getByRole('button', { name: en.theVoice })).toBeVisible()
+  await expect(page.getByRole('button', { name: en.makeLink })).toBeEnabled()
+
+  // Typed in English letters, his line is shown in his own before the voice reads it.
+  await page.route('**/api/letters', (r) => r.fulfill({ json: { line: 'மாம்பழம் இங்கே இருக்கு', trace: [] } }))
+  await row(2).getByRole('button', { name: en.fix }).click()
+  await field.fill('mambazham inge irukku')
+  await row(2).getByRole('button', { name: en.useWords }).click()
+  await expect(field).toHaveValue('மாம்பழம் இங்கே இருக்கு')
+  await expect(row(2).getByText(en.isIt)).toBeVisible()
+  await row(2).getByRole('button', { name: en.useWords }).click()
+  await expect(field).toHaveCount(0)
 
   await row(1).getByRole('button', { name: en.fix }).click()
   await row(1).getByRole('button', { name: en.keepHers }).click()

@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
+import { webLang } from '../../shared/languages.ts'
 import type { Lang, Take, WordCheck } from '../../shared/types.ts'
 import { asWritten } from '../../shared/words.ts'
 import type { MissRow } from '../../shared/evidence.ts'
 import { api, ApiFail } from '../api.ts'
 import { sharesCounts } from '../keep.ts'
 import { loadClip, type Loaded } from '../sound.ts'
-import type { Text } from '../text/en.ts'
 import { fill, sayFail, useText } from '../text/index.tsx'
 import { Ask } from '../ui/Ask.tsx'
 import { Curtain } from '../ui/Curtain.tsx'
@@ -164,7 +164,7 @@ export function HearStep({ box, next, lang, player, onWaiting, onChange, onNext 
         <p className="second">{t.faces[box.face!]}{box.take.arm === 'plain-mood' ? `. ${t.plainToday}` : ''}</p>
       </blockquote>
       {earlier && <p className="hint" role="status">{t.keptEarlier}</p>}
-      {!check.clean && <p className="hint">{differs(check, t, `${check.heard} ${box.take.line}`)}</p>}
+      {!check.clean && <p className="hint"><Differs check={check} from={`${check.heard} ${box.take.line}`} lang={box.take.lang} /></p>}
       <div className="row">
         <button type="button" className="button" onClick={onNext}>{next} <Icon name="next" /></button>
         <button type="button" className="quiet" onClick={again}><Icon name="again" /> {t.again}</button>
@@ -192,12 +192,17 @@ function better(old: Take | null, now: Take): Take {
   return old && old.check.clean && !now.check.clean ? old : now
 }
 
-/** Says which words are lost, added or perhaps others, spelt as they are in `from`. */
-export const differs = (check: Pick<WordCheck, 'missing' | 'added' | 'changed'>, t: Text, from: string): string => {
+/** Says which words are lost, added or perhaps others, spelt as they are in `from`. The words are marked as their own language, for the right letters and the right reading voice. */
+export function Differs({ check, from, lang }: { check: Pick<WordCheck, 'missing' | 'added' | 'changed'>; from: string; lang: Lang }) {
+  const t = useText()
   const own = (words: string[]) => asWritten(words, from)
-  return [
-    check.missing.length && fill(t.wordsMissing, { n: own(check.missing).join(', ') }),
-    check.added.length && fill(t.wordsAdded, { n: own(check.added).join(', ') }),
-    check.changed?.length && fill(t.wordsChanged, { n: check.changed.map((pair) => pair.filter((w) => w.length).map((w) => own(w).join(' ')).join(' → ')).join(', ') }),
-  ].filter(Boolean).join('. ')
+  const parts: [say: string, words: string][] = [
+    [t.wordsMissing, own(check.missing).join(', ')],
+    [t.wordsAdded, own(check.added).join(', ')],
+    [t.wordsChanged, (check.changed ?? []).map((pair) => pair.filter((w) => w.length).map((w) => own(w).join(' ')).join(' → ')).join(', ')],
+  ]
+  return parts.filter(([, words]) => words).map(([say, words], i) => {
+    const [before, after] = say.split('{n}')
+    return <Fragment key={say}>{i > 0 && '. '}{before}<span lang={webLang(lang)}>{words}</span>{after}</Fragment>
+  })
 }
