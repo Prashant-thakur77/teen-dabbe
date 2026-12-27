@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import app from '../../worker/index.ts'
 import { replay } from '../../worker/replay.ts'
 import { callKey, speakLatest, type Call } from '../../worker/sarvam.ts'
 
@@ -23,5 +24,14 @@ describe('replay mode', () => {
     await expect(speakLatest(t, 'latest', '<sad>कुछ और।', 'hi-IN', 'ashok_hi_character')).rejects.toThrow('Without a key only the four sample lines')
     expect(network).not.toHaveBeenCalled()
     vi.unstubAllGlobals()
+  })
+
+  it('has no question for a story nobody saved, says so quietly, and never runs out for the day', async () => {
+    const env = { REPLAY: '1', ASSETS: { fetch: async () => new Response('<html>', { headers: { 'content-type': 'text/html' } }) } }
+    const ask = () => app.request('https://td.test/api/ask', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ story: [{ line: 'राजा आया।', face: 'sad' }], lang: 'hi-IN', last: false }) }, env as never)
+    for (let i = 0; i < 25; i++) {
+      const res = await ask()
+      expect([res.status, await res.json()]).toEqual([200, { asked: null, trace: [] }])
+    }
   })
 })

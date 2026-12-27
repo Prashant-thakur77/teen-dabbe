@@ -15,14 +15,15 @@ export const DEMO: { line: string; lang: Lang; voice: VoiceId; to: Lang[] }[] = 
   { line: HOME_FOUR.tamil, lang: 'ta-IN', voice: HOME_FOUR.voice, to: ['hi-IN'] },
 ]
 
-/** What Hunkara asks after box one, and after box two, for the sample lines in every pair of faces. The second question knows the first. */
+/** What Hunkara asks after box one, whichever sample line stands in it, and after boxes one and two of the sample story. In every face. The second question knows the first. */
 export async function walkQuestions({ transport }: Pick<Stage, 'transport'>): Promise<(Asked | null)[]> {
-  const [one, two] = HOME
+  const [one, two, ...others] = [...HOME, HOME_FOUR]
   const asked: (Asked | null)[] = []
   for (const first of FACES) {
     const story: Told[] = [{ says: one!.line, feeling: first }]
     const { asked: q } = await hunkaraAsks(transport, story, 'hi-IN', false)
     const before = q ? [oneQuestion(withoutHmm(q.line, 'hi-IN'), 'hi-IN')].filter((x) => x !== null) : []
+    for (const other of others.concat(two!)) asked.push((await hunkaraAsks(transport, [{ says: other.line, feeling: first }], 'hi-IN', false)).asked)
     asked.push(q, ...(await Promise.all(FACES.map(async (feeling) => (await hunkaraAsks(transport, [...story, { says: two!.line, feeling }], 'hi-IN', true, before)).asked))))
   }
   return asked

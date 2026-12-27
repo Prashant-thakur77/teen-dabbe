@@ -7,6 +7,7 @@ describe('one question', () => {
   it('lets a plain question through and tidies its edges', () => {
     expect(oneQuestion('  "आम  कहाँ गया?" ', 'hi-IN')).toBe('आम कहाँ गया?')
     expect(oneQuestion('Where is the mango now?', 'en-IN')).toBe('Where is the mango now?')
+    expect(oneQuestion('राजा की टोपी में टोपी में आम किसने रखा?', 'hi-IN')).toBeNull()
     expect(oneQuestion('மாம்பழம் எங்கே போனது?', 'ta-IN')).toBe('மாம்பழம் எங்கே போனது?')
     // Marathi and Hindi share their letters.
     expect(oneQuestion('आंबा कुठे गेला?', 'mr-IN')).toBe('आंबा कुठे गेला?')

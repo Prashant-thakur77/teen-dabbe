@@ -17,6 +17,8 @@ export function oneQuestion(raw: string, lang: Lang): string | null {
   const words = q.split(' ').length
   if (words < 2 || words > MOST_WORDS || [...q].length > MOST_LETTERS) return null
   if (lang !== 'en-IN' && /\p{Script=Latin}/u.test(q)) return null
+  // "In the king's hat in the hat": now and then the model says two words twice.
+  if (/(?<!\S)(\S+ \S+) \1(?!\S)/u.test(q)) return null
   return langOf(q, lang) === lang ? q : null
 }
 

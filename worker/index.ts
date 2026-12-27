@@ -114,6 +114,8 @@ async function gate(c: C, action: Action, times = 1): Promise<'ok' | 'you' | 'ev
 }
 
 async function allow(c: C, action: Action, times = 1): Promise<void> {
+  // Saved answers cost nothing, so nobody has to stop.
+  if (c.env.REPLAY === '1') return
   const answer = await gate(c, action, times)
   if (answer === 'you') throw new Say('limit_you', 'That is all for you today. The samples still play.')
   if (answer === 'everyone') throw new Say('limit_all', 'The stage is full for today. The samples still play.')
@@ -219,8 +221,15 @@ app.post('/api/ask', async (c) => {
   const before = (Array.isArray(b.before) ? b.before.slice(0, STORY_BOXES) : []).flatMap((q): string[] => [typeof q === 'string' ? oneQuestion(q.slice(0, 200), lang) : null].filter((x) => x !== null))
   await allow(c, 'ask')
   // A recording that plays in a box was never performed, so its words may not have been looked at yet. Nobody asks a child why she was beaten.
-  await Promise.all([...new Set(story.map((s) => s.says))].map((line) => mayGoOn(transportOf(c.env), line)))
-  const { asked, trace } = await hunkaraAsks(transportOf(c.env), story, lang, b.last === true, before)
+  const answer = async () => {
+    await Promise.all([...new Set(story.map((s) => s.says))].map((line) => mayGoOn(transportOf(c.env), line)))
+    return hunkaraAsks(transportOf(c.env), story, lang, b.last === true, before)
+  }
+  const { asked, trace } = await answer().catch((e: unknown) => {
+    // Without a key only the usual stories have a saved question. For the others the page has one of its own.
+    if (c.env.REPLAY === '1' && e instanceof Say && e.code === 'bad_input') return { asked: null, trace: [] }
+    throw e
+  })
   return c.json({ asked, trace: told(c.env, trace) })
 })
 
