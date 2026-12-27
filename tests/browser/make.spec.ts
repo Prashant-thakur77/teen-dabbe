@@ -45,7 +45,7 @@ test('Hunkara asks one question about her story, and says who wrote it', async (
   await expect(page.locator('.hunkara')).toHaveCount(0)
   await makeBox(page, 'राजा आ गया', 'Angry')
   await page.getByRole('button', { name: 'Next box' }).click()
-  await expect(page.getByRole('heading', { name: 'फिर राजा ने क्या किया?' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'फिर राजा का क्या हुआ?' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Then what happens?' })).toHaveCount(0)
   await pageIsFine(page)
   const before = await sounds()
@@ -53,7 +53,7 @@ test('Hunkara asks one question about her story, and says who wrote it', async (
   await expect.poll(sounds).toBeGreaterThan(before)
   // It is hers to answer or not. The question stays after a reload, and no box is filled in for her.
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'फिर राजा ने क्या किया?' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'फिर राजा का क्या हुआ?' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Done drawing' })).toBeDisabled()
   await makeBox(page, 'आम यहाँ है', 'Sad')
   // Her page keeps to the story. Whoever asks for it sees the work behind the box as well.
@@ -300,7 +300,7 @@ test('the page reads its questions aloud, never over another sound, and can be t
   const said: string[] = []
   page.on('request', (r) => { const m = /\/say\/([\w-]+)\/(\w+)-/.exec(r.url()); if (m) said.push(`${m[1]} ${m[2]}`) })
   const { sounds, playing } = await open(page, '/make')
-  await page.getByRole('button', { name: 'Hear this: Draw the first bit.' }).click()
+  await page.getByRole('button', { name: 'Hear this: Draw someone from your story.' }).click()
   await expect.poll(sounds).toBe(1)
   await drawMan(page)
   await page.getByRole('button', { name: 'Done drawing' }).click()

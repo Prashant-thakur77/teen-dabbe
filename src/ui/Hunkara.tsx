@@ -59,7 +59,7 @@ export function Hunkara({ asked, aloud }: { asked: Asked; /** Off once she has b
         <SpokenLine line={asked.line} lang={asked.lang} beats={asked.beats} playing={playing} heading />
         <button type="button" className={`say${playing ? ' on' : ''}`} aria-label={`${t.hearThis}: ${asked.line}`} onClick={() => { wake(); void say(false) }}><Icon name="voice" /></button>
       </div>
-      <p className="hint">{t.onlyAsks}</p>
+      <p className="hint"><b>{t.draw}</b> {t.onlyAsks}</p>
     </div>
   )
 }

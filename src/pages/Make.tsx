@@ -233,6 +233,7 @@ function Whole({ boxes, lang, about, onAbout, onChange, onOpen, onMade, onAgain 
       <div className="whole-plays">
         <PlayAll show={all} />
         <div className="row">
+          {about.link && <a className="quiet" href={`/c/${about.link}`}>{t.waitHere}</a>}
           <button type="button" className="quiet" onClick={() => onOpen(0)}>{t.changeBox}</button>
           <button type="button" className="quiet" onClick={onAgain}><Icon name="bin" /> {t.startNew}</button>
         </div>

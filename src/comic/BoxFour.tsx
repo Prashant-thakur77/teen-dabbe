@@ -7,7 +7,7 @@ import { makeFourKey } from '../keep.ts'
 import { Bench } from '../make/Bench.tsx'
 import { clearFour, drawingOf, emptyBox, hasInk, loadFour, saveFour, type Box, type Question } from '../make/draft.ts'
 import { toCarry, type Going } from '../make/going.ts'
-import { andStill, Look, type Carry } from '../make/Look.tsx'
+import { andStill, Look, StillSame, type Carry } from '../make/Look.tsx'
 import { nameOf } from '../make/TouchStep.tsx'
 import { fill, sayFail, useText } from '../text/index.tsx'
 import { Alert } from '../ui/Alert.tsx'
@@ -28,7 +28,7 @@ export function BoxFour({ id, view, question, onSent }: { id: string; view: View
   const going = toCarry(box, 4, view.elderLang)
   const crossing = going && going.said.lang !== view.childLang ? going : null
   const got = crossing && across?.of === crossing.key ? across : null
-  const change = useCallback((p: Partial<Box>) => setBox((b) => ({ ...b, ...p })), [])
+  const change = useCallback((p: Partial<Box>) => { setSay(''); setBox((b) => ({ ...b, ...p })) }, [])
   const own = box.plays === 'own'
   // One who never draws can let her figure answer.
   const cast = useMemo(() => actorsIn(view.boxes.filter((b) => b.by === 'child')), [view.boxes])
@@ -89,11 +89,12 @@ export function BoxFour({ id, view, question, onSent }: { id: string; view: View
       onNext={() => {}}
       finished={
         <>
-          <h1 id="step">{box.take ? fill(t.saidIt, { name: nameOf(box.voice, t) }) : t.yourTurn}</h1>
+          <h1 id="step">{box.take ? fill(t.saidIt, { name: nameOf(box.voice, t) }) : box.plays === 'silent' ? t.silent : t.boxReady.replace('{n}', '4')}</h1>
           {box.line && <blockquote className="line"><p lang={webLang(box.lang ?? view.elderLang)}>{box.line}</p>{box.face && <p className="second">{t.faces[box.face]}</p>}</blockquote>}
           {own && <label className="tick"><input type="checkbox" checked={allow} onChange={(e) => setAllow(e.target.checked)} /> <span>{t.ownTick}</span></label>}
           {got && (
             <section className="looks" aria-label={t.theyHear}>
+              {(got.carried.guard.passed || got.maybe) && <StillSame />}
               <ol className="across" aria-live="polite">
                 <Look key={got.carried.sig} n={4} said={crossing!.said} tape={own} got={got} theirs={view.childLang} mine play={play} onEditing={setOpen} onHis={(his) => trying(() => carry(crossing!, his))} />
               </ol>
@@ -102,7 +103,7 @@ export function BoxFour({ id, view, question, onSent }: { id: string; view: View
           {open && <p className="hint" role="status">{t.finishFirst}</p>}
           <div className="row">
             {crossing && !got
-              ? <button type="button" className="button" aria-busy={busy} disabled={busy} onClick={() => void look(crossing)}>{busy ? t.working : t.lookFirst} {!busy && <Icon name="next" />}</button>
+              ? <button type="button" className="button" aria-busy={busy} disabled={busy} onClick={() => void look(crossing)}>{busy ? t.working : t.lookSend} {!busy && <Icon name="next" />}</button>
               : <button type="button" className="button" aria-busy={busy} disabled={busy || open || (own && !allow)} onClick={() => void send()}>{busy ? t.sending : t.send} {!busy && <Icon name="next" />}</button>}
             {!busy && <button type="button" className="quiet" onClick={() => change({ step: box.plays === 'silent' ? 'draw' : 'hear' })}>{got ? t.openAgain : t.fix}</button>}
           </div>

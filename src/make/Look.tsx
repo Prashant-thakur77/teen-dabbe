@@ -34,6 +34,17 @@ type Props = {
   onEditing(open: boolean): void
 }
 
+/** What the one who looks is asked. Whoever reads only the first language has the way back, and that is a machine's work too. */
+export function StillSame({ heading = false }: { heading?: boolean }) {
+  const t = useText()
+  return (
+    <div className="still-same">
+      {heading ? <h3 id="looks">{t.sameStill}</h3> : <p><b>{t.sameStill}</b></p>}
+      <p className="hint">{t.backToo}</p>
+    </div>
+  )
+}
+
 /** A person who reads both languages knows better than any translator, so nothing goes out before they have seen it. One who reads only the first sees it read back. */
 export function Look({ n, said, got: { carried, unsure, maybe, back, others, chosen }, tape = false, theirs, mine = false, play, onHis, onEditing }: Props) {
   const t = useText()
@@ -53,6 +64,10 @@ export function Look({ n, said, got: { carried, unsure, maybe, back, others, cho
     return () => onEditing(false)
     // Only the opening and the closing count.
   }, [open])
+
+  /** With a good line there is one thing to say about it. What can be done comes after that. */
+  const [wrong, setWrong] = useState(false)
+  const acts = !his || wrong
 
   // With a good line in hand, the others stand behind a button. In doubt they are all in sight, and only then read back.
   const [more, setMore] = useState(false)
@@ -137,9 +152,10 @@ export function Look({ n, said, got: { carried, unsure, maybe, back, others, cho
         {text === null ? (
           <div className="crosses-do">
             {carried.take && <button type="button" className="quiet" onClick={() => void play(loadClip(carried.take!.clip))}><Icon name="play" /> {t.theVoice}</button>}
-            {others.length > 0 && !seen && <button type="button" className="quiet" disabled={busy} onClick={() => setMore(true)}>{t.otherWays}</button>}
-            <button type="button" className="quiet" disabled={busy} onClick={() => setText(his ?? maybe?.line ?? '')}>{t.fix}</button>
-            {his && <button type="button" className="quiet" disabled={busy} onClick={() => void send('')}>{mine ? t.keepMine : t.keepHers}</button>}
+            {!acts && <button type="button" className="quiet" disabled={busy} onClick={() => setWrong(true)}>{t.notRight}</button>}
+            {acts && others.length > 0 && !seen && <button type="button" className="quiet" disabled={busy} onClick={() => setMore(true)}>{t.otherWays}</button>}
+            {acts && <button type="button" className="quiet" autoFocus={wrong} disabled={busy} onClick={() => setText(his ?? maybe?.line ?? '')}>{t.fix}</button>}
+            {his && wrong && <button type="button" className="quiet" disabled={busy} onClick={() => void send('')}>{mine ? t.keepMine : t.keepHers}</button>}
           </div>
         ) : (
           <>

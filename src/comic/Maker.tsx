@@ -86,7 +86,7 @@ export function Maker({ id, ownerKey, view, names, reload, switcher }: Props) {
           {!four && !guessed.length && <Envelope boxes={three} names={names} />}
           <div>
             {names && <p className="names">{bothNames(names)}</p>}
-            <h1>{four ? t.fourHere : guessed.length === 0 ? t.waiting : all ? t.allGuessed : t.guessing}</h1>
+            <h1>{four ? t.fourHere : asked.length === 0 ? t.nowFour : guessed.length === 0 ? t.waiting : all ? t.allGuessed : t.guessing}</h1>
             {!four && <p className="big">{all && asked.length > 0 ? t.nowFour : t.leaveOpen}</p>}
             {count && <p className="big">{count}</p>}
           </div>

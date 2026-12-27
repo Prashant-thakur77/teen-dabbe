@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { LANGUAGES, webLang } from '../../shared/languages.ts'
 import { bothNames, cleanName, hasNames, type Names } from '../../shared/names.ts'
 import { LANGS, type Lang, type StoredBox } from '../../shared/types.ts'
@@ -12,7 +12,7 @@ import { Alert } from '../ui/Alert.tsx'
 import type { Crossed } from './Across.tsx'
 import { drawingOf, type About, type Box } from './draft.ts'
 import { toCarry, type Going } from './going.ts'
-import { andStill, Look, type Carry } from './Look.tsx'
+import { andStill, Look, StillSame, type Carry } from './Look.tsx'
 import type { Made } from './Ready.tsx'
 import './letter.css'
 
@@ -24,7 +24,8 @@ const DAY = 86_400_000
 export function LinkForm({ boxes, lang, about, onAbout, onMade, play, children }: Props) {
   const t = useText()
   const page = useLang()
-  const theirs = about.to ?? (lang === 'ta-IN' ? 'hi-IN' : 'ta-IN')
+  /** Nobody is guessed to speak Tamil. Until it is chosen, the letter has no language and does not go. */
+  const theirs = about.to
   const names = about.names ?? { from: '', to: '' }
   const [days, setDays] = useState<1 | 7 | 30>(7)
   const [guardian, setGuardian] = useState(false)
@@ -35,14 +36,23 @@ export function LinkForm({ boxes, lang, about, onAbout, onMade, play, children }
   const [open, setOpen] = useState<number[]>([])
   const [busy, setBusy] = useState(false)
   const [say, setSay] = useState('')
+  const looks = useRef<HTMLElement>(null)
   const playsOwn = boxes.some((b) => b.plays === 'own')
   const allSilent = boxes.every((b) => b.plays === 'silent')
-  const notYet = busy || !guardian || (playsOwn && !ownVoice) || allSilent
+  const noFaces = !allSilent && boxes.every((b) => b.plays !== 'performed')
+  const notYet = busy || !theirs || !guardian || (playsOwn && !ownVoice) || allSilent
 
   /** Boxes whose words have to be carried into his language. What was changed since is a new one: a take by its seal, the words under a recording by themselves. */
-  const crossing = boxes.map((b, i) => toCarry(b, i + 1, lang)).filter((x): x is Going => !!x && x.said.lang !== theirs)
+  const crossing = boxes.map((b, i) => toCarry(b, i + 1, lang)).filter((x): x is Going => !!theirs && !!x && x.said.lang !== theirs)
   const keyOf = (x: Going) => `${x.key}:${theirs}`
   const seen = crossing.length > 0 && crossing.every((x) => across.has(keyOf(x)))
+  /** Something has crossed, so there is something to compare. */
+  const crossed = seen && crossing.some((x) => { const { carried, maybe } = across.get(keyOf(x))!; return carried.guard.passed || !!maybe })
+  /** Why the button is still pale, in the order of the form. */
+  const missing = !theirs ? t.pickLang : !guardian || (playsOwn && !ownVoice) ? t.tickFirst : null
+  // The answers come in below the form, so the page goes there with the one who asked.
+  const carrying = busy && !seen && crossing.length > 0
+  useEffect(() => { if (carrying) looks.current?.scrollIntoView({ block: 'start' }) }, [carrying])
   const put = (x: Going, got: Carry) => setAcross((all) => new Map(all).set(keyOf(x), got))
 
   /** Says what went wrong, or nothing. */
@@ -60,14 +70,14 @@ export function LinkForm({ boxes, lang, about, onAbout, onMade, play, children }
     setBusy(false)
   }
 
-  const carry = async () => {
+  const carry = async (theirs: Lang) => {
     // One after the other: three at once is what makes the voice say "too many". A box that already made it across is not asked for twice.
     for (const x of crossing) {
       if (!across.has(keyOf(x))) put(x, await api.carry(x.said, theirs))
     }
   }
 
-  const make = async () => {
+  const make = async (theirs: Lang) => {
     const got = (n: number) => crossing.filter((x) => x.n === n).map((x) => across.get(keyOf(x)))[0]
     const stored = boxes.map((b, i): StoredBox => ({
       n: (i + 1) as 1 | 2 | 3,
@@ -102,20 +112,21 @@ export function LinkForm({ boxes, lang, about, onAbout, onMade, play, children }
     <section aria-labelledby="link" className="letter-desk">
       <div className="letter-sheet">
         <Envelope boxes={[{ n: 1, drawing: drawingOf(boxes[0]!), mouth: boxes[0]!.mouth }]} names={names}>
-          <p key={theirs} className="env-tongue" lang={webLang(theirs)}>{LANGUAGES[theirs].own}</p>
+          {theirs && <p key={theirs} className="env-tongue" lang={webLang(theirs)}>{LANGUAGES[theirs].own}</p>}
           <p key={days} className="env-ends">{fill(ends, { date: dayIn(page, Date.now() + days * DAY) })}</p>
         </Envelope>
       </div>
       <h2 id="link">{t.linkTitle}</h2>
-      <form onSubmit={(e) => { e.preventDefault(); void go(crossing.length ? carry : make) }}>
+      <form onSubmit={(e) => { e.preventDefault(); if (theirs) void go(() => (crossing.length ? carry(theirs) : make(theirs))) }}>
         <div className="pair">
           <label className="field"><span>{about.back ? t.theirName : t.childName}</span><input value={about.back ? names.to : names.from} autoComplete="off" onChange={(e) => call(about.back ? { to: cleanName(e.target.value) } : { from: cleanName(e.target.value) })} /></label>
           {!about.back && <label className="field"><span>{t.theirName}</span><input value={names.to} autoComplete="off" onChange={(e) => call({ to: cleanName(e.target.value) })} /></label>}
-          <p className="hint">{t.namesStay}</p>
+          <p className="hint">{t.nameHelps} {t.namesStay}</p>
         </div>
         <label className="field">
           <span>{t.theirLang}</span>
-          <select value={theirs} onChange={(e) => onAbout({ to: e.target.value as Lang })}>
+          <select value={theirs ?? ''} onChange={(e) => onAbout({ to: e.target.value as Lang })}>
+            {!theirs && <option value="" disabled>{t.pickLang}</option>}
             {LANGS.map((l) => <option key={l} value={l}>{LANGUAGES[l].own}{l !== page && ` (${langName(l, page)})`}</option>)}
           </select>
         </label>
@@ -130,16 +141,17 @@ export function LinkForm({ boxes, lang, about, onAbout, onMade, play, children }
         {playsOwn && <label className="tick"><input type="checkbox" checked={ownVoice} onChange={(e) => setOwnVoice(e.target.checked)} /> <span>{t.tapeTick}</span></label>}
         {t !== en && !LANGUAGES[page].checkedOn && <InEnglish tape={playsOwn} text={t} />}
         {!seen && <button type="submit" className="button" aria-busy={busy} disabled={notYet}>{busy ? t.working : crossing.length ? t.lookFirst : t.makeLink}</button>}
-        {allSilent && <p className="hint">{t.allSilent}</p>}
+        {!busy && !seen && (missing ?? (allSilent && t.allSilent)) && <p className="hint" role="status">{missing ?? t.allSilent}</p>}
+        {noFaces && <p className="hint">{t.noFaces}</p>}
         <details className="fold-more">
           <summary>{t.more}</summary>
           <label className="tick"><input type="checkbox" checked={shareCounts} onChange={(e) => { setShareCounts(e.target.checked); setSharesCounts(e.target.checked) }} /> <span>{t.share} <small>{t.shareWhat}</small></span></label>
           {children}
         </details>
       </form>
-      {crossing.length > 0 && (busy || seen) && (
-        <section className="looks" aria-labelledby="looks">
-          <h3 id="looks">{t.theyHear}</h3>
+      {theirs && crossing.length > 0 && (busy || seen) && (
+        <section ref={looks} className="looks" aria-labelledby="looks">
+          {crossed ? <StillSame heading /> : <h3 id="looks">{t.theyHear}</h3>}
           <ol className="across" aria-live="polite">
             {crossing.map((x) => {
               const { n } = x
@@ -150,7 +162,7 @@ export function LinkForm({ boxes, lang, about, onAbout, onMade, play, children }
                 onHis={(his) => trying(async () => put(x, andStill(got, await api.carry(x.said, theirs, his), his)))} />
             })}
           </ol>
-          {seen && <button type="button" className="button" aria-busy={busy} disabled={notYet || open.length > 0} onClick={() => void go(make)}>{busy ? t.working : t.makeLink}</button>}
+          {seen && <button type="button" className="button" aria-busy={busy} disabled={notYet || open.length > 0} onClick={() => void go(() => make(theirs))}>{busy ? t.working : crossed ? t.yesLink : t.makeLink}</button>}
           {seen && open.length > 0 && <p className="hint" role="status">{t.finishFirst}</p>}
         </section>
       )}

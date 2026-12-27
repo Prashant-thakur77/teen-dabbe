@@ -124,7 +124,7 @@ export function SayStep({ box, lang, adult = false, speaks, play, stop, onChange
     }
   }
 
-  const use = (line: string, spoken: boolean) => onChange({ line, lang: langOf(line, lang), spoken, own: spoken ? (tape?.clip ?? box.own) : null, take: null, trace: steps.current, step: 'face', plays: 'performed', ...savedVoice(line) })
+  const use = (line: string, spoken: boolean, as = langOf(line, lang)) => onChange({ line, lang: as, spoken, own: spoken ? (tape?.clip ?? box.own) : null, take: null, trace: steps.current, step: 'face', plays: 'performed', tapeLost: false, ...savedVoice(line) })
 
   /** Writes a line in the letters of its language. Nothing back means it did not work, and the page says why. */
   const turn = async (line: string): Promise<string> => {
@@ -212,7 +212,7 @@ export function SayStep({ box, lang, adult = false, speaks, play, stop, onChange
           <button type="button" className="quiet" onClick={() => setMode('type')}>{t.fix}</button>
           {tape && <button type="button" className="quiet" onClick={() => void play(loadClip(tape.clip))}><Icon name="play" /> {t.hearTape}</button>}
           {tape && !heard.sure && (
-            <button type="button" className="quiet" onClick={() => onChange({ line: heard.line, lang: langOf(heard.line, lang), spoken: true, own: tape.clip, take: null, trace: steps.current, plays: 'own', step: 'hear', face: null })}>{t.useTape}</button>
+            <button type="button" className="quiet" onClick={() => onChange({ line: heard.line, lang: langOf(heard.line, lang), spoken: true, own: tape.clip, take: null, trace: steps.current, plays: 'own', tapeLost: false, step: 'hear', face: null })}>{t.useTape}</button>
           )}
         </div>
       </>
@@ -226,7 +226,7 @@ export function SayStep({ box, lang, adult = false, speaks, play, stop, onChange
         <div className="row">
           <button type="button" className="button" onClick={() => use(turned.line, !!heard && !!tape)}>{t.yesIt} <Icon name="next" /></button>
           <button type="button" className="quiet" onClick={() => { setText(turned.line); setMode('type') }}>{t.fix}</button>
-          <button type="button" className="quiet" onClick={() => use(turned.typed, !!heard && !!tape)}>{t.asTyped}</button>
+          <button type="button" className="quiet" onClick={() => use(turned.typed, !!heard && !!tape, 'en-IN')}>{t.asTyped}</button>
         </div>
       </>
     )
@@ -237,6 +237,7 @@ export function SayStep({ box, lang, adult = false, speaks, play, stop, onChange
       <form onSubmit={(e) => { e.preventDefault(); void typed(text.trim()) }}>
         <Ask of="what" />
         {say && <p className="hint" role="status">{say}</p>}
+        {box.tapeLost && !tape && <p className="hint" role="status">{t.tapeLost}</p>}
         <label className="field">
           <span>{t.words}</span>
           <textarea value={text} rows={2} lang={webLang(lang)} maxLength={LIMITS.line} autoFocus onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.currentTarget.form?.requestSubmit() } }} />
@@ -260,7 +261,10 @@ export function SayStep({ box, lang, adult = false, speaks, play, stop, onChange
       {say && <p className="hint" role="status">{say}</p>}
       {NO_KEY && <SampleLines lang={lang} onPick={(line) => use(line, false)} />}
       <div className="row says">
-        <button type="button" className="mic" aria-label={t.sayIt} onClick={() => void start()}><Icon name="mic" /></button>
+        <div className="mic-side">
+          <button type="button" className="mic" aria-label={t.sayIt} onClick={() => void start()}><Icon name="mic" /></button>
+          <b>{t.tapTalk}</b>
+        </div>
         <div className="stack">
           <button type="button" className="quiet" onClick={() => setMode('type')}><Icon name="type" /> {t.typeIt}</button>
           <button type="button" className="quiet" onClick={() => onChange({ step: 'done', plays: 'silent', line: '' })}>{t.nobody}</button>

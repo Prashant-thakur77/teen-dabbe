@@ -81,6 +81,8 @@ button.paper { cursor: pointer; }
 .button.small { min-height: 48px; padding: 6px 20px; font-size: 1rem; box-shadow: 4px 4px 0 var(--shade); }
 button:is(:disabled, [aria-disabled='true']) { opacity: .45; cursor: default; }
 .face:disabled { opacity: 1; }
+/* Nothing can be guessed before the voice has been heard, and it looks so. */
+.not-yet .face:disabled { opacity: .35; transition: opacity .3s; }
 .icon { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .icon-play, .icon-stop { fill: currentColor; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
@@ -400,6 +402,7 @@ button.words:has(.icon) { display: inline-flex; gap: 6px; align-items: center; }
 .voice[aria-pressed='true'] { background: var(--paper); box-shadow: 0 0 0 3px var(--ink); }
 .mic { display: grid; place-items: center; width: 112px; height: 112px; margin: 6px 14px 6px 6px; color: var(--paper); background: var(--red); border: var(--line) solid var(--ink); border-radius: 50%; cursor: pointer; }
 .mic .icon { width: 52px; height: 52px; }
+.mic-side { display: grid; justify-items: center; gap: 4px; max-width: 200px; text-align: center; }
 .mic.on { margin: 34px; }
 .bench .tap-him { font-size: 1.15rem; }
 .field { display: grid; gap: 4px; width: min(100%, 460px); font-weight: 600; }

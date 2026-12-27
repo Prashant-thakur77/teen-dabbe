@@ -32,8 +32,10 @@ export function GrownUp({ boxes, lang, about, play, onAbout, onChange, onFix, on
   const t = useText()
   const [open, setOpen] = useState(false)
   const [holding, setHolding] = useState(false)
+  const [short, setShort] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const release = () => {
+    if (holding) setShort(true)
     clearTimeout(timer.current)
     setHolding(false)
   }
@@ -56,18 +58,20 @@ export function GrownUp({ boxes, lang, about, play, onAbout, onChange, onFix, on
         >
           <span>{t.hold}</span>
         </button>
+        <p className="hint" role="status">{short && !holding && t.holdLonger}</p>
       </div>
     )
   }
   // Every word of every box came back, so the list is folded. Anything else lies open.
-  const sure = boxes.every((b) => b.plays === 'silent' || (b.plays === 'performed' && b.take?.check.clean && !b.take.check.near?.length))
+  const fine = (b: Box) => b.plays === 'silent' || (b.plays === 'performed' && !!b.take?.check.clean && !b.take.check.near?.length)
+  const sure = boxes.every(fine)
   const words = (
       <section aria-labelledby="check">
         <h2 id="check">{t.checkTitle}</h2>
         <details className="all-words" open={!sure}>
           <summary>{sure ? t.allThere : t.yourWords}</summary>
           <ol className="checks">
-            {boxes.map((b, i) => (
+            {boxes.map((b, i) => ({ b, i })).sort((x, y) => Number(fine(x.b)) - Number(fine(y.b))).map(({ b, i }) => (
               <li key={i}>
                 <b>{fill(t.box, { n: i + 1 })}</b>
                 <Words box={b} lang={lang} />

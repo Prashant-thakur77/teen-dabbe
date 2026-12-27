@@ -2,10 +2,46 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 import { drawMan, makeBox, pageIsFine, open, touchMouth } from './help.ts'
 import { ta } from '../../src/text/ta.ts'
-import { en } from '../../src/text/en.ts'
+import { en, type Text } from '../../src/text/en.ts'
 import { hi } from '../../src/text/hi.ts'
+import { bn } from '../../src/text/bn.ts'
+import { gu } from '../../src/text/gu.ts'
+import { kn } from '../../src/text/kn.ts'
+import { ml } from '../../src/text/ml.ts'
+import { mr } from '../../src/text/mr.ts'
+import { od } from '../../src/text/od.ts'
+import { pa } from '../../src/text/pa.ts'
+import { te } from '../../src/text/te.ts'
+import { webLang } from '../../shared/languages.ts'
+import type { Lang } from '../../shared/types.ts'
+
+const TEXTS: Record<Lang, Text> = { 'en-IN': en, 'hi-IN': hi, 'bn-IN': bn, 'gu-IN': gu, 'kn-IN': kn, 'ml-IN': ml, 'mr-IN': mr, 'od-IN': od, 'pa-IN': pa, 'ta-IN': ta, 'te-IN': te }
 
 const STORY = [['राजा आ गया', 'Angry'], ['आम यहाँ है', 'Whispering'], ['सब लोग बाहर हैं', 'Laughing']] as const
+
+/** How far the ink of what matches stands out from its ground, 1 to 21. */
+const readable = (page: Page, what: string) => page.locator(what).evaluate(async (el) => {
+  await Promise.all(el.getAnimations().map((a) => a.finished))
+  const light = (c: string) => {
+    const [r, g, b] = c.match(/[\d.]+/g)!.slice(0, 3).map((v) => Number(v) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
+  }
+  const { color, backgroundColor } = getComputedStyle(el)
+  const [a, b] = [light(color), light(backgroundColor)].sort((x, y) => y - x)
+  return (a! + 0.05) / (b! + 0.05)
+})
+
+/** The room between the two words under a box of the last screen, in dots. */
+const between = (page: Page, lang: string, one: string, other: string) => page.evaluate(async ([lang, ...words]) => {
+  const both = document.querySelector('.both')!.cloneNode(true) as HTMLElement
+  both.lang = lang!
+  both.querySelectorAll('dt').forEach((dt, i) => { dt.className = ''; dt.textContent = words[i]! })
+  document.querySelector('.ending .both')!.after(both)
+  await document.fonts.ready
+  const [a, b] = [...both.querySelectorAll('dt')].map((dt) => { const r = document.createRange(); r.selectNodeContents(dt); return r.getBoundingClientRect() })
+  both.remove()
+  return b!.left - a!.right
+}, [lang, one, other])
 
 async function makeLink(page: Page): Promise<string> {
   await open(page, '/make')
@@ -14,14 +50,21 @@ async function makeLink(page: Page): Promise<string> {
     await page.getByRole('button', { name: /Next box|See the comic/ }).click()
   }
   // A quick tap is what a child does. It must not open the grown-up's part.
-  const gate = page.getByRole('button', { name: /For the grown-up/ })
+  const gate = page.getByRole('button', { name: en.hold })
   await gate.click()
   await expect(page.getByRole('heading', { name: 'Is every word right?' })).toHaveCount(0)
+  await expect(page.getByText(en.holdLonger)).toBeVisible()
   await gate.click({ delay: 1500 })
   // Nothing is missing in any box, so one line says it and the list stays folded.
   await expect(page.locator('.all-words > summary')).toHaveText('Every word is there. None added.')
   await expect(page.locator('.checks').getByText('Every word is there. None added.')).toHaveCount(3)
+  // A pale button says what it waits for. No language is guessed for a family.
+  await expect(page.getByRole('button', { name: en.makeLink })).toBeDisabled()
+  await expect(page.locator('.letter-sheet .env-tongue')).toHaveCount(0)
+  await expect(page.getByRole('status').filter({ hasText: en.pickLang })).toBeVisible()
+  await page.getByLabel(en.theirLang).selectOption('ta-IN')
   await expect(page.getByRole('button', { name: en.lookFirst })).toBeDisabled()
+  await expect(page.getByText(en.tickFirst)).toBeVisible()
   await page.getByLabel("The child's name").fill('Mithi')
   await page.getByLabel('Who is it for?').fill('நானா')
   // The letter beside the form is written while it is filled in.
@@ -43,7 +86,10 @@ async function makeLink(page: Page): Promise<string> {
   await page.getByRole('button', { name: en.lookFirst }).click()
   await expect(page.locator('.looks q[lang=ta-IN]')).toHaveCount(3)
   await pageIsFine(page)
-  await page.getByRole('button', { name: 'Make the link' }).click()
+  // One question and one button. What else can be done waits behind three small words.
+  await expect(page.getByRole('heading', { name: en.sameStill })).toBeVisible()
+  await expect(page.getByRole('button', { name: en.keepHers })).toHaveCount(0)
+  await page.getByRole('button', { name: en.yesLink }).click()
   await expect(page.getByRole('heading', { name: 'The link is ready.' })).toBeVisible()
   // The parent reads what will be heard in each box before the letter goes.
   await expect(page.locator('.ready-lines q[lang=ta-IN]')).toHaveCount(3)
@@ -137,7 +183,7 @@ test('she sends it, he guesses in Tamil and draws box four, she guesses his face
 
   await his.getByRole('button', { name: ta.draw.replace('.', '') }).click()
   // Hunkara has heard the three boxes in his language, and asks him for the fourth.
-  await expect(his.getByRole('heading', { name: 'பிறகு ராஜா என்ன செய்தார்?' })).toBeVisible()
+  await expect(his.getByRole('heading', { name: /பிறகு எங்கே போகும்\?$/ })).toBeVisible()
   // One who never draws can let her figure answer. The paper comes first, so he asks for them.
   await expect(his.getByRole('group', { name: ta.borrow })).toHaveCount(0)
   await his.getByRole('button', { name: ta.borrow }).click()
@@ -157,12 +203,16 @@ test('she sends it, he guesses in Tamil and draws box four, she guesses his face
   await his.getByRole('button', { name: ta.faces.sad }).click()
   await his.getByRole('button', { name: ta.next }).click()
   // He sees what she will hear before it goes, as her parent saw what he would.
-  await expect(his.getByRole('button', { name: ta.send })).toHaveCount(0)
-  await his.getByRole('button', { name: ta.lookFirst }).click()
+  await expect(his.getByRole('button', { name: ta.send, exact: true })).toHaveCount(0)
+  await his.getByRole('button', { name: ta.lookSend }).click()
   await expect(his.locator('.looks q[lang=hi-IN]')).toHaveCount(1)
   await pageIsFine(his)
+  // The page is dark in this feeling and the card is white. What a finger rests on can still be read.
+  await his.getByRole('button', { name: ta.notRight }).hover()
+  expect(await readable(his, '.looks li .quiet:hover')).toBeGreaterThan(4.5)
+  await his.getByRole('button', { name: ta.notRight }).click()
   await expect(his.getByRole('button', { name: ta.keepMine })).toBeVisible()
-  await his.getByRole('button', { name: ta.fix }).first().click()
+  await his.locator('.looks').getByRole('button', { name: ta.fix }).click()
   await expect(his.getByRole('button', { name: ta.send })).toBeDisabled()
   await his.getByRole('button', { name: ta.asItWas }).click()
   await his.getByRole('button', { name: ta.send }).click()
@@ -183,6 +233,8 @@ test('she sends it, he guesses in Tamil and draws box four, she guesses his face
   await expect(his.getByRole('heading', { name: ta.whole })).toBeVisible({ timeout: 15_000 })
   await pageIsFine(his)
   await expect(hers.getByRole('definition').filter({ hasText: 'Sad' })).toHaveCount(3)
+  // Without names the two words stand there, and they keep apart in every language.
+  for (const [lang, t] of Object.entries(TEXTS)) expect(await between(hers, webLang(lang as Lang), t.picked, t.heardAs), lang).toBeGreaterThan(3)
   await pageIsFine(hers)
 
   // The same evening every week. The names are in the title of the file, which is made here, and not in the address for a calendar on the web.
@@ -227,7 +279,7 @@ test('a grandparent makes one back, and the child who opens it is asked whose vo
   await expect(elder.locator('.tiles .was')).toHaveCount(1)
   // The box from before and the three new ones all fit next to each other.
   expect(await elder.evaluate(() => Math.max(...[...document.querySelectorAll('.tiles li')].map((x) => x.getBoundingClientRect().right)) <= document.querySelector('main')!.getBoundingClientRect().right + 1)).toBe(true)
-  await expect(elder.getByRole('heading', { name: 'फिर राजा ने क्या किया?' })).toBeVisible()
+  await expect(elder.getByRole('heading', { name: 'फिर राजा का क्या हुआ?' })).toBeVisible()
   await expect(elder.getByText(hi.anyScribble)).toBeVisible()
   for (const [i, [line, face]] of STORY.entries()) {
     await elder.getByRole('button', { name: hi.borrow, exact: true }).click()
@@ -278,7 +330,8 @@ test('a parent hears what he will hear, puts one line right and keeps another as
     await makeBox(page, line, face)
     await page.getByRole('button', { name: /Next box|See the comic/ }).click()
   }
-  await page.getByRole('button', { name: /For the grown-up/ }).click({ delay: 1500 })
+  await page.getByRole('button', { name: en.hold }).click({ delay: 1500 })
+  await page.getByLabel(en.theirLang).selectOption('ta-IN')
   await page.getByLabel('I am the parent or guardian').check()
   // The second line stays in Hindi, with the translation that was in doubt.
   let asked = 0
@@ -317,6 +370,7 @@ test('a parent hears what he will hear, puts one line right and keeps another as
 
   // Typed in English letters, his line is shown in his own before the voice reads it.
   await page.route('**/api/letters', (r) => r.fulfill({ json: { line: 'மாம்பழம் இங்கே இருக்கு', trace: [] } }))
+  await row(2).getByRole('button', { name: en.notRight }).click()
   await row(2).getByRole('button', { name: en.fix }).click()
   await field.fill('mambazham inge irukku')
   await row(2).getByRole('button', { name: en.useWords }).click()
@@ -325,6 +379,7 @@ test('a parent hears what he will hear, puts one line right and keeps another as
   await row(2).getByRole('button', { name: en.useWords }).click()
   await expect(field).toHaveCount(0)
 
+  await row(1).getByRole('button', { name: en.notRight }).click()
   await row(1).getByRole('button', { name: en.keepHers }).click()
   await expect(row(1).locator('q')).toHaveCount(0)
   // The parent wished it, so the page does not speak of doubt.
@@ -332,6 +387,7 @@ test('a parent hears what he will hear, puts one line right and keeps another as
 
   // What a child should not hear is stopped here too, and the line from before stays.
   await page.route('**/api/carry', (r) => r.fulfill({ status: 422, json: { error: { code: 'not_for_children', say: 'x', retry: false } } }))
+  await row(3).getByRole('button', { name: en.notRight }).click()
   await row(3).getByRole('button', { name: en.fix }).click()
   await page.getByLabel(en.hisLine).fill('வேறு')
   await row(3).getByRole('button', { name: en.useWords }).click()
@@ -361,7 +417,8 @@ test('the words under a real recording are seen before the link too, another tra
     await makeBox(page, line, face)
     await page.getByRole('button', { name: /Next box|See the comic/ }).click()
   }
-  await page.getByRole('button', { name: /For the grown-up/ }).click({ delay: 1500 })
+  await page.getByRole('button', { name: en.hold }).click({ delay: 1500 })
+  await page.getByLabel(en.theirLang).selectOption('ta-IN')
   await page.getByLabel('I am the parent or guardian').check()
   // A real recording needs its own yes.
   await expect(page.getByRole('button', { name: en.lookFirst })).toBeDisabled()
@@ -380,6 +437,7 @@ test('the words under a real recording are seen before the link too, another tra
   await expect(first.getByText(en.underTape)).toBeVisible()
   await expect(first.getByRole('button', { name: en.theVoice })).toHaveCount(0)
 
+  await first.getByRole('button', { name: en.notRight }).click()
   await first.getByRole('button', { name: en.otherWays }).click()
   const others = first.getByRole('group', { name: en.otherWays })
   await expect(others.getByText('राजा आए।')).toBeVisible()
@@ -411,4 +469,44 @@ test('the words under a real recording are seen before the link too, another tra
   await expect(page.locator('.strip figure').first()).toContainText('राजा आ गया')
   await pageIsFine(page)
   await page.screenshot({ path: test.info().outputPath('tape-end.png'), fullPage: true })
+})
+
+test('a recording that is lost on a reload is said to be lost, and a comic with no face to guess waits for box four', async ({ page }) => {
+  await page.route('**/api/hear', (r) => r.fulfill({ json: { line: STORY[0]![0], cut: false, sure: false, why: '', apart: [], langHeard: 'hi-IN', trace: [] } }))
+  await page.route('**/api/fit', (r) => r.fulfill({ json: { trace: [] } }))
+  const record = async () => {
+    await page.getByRole('button', { name: "A grown-up's" }).click()
+    await page.waitForTimeout(1500)
+    await page.getByRole('button', { name: 'Stop' }).click()
+    await page.getByRole('button', { name: en.useTape }).click()
+    await expect(page.getByRole('button', { name: /Next box/ })).toBeVisible()
+  }
+  await open(page, '/make')
+  await page.getByRole('button', { name: /Use a ready drawing 1/ }).click()
+  await page.getByRole('button', { name: en.thisOne }).click()
+  await page.getByRole('button', { name: 'Say it' }).click()
+  await record()
+  await page.reload()
+  await expect(page.getByText(en.tapeLost)).toBeVisible()
+  await expect(page.getByRole('textbox', { name: en.words })).toHaveValue(STORY[0]![0])
+  await pageIsFine(page)
+  await page.getByRole('button', { name: en.sayInstead }).click()
+  await record()
+  await page.getByRole('button', { name: /Next box/ }).click()
+  // A silent box needs no look at it, so the page goes on by itself.
+  for (let box = 2; box <= 3; box++) {
+    await page.getByRole('button', { name: /Use a ready drawing 1/ }).click()
+    await page.getByRole('button', { name: en.thisOne }).click()
+    await page.getByRole('button', { name: en.nobody }).click()
+  }
+  await page.getByRole('button', { name: en.hold }).click({ delay: 1500 })
+  await page.getByLabel(en.theirLang).selectOption('hi-IN')
+  await expect(page.getByText(en.noFaces)).toBeVisible()
+  await page.getByLabel('I am the parent or guardian').check()
+  await page.getByLabel('One box plays a real recording.').check()
+  await page.getByRole('button', { name: en.makeLink }).click()
+  await page.getByRole('link', { name: 'Wait for the guesses' }).click()
+  await expect(page.getByRole('heading', { name: en.nowFour })).toBeVisible()
+  await expect(page.getByText(en.waiting)).toHaveCount(0)
+  await pageIsFine(page)
 })

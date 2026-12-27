@@ -4,5 +4,5 @@ export const LINKS = [
   { href: '/voices', name: 'The voices', ink: 'cat' },
   { href: '/families', name: 'For families', ink: 'mango' },
   { href: '/results', name: 'What we measured', ink: 'elephant' },
-  { href: '/try', name: 'Three steps', ink: 'king' },
+  { href: '/try', name: 'Try it in 3 steps', ink: 'king' },
 ] as const

@@ -13,6 +13,8 @@ export type Box = {
   /** A cut-out from the paper sheet, under the strokes. */
   image?: string | undefined
   mouth?: Point | undefined
+  /** Its recording went when the page closed. */
+  tapeLost?: boolean
   voice: VoiceId
   line: string
   /** The language of the line. Set with it, so picking another language later does not change it. */
@@ -78,8 +80,8 @@ function revive(b: Partial<Box>, picked: Lang): Box {
   const box: Box = { ...emptyBox(), ...b, own: null }
   if (!isVoice(box.voice) || (box.face && !isFace(box.face)) || !Array.isArray(box.strokes)) return emptyBox()
   if (box.line && !isLang(box.lang)) box.lang = box.take?.lang ?? langOf(box.line, picked)
-  // A box that played a recording has lost it, so it goes back to its words.
-  if (box.plays === 'own') return { ...box, step: 'say', plays: 'silent' }
+  // A box that played a recording has lost it, so it goes back to its words and says so.
+  if (box.plays === 'own') return { ...box, step: 'say', plays: 'silent', tapeLost: true }
   if (!box.take && (box.step === 'hear' || (box.step === 'done' && box.plays === 'performed'))) return { ...box, step: box.line ? 'face' : 'say' }
   return box
 }

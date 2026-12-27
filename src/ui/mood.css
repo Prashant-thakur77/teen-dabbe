@@ -13,4 +13,6 @@
   html:not([data-night]):has(.mood-angry, .mood-sad) { --ink: #fffdf6; --btn: var(--cream); --btn-on: var(--navy); --line-on: var(--ink); }
   html:not([data-night]):has(.mood-angry, .mood-sad) :is(.paper, .tile, .tool, .face-icon, .face-art, .listener, .curtain :is(summary, ol)) { --ink: var(--navy); --soft: var(--navy); color: var(--navy); }
   html:not([data-night]):has(.mood-angry, .mood-sad) .quiet:is(:hover, [aria-pressed='true']) { background: var(--glow); }
+  /* On the white cards the words are navy, so the light stays under them. */
+  html:not([data-night]):has(.mood-angry, .mood-sad) .looks li .quiet:is(:hover, [aria-pressed='true']) { background: var(--mango); }
 }
