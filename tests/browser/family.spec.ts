@@ -345,7 +345,7 @@ test('a parent hears what he will hear, puts one line right and keeps another as
   await expect(page.locator('.ready-lines li').nth(1).locator('q')).toHaveText('மாம்பழம் இங்கே இருக்கு.')
 })
 
-test('the words under a real recording are seen before the link too, and another translation can be taken', async ({ page }) => {
+test('the words under a real recording are seen before the link too, another translation can be taken, and he can read it', async ({ page, browser }) => {
   await page.route('**/api/hear', (r) => r.fulfill({ json: { line: STORY[0]![0], cut: false, sure: false, why: '', apart: [], langHeard: 'hi-IN', trace: [] } }))
   await page.route('**/api/fit', (r) => r.fulfill({ json: { trace: [] } }))
   await open(page, '/make')
@@ -380,12 +380,35 @@ test('the words under a real recording are seen before the link too, and another
   await expect(first.getByText(en.underTape)).toBeVisible()
   await expect(first.getByRole('button', { name: en.theVoice })).toHaveCount(0)
 
-  await first.getByRole('button', { name: en.fix }).click()
+  await first.getByRole('button', { name: en.otherWays }).click()
   const others = first.getByRole('group', { name: en.otherWays })
   await expect(others.getByText('राजा आए।')).toBeVisible()
   await pageIsFine(page)
-  await others.getByRole('button', { name: en.useWords }).click()
+  await others.getByRole('button', { name: en.thisOne }).click()
   await expect(others).toHaveCount(0)
   await expect(first.locator('q')).toHaveText('ராஜா வந்தார்.')
-  await expect(page.getByRole('button', { name: en.makeLink })).toBeEnabled()
+  await page.getByRole('button', { name: en.makeLink }).click()
+  await expect(page.getByRole('heading', { name: 'The link is ready.' })).toBeVisible()
+  const url = new URL(await page.getByLabel('Private link').inputValue())
+
+  // He hears her, and reads what she says in his own language. There is nothing to guess.
+  const his = await (await browser.newContext({ viewport: page.viewportSize() })).newPage()
+  await open(his, url.pathname + url.hash)
+  await his.getByRole('button', { name: ta.open }).click()
+  await expect(his.getByText('ராஜா வந்தார்.')).toBeVisible()
+  await expect(his.getByRole('button', { name: ta.faces.angry })).toHaveCount(0)
+  await pageIsFine(his)
+  await his.screenshot({ path: test.info().outputPath('tape-his.png') })
+  await his.getByRole('button', { name: ta.next }).click()
+  for (const face of [ta.faces.whisper, ta.faces.laugh]) {
+    await his.locator('.paper').click()
+    await his.getByRole('button', { name: face }).click()
+    await his.getByRole('button', { name: ta.next }).click()
+  }
+  // Her own page shows all three boxes, and under the recording stands what she said.
+  await page.getByRole('link', { name: 'Wait for the guesses' }).click()
+  await expect(page.getByRole('heading', { name: 'All the guesses are in.' })).toBeVisible({ timeout: 15_000 })
+  await expect(page.locator('.strip figure').first()).toContainText('राजा आ गया')
+  await pageIsFine(page)
+  await page.screenshot({ path: test.info().outputPath('tape-end.png'), fullPage: true })
 })

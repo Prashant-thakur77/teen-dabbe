@@ -6,7 +6,7 @@ import { Performer } from '../stage/Performer.tsx'
 import { useBody } from '../stage/useBody.ts'
 import { ApiFail } from '../api.ts'
 import { TwoFaces } from '../comic/Strip.tsx'
-import { fill, sayFail, useText } from '../text/index.tsx'
+import { fill, sayFail, useLang, useText } from '../text/index.tsx'
 import { Alert } from '../ui/Alert.tsx'
 import { Ask } from '../ui/Ask.tsx'
 import { FacePicker } from '../ui/faces.tsx'
@@ -29,6 +29,7 @@ type Props = {
 /** One hidden box: touch it, hear it, guess the face, then see it perform. */
 export function GuessBox({ box, onGuess, onNext, next, elsewhere = false }: Props) {
   const t = useText()
+  const page = useLang()
   const { playing, play } = usePlayer()
   const [open, setOpen] = useState(false)
   const [started, setStarted] = useState(false)
@@ -93,7 +94,7 @@ export function GuessBox({ box, onGuess, onNext, next, elsewhere = false }: Prop
             {box.caption && (
               <blockquote className="line">
                 <p lang={webLang(box.caption.lang)}>{box.caption.line}</p>
-                {box.caption.translated && <p className="second">{t.translated}</p>}
+                {(box.caption.translated || box.caption.lang !== page) && <p className="second">{box.caption.translated ? t.translated : t.ownWords}</p>}
               </blockquote>
             )}
           </>

@@ -158,7 +158,7 @@ function show(box: StoredBox, ownerLooks: boolean, knows: boolean, guess?: Guess
     label,
     clip,
     ...(box.plays === 'performed' && played?.arm === 'plain-mood' ? { plainer: true as const } : {}),
-    ...(box.caption && !sameSide ? { caption: box.caption } : {}),
+    ...(sameSide ? (box.plays === 'own' && box.line ? { caption: { line: box.line, lang: box.lang, translated: false } } : {}) : box.caption ? { caption: box.caption } : {}),
     ...(translated && box.take ? { original: box.take.clip } : {}),
     ...(open && box.take && played ? { truth: { meant: box.take.face, line: played.line, lang: played.lang, ...(played.beats ? { beats: played.beats } : {}) } } : {}),
     ...(guess ? { guess } : {}),

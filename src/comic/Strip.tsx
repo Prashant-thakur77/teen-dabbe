@@ -1,3 +1,4 @@
+import { webLang } from '../../shared/languages.ts'
 import type { Names } from '../../shared/names.ts'
 import type { HiddenBox } from '../../shared/types.ts'
 import { fill, useText } from '../text/index.tsx'
@@ -28,6 +29,7 @@ export function Strip({ boxes, names, coming, show: { now, ends, playing, show }
           </button>
           <figcaption {...(b.truth?.meant ? { className: `as-${b.truth.meant}` } : {})}>
             {b.truth && <SpokenLine line={b.truth.line} lang={b.truth.lang} beats={b.truth.beats} playing={now === i ? playing : null} />}
+            {!b.truth && b.caption && <p lang={webLang(b.caption.lang)}>{b.caption.line}</p>}
             {b.plays === 'performed' ? <TwoFaces row box={b} names={names && (b.by === 'child' ? names : { from: names.to, to: names.from })} /> : b.plays === 'own' ? t.ownVoice : t.silent}
           </figcaption>
         </figure>

@@ -213,15 +213,17 @@ describe('what may go in', () => {
       const [his, hers] = await Promise.all([call('GET', `/api/comic/${id}`), call('GET', `/api/comic/${id}`, undefined, ownerKey)])
       return [((await his!.json()) as View).boxes[0]!.caption, ((await hers!.json()) as View).boxes[0]!.caption]
     }
+    // Her side always sees what her box says.
+    const hers = { line: 'मेरी गाय कहाँ गई?', lang: 'hi-IN', translated: false }
     const s = fakeSarvam()
     const { carried } = await look()
     // The recording speaks for itself, so no voice was asked.
     expect(carried).toMatchObject({ guard: { passed: true }, take: null })
     expect(s.to('/text-to-speech')).toHaveLength(0)
-    expect(await seen({ ...tape(line), carried })).toEqual([{ line: carried.line, lang: 'ta-IN', translated: true }, undefined])
-    // Not looked at, wished away, or put right by hand.
-    expect(await seen(tape(line))).toEqual([undefined, undefined])
-    expect(await seen({ ...tape(line), carried: (await look({ his: '' })).carried })).toEqual([undefined, undefined])
+    expect(await seen({ ...tape(line), carried })).toEqual([{ line: carried.line, lang: 'ta-IN', translated: true }, hers])
+    // Not looked at or wished away, he sees her own words, and his page says so. Or it was put right by hand.
+    expect(await seen(tape(line))).toEqual([hers, hers])
+    expect(await seen({ ...tape(line), carried: (await look({ his: '' })).carried })).toEqual([hers, hers])
     expect((await seen({ ...tape(line), carried: (await look({ his: 'என் பசு எங்கே?' })).carried }))[0]).toMatchObject({ line: 'என் பசு எங்கே?' })
     // Neither another translation nor one of another line can be slipped in.
     expect((await make([{ ...tape(line), carried: { ...carried, line: 'வேறு' } }], { ownVoice: true })).status).toBe(400)

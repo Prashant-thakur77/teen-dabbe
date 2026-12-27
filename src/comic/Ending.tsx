@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { webLang } from '../../shared/languages.ts'
 import type { Names } from '../../shared/names.ts'
 import type { HiddenBox } from '../../shared/types.ts'
 import { bothNames } from '../../shared/names.ts'
@@ -45,6 +46,7 @@ export function Ending({ boxes, names, show: { now, ends, playing, show, ...rest
               </button>
               <figcaption {...(b.truth?.meant ? { className: `as-${b.truth.meant}` } : {})}>
                 {b.truth && <SpokenLine line={b.truth.line} lang={b.truth.lang} beats={b.truth.beats} playing={now === i ? playing : null} />}
+                {!b.truth && b.caption && <p lang={webLang(b.caption.lang)}>{b.caption.line}</p>}
                 {b.plays === 'performed' ? <Pair box={b} names={names && (b.by === 'child' ? names : { from: names.to, to: names.from })} /> : <span>{b.plays === 'own' ? t.ownVoice : t.silent}</span>}
               </figcaption>
             </figure>

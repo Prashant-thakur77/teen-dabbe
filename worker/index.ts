@@ -338,8 +338,8 @@ async function captioned(c: C, boxes: StoredBox[], to: Lang): Promise<StoredBox[
       if (!line || !own) return raw
       await allow(c, 'perform')
       await heardFirst(transportOf(c.env), { ...raw, line, own })
-      const seen = box.lang === to ? { line, lang: to, translated: false } : carried?.guard.passed && carried.lang === to ? { line: carried.line, lang: to, translated: true } : null
-      return { ...box, carried: null, ...(seen ? { caption: seen } : {}) }
+      const seen = box.lang === to ? { line, lang: to, translated: false } : carried?.guard.passed && carried.lang === to ? { line: carried.line, lang: to, translated: true } : { line, lang: box.lang, translated: false }
+      return { ...box, carried: null, caption: seen }
     }),
   )
 }

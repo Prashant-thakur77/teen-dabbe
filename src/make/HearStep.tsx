@@ -149,6 +149,7 @@ export function HearStep({ box, next, lang, player, onWaiting, onChange, onNext 
         <div className="row">
           <button type="button" className="button" onClick={onNext}>{next} <Icon name="next" /></button>
           <button type="button" className="quiet" onClick={again}><Icon name="play" /> {t.again}</button>
+          {box.take && <button type="button" className="quiet" onClick={() => onChange({ plays: 'performed' })}>{t.useVoice}</button>}
           <button type="button" className="quiet" onClick={() => onChange({ step: 'say' })}>{t.fix}</button>
         </div>
       </>
@@ -180,6 +181,7 @@ export function HearStep({ box, next, lang, player, onWaiting, onChange, onNext 
           <button type="button" className="quiet" onClick={() => { tell('word'); onChange({ step: 'say' }) }}>{t.wrongWord}</button>
           <button type="button" className="quiet" onClick={() => { tell('voice'); onChange({ step: 'touch' }) }}>{t.wrongVoice}</button>
           <button type="button" className="quiet" onClick={() => onChange({ step: 'face' })}>{t.otherFace}</button>
+          {box.own && <button type="button" className="quiet" onClick={() => { player.stop(); void keepTape() }}>{t.useTape}</button>}
         </div>
       )}
       {CURTAIN && <Curtain trace={[...(box.asked?.trace ?? []), ...box.trace]} />}
