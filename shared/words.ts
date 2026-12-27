@@ -123,6 +123,8 @@ function spelling(word: string): string {
   return spelt
 }
 function respell(word: string): string {
+  // Kannada writes "all" with a long end or a short one.
+  word = word.replace(/ಲ್ಲಾ$/, 'ಲ್ಲ')
   if (/^[a-z]+$/.test(word)) return word.replace(/our(?=$|s$|ed$|ful$)/, 'or').replace(/is(?=e$|es$|ed$|ing$)/, 'iz').replace(/ll/g, 'l').replace(/^gray$/, 'grey')
   return toDevanagari(/[\u0B80-\u0BFF]/.test(word) ? inSpokenTamil(word) : word)
     .replace(/[\u097A-\u097F]/g, (c) => ({ '\u097A': 'ण्', '\u097B': 'न्', '\u097C': 'र्', '\u097D': 'ल्', '\u097E': 'ळ्', '\u097F': 'क्' })[c]!)
@@ -181,6 +183,10 @@ function matchJoined(whole: string, first: string, second: string): Match {
   const n = asNumber(whole)
   const two = inTwoWords(first, second)
   if (n !== undefined && two !== undefined) return n === two ? 'same' : null
+  // "ice cream" is one word in Indian letters: "आइसक्रीम", "ஐஸ்கிரீம்".
+  const isEnglish = (w: string) => /^[a-z]+$/.test(w)
+  if (isEnglish(first) && isEnglish(second) && !isEnglish(whole)) return sameSounds(first + second, whole) ? 'spelt' : null
+  if (isEnglish(whole) && !isEnglish(first) && !isEnglish(second)) return sameSounds(whole, first + second) ? 'spelt' : null
   const x = [...whole]
   const both = [...(first + second)]
   // Most pairs end here, long before any counting.
@@ -191,7 +197,7 @@ function matchJoined(whole: string, first: string, second: string): Match {
 }
 
 /** Letters of any Indic script moved onto Devanagari, so one rule covers all. */
-function toDevanagari(word: string): string {
+export function toDevanagari(word: string): string {
   return [...word]
     .map((ch) => {
       const cp = ch.codePointAt(0)!
@@ -202,7 +208,7 @@ function toDevanagari(word: string): string {
 }
 
 /** English letters and Indian ones, brought down to the same few sounds. */
-const HEARD_AS: [RegExp, string][] = [
+export const HEARD_AS: [RegExp, string][] = [
   [/[कख\u097F]/u, 'k'], [/[गघ]/u, 'g'], [/[चछ]/u, 'c'], [/[जझ]/u, 'j'], [/[शषस]/u, 's'], [/[टठतथ\u094E]/u, 't'], [/[डढदध]/u, 'd'], [/[पफ]/u, 'p'], [/[बभ]/u, 'b'], [/व/u, 'v'],
   [/म/u, 'm'], [/[नणङञऩ\u0902\u097A\u097B]/u, 'n'], [/[लळऴ\u097D\u097E]/u, 'l'], [/[रऱऋ\u0943\u097C]/u, 'r'],
 ]

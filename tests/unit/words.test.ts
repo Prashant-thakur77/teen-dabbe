@@ -66,6 +66,7 @@ describe('compareWords', () => {
   })
   it.each([
     ['मेरी cycle कहाँ है', 'मेरी साइकिल कहाँ है'], ['school चलो', 'स्कूल चलो'], ['मेरा doctor', 'मेरा डॉक्टर'], ['happy birthday', 'हैप्पी बर्थडे'],
+    ['मुझे ice cream चाहिए', 'मुझे आइसक्रीम चाहिए'], ['எனக்கு ஐஸ்கிரீம் வேணும்', 'எனக்கு ice cream வேணும்'], ['मेरा football', 'मेरा फुट बॉल'], ['ಎಲ್ಲಾ ನಾಯಿ', 'ಎಲ್ಲ ನಾಯಿ'],
     ['என் bus எங்கே', 'என் பஸ் எங்கே'], ['fridge खोलो', 'फ्रिज खोलो'], ['chocolate दो', 'चॉकलेट दो'], ['मेरा ফোন', 'मेरा phone'],
   ])('"%s" and "%s" match, and a person is asked to look', (a, b) => {
     const c = compareWords(a, b)
@@ -73,6 +74,8 @@ describe('compareWords', () => {
     expect(c.near!.length).toBeGreaterThan(0)
   })
   it('does not take any English word for any other', () => {
+    expect(compareWords('मुझे cream चाहिए', 'मुझे आइसक्रीम चाहिए')).toMatchObject({ clean: false, missing: ['cream'] })
+    expect(compareWords('ice cream गिर गई', 'आम गिर गई').clean).toBe(false)
     expect(compareWords('मेरी cycle', 'मेरी बिल्ली').clean).toBe(false)
     expect(compareWords('मेरी cat', 'मेरी टोपी').clean).toBe(false)
   })

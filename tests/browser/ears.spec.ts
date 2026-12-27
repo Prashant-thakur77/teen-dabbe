@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { pageIsFine, open } from './help.ts'
+import CLIPS from '../../shared/home-clips.json' with { type: 'json' }
 
 test("her grandfather's box comes after her three, in two languages", async ({ page }) => {
   const { sounds } = await open(page, '/')
@@ -157,7 +158,7 @@ test('the real listening test begins with twelve lines and gives no answer away'
 })
 
 test('a listener hears twelve lines, never sees an answer, and can come back after a reload', async ({ page }) => {
-  const clip = '/sample/home/n1-sad.wav'
+  const clip = CLIPS.files['n1-sad']
   const sent: { round: string; heardMs: number }[] = []
   await page.route('**/api/listen/a/start', (r) => r.fulfill({ json: { rounds: Array.from({ length: 12 }, (_, i) => ({ round: `r${i}`, clip })) } }))
   await page.route('**/api/listen/a/guess', async (r) => {
@@ -182,7 +183,7 @@ test('a listener hears twelve lines, never sees an answer, and can come back aft
 })
 
 test('a listener who comes back too late can start again', async ({ page }) => {
-  const clip = '/sample/home/n1-sad.wav'
+  const clip = CLIPS.files['n1-sad']
   let old = true
   await page.route('**/api/listen/a/start', (r) => r.fulfill({ json: { rounds: Array.from({ length: 12 }, (_, i) => ({ round: `r${i}`, clip })) } }))
   await page.route('**/api/listen/a/guess', (r) => (old ? r.fulfill({ status: 410, json: { error: { code: 'gone', say: 'That round is over.', retry: false } } }) : r.fulfill({ status: 204 })))
