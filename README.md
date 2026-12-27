@@ -127,10 +127,10 @@ The methods were written before the runs, with one exception that the file names
 | Sarvam 105B | Hunkara, Dubhashi | Listens to the boxes so far and asks one question about them, so that nobody is stuck before a bare box. It never writes any of the story, and a question that tells her something is thrown away. It is also the first of the three that carry her line into his language. | [worker/hunkara.ts:71](worker/hunkara.ts#L71) |
 | Mayura | Dubhashi | Carries the same line into his language at the same time, in his letters and in everyday speech. | [worker/sarvam.ts:181](worker/sarvam.ts#L181) |
 | Sarvam Translate | Dubhashi | Is the third to carry it. The guard compares all three with hers, and the one in least doubt goes on. | [worker/dubhashi.ts:109](worker/dubhashi.ts#L109) |
-| Sarvam Prism | Pehredaar | Gives the probability of a yes. Does this translation say what she said? Is this line unfit for a small child? Does this question tell her something she has not said? | [worker/pehredaar.ts:189](worker/pehredaar.ts#L189) |
+| Sarvam Prism | Pehredaar | Gives the probability of a yes. Does this translation say what she said? Is this line unfit for a small child? Does this question tell her something she has not said? | [worker/pehredaar.ts:190](worker/pehredaar.ts#L190) |
 | Transliterate | Munshi | Turns mera aam, typed in English letters, into मेरा आम. | [worker/sarvam.ts:204](worker/sarvam.ts#L204) |
-| Document AI | Munshi | Reads the line a grown-up wrote under each box of the paper sheet. | [worker/munshi.ts:11](worker/munshi.ts#L11) |
-| Dictate | Munshi | Writes the message a parent speaks to go with the link: what was meant, without the "um" and the slips, and the same in the language of the one who gets it. | [worker/sarvam.ts:138](worker/sarvam.ts#L138) |
+| Document AI | Munshi | Reads the line a grown-up wrote under each box of the paper sheet. | [worker/munshi.ts:12](worker/munshi.ts#L12) |
+| Dictate | Munshi | Writes the message a parent speaks to go with the link: what was meant, so "Tuesday, no, Wednesday" becomes Wednesday, and the same in the language of the one who gets it. | [worker/sarvam.ts:138](worker/sarvam.ts#L138) |
 <!-- end -->
 
 ## What it does not do

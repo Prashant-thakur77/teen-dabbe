@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { webLang } from '../../shared/languages.ts'
 import { LIMITS, type Lang, type Note } from '../../shared/types.ts'
 import { api, type ApiFail } from '../api.ts'
-import { MESSAGE, record, wake, type Recorder } from '../sound.ts'
-import { sayFail, useText } from '../text/index.tsx'
+import { MESSAGE, record, wake, type Recorder, type Recording } from '../sound.ts'
+import { fill, langName, sayFail, useLang, useText } from '../text/index.tsx'
 import { Icon } from '../ui/icons.tsx'
+import { NO_KEY } from './SampleLines.tsx'
 
 type Mode = 'closed' | 'recording' | 'writing' | 'open'
 
@@ -41,12 +42,30 @@ export function useSayMore(theirs: Lang) {
     setSay(why)
     setMode('open')
   }
-  const start = async () => {
+  const write = async (got: Recording) => {
+    setMode('writing')
+    const written = await api.note(got, theirs)
+    if (!alive.current) return
+    if (!written.said) return back(t.heardNothing)
+    setNote(written)
+    setText(written.theirs || written.said)
+    back(written.theirs ? '' : t.noteOwn)
+  }
+  const doing = async (it: () => Promise<void>) => {
     if (busy.current) return
     busy.current = true
-    wake()
     setSay('')
     try {
+      await it()
+    } catch (e) {
+      if (alive.current) back(e instanceof Error && 'code' in e && typeof e.code === 'string' ? sayFail(e as ApiFail, t) : t.noMic)
+    } finally {
+      busy.current = false
+    }
+  }
+  const start = () => {
+    wake()
+    return doing(async () => {
       const now = (recorder.current = await record(MESSAGE))
       if (!alive.current) return now.stop()
       setMode('recording')
@@ -54,29 +73,26 @@ export function useSayMore(theirs: Lang) {
       recorder.current = null
       if (!alive.current) return
       if (!got) return back(t.tooShort)
-      setMode('writing')
-      const written = await api.note(got, theirs)
-      if (!alive.current) return
-      if (!written.said) return back(t.heardNothing)
-      setNote(written)
-      setText(written.theirs || written.said)
-      back(written.theirs ? '' : t.noteOwn)
-    } catch (e) {
-      if (alive.current) back(e instanceof Error && 'code' in e && typeof e.code === 'string' ? sayFail(e as ApiFail, t) : t.noMic)
-    } finally {
-      busy.current = false
-    }
+      await write(got)
+    })
   }
+  /** Without a key there is one saved message, spoken by a voice that Sarvam made. */
+  const sample = () => doing(async () => write(await savedMessage()))
   const leave = () => {
     setNote(null)
     setText('')
     setSay('')
     setMode('closed')
   }
-  return { mode, note, text, setText, say, level, start, leave, stop: () => recorder.current?.stop(), theirs }
+  return { mode, note, text, setText, say, level, start: NO_KEY ? sample : start, leave, stop: () => recorder.current?.stop(), theirs }
 }
 
 type More = ReturnType<typeof useSayMore>
+
+async function savedMessage(): Promise<Recording> {
+  const bytes = new Uint8Array(await (await fetch('/sample/note.mp3')).arrayBuffer())
+  return { clip: { mime: 'audio/mpeg', b64: btoa(bytes.reduce((s, b) => s + String.fromCharCode(b), '')) }, seconds: 0 }
+}
 
 export function SayMoreButton({ more }: { more: More }) {
   const t = useText()
@@ -84,13 +100,14 @@ export function SayMoreButton({ more }: { more: More }) {
   return (
     <div className="more-ask">
       <button type="button" className="quiet" onClick={() => void more.start()}><Icon name="mic" /> {t.note}</button>
-      <p className="hint">{t.noteHow}</p>
+      {NO_KEY ? <p className="hint" lang="en">No key here, so this takes a saved message instead of your microphone.</p> : <p className="hint">{t.noteHow}</p>}
     </div>
   )
 }
 
 export function SayMore({ more }: { more: More }) {
   const t = useText()
+  const page = useLang()
   const field = useRef<HTMLTextAreaElement>(null)
   useEffect(() => {
     if (more.mode === 'open') field.current?.focus({ preventScroll: true })
@@ -114,6 +131,8 @@ export function SayMore({ more }: { more: More }) {
         <textarea ref={field} rows={3} maxLength={LIMITS.note} lang={note?.theirs ? webLang(more.theirs) : undefined} value={more.text} onChange={(e) => more.setText(e.target.value)} />
       </label>
       {note?.theirs && note.theirs !== note.said && <p className="hint">{t.noteSaid} <q>{note.said}</q></p>}
+      {/* It says what we wrote. Once the parent has changed that, it would be about another message. */}
+      {note?.back && more.text === note.theirs && <p className="hint">{fill(t.itSays, { lang: langName(more.theirs, page) })} <q>{note.back}</q></p>}
       <div className="more-two">
         <button type="button" className="quiet" onClick={() => void more.start()}><Icon name="mic" /> {t.sayAgain}</button>
         <button type="button" className="quiet" onClick={more.leave}>{t.noteOut}</button>

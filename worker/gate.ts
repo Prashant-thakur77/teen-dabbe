@@ -22,8 +22,8 @@ export const ALLOWED: Record<Action, { you: number; everyone: number; credits: n
   paper: { you: 6, everyone: 30, credits: 1 },
   family: { you: 5, everyone: 500, credits: 0 },
   ask: { you: 20, everyone: 300, credits: 0.05, first: 4 },
-  // Twenty seconds at Dictate, and one question to the guard.
-  note: { you: 8, everyone: 50, credits: 0.2, first: 3 },
+  // Twenty seconds at Dictate, reading it back, and two questions to the guard.
+  note: { you: 8, everyone: 50, credits: 0.25, first: 3 },
   miss: { you: 60, everyone: 3000, credits: 0 },
   guess: { you: 200, everyone: 20_000, credits: 0 },
   sit: { you: 60, everyone: 2000, credits: 0 },

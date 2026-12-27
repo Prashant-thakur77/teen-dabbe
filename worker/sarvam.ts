@@ -231,13 +231,13 @@ export async function writeQuestions(t: Transport, rules: string, story: Told[],
 }
 
 /** Sarvam 105B carries a line across by rules of our own. Nothing is returned when it does not come to an end. */
-export async function carryByRules(t: Transport, rules: string, line: string): Promise<string> {
-  const said = await fillIn(t, rules, { line }, 'translation', { type: 'string' }, 0.2)
+export async function carryByRules(t: Transport, rules: string, line: string, tokens?: number): Promise<string> {
+  const said = await fillIn(t, rules, { line }, 'translation', { type: 'string' }, 0.2, tokens)
   return typeof said === 'string' ? said.trim() : ''
 }
 
 /** One answer of the large model, in one named field. An answer that is cut off or has another shape is nothing. */
-async function fillIn(t: Transport, rules: string, about: object, field: string, shape: object, temperature: number): Promise<unknown> {
+async function fillIn(t: Transport, rules: string, about: object, field: string, shape: object, temperature: number, tokens = 200): Promise<unknown> {
   const body = await send(t, {
     path: '/v2/chat/completions',
     json: {
@@ -245,7 +245,7 @@ async function fillIn(t: Transport, rules: string, about: object, field: string,
       messages: [{ role: 'system', content: rules }, { role: 'user', content: JSON.stringify(about) }],
       reasoning_effort: null,
       temperature,
-      max_tokens: 200,
+      max_tokens: tokens,
       response_format: {
         type: 'json_schema',
         json_schema: { name: field, strict: true, schema: { type: 'object', properties: { [field]: shape }, required: [field], additionalProperties: false } },

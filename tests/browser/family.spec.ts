@@ -114,11 +114,16 @@ test('a parent says a few words to go with it, in his language, and can change t
   await expect(field).toHaveValue('மித்தி இன்னைக்கு ஒரு ராஜா கதை வரைஞ்சிருக்கா.', { timeout: 15_000 })
   await expect(field).toBeFocused()
   await expect(field).toHaveAttribute('lang', 'ta-IN')
-  await expect(page.locator('.more-say q')).toHaveText('मिठी ने आज राजा की कहानी बनाई है।')
+  // What the parent said, and what stands there now, for one who cannot read his letters.
+  await expect(page.locator('.more-say q')).toHaveText(['मिठी ने आज राजा की कहानी बनाई है।', 'मिठी ने आज राजा की एक कहानी बनाई।'])
   await pageIsFine(page)
   // It stands before the line that explains the link, and what the parent changes is what goes.
   expect(await goes()).toMatch(/வரைஞ்சிருக்கா\.\n[^]*https?:/)
+  await page.evaluate(() => { navigator.clipboard.writeText = (text) => { document.title = text; return Promise.resolve() } })
+  await page.getByRole('button', { name: en.copy }).click()
+  expect(await page.title()).toContain('வரைஞ்சிருக்கா.')
   await field.fill('நானா, இதைப் பாருங்க.')
+  await expect(page.locator('.more-say q')).toHaveCount(1)
   expect(await goes()).toContain('நானா, இதைப் பாருங்க.\n')
   await page.getByRole('button', { name: en.noteOut }).click()
   expect(await goes()).toBe(plain)

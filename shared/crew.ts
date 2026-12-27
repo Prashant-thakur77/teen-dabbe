@@ -11,5 +11,5 @@ export const ROWS: Row[] = [
   { id: 'prism', product: 'Sarvam Prism', who: ['Pehredaar'], job: 'Gives the probability of a yes. Does this translation say what she said? Is this line unfit for a small child? Does this question tell her something she has not said?', file: 'worker/pehredaar.ts', find: 'export async function compareTranslation' },
   { id: 'letters', product: 'Transliterate', who: ['Munshi'], job: 'Turns mera aam, typed in English letters, into मेरा आम.', file: 'worker/sarvam.ts', find: 'export async function transliterate' },
   { id: 'docs', product: 'Document AI', who: ['Munshi'], job: 'Reads the line a grown-up wrote under each box of the paper sheet.', file: 'worker/munshi.ts', find: 'export async function munshiReads' },
-  { id: 'dictate', product: 'Dictate', who: ['Munshi'], job: 'Writes the message a parent speaks to go with the link: what was meant, without the "um" and the slips, and the same in the language of the one who gets it.', file: 'worker/sarvam.ts', find: 'export async function dictate(' },
+  { id: 'dictate', product: 'Dictate', who: ['Munshi'], job: 'Writes the message a parent speaks to go with the link: what was meant, so "Tuesday, no, Wednesday" becomes Wednesday, and the same in the language of the one who gets it.', file: 'worker/sarvam.ts', find: 'export async function dictate(' },
 ]

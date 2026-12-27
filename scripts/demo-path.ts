@@ -1,5 +1,6 @@
 // Everything the app asks Sarvam for when somebody plays with the sample lines and has no key.
 // `npm run record` walks it once with a key and saves the answers. A test walks it again on the saved ones.
+import { readFileSync } from 'node:fs'
 import { HOME, HOME_FOUR, IN_ENGLISH_LETTERS } from '../shared/lines.ts'
 import { oneQuestion, withoutHmm } from '../shared/question.ts'
 import { FACES, type Asked, type Lang, type Told, type VoiceId } from '../shared/types.ts'
@@ -7,6 +8,7 @@ import { mayGoOn } from '../worker/door.ts'
 import { dubhashiCarries, readBack, theOthers } from '../worker/dubhashi.ts'
 import { hunkaraAsks } from '../worker/hunkara.ts'
 import { natakPerforms, type Stage } from '../worker/natak.ts'
+import { munshiWrites } from '../worker/munshi.ts'
 import { transliterate } from '../worker/sarvam.ts'
 
 /** The lines a page without a key offers, and the languages each can be carried into. */
@@ -29,6 +31,10 @@ export async function walkQuestions({ transport }: Pick<Stage, 'transport'>): Pr
   return asked
 }
 
+/** The one saved message that goes with the link when there is no key. A voice of Sarvam speaks it, and nobody real is in it. */
+const MESSAGE = new URL('../public/sample/note.mp3', import.meta.url)
+const NOTE_TO: Lang[] = ['ta-IN', 'en-IN', 'hi-IN']
+
 export type Walked = { line: string; to: Lang; went: string | null }
 
 export async function walkDemo(stage: Stage, tell: (w: Walked) => void = () => {}): Promise<Walked[]> {
@@ -45,6 +51,11 @@ export async function walkDemo(stage: Stage, tell: (w: Walked) => void = () => {
     }
   }
   await walkQuestions(stage)
+  const sound = { bytes: new Uint8Array(readFileSync(MESSAGE)), mime: 'audio/mpeg' }
+  for (const to of NOTE_TO) {
+    const { theirs, back } = await munshiWrites(stage.transport, sound, to)
+    tell({ line: 'the message', to, went: theirs && `${theirs}  (${back ?? 'not read back'})` })
+  }
   for (const typed of IN_ENGLISH_LETTERS) await transliterate(stage.transport, typed, 'hi-IN')
   return walked
 }

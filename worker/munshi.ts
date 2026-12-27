@@ -2,6 +2,7 @@ import { cleanLine } from '../shared/line.ts'
 import { inHisLetters, LANGUAGES, oneScript } from '../shared/languages.ts'
 import { writtenName } from '../shared/sheet.ts'
 import { isLang, LIMITS, type Lang, type Note, type Trace } from '../shared/types.ts'
+import { readMessageBack } from './dubhashi.ts'
 import { Say } from './errors.ts'
 import { compareTranslation } from './pehredaar.ts'
 import { isEmpty } from './quiet.ts'
@@ -45,6 +46,7 @@ export async function munshiWrites(t: Transport, sound: Recording, to: Lang): Pr
   } catch (e) {
     if (!(e instanceof SarvamError)) throw e
     if ([401, 402, 403].includes(e.status)) throw new Say('voice_off', 'Munshi is away today. The link works without a message.')
+    if ([400, 413, 422].includes(e.status)) throw new Say('too_big', 'Munshi could not use that recording. Twenty seconds is the most.')
     throw new Say('voice_busy', 'Munshi could not write it down this time. Try again.', true)
   }
   const said = tidy(got.text)
@@ -58,5 +60,10 @@ export async function munshiWrites(t: Transport, sound: Recording, to: Lang): Pr
   const asked = Date.now()
   const { passed, doubt } = await compareTranslation(t, said, from, theirs, to).catch(() => ({ passed: false, doubt: null }))
   trace.push({ who: 'Pehredaar', product: 'Sarvam Prism', did: 'compared it with what was said', ms: Date.now() - asked, result: doubt === null ? 'no answer' : passed ? 'the same' : 'in doubt, so it stays as it was said' })
-  return { said, theirs: passed ? theirs : '', trace }
+  if (!passed) return { said, theirs: '', trace }
+  // The parent sends it, and may not be able to read it.
+  const again = Date.now()
+  const back = await readMessageBack(t, theirs, to, from, said)
+  trace.push({ who: 'Dubhashi', product: 'Sarvam 105B', did: 'read it back for the one who sends it', ms: Date.now() - again, result: back ?? 'not sure enough to show' })
+  return { said, theirs, ...(back ? { back } : {}), trace }
 }

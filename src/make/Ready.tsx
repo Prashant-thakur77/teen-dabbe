@@ -11,7 +11,6 @@ import { Qr } from '../ui/Qr.tsx'
 import { Across, type Crossed } from './Across.tsx'
 import { drawingOf, type Box } from './draft.ts'
 import { CURTAIN } from './HearStep.tsx'
-import { NO_KEY } from './SampleLines.tsx'
 import { SayMore, SayMoreButton, useSayMore } from './SayMore.tsx'
 import { scenesOf } from './scenes.ts'
 import './letter.css'
@@ -39,6 +38,7 @@ export function Ready({ comic, theirs, trace, crossed, boxes, onChange, onAgain 
     scrollTo(0, 0)
   }, [])
   const more = useSayMore(theirs)
+  /** A link alone is easy to paste anywhere. With words of the parent, they go along, or they would be lost. */
   const message = [comic.names ? bothNames(comic.names) : '', more.text.trim(), hello, url].filter(Boolean).join('\n')
   return (
     <section aria-labelledby="ready" className={sent ? 'ready leaves' : 'ready'} onAnimationEnd={(e) => e.animationName === 'posted' && setSent(false)}>
@@ -52,9 +52,9 @@ export function Ready({ comic, theirs, trace, crossed, boxes, onChange, onAgain 
         </div>
         <SayMore more={more} />
         <a className="button" target="_blank" rel="noreferrer" onClick={() => setSent(true)} href={`https://wa.me/?text=${encodeURIComponent(message)}`}>{t.whatsapp} <Icon name="next" /></a>
-        {!NO_KEY && <SayMoreButton more={more} />}
+        <SayMoreButton more={more} />
         <div className="ready-two">
-        <button type="button" className="quiet" aria-live="polite" onClick={() => void navigator.clipboard.writeText(url).then(() => setCopied(true), () => setCopied(false))}>{copied ? t.copied : t.copy}</button>
+        <button type="button" className="quiet" aria-live="polite" onClick={() => void navigator.clipboard.writeText(more.text.trim() ? message : url).then(() => setCopied(true), () => setCopied(false))}>{copied ? t.copied : t.copy}</button>
         <a className="quiet" href={`/c/${comic.id}`}>{t.waitHere}</a>
         </div>
         <p>{fill(t.sendOne, { date: dayIn(page, comic.expires) })}</p>

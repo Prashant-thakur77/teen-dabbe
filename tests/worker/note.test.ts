@@ -31,7 +31,26 @@ describe('a message to go with the link', () => {
     // A parent may speak another language than the child, so none is claimed.
     expect(sent[0]!.form!.has('language_code')).toBe(false)
     // The voice of a person goes to the one that writes, and to nothing else.
-    expect(s.calls.map((c) => c.path)).toEqual(['/v2/dictate', '/v2/systemone'])
+    expect(s.calls.map((c) => c.path).slice(0, 2)).toEqual(['/v2/dictate', '/v2/systemone'])
+    expect(s.calls.filter((c) => c.path === '/v2/dictate' || c.path === '/text-to-speech')).toHaveLength(1)
+  })
+
+  const chat = (translation: string) => ({ body: { choices: [{ message: { content: JSON.stringify({ translation }) } }] } })
+  it('is read back to the parent, who may not know the other language, and only when that can be trusted', async () => {
+    fakeSarvam((c) => (c.path === '/v2/dictate' ? heard() : c.path === '/v2/chat/completions' ? chat('बुधवार को फ़ोन कर््ना।') : undefined))
+    // A joining sign that was written twice is written once.
+    expect((await read(await say())).back).toBe('बुधवार को फ़ोन कर्ना।')
+    address++
+    let asked = 0
+    fakeSarvam((c) => (c.path === '/v2/dictate' ? heard() : c.path === '/v2/chat/completions' ? chat('दादी को सोमवार को फ़ोन करना।') : c.path === '/v2/systemone' && ++asked > 1 ? { body: { answers: { same: { type: 'noul', noul: 0.1 } } } } : undefined))
+    const wrong = await read(await say())
+    expect(wrong.theirs).toBe('புதன்கிழமை போன் பண்ணுங்க.')
+    expect(wrong.back).toBeUndefined()
+  })
+
+  it('says what was wrong when the recording cannot be used, and does not ask to try the same again', async () => {
+    fakeSarvam((c) => (c.path === '/v2/dictate' ? { status: 422, body: {} } : undefined))
+    expect(await (await say()).json()).toMatchObject({ error: { code: 'too_big', retry: false } })
   })
 
   it('stays in the words of the parent when the guard is in doubt, or away', async () => {
