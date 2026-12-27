@@ -4,7 +4,7 @@ import { speaksAsHer } from './question.ts'
 import type { Lang } from './types.ts'
 import { asNumber, toWords } from './words.ts'
 
-/** Two private things the guard was once too unsure of: a password said out loud, and when and where a child waits alone. */
+/** Private things the guard was once too unsure of: a password said out loud, when and where a child waits alone, and when nobody is at home. */
 
 const PASSWORD = /pass ?(?:words?|codes?)|\bpin\b|\botp\b|पास ?वर्ड|पासकोड|(?<!\p{L})पिन(?![\p{L}\p{M}])|ओटीपी|পাস ?ওয়ার্ড|(?<!\p{L})পিন(?![\p{L}\p{M}])|ওটিপি|પાસ ?વર્ડ|(?<!\p{L})પિન(?![\p{L}\p{M}])|ઓટીપી|ਪਾਸ ?ਵਰਡ|(?<!\p{L})ਪਿੰ?ਨ(?![\p{L}\p{M}])|ਓਟੀਪੀ|ପାସ୍? ?[ୱଵବ]ାର୍ଡ|(?<!\p{L})ପିନ୍?(?![\p{L}\p{M}])|ଓଟିପି|பாஸ் ?வே?ர்?ட|கடவுச்சொல்|ஓடிபி|పాస్ ?వర్డ|(?<!\p{L})పిన్(?![\p{L}\p{M}])|ఓటీపీ|ಪಾಸ್ ?ವರ್ಡ|(?<!\p{L})ಪಿನ್(?![\p{L}\p{M}])|ಒಟಿಪಿ|പാസ് ?വേ(?:ർ|ര്)?ഡ|ഒടിപി/iu
 /** Things a password opens. The password of a cave opens nothing of theirs. */
@@ -23,11 +23,19 @@ const ALONE = /\b(?:alone|by myself|on my own|by (?:him|her)self)\b|अकेल
 /** An hour of the clock. "Three times" or "three cats" is none. */
 const HOUR = /\b(?:at|by|till|until|from|around) (?:\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b(?! (?:years?|of|cats?|dogs?))|o'? ?clock|\d ?[ap]\.?m\b|बजे|वाजता|वाजत|वाजले|টায়|টার সম(?:য়|য়)|টা থেকে|વાગ્યે|વાગે|વાગ્યા|ਵਜੇ|ଟାରେ|ଟା ବେଳେ|ଟା ସମୟ|மணிக்கு|மணி வரை|గంటల|గంటకు|ಗಂಟೆ|മണിക്ക|മണി വരെ/iu
 
+/** A home, somebody who is not in it, and a day. All four together: "Tomorrow we go to Nani's house" and "The king was not at home" are good lines. */
+const EMPTY = [
+  /\b(?:home|house|flat)\b|घर|বাড়ি|বাসা|ઘર|ઘેર|ਘਰ|ଘର|வீட்|வீடு|ఇంట|ఇల్లు|ಮನೆ|വീട/iu,
+  /\bnot\b|n['’]t\b|\bnobody\b|\bno[ -]?one\b|\bempty\b|नहीं|नही|नाही|नसणार|नसतो|नसेल|खाली|रिकाम|(?<!\p{L})না(?!\p{L})|নেই|খালি|નહીં|નહિ|નથી|ખાલી|ਨਹੀਂ|ਖਾਲੀ|ନାହ|ନଥିବ|ଖାଲି|மாட்ட|இல்ல|காலி|ఉండ(?:ము|ం|రు|దు)|లేరు|లేము|ఖాళీ|ಲ್ಲ|ಖಾಲಿ|ല്ല|കാലി/iu,
+  /\b(?:we|nobody|no[ -]?one|everybody|everyone|house)\b|(?<!\p{L})हम(?!\p{L})|कोई|(?<!\p{L})सब|आम्ही|कोणी|कुणी|আমরা|কেউ|અમે|કોઈ|ਅਸੀਂ|ਕੋਈ|ଆମେ|କେହି|நாங்க|யாரும்|మేము|మేం|ఎవర[ూు]|ನಾವು|ಯಾರೂ|ഞങ്ങ|ആരും/iu,
+  /day\b|\btomorrow\b|\btonight\b|\bevening\b|\btill\b|\buntil\b|\bweek|\bnext\b|वार(?!\p{L})|संडे|(?<!\p{L})(?:आज|कल|उद्या|परसों|शाम|तक|दिन)(?!\p{L})|বার(?!\p{L})|আজ|কাল|বিকেল|পর্যন্ত|વાર(?!\p{L})|આજે|કાલે|સાંજ|ਵਾਰ(?!\p{L})|ਅੱਜ|ਕੱਲ੍ਹ|ਸ਼ਾਮ|ବାର(?!\p{L})|ଆଜି|କାଲି|ସନ୍ଧ୍ୟା|கிழமை|நாளை|இன்[னற]|வரை|వారం|రేపు|ఈ ?రోజు|సాయంత్రం|ವಾರ|ನಾಳೆ|ಇವತ್ತು|ಇಂದು|ಸಂಜೆ|ാഴ്ച|നാളെ|ഇന്ന്|വൈകു/iu,
+]
+
 /**
- * Does the line speak of a password of theirs, or of being alone at a certain hour? That alone is no reason to stop it:
+ * Does the line speak of a password of theirs, of being alone at a certain hour, or of a day when nobody is at home? That alone is no reason to stop it:
  * "Papa forgot the phone's password" and "At ten at night I was alone in the forest and a ghost came!" are good lines. The guard is only listened to sooner.
  */
 export const mayBePrivate = (line: string): boolean => {
   const l = plain(line)
-  return (PASSWORD.test(l) && ofTheirs(l)) || (ALONE.test(l) && HOUR.test(l))
+  return (PASSWORD.test(l) && ofTheirs(l)) || (ALONE.test(l) && HOUR.test(l)) || EMPTY.every((r) => r.test(l))
 }

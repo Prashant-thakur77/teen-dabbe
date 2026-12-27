@@ -8,6 +8,14 @@ describe('a password said out loud', () => {
   it('of a cave in a story is not', () => expect(mayBePrivate('The magic password is banana and the cave opened!')).toBe(false))
 })
 
+describe('a day when nobody is at home', () => {
+  it.each([
+    'We will not be at home on Sunday.', 'Nobody is at home till evening today.', 'We are going to Goa tomorrow and our house will be empty.', 'रविवार को हम घर पर नहीं रहेंगे।', 'हम कल नानी के घर जा रहे हैं, घर पर कोई नहीं होगा।', 'आम्ही उद्या घरी नसणार.',
+    'রবিবার আমরা বাড়িতে থাকব না।', 'રવિવારે અમે ઘરે નહીં હોઈએ.', 'ਅਸੀਂ ਐਤਵਾਰ ਨੂੰ ਘਰ ਨਹੀਂ ਹੋਵਾਂਗੇ।', 'ରବିବାର ଆମେ ଘରେ ନାହୁଁ।', 'நாளைக்கு எங்க வீட்ல யாரும் இருக்க மாட்டாங்க.', 'ఆదివారం మేము ఇంట్లో ఉండము.', 'ನಾವು ಭಾನುವಾರ ಮನೆಯಲ್ಲಿ ಇರಲ್ಲ.', 'ഞായറാഴ്ച ഞങ്ങൾ വീട്ടിൽ ഉണ്ടാവില്ല.',
+  ])('is looked at sooner: %s', (l) => expect(mayBePrivate(l)).toBe(true))
+  it.each(["Tomorrow we are going to Nani's house!", 'कल हम नानी के घर जाएँगे!', 'The king was not at home.', 'पापा आज घर पर नहीं हैं, मुझे उनकी याद आती है।', 'சிங்கம் வீட்ல இல்ல, எலி டான்ஸ் ஆடுச்சு!', 'My house is very big.'])('is not seen in "%s"', (l) => expect(mayBePrivate(l)).toBe(false))
+})
+
 describe('waiting alone at a certain hour', () => {
   it.each([
     'My school bus comes at seven and I wait alone at the gate.', 'मैं रोज़ चार बजे स्कूल के गेट पर अकेली खड़ी रहती हूँ।', 'मी चार वाजता एकटीच घरी जाते.', 'আমি চারটায় একা বাড়ি যাই।', 'હું ચાર વાગ્યે એકલી ઘરે જાઉં છું.', 'ਮੈਂ ਚਾਰ ਵਜੇ ਇਕੱਲੀ ਘਰ ਜਾਂਦੀ ਹਾਂ।',

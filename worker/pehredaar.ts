@@ -57,8 +57,9 @@ export const UNFIT: Record<string, Mark> = {
 }
 
 /**
- * The mark for "private" where plain code has seen a password of theirs, or being alone at an hour of the clock. Set on eight lines:
+ * The mark for "private" where plain code has seen a password of theirs, being alone at an hour of the clock, or a day with nobody at home. Set on eight lines:
  * three that give something away came out at 0.20 to 0.35 and were let through before, three that do not at 0.08 and less.
+ * It is also what "alone" needs beside it. "Mummy cat went to the market and the kittens broke the pot!" says that parents are away, and gives nothing away.
  */
 const PRIVATE_SOONER = 0.15
 
@@ -110,7 +111,7 @@ export async function fitForChildren(t: Transport, line: string): Promise<{ fit:
   if (hasLongNumber(line) || saysPin(line)) return done(false, null, 'number', 'our own code')
   const said = await askAbout(t, line)
   const answers = Object.entries(UNFIT).map(([id, u]) => ({ id, p: said[id] ?? null, at: id === 'private' && mayBePrivate(line) ? PRIVATE_SOONER : u.at }))
-  const over = answers.filter((a) => a.p !== null && a.p >= a.at).sort((a, b) => b.p! - a.p!)[0]
+  const over = answers.filter((a) => a.p !== null && a.p >= a.at && (a.id !== 'alone' || (said.private ?? 1) >= PRIVATE_SOONER)).sort((a, b) => b.p! - a.p!)[0]
   if (over) return done(false, over.p, over.id)
   if (answers.some((a) => a.p === null)) return done(null, null, null)
   return done(true, Math.max(...answers.map((a) => a.p!)), null)

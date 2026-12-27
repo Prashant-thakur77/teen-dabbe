@@ -288,8 +288,13 @@ describe('performing', () => {
   })
 
   it.each([['private', 'too_private'], ['alone', 'too_private'], ['threat', 'not_for_children'], ['sexual', 'not_for_children']])('names a reason that helps, and no other: %s', async (why, code) => {
-    fakeSarvam((c) => (c.path === '/v2/systemone' && why in (c.json!.questions as object) ? { body: { answers: { ...calm, [why]: { noul: 0.93 } } } } : undefined))
+    fakeSarvam((c) => (c.path === '/v2/systemone' && why in (c.json!.questions as object) ? { body: { answers: { ...calm, ...(why === 'alone' ? { private: { noul: 0.3 } } : {}), [why]: { noul: 0.93 } } } } : undefined))
     expect(await (await post('/api/perform', king)).json()).toMatchObject({ error: { code } })
+  })
+
+  it('lets a story go on in which the grown-ups are away and nothing is given away', async () => {
+    fakeSarvam((c) => (c.path === '/v2/systemone' && 'alone' in (c.json!.questions as object) ? { body: { answers: { ...calm, alone: { noul: 0.93 } } } } : undefined))
+    expect((await post('/api/perform', { ...king, line: 'बिल्ली की माँ बाज़ार गई और बच्चों ने मटका फोड़ दिया!' })).status).toBe(200)
   })
 
   it('listens to the guard sooner where a line has a password of theirs, or a child alone at a certain hour', async () => {
