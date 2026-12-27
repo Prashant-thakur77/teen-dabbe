@@ -73,7 +73,17 @@ test('act it out: without a microphone the line is said out loud', async ({ page
   await expect(act.getByRole('button', { name: 'Swap' })).toBeVisible()
 })
 
-test('three lines, 64 stories: other faces tell another story', async ({ page }) => {
+test('act it out: a tap that was too short says so', async ({ page }) => {
+  await open(page, '/play')
+  const act = page.locator('.act')
+  await act.getByRole('button', { name: 'I am alone with it' }).click()
+  // As quick as a finger that slips: the second tap comes the moment the button is there.
+  await page.evaluate(() => new MutationObserver(() => document.querySelector<HTMLElement>('.act .taping')?.click()).observe(document.querySelector('.act')!, { childList: true, subtree: true }))
+  await act.getByRole('button', { name: 'Record it' }).click()
+  await expect(act.getByRole('alert')).toContainText('too short')
+})
+
+test('the same three lines: other faces tell another story', async ({ page }) => {
   await open(page, '/play')
   const ways = page.locator('.ways')
   await ways.getByRole('button', { name: 'Tell it' }).click()
@@ -82,5 +92,5 @@ test('three lines, 64 stories: other faces tell another story', async ({ page })
   await expect(ways.locator('.ways-story')).toHaveCount(0)
   await ways.getByRole('button', { name: 'Tell it' }).click()
   await expect(ways.locator('.ways-story')).toContainText('Somebody is tired of waiting', { timeout: 20_000 })
-  await expect(ways.locator('.ways-count')).toHaveText('2 of 64 told')
+  await expect(ways.locator('.ways-count')).toHaveText('2 told so far, of 64')
 })

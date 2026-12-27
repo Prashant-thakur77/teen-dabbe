@@ -40,7 +40,7 @@ export function Try() {
       <main>
         <section className="try-open">
           <div className="try-words">
-            <h1>Three steps, and you have seen all of it</h1>
+            <h1>Three steps, and you know how it works</h1>
             <p className="lead">No login. Turn the sound on.</p>
           </div>
           <ol className="steps">

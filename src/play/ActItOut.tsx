@@ -34,7 +34,7 @@ export function ActItOut() {
   const [step, setStep] = useState<Step>('start')
   const [first, setFirst] = useState(true)
   const [tape, setTape] = useState<Loaded | null>(null)
-  const [noMic, setNoMic] = useState(false)
+  const [wrong, setWrong] = useState('')
   const [guess, setGuess] = useState<Face | null>(null)
   const [score, setScore] = useState({ right: 0, of: 0 })
   const [mine, setMine] = useState(false)
@@ -61,16 +61,17 @@ export function ActItOut() {
 
   const tapeIt = async () => {
     stop()
-    setNoMic(false)
+    setWrong('')
     try {
       const now = (recorder.current = await record())
       setStep('taping')
       const got = await now.result
       recorder.current = null
       setTape(got && (await loadClip(got.clip)))
+      if (!got) setWrong('That was too short to hear. Tap, say the line, and tap again when you are done.')
       setStep(got ? 'taped' : 'secret')
     } catch {
-      setNoMic(true)
+      setWrong('The microphone is off for this page. Say it out loud instead, facing away.')
       setStep('secret')
     }
   }
@@ -128,10 +129,10 @@ export function ActItOut() {
             {step === 'secret' ? (
               <>
                 <p className="hint">In any language you like. Only the voice counts, so no giving it away.</p>
-                {noMic && <p className="hint" role="alert">The microphone is off for this page. Say it out loud instead, facing away.</p>}
+                {wrong && <p className="hint" role="alert">{wrong}</p>}
                 <div className="row">
                   <button type="button" className="button big" onClick={() => void tapeIt()}><Icon name="mic" /> Record it</button>
-                  <button type="button" className="quiet" onClick={() => { setTape(null); setStep('guess') }}>I said it out loud</button>
+                  <button type="button" className="quiet" onClick={() => { setTape(null); setWrong(''); setStep('guess') }}>I said it out loud</button>
                 </div>
               </>
             ) : (
