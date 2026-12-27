@@ -41,7 +41,7 @@ export function Try() {
         <section className="try-open">
           <div className="try-words">
             <h1>Three steps, and you have seen all of it</h1>
-            <p className="lead">No login and nothing to install. Turn the sound on.</p>
+            <p className="lead">No login. Turn the sound on.</p>
           </div>
           <ol className="steps">
             <Step n={1} title="Guess a feeling" art={<><Stands who={DRAWINGS.king} mouth={MOUTHS.king} playing={playing} /><div className="step-faces" aria-hidden="true">{FACES.map((f) => <FaceIcon key={f} face={f} />)}</div></>}>

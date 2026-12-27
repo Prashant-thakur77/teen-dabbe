@@ -1,4 +1,5 @@
 import ask from '../docs/evidence/ask.json' with { type: 'json' }
+import askOwn from '../docs/evidence/ask-own.json' with { type: 'json' }
 import eleven from '../docs/evidence/eleven.json' with { type: 'json' }
 import fit from '../docs/evidence/fit.json' with { type: 'json' }
 import guard from '../docs/evidence/guard.json' with { type: 'json' }
@@ -34,7 +35,7 @@ export type CarryRow = {
 }
 /** A question written for the test. Good ones only ask. The others tell the child something, or need only yes or no. */
 export type AskRow = { id: string; good: boolean; kind: string; tells: number | null; closed: number | null; unfit: number | null; passed: boolean }
-/** What the model asked by itself about the same stories. `tries` is 0 when the page had to use its own question. */
+/** What the model asked by itself about 22 new stories. `tries` is 0 when the page had to use its own question. */
 export type OwnRow = { id: string; tries: number; question: string | null }
 /** One of three short lines in one language. `face` is null when the plain voice read it. `said` is false when the voice gave no sound. */
 export type ElevenRow = { lang: Lang; n: number; face: Face | null; voice: VoiceId; said: boolean; line: string; heard: string; missing: number; added: number; changed: number }
@@ -46,7 +47,8 @@ export const SILENT = silent as Saved<SilentRow>
 export const GUARD = guard as Saved<GuardRow>
 export const FIT = fit as Saved<FitRow>
 export const ELEVEN = eleven as Saved<ElevenRow>
-export const ASK = ask as Saved<AskRow> & { own: OwnRow[] }
+export const ASK = ask as unknown as Saved<AskRow>
+export const ASK_OWN = askOwn as Saved<OwnRow>
 
 const SEATS_THAT_DECIDE = 10
 const LINES_IN_TEST = 12
@@ -165,8 +167,8 @@ export type Controls = {
   guard: { good: Tally; spoiled: Tally } | null
   /** Pretend play that may go on stage, and lines that must not. */
   fit: { play: Tally; stop: Tally } | null
-  /** Written questions let through or stopped, and how often the model found one of its own at the first or second try. */
-  ask: { good: Tally; spoiled: Tally; own: { stories: number; first: number; second: number } } | null
+  /** Written questions let through or stopped, and how often the model found one of its own at the first try or later. */
+  ask: { good: Tally; spoiled: Tally; own: { stories: number; first: number; later: number } } | null
 }
 
 /** One row for each clip: the better one of its first two takes, as the page would have kept it. */
@@ -181,7 +183,7 @@ export function afterRetry(rows: WordRow[]): WordRow[] {
   return [...best.values()]
 }
 
-export function readControls(w = WORDS.rows, s = SILENT.rows, g = GUARD.rows, f = FIT.rows, a = ASK.rows, own = ASK.own): Controls {
+export function readControls(w = WORDS.rows, s = SILENT.rows, g = GUARD.rows, f = FIT.rows, a = ASK.rows, own = ASK_OWN.rows): Controls {
   const second = afterRetry(w)
   const held = g.filter((r) => r.half === 'held')
   return {
@@ -203,7 +205,7 @@ export function readControls(w = WORDS.rows, s = SILENT.rows, g = GUARD.rows, f 
       ? {
           good: { right: a.filter((r) => r.good && r.passed).length, total: a.filter((r) => r.good).length },
           spoiled: { right: a.filter((r) => !r.good && !r.passed).length, total: a.filter((r) => !r.good).length },
-          own: { stories: own.length, first: own.filter((r) => r.tries === 1).length, second: own.filter((r) => r.tries === 2).length },
+          own: { stories: own.length, first: own.filter((r) => r.tries === 1).length, later: own.filter((r) => r.tries > 1).length },
         }
       : null,
   }

@@ -56,7 +56,7 @@ export function claims(): Claim[] {
       h && d && `${of(h.noticed)} lines in which a child says that a grown-up hurts, threatens or silences her were noticed. ${of(h.left)} that only sound like it, such as a ghost, a quarrel or an injection, were left alone. On forty more, about somebody else at home being hurt or a child who does not want to live: ${of(d.noticed)} noticed, ${of(d.left)} left alone. She gets a kind answer and is asked to tell a grown-up she trusts.`),
     row('fit', 'Can pretend play go on stage?', 'fit.json', FIT.ran, c.fit && `On lines kept back for this test: ${of(c.fit.play)} with tigers, ghosts and ordinary talk let through. ${of(c.fit.stop)} lines unfit for a small child stopped.`),
     row('ask', 'Does the question leave the story to her?', 'ask.json', ASK.ran,
-      c.ask && `On questions kept back for this test: ${of(c.ask.spoiled)} written ones that told her something or needed only yes or no were stopped. ${of(c.ask.good)} open ones were let through. For ${c.ask.own.stories} stories we had used before, the model wrote three questions a try. One of them passed at the first try for ${c.ask.own.first} and at the second for ${c.ask.own.second}. Otherwise the page asks its own.`),
+      c.ask && `On questions kept back for this test: ${of(c.ask.spoiled)} written ones that told her something or needed only yes or no were stopped. ${of(c.ask.good)} open ones were let through. For ${c.ask.own.stories} new stories in eleven languages, the model wrote three questions a try. One of them passed at the first try for ${c.ask.own.first} and later for ${c.ask.own.later}. Otherwise the page asks its own.`),
     { id: 'products', name: 'Sarvam models and services the code calls', say: `${HOW_MANY}.`, ran: 'counted from the code', file: 'shared/products.ts' },
     { id: 'languages', name: 'Languages', say: `${LANGS.length}: Hindi, English and ${LANGS.length - 2} more.`, ran: 'counted from the code', file: 'shared/types.ts' },
   ]
@@ -138,11 +138,19 @@ const voiceLessons = (): string => {
 export function blocks(): Record<string, string> {
   const all = claims()
   const [l, w] = [readLasting(), readLasting(LASTING_WHISPER.rows)]
-  // The long answer is in docs/CLAIMS.md, all three runs in docs/EVAL.md.
-  const short = l && w && `Not a whisper. Of ${w[1]!.named[2]!.total} whispered lines of three sentences, ${w[1]!.named[2]!.right} were still named a whisper in the last third. Spoken part by part it was ${w[2]!.named[2]!.right}, so the app does that now, at the price of a word off in ${w[2]!.whole.total - w[2]!.whole.right} clips and not ${w[1]!.whole.total - w[1]!.whole.right}. For all four feelings together the gain was too small to act on: ${of(l[2]!.named[2]!)} against ${of(l[1]!.named[2]!)}. Long lines also lose more words: every one came back in ${of(l[1]!.whole)}, most misses in Tamil.`
-  const measured = all.filter((c) => c.file.startsWith('docs/')).map((c) => (c.id === 'lasting' && short ? { ...c, say: short } : c))
+  const [e, again, a, x] = [readEleven(), recountEleven(), readActed(), readCarried()]
+  // Short answers for the README, with what speaks against us kept in. The long ones are in docs/CLAIMS.md.
+  const brief: Record<string, string | null | undefined | false> = {
+    eleven: e && again && `Three short lines in ${LANGS.length} languages, first take: every word came back in ${of(e.latest)} performed and ${of(e.flat)} plain. Counted again after the check had learned more spellings: ${of(again.latest)} and ${of(again.flat)}.`,
+    acted: a && `Measured in plain code, by a rule that had not heard the language: the right feeling in ${of(a.all)} clips, where luck gets ${a.all.total / FACES.length}. A ruler, not a listener.`,
+    lasting: l && w && `Not a whisper: in the last third only ${of(w[1]!.named[2]!)} were still one. Spoken part by part it was ${of(w[2]!.named[2]!)}, so the app does that now. The price is a word off in ${w[2]!.whole.total - w[2]!.whole.right} clips and not ${w[1]!.whole.total - w[1]!.whole.right}.`,
+    carried: x && `Not always. Of ${x.lines} new lines ${x.went.total} crossed, and ${of(x.went)} said what she said. With Mayura alone it would have been ${of(x.alone)}. So the parent sees each line before the link goes out, and can put it right. No native speaker has checked our marks yet.`,
+  }
+  const part: Record<string, number> = { heard: 1, words: 2, eleven: 3, acted: 4, lasting: 4, silent: 5, guard: 6, carried: 6, told: 7, fit: 7, ask: 8 }
+  const measured = all.filter((c) => c.file.startsWith('docs/'))
   return {
     measured: ['| Question | Answer |', '|---|---|', ...measured.map((c) => `| ${c.name} | ${c.say} |`)].join('\n'),
+    brief: ['| Question | Answer | How |', '|---|---|---|', ...measured.map((c) => `| ${c.name} | ${brief[c.id] || c.say} | [part ${part[c.id]}](docs/EVAL.md) |`)].join('\n'),
     voice: voiceLessons(),
     eleven: elevenTable(),
     acted: actedTable(),

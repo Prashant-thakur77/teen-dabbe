@@ -30,10 +30,10 @@ export const MOMENTS: Moment[] = [
     { to: 'prism', times: 2, does: 'looks at her line, also when it is a recording' },
     { to: 'llm', does: 'thinks of one question about her own story' },
     { to: 'prism', does: 'checks that it tells her nothing, needs more than yes or no, and suits a child' },
-    { to: 'prism', does: 'checks that her story has not answered it already' },
+    { to: 'prism', does: 'checks that her story has not answered it already, and that it makes sense' },
     { to: 'flash', does: 'reads it out' },
     { to: 'saaras', does: 'makes sure every word is there' },
-  ], or: 'Two questions turned down? Then the page asks its own: "And then what happened?"' },
+  ], or: 'All turned down three times? Then the page asks its own: "And then what happened?"' },
   { id: 'paper', when: 'She drew on paper', calls: [
     { to: 'docs', does: 'reads the strips a grown-up wrote on' },
   ], or: 'The drawings never leave the browser. If nothing can be read, somebody types the lines.' },

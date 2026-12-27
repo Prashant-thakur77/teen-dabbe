@@ -69,6 +69,6 @@ if (c.fit) console.log(`  Play and talk let through ${show(c.fit.play)}\n  Unfit
 head('Questions about her story, kept back', ASK.ran)
 if (c.ask) {
   console.log(`  Open ones let through    ${show(c.ask.good)}\n  Spoiled ones stopped     ${show(c.ask.spoiled)}`)
-  console.log(`  The model's own, for ${c.ask.own.stories} stories: ${c.ask.own.first} at the first try, ${c.ask.own.second} at the second`)
+  console.log(`  The model's own, for ${c.ask.own.stories} stories: ${c.ask.own.first} at the first try, ${c.ask.own.later} later`)
 }
 console.log(`\nWritten into ${DOCUMENTS.join(', ')}.`)

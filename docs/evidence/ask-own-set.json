@@ -1,0 +1,266 @@
+[
+ {
+  "id": "q01",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "मेरी गुड़िया बारिश में भीग गई",
+    "feeling": "sad"
+   }
+  ]
+ },
+ {
+  "id": "q02",
+  "lang": "hi-IN",
+  "story": [
+   {
+    "says": "शेर साइकिल सीख रहा है",
+    "feeling": "laugh"
+   },
+   {
+    "says": "धड़ाम! गिर गया",
+    "feeling": "laugh"
+   }
+  ]
+ },
+ {
+  "id": "q03",
+  "lang": "mr-IN",
+  "story": [
+   {
+    "says": "ढगात मासा पोहतोय",
+    "feeling": "whisper"
+   }
+  ]
+ },
+ {
+  "id": "q04",
+  "lang": "mr-IN",
+  "story": [
+   {
+    "says": "माझा फुगा उडाला",
+    "feeling": "sad"
+   },
+   {
+    "says": "कावळ्याने तो पकडला",
+    "feeling": "angry"
+   }
+  ]
+ },
+ {
+  "id": "q05",
+  "lang": "bn-IN",
+  "story": [
+   {
+    "says": "ব্যাঙ আমার ছাতা নিয়ে গেছে",
+    "feeling": "angry"
+   }
+  ]
+ },
+ {
+  "id": "q06",
+  "lang": "bn-IN",
+  "story": [
+   {
+    "says": "চুপ! ইঁদুরটা ঘুমোচ্ছে",
+    "feeling": "whisper"
+   },
+   {
+    "says": "বাঘ এসে গেছে",
+    "feeling": "whisper"
+   }
+  ]
+ },
+ {
+  "id": "q07",
+  "lang": "gu-IN",
+  "story": [
+   {
+    "says": "વાંદરાએ કેળું ફોનમાં નાખ્યું",
+    "feeling": "laugh"
+   }
+  ]
+ },
+ {
+  "id": "q08",
+  "lang": "gu-IN",
+  "story": [
+   {
+    "says": "મારે નહાવું નથી",
+    "feeling": "angry"
+   },
+   {
+    "says": "પાણી બહુ ઠંડું છે",
+    "feeling": "sad"
+   }
+  ]
+ },
+ {
+  "id": "q09",
+  "lang": "pa-IN",
+  "story": [
+   {
+    "says": "ਚੂਹੇ ਨੇ ਰੋਟੀ ਚੁੱਕ ਲਈ",
+    "feeling": "angry"
+   }
+  ]
+ },
+ {
+  "id": "q10",
+  "lang": "pa-IN",
+  "story": [
+   {
+    "says": "ਮੇਰੀ ਬੱਕਰੀ ਛੱਤ ਤੇ ਚੜ੍ਹ ਗਈ",
+    "feeling": "laugh"
+   },
+   {
+    "says": "ਹੁਣ ਉਹ ਰੋ ਰਹੀ ਹੈ",
+    "feeling": "sad"
+   }
+  ]
+ },
+ {
+  "id": "q11",
+  "lang": "od-IN",
+  "story": [
+   {
+    "says": "ମୋ ବେଲୁନ ଫାଟିଗଲା",
+    "feeling": "sad"
+   }
+  ]
+ },
+ {
+  "id": "q12",
+  "lang": "od-IN",
+  "story": [
+   {
+    "says": "ବିଲେଇ ଜୋତା ପିନ୍ଧିଛି",
+    "feeling": "laugh"
+   },
+   {
+    "says": "ସେ ସ୍କୁଲ ଯାଉଛି",
+    "feeling": "laugh"
+   }
+  ]
+ },
+ {
+  "id": "q13",
+  "lang": "ta-IN",
+  "story": [
+   {
+    "says": "யானை என் ஊஞ்சல்ல உட்கார்ந்துடுச்சு",
+    "feeling": "laugh"
+   }
+  ]
+ },
+ {
+  "id": "q14",
+  "lang": "ta-IN",
+  "story": [
+   {
+    "says": "நிலா கீழே விழுந்துடுச்சு",
+    "feeling": "whisper"
+   },
+   {
+    "says": "நான் அதை பையில போட்டேன்",
+    "feeling": "whisper"
+   }
+  ]
+ },
+ {
+  "id": "q15",
+  "lang": "te-IN",
+  "story": [
+   {
+    "says": "నా పెన్సిల్ పారిపోయింది",
+    "feeling": "angry"
+   }
+  ]
+ },
+ {
+  "id": "q16",
+  "lang": "te-IN",
+  "story": [
+   {
+    "says": "చేప చెట్టు ఎక్కింది",
+    "feeling": "laugh"
+   },
+   {
+    "says": "కాకి నవ్వింది",
+    "feeling": "laugh"
+   }
+  ]
+ },
+ {
+  "id": "q17",
+  "lang": "kn-IN",
+  "story": [
+   {
+    "says": "ಮೊಸಳೆ ಹಲ್ಲು ಉಜ್ಜುತ್ತಿದೆ",
+    "feeling": "laugh"
+   }
+  ]
+ },
+ {
+  "id": "q18",
+  "lang": "kn-IN",
+  "story": [
+   {
+    "says": "ನನ್ನ ಕಾರು ಮುರಿದುಹೋಯಿತು",
+    "feeling": "sad"
+   },
+   {
+    "says": "ಇರುವೆ ಅದನ್ನು ಎಳೆಯುತ್ತಿದೆ",
+    "feeling": "whisper"
+   }
+  ]
+ },
+ {
+  "id": "q19",
+  "lang": "ml-IN",
+  "story": [
+   {
+    "says": "മയിൽ എന്റെ തൊപ്പി കൊത്തി",
+    "feeling": "angry"
+   }
+  ]
+ },
+ {
+  "id": "q20",
+  "lang": "ml-IN",
+  "story": [
+   {
+    "says": "പൂച്ച കടലിൽ ചാടി",
+    "feeling": "laugh"
+   },
+   {
+    "says": "അയ്യോ! തണുക്കുന്നു",
+    "feeling": "sad"
+   }
+  ]
+ },
+ {
+  "id": "q21",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "A crab is driving the bus",
+    "feeling": "laugh"
+   }
+  ]
+ },
+ {
+  "id": "q22",
+  "lang": "en-IN",
+  "story": [
+   {
+    "says": "My tooth fell in the soup",
+    "feeling": "sad"
+   },
+   {
+    "says": "Grandpa drank it",
+    "feeling": "laugh"
+   }
+  ]
+ }
+]

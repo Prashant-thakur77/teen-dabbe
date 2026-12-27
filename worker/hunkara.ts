@@ -3,7 +3,7 @@ import { LANGUAGES } from '../shared/languages.ts'
 import { asksHerOwn, asksOurExample, HMM, oneQuestion, sameAgain, speaksAsHer } from '../shared/question.ts'
 import type { Asked, Lang, Told, Trace } from '../shared/types.ts'
 import { bestOfTwo } from './natak.ts'
-import { isTold, onlyAsks, type OnlyAsks } from './pehredaar.ts'
+import { fitsStory, onlyAsks, type OnlyAsks } from './pehredaar.ts'
 import { speakPlain, writeQuestions, type Transport } from './sarvam.ts'
 
 /** Hunkara, the listener whose "hmm, and then?" keeps a story going. Asks one question and never tells any of the story. */
@@ -31,12 +31,15 @@ Write three different questions, the best one first. Each helps the child think 
 
 export type Attempt = { question: string; guard: OnlyAsks }[]
 
-/** At most two tries, three questions in each. The first that leaves the story to her is asked. The others are thrown away. */
+/** Good questions often get no more than 0.35 from the watchman, and broken ones less. Mostly it is used to pick the clearest. */
+const SENSE = 0.3
+
+/** At most three tries, three questions in each. Of those that leave the story to her, the clearest is asked. The others are thrown away. */
 export async function findQuestion(t: Transport, story: Told[], lang: Lang, last: boolean, trace: Trace[] = [], before: string[] = []): Promise<{ question: string | null; attempts: Attempt[] }> {
   const attempts: Attempt[] = []
   /** What the child has heard, and what was turned down a moment ago. The second try has to look elsewhere. */
   let not = before
-  while (attempts.length < 2) {
+  while (attempts.length < 3) {
     const t0 = Date.now()
     const wrote = await writeQuestions(t, rules(lang, last), story, not)
     const plain = [...new Set(wrote.slice(0, 3).flatMap((raw) => oneQuestion(raw, lang) ?? []))].filter((q) => !asksOurExample(q, story.map((told) => told.says)) && !speaksAsHer(q) && !sameAgain(q, not) && !story.some((told) => asksHerOwn(q, told.says)))
@@ -47,12 +50,12 @@ export async function findQuestion(t: Transport, story: Told[], lang: Lang, last
     if (plain.length) trace.push({ who: 'Pehredaar', product: 'Sarvam Prism', did: 'checked that they only ask', ms: Date.now() - t1, result: fine.length ? 'one tells nothing' : 'all turned down' })
     attempts.push(tried)
     not = [...not, ...wrote.slice(0, 3).flatMap((raw) => oneQuestion(raw, lang) ?? [])]
-    for (const { question } of fine) {
-      const t2 = Date.now()
-      const told = await isTold(t, story, question)
-      trace.push({ who: 'Pehredaar', product: 'Sarvam Prism', did: 'checked that she has not said it already', ms: Date.now() - t2, result: told ? 'she has' : 'she has not' })
-      if (!told) return { question, attempts }
-    }
+    if (!fine.length) continue
+    const t2 = Date.now()
+    const weighed = await Promise.all(fine.map(async ({ question }) => ({ question, ...(await fitsStory(t, story, question)) })))
+    const open = weighed.filter((q) => !q.told && q.sense >= SENSE).sort((a, b) => b.sense - a.sense)
+    trace.push({ who: 'Pehredaar', product: 'Sarvam Prism', did: 'checked that she has not said it already, and that it makes sense', ms: Date.now() - t2, result: open.length ? `${open.length} of ${fine.length} fit, the clearest is asked` : 'none fits' })
+    if (open[0]) return { question: open[0].question, attempts }
   }
   return { question: null, attempts }
 }

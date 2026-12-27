@@ -36,10 +36,12 @@ export function fakeSarvam(rule: Rule = () => undefined) {
       return reply({ body: { transcript: text, language_code: 'hi-IN', language_probability: 0.97, ...words } })
     }
     if (path === '/translate') return reply({ body: { translated_text: 'என் மாம்பழம் எங்கே போனது?' } })
+    // Read back into her language.
+    if (path === '/v2/chat/completions' && JSON.stringify(call.json).includes('into Hindi')) return reply({ body: { choices: [{ message: { content: '{"translation":"मेरा आम कहाँ गया?"}' } }] } })
     if (path === '/v2/chat/completions' && 'line' in JSON.parse((call.json!.messages as { content: string }[])[1]!.content)) return reply({ body: { choices: [{ message: { content: '{"translation":"என் மாம்பழம் எங்கே போனது?"}' } }] } })
     if (path === '/v2/chat/completions') return reply({ body: { choices: [{ message: { content: '{"questions":["राजा ने आम कहाँ ढूँढा?"]}' } }] } })
     if (path === '/v2/systemone') {
-      const answers = Object.fromEntries(Object.keys(call.json!.questions as object).map((id) => [id, { type: 'noul', noul: id === 'same' ? 0.96 : 0.04 }]))
+      const answers = Object.fromEntries(Object.keys(call.json!.questions as object).map((id) => [id, { type: 'noul', noul: id === 'same' || id === 'sense' ? 0.96 : 0.04 }]))
       return reply({ body: { answers } })
     }
     return reply({ status: 404, body: {} })

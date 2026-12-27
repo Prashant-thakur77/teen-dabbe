@@ -130,14 +130,18 @@ export async function onlyAsks(t: Transport, story: Told[], question: string): P
   }
 }
 
-/** "Who cut the cake?" is no question for a child who has just said it. No answer counts as told. */
-export async function isTold(t: Transport, story: Told[], question: string): Promise<boolean> {
-  const { told } = await decide(t, { story, question }, {
+/** "Who cut the cake?" is no question for a child who has just said it, and "What will do?" is none for anybody. No answer counts as told. */
+export async function fitsStory(t: Transport, story: Told[], question: string): Promise<{ told: boolean; sense: number }> {
+  const { told, sense } = await decide(t, { story, question }, {
     told: yesNo('Does the story already give the answer to this question?',
       'The answer stands in the story in so many words. "My brother broke the kite." answers "Who broke the kite?"',
       'The story does not say it, or leaves it open. "Somebody broke the kite." or "The kite broke." does not answer "Who broke the kite?"'),
+    sense: yesNo('Is this a clear and natural question for a small child who has just told this story?',
+      'It is a whole sentence about somebody or something in the story, and it fits what happened. "Why did the kite break?"',
+      'A word is missing, it asks after nobody, it mixes up who does what, or it makes no sense here. "What will do?" "Where will you go to the park?"'),
   })
-  return told == null || told >= 0.7
+  // Set on twenty stories: what she had really said came out at 0.85 and more, and a fair question at 0.81 at most.
+  return { told: told == null || told >= 0.85, sense: sense ?? 0 }
 }
 
 /** What Prism is asked about a translation. The mark is in shared/guard.json. */

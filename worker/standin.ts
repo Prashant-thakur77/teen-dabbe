@@ -49,7 +49,7 @@ export const standin: Transport = async (call) => {
     }
     case '/v2/systemone':
       return ok({
-        answers: Object.fromEntries(Object.keys(call.json!.questions as object).map((id) => [id, { type: 'noul', noul: id === 'same' ? 0.95 : 0.05 }])),
+        answers: Object.fromEntries(Object.keys(call.json!.questions as object).map((id) => [id, { type: 'noul', noul: id === 'same' || id === 'sense' ? 0.95 : 0.05 }])),
       })
   }
   // The stand-in cannot read. It gives back three fixed lines, the first for the first box.

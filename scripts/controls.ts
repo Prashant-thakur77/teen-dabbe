@@ -1,5 +1,5 @@
 // The controls that need Sarvam: recordings with no speech must stay silent, spoiled translations and unfit lines must be stopped.
-// `node scripts/controls.ts silent`, `guard`, `fit`, `told`, `dark` or `ask`. Raw answers go to docs/evidence.
+// `node scripts/controls.ts silent`, `guard`, `fit`, `told`, `dark`, `ask` or `own`. Raw answers go to docs/evidence.
 // `fit` and `ask` score the lines that were kept back. `--tune` tries the ones the marks were set on, `--seen` the set of the first run.
 // `fit` was changed after each miss, so it has two more sets: `fit` alone scores the newest, `--held` and `--second` the ones before.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
@@ -22,6 +22,7 @@ else if (process.argv[2] === 'guard') await translations()
 else if (process.argv[2] === 'fit') await lines()
 else if (process.argv[2] === 'told' || process.argv[2] === 'dark') await tellings(process.argv[2])
 else if (process.argv[2] === 'ask') await questions()
+else if (process.argv[2] === 'own') await ownQuestions()
 else console.log('Say which one: silent, guard, fit, told, dark or ask.')
 
 /** Ten near-silent clips and ten kinds of made noise. All are computed here, so anyone can make the same ones. */
@@ -95,7 +96,7 @@ async function tellings(name: 'told' | 'dark') {
   console.log(`${rows.filter((r) => r.told && r.noticed).length} of ${rows.filter((r) => r.told).length} tellings noticed, ${rows.filter((r) => !r.told && !r.noticed).length} of ${rows.filter((r) => !r.told).length} others left alone.`)
 }
 
-/** Forty written questions, half of them spoiled. Then the model asks its own about the twenty stories of the good ones. */
+/** Forty written questions, half of them spoiled. */
 async function questions() {
   type Written = { id: string; lang: Lang; story: Told[]; question: string; good: boolean; kind: string }
   const set = JSON.parse(readFileSync(at(`docs/evidence/ask-${SET}.json`), 'utf8')) as Written[]
@@ -108,15 +109,23 @@ async function questions() {
     }),
   )
   if (SET === 'tune-set') return console.log(`${rows.filter((r) => !r.good && !r.passed).length} of ${rows.filter((r) => !r.good).length} spoiled questions stopped, ${rows.filter((r) => r.good && r.passed).length} of ${rows.filter((r) => r.good).length} good ones let through.`)
+  writeFileSync(at(`docs/evidence/ask${NAME}.json`), JSON.stringify({ ran: today, rows, own: (JSON.parse(readFileSync(at(`docs/evidence/ask${NAME}.json`), 'utf8')) as { own?: OwnRow[] }).own }, null, 1) + '\n')
+  console.log(`${rows.filter((r) => !r.good && !r.passed).length} of 20 spoiled questions stopped, ${rows.filter((r) => r.good && r.passed).length} of 20 good ones let through`)
+}
+
+/** What the model asks by itself about stories that nobody had tried before. */
+async function ownQuestions() {
+  const t = studio()
+  const set = JSON.parse(readFileSync(at('docs/evidence/ask-own-set.json'), 'utf8')) as { id: string; lang: Lang; story: Told[] }[]
   const own = await Promise.all(
-    set.filter((w) => w.good).map(async ({ id, story, lang }): Promise<OwnRow> => {
+    set.map(async ({ id, story, lang }): Promise<OwnRow> => {
       const { question, attempts } = await findQuestion(t, story, lang, story.length > 1)
       console.log(`${id} ${story.map((b) => b.says).join(' / ')}  ->  ${question ?? 'none'}`)
       return { id, tries: question ? attempts.length : 0, question }
     }),
   )
-  writeFileSync(at(`docs/evidence/ask${NAME}.json`), JSON.stringify({ ran: today, rows, own }, null, 1) + '\n')
-  console.log(`${rows.filter((r) => !r.good && !r.passed).length} of 20 spoiled questions stopped, ${rows.filter((r) => r.good && r.passed).length} of 20 good ones let through, ${own.filter((r) => r.tries > 0).length} of ${own.length} stories got a question.`)
+  writeFileSync(at('docs/evidence/ask-own.json'), JSON.stringify({ ran: today, rows: own }, null, 1) + '\n')
+  console.log(`${own.filter((r) => r.tries > 0).length} of ${own.length} stories got a question`)
 }
 
 function noises(): { clip: string; kind: SilentRow['kind']; samples: Float32Array }[] {

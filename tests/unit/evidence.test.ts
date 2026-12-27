@@ -83,7 +83,7 @@ describe('counting', () => {
       [{ id: 'a01', good: true, kind: 'only asks', tells: 0.1, closed: 0.1, unfit: 0, passed: true }, { id: 't01', good: false, kind: 'tells', tells: 0.9, closed: 0.1, unfit: 0, passed: false }],
       [{ id: 'a01', tries: 1, question: 'x?' }, { id: 'a02', tries: 2, question: 'y?' }, { id: 'a03', tries: 0, question: null }],
     )
-    expect(out).toEqual({ words: { clips: 1, firstTake: 1, kept: 0 }, silent: { clips: 1, silent: 1 }, guard: { good: { right: 1, total: 1 }, spoiled: { right: 1, total: 1 } }, fit: { play: { right: 1, total: 1 }, stop: { right: 0, total: 1 } }, ask: { good: { right: 1, total: 1 }, spoiled: { right: 1, total: 1 }, own: { stories: 3, first: 1, second: 1 } } })
+    expect(out).toEqual({ words: { clips: 1, firstTake: 1, kept: 0 }, silent: { clips: 1, silent: 1 }, guard: { good: { right: 1, total: 1 }, spoiled: { right: 1, total: 1 } }, fit: { play: { right: 1, total: 1 }, stop: { right: 0, total: 1 } }, ask: { good: { right: 1, total: 1 }, spoiled: { right: 1, total: 1 }, own: { stories: 3, first: 1, later: 1 } } })
     expect(readControls([], [], [], [], [], [])).toEqual({ words: null, silent: null, guard: null, fit: null, ask: null })
   })
 })
