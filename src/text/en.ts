@@ -171,6 +171,7 @@ export const en = {
   asYouWrite: 'We say your words as you write them. We only check that they suit a child.',
   asItWas: 'Leave it as it was',
   itSays: 'Read back into {lang}:',
+  noBack: 'We could not read this one back into {lang}.',
   maybeSo: 'The translator offered this. Use it only if it is right.',
   finishFirst: 'First finish the change above.',
   keepMine: 'Keep my own words',

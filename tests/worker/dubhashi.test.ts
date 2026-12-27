@@ -77,6 +77,10 @@ describe('Dubhashi', () => {
     expect((s.to('/v2/chat/completions')[0]!.json!.messages as { content: string }[])[0]!.content).toContain('from Tamil into Hindi')
     stage({ llm: LLM })
     expect(await readBack(live('test-key'), LLM, 'ta-IN', 'hi-IN'), 'Tamil is no answer in Hindi').toBeUndefined()
+    // The next time it may well work.
+    let n = 0
+    fakeSarvam((c) => (c.path === '/v2/chat/completions' ? { body: { choices: [{ message: { content: ++n === 1 ? '{"trans' : '{"translation":"मेरी गाय कहाँ चली गई?"}' } }] } } : undefined))
+    expect(await readBack(live('test-key'), LLM, 'ta-IN', 'hi-IN')).toBe('मेरी गाय कहाँ चली गई?')
     const away = stage({})
     expect(await readBack(live('test-key'), LLM, 'ta-IN', 'hi-IN')).toBeUndefined()
     away.calls.length = 0
@@ -150,5 +154,20 @@ describe('Dubhashi', () => {
     expect(inHisLetters('गिलਹਰੀ ਨੇ ਮੂੰਗਫਲੀ ਕੱਢ ਲਈ।', HERS, 'pa-IN')).toBe(false)
     expect(inHisLetters('ਗਿਲਹਰੀ ਨੇ ਮੂੰਗਫਲੀ ਕੱਢ ਲਈ।', HERS, 'pa-IN')).toBe(true)
     expect(inHisLetters('माझा आंबा कुठे आहे?', HERS, 'mr-IN')).toBe(true)
+  })
+})
+
+describe('what a translator does wrong in a way that plain code can see', () => {
+  const twist = (mayura: string) => fakeSarvam((c) => (c.path === '/translate' && String(c.json!.model).startsWith('mayura') ? { body: { translated_text: mayura } } : c.path === '/translate' || c.path === '/v2/chat/completions' ? { status: 504, body: {} } : undefined))
+  it('puts the word right with which Mayura opens a cry', async () => {
+    twist('आर बापरे! किती मोठा हत्ती!')
+    expect((await dubhashiCarries(live('test-key'), 'ও মা! কত বড় হাতি!', 'bn-IN', 'mr-IN', 'raja')).line).toBe('अरे बापरे! किती मोठा हत्ती!')
+    twist('आर या पार!')
+    expect((await dubhashiCarries(live('test-key'), 'এবার শেষ!', 'bn-IN', 'hi-IN', 'raja')).line).toBe('आर या पार!')
+  })
+  it('never offers her own sounds in his letters, which would read back as perfect', () => {
+    const tried = [{ line: 'ఆమ్ తో రాజా కీ టోపీ మే హై.', guard: { by: 'sarvam-105b' as const, doubt: 0.3, passed: false } }, { line: 'మామిడి పండు రాజు టోపీలో ఉంది.', guard: { by: 'sarvam-translate' as const, doubt: 0.36, passed: false } }]
+    const hers = 'आम तो राजा की टोपी में है।'
+    expect(theOthers({ line: hers, guard: { by: 'none', doubt: null, passed: false }, trace: [], tried }, hers)).toEqual([{ line: 'మామిడి పండు రాజు టోపీలో ఉంది.' }])
   })
 })

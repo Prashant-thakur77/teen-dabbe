@@ -316,6 +316,8 @@ input[type='checkbox'], input[type='radio'] { flex: none; width: 26px; height: 2
 .crosses { display: grid; gap: 8px; justify-items: start; }
 .crosses .field { width: 100%; }
 .maybe { display: grid; gap: 8px; justify-items: start; padding-left: 14px; border-left: var(--line) dashed var(--ink); }
+.maybe > div { display: grid; gap: 8px; justify-items: start; }
+.maybe > div + div { margin-top: 8px; }
 .crosses-do { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-top: 6px; }
 .no-code { display: grid; place-content: center; padding: 14px; aspect-ratio: 1; font-size: 1rem; }
 .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 20px; width: min(100%, 40em); align-items: end; }
@@ -339,6 +341,7 @@ input[type='checkbox'], input[type='radio'] { flex: none; width: 26px; height: 2
 .strip.four { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
 /* An action that is only a line of text. */
 button.words { min-height: 48px; padding: 0; font: inherit; font-weight: 650; color: inherit; text-align: left; text-decoration: underline; text-underline-offset: 4px; background: none; border: 0; cursor: pointer; }
+button.words:has(.icon) { display: inline-flex; gap: 6px; align-items: center; } button.words .icon { width: 20px; height: 20px; }
 /* Not the red of the button that leads on. */
 .button.danger { color: #ad1310; background: var(--paper); border-color: currentColor; }
 

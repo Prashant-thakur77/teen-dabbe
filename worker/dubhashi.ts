@@ -1,4 +1,4 @@
-import { soundsCopied } from '../shared/borrowed.ts'
+import { onlyHerSounds, soundsCopied } from '../shared/borrowed.ts'
 import { CAST } from '../shared/cast.ts'
 import { lostKin } from '../shared/kin.ts'
 import { LANGUAGES, inEnglishLetters, inHisLetters } from '../shared/languages.ts'
@@ -37,13 +37,16 @@ async function intoHisLetters(t: Transport, wrote: string, line: string, to: Lan
   return (await transliterate(t, wrote, to).catch(() => '')) || wrote
 }
 
+/** Mayura opens a cry with "आर" where it means "अरे": "आर भाई", "आर वाह". It is no word there in Hindi or Marathi. */
+const ARE = /(^|[!।.?]\s*)आर(?=\s+(?!या\s))/gu
+
 async function tryWith(t: Transport, by: By, line: string, from: Lang, to: Lang, voice: VoiceId): Promise<Tried & { trace: Trace[] }> {
   const guard: Guard = { by, doubt: null, passed: false }
   const trace: Trace[] = []
   const t0 = Date.now()
   try {
     const raw = by === 'sarvam-105b' ? carryByRules(t, rules(LANGUAGES[from].english, LANGUAGES[to].english), line) : translate(t, by, line, from, to, CAST[voice].gender)
-    const wrote = await raw
+    const wrote = (await raw).replace(by === 'mayura' && /^(hi|mr)/.test(to) ? ARE : /$^/, '$1अरे')
     const inHis = await intoHisLetters(t, wrote, line, to)
     const carried = cleanLine(inHis, to)
     const readable = !!carried.line && !carried.cut && inHisLetters(carried.line, line, to)
@@ -135,7 +138,7 @@ const HOPELESS = 0.4
 /** What the other translators wrote, the one in least doubt first, for somebody who sees that the chosen one is wrong. */
 export function theOthers({ line, guard, tried }: Across, hers: string): Other[] {
   const seen = new Set([hers, ...(guard.passed ? [line] : [])])
-  return tried.filter((x) => x.guard.doubt !== null && x.guard.doubt <= HOPELESS).sort((a, b) => a.guard.doubt! - b.guard.doubt!).flatMap((x): Other[] => {
+  return tried.filter((x) => x.guard.doubt !== null && x.guard.doubt <= HOPELESS && !onlyHerSounds(hers, x.line)).sort((a, b) => a.guard.doubt! - b.guard.doubt!).flatMap((x): Other[] => {
     if (seen.has(x.line)) return []
     seen.add(x.line)
     return [{ line: x.line, ...doubted(x) }]
@@ -145,6 +148,10 @@ export function theOthers({ line, guard, tried }: Across, hers: string): Other[]
 /** What his line says, carried back into her language, for a parent who cannot read his. It is a machine's reading too, so nothing is decided by it. `hers`: her own line, which may have had English words in it. */
 export async function readBack(t: Transport, his: string | undefined, to: Lang, from: Lang, hers = ''): Promise<string | undefined> {
   if (!his) return undefined
-  const { line, cut } = cleanLine(await carryByRules(t, rules(LANGUAGES[to].english, LANGUAGES[from].english), his).catch(() => ''), from)
-  return line && !cut && inHisLetters(line, hers, from) ? line : undefined
+  // Now and then nothing usable comes back, and the next time it does.
+  for (let i = 0; i < 2; i++) {
+    const { line, cut } = cleanLine(await carryByRules(t, rules(LANGUAGES[to].english, LANGUAGES[from].english), his).catch(() => ''), from)
+    if (line && !cut && inHisLetters(line, hers, from)) return line
+  }
+  return undefined
 }

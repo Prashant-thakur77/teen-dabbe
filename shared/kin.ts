@@ -39,6 +39,27 @@ const stem = (w: string) => w.replace(/[ൻன]്?$/u, '')
 const named = (lang: Lang) => WHO.flatMap((who) => KIN[lang][who].split(' ').map((w) => ({ who, word: toWords(w)[0]! })))
 const table = Object.fromEntries(Object.keys(KIN).map((l) => [l, named(l as Lang)])) as Record<Lang, { who: Who; word: string }[]>
 
+/** Cries. "ও মা!" is "oh my!" and calls nobody, so no mother is looked for in the translation. Only set phrases: "अरे पापा" may well be her father. */
+const CRIES: Record<Lang, string> = {
+  'hi-IN': 'हाय माँ, हाय मेरी माँ, हाय मम्मी, ओ माँ, ओ मेरी माँ, उई माँ, ऊई माँ, माँ रे, हे माँ',
+  'mr-IN': 'अरे बाबा, अरे बाबा रे, रे बाबा, बाबा रे, बाबा गं, ओ बाबा, अगं आई, अग आई, आई गं, आई ग, ओ आई',
+  'bn-IN': 'ও মা, ওরে মা, হায় মা, মা গো, মা রে, ও বাবা, ওরে বাবা, আরে বাবা, উরে বাবা, বাবা রে, বাবা গো, না বাবা',
+  'gu-IN': 'ઓ મા, ઓય મા, હાય મા, અરે મા, મા રે, ઓ મા રે, ઓ બા રે',
+  'pa-IN': 'ਹਾਏ ਮਾਂ, ਹਾਏ ਮੇਰੀ ਮਾਂ, ਓ ਮਾਂ, ਉਈ ਮਾਂ, ਹਾਏ ਮੰਮੀ, ਓ ਬਾਬਾ, ਅਰੇ ਬਾਬਾ, ਨਾ ਬਾਬਾ',
+  'od-IN': 'ଓ ମା, ହାୟ ମା, ମା ଲୋ, ବୋଉ ଲୋ, ଆଲୋ ମା, ଆରେ ବାପା, ଆରେ ବାପା ରେ, ବାପା ରେ, ବାପା ଲୋ, ଓ ବାପା',
+  'ta-IN': 'ஐயோ அம்மா, அய்யோ அம்மா, ஐயையோ அம்மா, அய்யய்யோ அம்மா, ஐயோ அப்பா, அய்யோ அப்பா, ஓ அம்மா',
+  'te-IN': 'అయ్యో అమ్మ, అయ్యో అమ్మా, ఓ అమ్మ, ఓ అమ్మా, అమ్మ బాబోయ్, ఓరి నాన్న, ఓరి నాన్నో, ఓరి నాయనో',
+  'kn-IN': 'ಅಯ್ಯೋ ಅಮ್ಮ, ಅಯ್ಯೋ ಅಮ್ಮಾ, ಓ ಅಮ್ಮ, ಅಯ್ಯೋ ಅಪ್ಪ, ಅಯ್ಯೋ ಅಪ್ಪಾ',
+  'ml-IN': 'അയ്യോ അമ്മ, അയ്യോ അമ്മേ, എന്റെ അമ്മേ, എന്റെ അമ്മോ',
+  'en-IN': 'oh brother, oh mother, oh mama, oh mamma, mamma mia, mama mia',
+}
+const cries = Object.fromEntries(Object.entries(CRIES).map(([l, all]) => [l, all.split(', ').map((c) => toWords(c))])) as Record<Lang, string[][]>
+/** Where the words of a cry stand in a line. */
+function cried(words: string[], lang: Lang): Set<number> {
+  const at = words.flatMap((_, i) => cries[lang].filter((c) => c.every((w, j) => words[i + j] === w)).flatMap((c) => c.map((_, j) => i + j)))
+  return new Set(at)
+}
+
 /** Whom of the family does this word name? "தாத்தா" is the father of either parent, so it may be more than one. */
 function whoIs(word: string, lang: Lang): Who[] {
   return table[lang].filter((k) => word === k.word || (word.startsWith(k.word) && ENDING[lang].test(word.slice(k.word.length))) || (lang === 'ml-IN' && k.word.endsWith('ൻ') && word.startsWith(stem(k.word) + 'ന'))).map((k) => k.who)
@@ -47,7 +68,10 @@ function whoIs(word: string, lang: Lang): Who[] {
 /** The first of her family who is somebody else, or nobody, in the translation. */
 export function lostKin(line: string, from: Lang, carried: string, to: Lang): string | null {
   const theirs = toWords(carried)
-  for (const word of toWords(line)) {
+  const hers = toWords(line)
+  const cry = cried(hers, from)
+  for (const [i, word] of hers.entries()) {
+    if (cry.has(i)) continue
     const who = whoIs(word, from)
     if (!who.length) continue
     const may = table[to].filter((k) => who.includes(k.who)).map((k) => stem(k.word))

@@ -11,6 +11,9 @@ describe('the people of her family', () => {
     ['दादी आ गईं', 'hi-IN', 'ಅಜ್ಜ ಬಂದರು', 'kn-IN', 'दादी'],
     ['दादा आ गए', 'hi-IN', 'ಅಜ್ಜಿ ಬಂದರು', 'kn-IN', 'दादा'],
     ['அக்கா வந்தாங்க', 'ta-IN', 'My brother came', 'en-IN', 'அக்கா'],
+    // Only the cry is let by. The mother who is really there still has to come across.
+    ['ও মা! মা কোথায়?', 'bn-IN', 'अरे! कहाँ है?', 'hi-IN', 'মা'],
+    ['अरे पापा आ गए', 'hi-IN', 'அட, வந்தாச்சு', 'ta-IN', 'पापा'],
     ['అమ్మమ్మా, రా!', 'te-IN', 'அம்மா, வா!', 'ta-IN', 'అమ్మమ్మా'],
   ] as const)('"%s" is somebody else in "%s"', (line, from, carried, to, who) => expect(lostKin(line, from, carried, to)).toBe(who))
   it.each([
@@ -20,6 +23,15 @@ describe('the people of her family', () => {
     ['അച്ഛന്റെ ബക്കറ്റ്', 'ml-IN', 'पापा की बाल्टी', 'hi-IN'],
     ['मामा आए', 'hi-IN', 'My uncle came', 'en-IN'],
     ['బాతు తన అమ్మను చూసింది', 'te-IN', 'The duck saw its mother', 'en-IN'],
+    // A cry calls nobody.
+    ['ও মা! বিড়ালটা চশমা খেয়ে ফেলবে না তো?', 'bn-IN', 'अरे बापरे! मांजर चष्मा खाणार तर नाही ना?', 'mr-IN'],
+    ['ওরে বাবা! কী ঠান্ডা জল!', 'bn-IN', 'हे भगवान! यह पानी कितना ठंडा है!', 'hi-IN'],
+    ['हाय माँ! साँप!', 'hi-IN', 'Oh no! A snake!', 'en-IN'],
+    ['अरे बाबा, नको!', 'mr-IN', 'அட, வேண்டாம்!', 'ta-IN'],
+    ['ஐயோ அம்மா! பாம்பு!', 'ta-IN', 'അയ്യോ! പാമ്പ്!', 'ml-IN'],
+    ['అయ్యో అమ్మా! పాము!', 'te-IN', 'बाप रे! साँप!', 'hi-IN'],
+    ['ಅಯ್ಯೋ ಅಮ್ಮಾ! ಹಾವು!', 'kn-IN', 'Oh no! A snake!', 'en-IN'],
+    ['Oh brother, not again!', 'en-IN', 'अरे यार, फिर से नहीं!', 'hi-IN'],
     // Rice, a meal, and "there" begin like a sister and a brother.
     ['ಅಕ್ಕಿ ಬೇಕು', 'kn-IN', 'I need rice', 'en-IN'],
     ['అన్నం తిన్నాను', 'te-IN', 'I ate my food', 'en-IN'],

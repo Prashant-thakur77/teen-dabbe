@@ -33,3 +33,16 @@ export function soundsCopied(line: string, carried: string): Copied[] {
   }
   return [...found.values()]
 }
+
+/**
+ * Her own line in his letters, with nothing carried over: "आम तो राजा की टोपी में है" as "ఆమ్ తో రాజా కీ టోపీ మే హై". Even the
+ * small words are hers. Read back it comes out perfect, so somebody who cannot read his language would be taken in by it.
+ */
+export function onlyHerSounds(line: string, carried: string): boolean {
+  const [hers, his] = [toWords(line), toWords(carried)]
+  if (hers.some((w) => /^[a-z]/.test(w))) return false
+  const tamil = /[\u0B80-\u0BFF]/.test(line + carried)
+  const there = his.map((w) => bones(w, tamil))
+  const kept = hers.filter((w) => { const b = bones(w, tamil); return there.some((h) => h.hard === b.hard && h.soft === b.soft) })
+  return hers.length > 2 && kept.length >= hers.length - (hers.length > 4 ? 1 : 0) && Math.abs(hers.length - his.length) < 2
+}

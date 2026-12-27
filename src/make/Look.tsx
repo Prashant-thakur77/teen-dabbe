@@ -54,15 +54,27 @@ export function Look({ n, said, got: { carried, unsure, maybe, back, others, cho
     // Only the opening and the closing count.
   }, [open])
 
-  // The others are read back only when somebody asks to see them.
+  // With a good line in hand, the others stand behind a button. In doubt they are all in sight, and only then read back.
+  const [more, setMore] = useState(false)
+  const inDoubt = !his && !chosen && !!maybe
+  const seen = others.length > 0 && !open && (more || inDoubt)
   const [backs, setBacks] = useState<(string | null)[] | null>(null)
-  const unread = open && !backs && others.length > 0
+  const unread = seen && !backs
   useEffect(() => {
     if (!unread) return
     let here = true
-    api.backs(others.map((o) => o.line), theirs, said.lang, said.line).then((r) => here && setBacks(r.backs), () => {})
+    api.backs(others.map((o) => o.line), theirs, said.lang, said.line).then((r) => here && setBacks(r.backs), () => here && setBacks([]))
     return () => { here = false }
   }, [unread])
+
+  /** Read back once more, after it had failed. */
+  const [late, setLate] = useState<{ of: string; says: string | null } | null>(null)
+  const readAgain = async (line: string) => {
+    setBusy(true)
+    const r = await api.backs([line], theirs, said.lang, said.line).catch(() => null)
+    setLate({ of: line, says: r?.backs[0] ?? null })
+    setBusy(false)
+  }
 
   const send = async (line: string) => {
     setBusy(true)
@@ -78,20 +90,25 @@ export function Look({ n, said, got: { carried, unsure, maybe, back, others, cho
       }
     } else {
       wrong = await onHis(line)
-      if (!wrong) setText(null)
+      if (!wrong) { setText(null); setMore(false) }
     }
     setBusy(false)
     setSay(wrong ?? '')
   }
   /** One translation: his words, what they say in hers, and what we are unsure about. */
-  const readBack = (says?: string | null) => says && <p className="hint">{fill(t.itSays, { lang: langName(said.lang, page) })} <span lang={webLang(said.lang)}>{says}</span></p>
+  const readBack = (of: string, first?: string | null) => {
+    const says = first ?? (late?.of === of ? late.says : null)
+    const lang = langName(said.lang, page)
+    if (says) return <p className="hint">{fill(t.itSays, { lang })} <span lang={webLang(said.lang)}>{says}</span></p>
+    return <p className="hint">{fill(t.noBack, { lang })} <button type="button" className="link" disabled={busy} onClick={() => void readAgain(of)}>{t.tryAgain}</button></p>
+  }
   const doubts = (words?: string[]) => words?.map((word) => <p className="hint unsure" key={word}>{fill(t.unsureOf, { word: asWritten([word], said.line)[0]! })}</p>)
-  const offer = ({ line, unsure }: Other, says?: string | null) => (
+  const offer = ({ line, unsure }: Other, read: boolean, says?: string | null) => (
     <>
       <q lang={webLang(theirs)}>{line}</q>
       {doubts(unsure)}
-      {readBack(says)}
-      <button type="button" className="quiet" aria-busy={busy} disabled={busy} onClick={() => void send(line)}>{busy ? t.working : t.useWords}</button>
+      {read && readBack(line, says)}
+      <button type="button" className="quiet" aria-busy={busy} disabled={busy} onClick={() => void send(line)}>{busy ? t.working : t.thisOne}</button>
     </>
   )
   return (
@@ -102,32 +119,33 @@ export function Look({ n, said, got: { carried, unsure, maybe, back, others, cho
         {his ? <q lang={webLang(theirs)}>{his}</q> : <small>{chosen ? t.staysOwn.split(/(?<=[.।])\s+/)[0] : t.staysOwn}</small>}
         {his && tape && <p className="hint">{t.underTape}</p>}
         {his && doubts(unsure)}
-        {his && readBack(back)}
+        {his && readBack(his, back)}
         {his && check && !check.clean && <p className="hint"><Differs check={check} from={`${check.heard} ${his}`} lang={theirs} /></p>}
-        {!his && !chosen && maybe && !open && (
+        {inDoubt && !open && (
           <div className="maybe">
             <p className="hint">{t.maybeSo}</p>
-            {offer(maybe, back)}
+            {offer(maybe!, true, back)}
+          </div>
+        )}
+        {seen && (
+          <div className="maybe" role="group" aria-label={t.otherWays}>
+            <p><b>{t.otherWays}</b></p>
+            {!inDoubt && <p className="hint">{t.maybeSo}</p>}
+            {others.map((o, i) => <div key={o.line}>{offer(o, !!backs, backs?.[i])}</div>)}
           </div>
         )}
         {text === null ? (
           <div className="crosses-do">
             {carried.take && <button type="button" className="quiet" onClick={() => void play(loadClip(carried.take!.clip))}><Icon name="play" /> {t.theVoice}</button>}
+            {others.length > 0 && !seen && <button type="button" className="quiet" disabled={busy} onClick={() => setMore(true)}>{t.otherWays}</button>}
             <button type="button" className="quiet" disabled={busy} onClick={() => setText(his ?? maybe?.line ?? '')}>{t.fix}</button>
             {his && <button type="button" className="quiet" disabled={busy} onClick={() => void send('')}>{mine ? t.keepMine : t.keepHers}</button>}
           </div>
         ) : (
           <>
-            {others.length > 0 && (
-              <div className="maybe" role="group" aria-label={t.otherWays}>
-                <p><b>{t.otherWays}</b></p>
-                <p className="hint">{t.maybeSo}</p>
-                {others.map((o, i) => <div key={o.line}>{offer(o, backs?.[i])}</div>)}
-              </div>
-            )}
             <label className="field">
               <span>{t.hisLine}</span>
-              <textarea value={text} rows={2} lang={webLang(theirs)} maxLength={LIMITS.line} autoFocus={!others.length} onChange={(e) => setText(e.target.value)} />
+              <textarea value={text} rows={2} lang={webLang(theirs)} maxLength={LIMITS.line} autoFocus onChange={(e) => setText(e.target.value)} />
             </label>
             <p className="hint" role="status">{turned ? t.isIt : t.asYouWrite}</p>
             <div className="crosses-do">
