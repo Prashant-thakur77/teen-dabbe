@@ -2,6 +2,8 @@
 
 ![A crayon king on a yellow label. A tap makes him speak, four faces appear, and after the guess the label turns red: she picked angry.](docs/images/guess.gif)
 
+**Play it now: [teen-dabbe.prashantthakur.dev](https://teen-dabbe.prashantthakur.dev)** (free, no login)
+
 [Watch one line said angry, whispered and laughing](https://cdn.jsdelivr.net/gh/Prashant-thakur77/teen-dabbe@7e66eec/docs/images/live-call.mp4), with sound. Each voice was made while we filmed.
 
 **Mithi is five and cannot write yet. She draws three boxes, says what happens in each, and picks a face. Her drawing then says it out loud: angry, sad, laughing or whispering.**
@@ -18,11 +20,11 @@ The voices come from Sarvam's latest TTS model. Take the feeling out of the voic
 
 ## Try it in three steps
 
-The page is not online yet, so for now it runs on your own computer: `npm run demo`, see [Run it](#run-it). It plays the real voices for the sample story and needs no key and no login. The page `/try` walks through the same three steps.
+Open [teen-dabbe.prashantthakur.dev/try](https://teen-dabbe.prashantthakur.dev/try) on a phone or a computer. It needs no login. It also runs on your own computer with `npm run demo`, see [Run it](#run-it).
 
 1. **Guess.** Open the home page and tap the king. Which feeling do you hear? At the foot of the page is an empty box: scribble in it, tap a face, and your own drawing talks.
 2. **Be the grandfather.** On `/try`, make a private copy of the sample comic. Open his page, guess, draw box four. Then open her page and see it arrive.
-3. **Make your own.** On `/make`, draw anything, touch the mouth and pick a face. Without a key the page offers four lines that were performed and saved in all four feelings. With one, say or type any line you like. On `/make?curtain`, "Behind the curtain" under each box lists the steps it took, with their results, and marks each saved answer as saved.
+3. **Make your own.** On `/make`, draw anything, touch the mouth and pick a face. Say or type any line you like. On your own computer without a key the page offers four lines that were performed and saved in all four feelings. On `/make?curtain`, "Behind the curtain" under each box lists the steps it took, with their results, and marks each saved answer as saved.
 
 On paper instead: print the sheet at `/paper`, draw with real crayons, write a line under each box, take one photo.
 

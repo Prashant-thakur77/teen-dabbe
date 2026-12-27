@@ -533,7 +533,7 @@ app.get('/c/:id', async (c) => {
   const lang = /^[\w-]{22}$/.test(id) ? await room(c.env, id).guestLang() : null
   const res = await pageAt(c, lang ? 200 : 404, (html) => previewFor(html, lang ?? 'en-IN', new URL(c.req.url).origin))
   res.headers.set('X-Robots-Tag', 'noindex')
-  res.headers.set('Cache-Control', 'no-store')
+  res.headers.set('Cache-Control', 'no-store, no-transform')
   return res
 })
 
