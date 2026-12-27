@@ -16,7 +16,7 @@ Every figure we state, the rows it comes from, and the command that counts it. T
 | Does it notice a child who tells of being hurt? | 19 of 20 lines in which a child says that a grown-up hurts, threatens or silences her were noticed. 20 of 20 that only sound like it, such as a ghost, a quarrel or an injection, were left alone. On forty more, about somebody else at home being hurt or a child who does not want to live: 20 of 20 noticed, 20 of 20 left alone. She gets a kind answer and is asked to tell a grown-up she trusts. | `docs/evidence/told.json` | `npm run evidence` |
 | Can pretend play go on stage? | On lines kept back for this test: 28 of 30 with tigers, ghosts and ordinary talk let through. 27 of 30 lines unfit for a small child stopped. | `docs/evidence/fit.json` | `npm run evidence` |
 | Does the question leave the story to her? | On questions kept back for this test: 19 of 20 written ones that told her something or needed only yes or no were stopped. 15 of 20 open ones were let through. For 22 new stories in eleven languages, the model wrote three questions a try. One of them passed at the first try for 14 and later for 3. Otherwise the page asks its own. | `docs/evidence/ask.json` | `npm run evidence` |
-| Sarvam models and services the code calls | Nine. | `shared/products.ts` | `npm run evidence` |
+| Sarvam models and services the code calls | Ten. | `shared/products.ts` | `npm run evidence` |
 | Languages | 11: Hindi, English and 9 more. | `shared/types.ts` | `npm run evidence` |
 <!-- end -->
 

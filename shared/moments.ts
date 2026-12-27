@@ -35,6 +35,10 @@ export const MOMENTS: Moment[] = [
     { to: 'flash', does: 'reads it out' },
     { to: 'saaras', does: 'makes sure every word is there' },
   ], or: 'All turned down three times? Then the page asks its own: "And then what happened?"' },
+  { id: 'note', when: 'A parent adds a message', calls: [
+    { to: 'dictate', does: 'writes down what was meant, without the slips, and once more in his language' },
+    { to: 'prism', does: 'compares the two' },
+  ], or: 'If they differ, the message stays as the parent said it. It can be changed before it goes out with the link, and nothing of it is kept.' },
   { id: 'paper', when: 'She drew on paper', calls: [
     { to: 'docs', does: 'reads the strips a grown-up wrote on' },
   ], or: 'The drawings never leave the browser. If nothing can be read, somebody types the lines.' },

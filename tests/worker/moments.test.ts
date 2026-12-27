@@ -19,6 +19,7 @@ const DO: Record<string, () => Request> = {
   perform: () => json('/api/perform', king),
   carry: () => json('/api/carry', { ...king, to: 'ta-IN' }),
   ask: () => json('/api/ask', { story: [{ line: 'राजा का आम गुम हो गया', face: 'angry' }], lang: 'hi-IN', last: false }),
+  note: () => form('/api/note', { audio: new File([new Uint8Array([1, 2, 3, 4])], 'a.webm', { type: 'audio/webm;codecs=opus' }), to: 'ta-IN' }),
   paper: () => form('/api/paper', { lang: 'hi-IN', 'line-1.png': new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47, ...new Uint8Array(60)])], 'x.png', { type: 'image/png' }) }),
 }
 
@@ -26,6 +27,7 @@ const DO: Record<string, () => Request> = {
 function product({ path, json: j }: Seen): string | null {
   if (path === '/speech-to-text') return 'saaras'
   if (path === '/text-to-speech') return j!.model === 'bulbul:v4-flash' ? 'flash' : 'latest'
+  if (path === '/v2/dictate') return 'dictate'
   if (path === '/translate') return String(j!.model).startsWith('mayura') ? 'mayura' : 'translate'
   if (path === '/transliterate') return 'letters'
   if (path === '/v2/systemone') return 'prism'
@@ -40,6 +42,7 @@ describe('the list of calls on the page for builders', () => {
   it.each(MOMENTS)('$when: makes these calls and no others', async ({ id, calls }) => {
     const s = fakeSarvam(({ path }) =>
       path === '/transliterate' ? { body: { transliterated_text: 'मेरा आम' } }
+      : path === '/v2/dictate' ? { body: { text: 'बुधवार को फ़ोन करना।', language_code: 'hi-IN', output: { text: 'புதன்கிழமை போன் பண்ணுங்க.', degraded: null } } }
       : path.endsWith('/parse') ? { body: { job_id: 'j', status: 'pending' } }
       : path.endsWith('/status') ? { body: { status: 'completed' } }
       : path.endsWith('/results') ? { body: { documents: [] } }

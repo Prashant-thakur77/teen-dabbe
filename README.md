@@ -110,10 +110,11 @@ The methods were written before the runs, with one exception that the file names
 3. She picks a face. A guard reads the line first. If it is unfit for a small child or gives away something private, it stops there and never reaches the voice. If she tells that somebody hurts her, the page asks her to tell a grown-up she trusts, and names the Child Helpline. Then the line goes to the voice as text, with the feeling. Recordings of people never do.
 4. The finished performance is listened to and compared with her line, word by word. A word that was lost, added or came out as another one, such as खोया for खाया, means one more take, and if it is still off, the box says which word. A word in a spelling it knows, such as cycle for साइकिल, gets a dotted line for the grown-up to look at.
 5. A grown-up checks the words and picks a language. Three translators carry each line across, a guard asks of each if it still says what she said, and plain code turns down one that only copied her words and keeps the one in least doubt. If all are in doubt he hears her own language, with a label. Then the grown-up sees each line he will hear, and below it the same line carried back into her language by Sarvam 105B, for one who cannot read his. The guard compares that reading with his line, and one that it doubts is not shown. They can play it, take another translation, write a better one or keep hers. Only after that is there a link. A real recording is heard once more and compared with its words before it goes on a link. The names they call each other can go on the page too. They travel in the part of the link after `#`, which a browser never sends to a website, so we never get them.
-6. He guesses before he sees any face. The server holds the answer until then.
-7. When the guesses are in, the comic can be kept: as a film that their phone makes by itself, on paper, or as stickers of her own drawings with their four faces. The film and the stickers are never uploaded.
-8. The story can go on. The last box of this comic stands before box one of the next, drawn by the other one of the two. To make a habit of it, the family picks a day and an hour, and a reminder for 52 weeks goes into their own calendar. Their phone makes the file, so we never learn the day or the names.
-9. The comic deletes itself after 1, 7 or 30 days. Whoever made it can do it sooner, and then the guesses that the family let us count go too. When it ends by itself, those counts stay. They have no words, names or drawings in them.
+6. The parent can say a few words to go with the link. Dictate writes them down without the slips, so "Tuesday, no, Wednesday" arrives as Wednesday, and once more in his language. The guard compares the two, and in doubt they stay as they were said. The parent can change them. Neither the voice nor the words are kept.
+7. He guesses before he sees any face. The server holds the answer until then.
+8. When the guesses are in, the comic can be kept: as a film that their phone makes by itself, on paper, or as stickers of her own drawings with their four faces. The film and the stickers are never uploaded.
+9. The story can go on. The last box of this comic stands before box one of the next, drawn by the other one of the two. To make a habit of it, the family picks a day and an hour, and a reminder for 52 weeks goes into their own calendar. Their phone makes the file, so we never learn the day or the names.
+10. The comic deletes itself after 1, 7 or 30 days. Whoever made it can do it sooner, and then the guesses that the family let us count go too. When it ends by itself, those counts stay. They have no words, names or drawings in them.
 
 ## Where Sarvam does the work
 
@@ -122,13 +123,14 @@ The methods were written before the runs, with one exception that the file names
 |---|---|---|---|
 | Saaras v4 | Kaan | Writes down her line word for word, twice, to see if both agree. Later it listens to every performance, reports each word that was lost or added, and says when each word was spoken, so the words light up with the voice. | [worker/kaan.ts:11](worker/kaan.ts#L11) |
 | Sarvam's latest TTS model | Natak | Performs one line with one feeling: angry, sad, laughing or whispering. | [worker/natak.ts:28](worker/natak.ts#L28) |
-| Bulbul v4 Flash | Natak | Reads the same lines with no feeling, as the comparison in the listening test. Reads out each question on the page, for a child or a grandparent who cannot read. Steps in when the latest voice is out of reach. | [worker/sarvam.ts:150](worker/sarvam.ts#L150) |
+| Bulbul v4 Flash | Natak | Reads the same lines with no feeling, as the comparison in the listening test. Reads out each question on the page, for a child or a grandparent who cannot read. Steps in when the latest voice is out of reach. | [worker/sarvam.ts:172](worker/sarvam.ts#L172) |
 | Sarvam 105B | Hunkara, Dubhashi | Listens to the boxes so far and asks one question about them, so that nobody is stuck before a bare box. It never writes any of the story, and a question that tells her something is thrown away. It is also the first of the three that carry her line into his language. | [worker/hunkara.ts:71](worker/hunkara.ts#L71) |
-| Mayura | Dubhashi | Carries the same line into his language at the same time, in his letters and in everyday speech. | [worker/sarvam.ts:159](worker/sarvam.ts#L159) |
+| Mayura | Dubhashi | Carries the same line into his language at the same time, in his letters and in everyday speech. | [worker/sarvam.ts:181](worker/sarvam.ts#L181) |
 | Sarvam Translate | Dubhashi | Is the third to carry it. The guard compares all three with hers, and the one in least doubt goes on. | [worker/dubhashi.ts:109](worker/dubhashi.ts#L109) |
 | Sarvam Prism | Pehredaar | Gives the probability of a yes. Does this translation say what she said? Is this line unfit for a small child? Does this question tell her something she has not said? | [worker/pehredaar.ts:189](worker/pehredaar.ts#L189) |
-| Transliterate | Munshi | Turns mera aam, typed in English letters, into मेरा आम. | [worker/sarvam.ts:182](worker/sarvam.ts#L182) |
-| Document AI | Munshi | Reads the line a grown-up wrote under each box of the paper sheet. | [worker/munshi.ts:8](worker/munshi.ts#L8) |
+| Transliterate | Munshi | Turns mera aam, typed in English letters, into मेरा आम. | [worker/sarvam.ts:204](worker/sarvam.ts#L204) |
+| Document AI | Munshi | Reads the line a grown-up wrote under each box of the paper sheet. | [worker/munshi.ts:11](worker/munshi.ts#L11) |
+| Dictate | Munshi | Writes the message a parent speaks to go with the link: what was meant, without the "um" and the slips, and the same in the language of the one who gets it. | [worker/sarvam.ts:138](worker/sarvam.ts#L138) |
 <!-- end -->
 
 ## What it does not do

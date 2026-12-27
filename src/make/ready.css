@@ -5,6 +5,16 @@
 .ready-send > .button { width: min(100%, 480px); min-height: 72px; font-size: 1.35rem; }
 .ready-lines { display: grid; gap: 8px; width: min(100%, 480px); padding: 12px 0; border-block: 2px solid var(--ink); }
 .ready-lines h2 { font-size: 1.1rem; }
+.more-ask, .more-say { display: grid; gap: 8px; width: min(100%, 480px); }
+.more-say { padding: 14px 16px; background: var(--paper); border: var(--line) solid var(--ink); }
+.more-say .field { width: 100%; gap: 10px; }
+.more-say textarea { width: 100%; }
+.more-say.taping { grid-template-columns: auto minmax(0, 1fr); gap: 22px; align-items: center; }
+.more-say .mic.on { width: 72px; height: 72px; margin: 12px; }
+.more-say .mic .icon { width: 34px; height: 34px; }
+.more-two { display: flex; flex-wrap: wrap; gap: 12px; }
+.more-two > * { flex: 1 1 140px; padding-inline: 8px; }
+.more-say > .hint { margin-top: 4px; }
 .ready-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 14px; width: min(100%, 480px); }
 .ready > :is(.fold-more, .curtain) { grid-column: 1 / -1; }
 .ready > .fold-more { border-top: var(--line) solid var(--ink); }
@@ -24,7 +34,7 @@
 @media (max-width: 820px) {
   .ready { grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 12px 0 48px; }
   .ready-send { gap: 12px; }
-  .ready-send > .button, .ready-two, .ready-lines { width: 100%; }
+  .ready-send > .button, .ready-two, .ready-lines, .more-ask, .more-say { width: 100%; }
   .ready-link { grid-template-columns: 116px minmax(0, 1fr); gap: 12px 16px; }
   .ready-link > div { display: contents; }
   .ready-link .field { min-width: 0; align-self: center; }

@@ -14,6 +14,7 @@ const ROWS: [of: What, what: string, has: [you: Has, him: Has, us: Has, sarvam: 
   ['face', 'The face she picked', ['yes', 'later', 'yes', 'yes'], 'after his guess', 'Sarvam gets the feeling with the line, so that the voice can say it that way. Reading the source of the page does not help him.'],
   ['guesses', 'His guesses and his box', ['yes', 'yes', 'yes', 'yes'], '', 'She has to guess his face too, before she sees it. Only his line and his face go to Sarvam, not his drawing and not his guesses.'],
   ['names', 'Your names', ['yes', 'yes', 'no', 'no'], '', 'They travel inside the link itself. We never get them.'],
+  ['tape', 'What you say with the link', ['yes', 'yes', 'gone', 'yes'], '', 'Only if you want to. Sarvam writes it down in his language, and it goes out in your own message with the link. We keep neither the voice nor the words.'],
   ['count', 'The count', ['ask', 'ask', 'ask', 'no'], 'if you tick the box', 'Then everybody can see it: which feeling was meant, which was heard, in which language and voice, when, and how many words were off. Never the words, the drawing or a name. Delete the comic yourself and the count forgets it too.'],
 ]
 const WHO = [['you', 'You'], ['nana', 'Her grandfather'], ['us', 'Our server'], ['sarvam', 'Sarvam']] as const

@@ -9,7 +9,7 @@ import { fromBase64, hex, sha256 } from './bytes.ts'
 const API = 'https://api.sarvam.ai'
 
 export type Call = {
-  path: '/speech-to-text' | '/text-to-speech' | '/translate' | '/transliterate' | '/v2/systemone' | '/v2/chat/completions' | `/doc-ai/v1/job/${string}`
+  path: '/speech-to-text' | '/v2/dictate' | '/text-to-speech' | '/translate' | '/transliterate' | '/v2/systemone' | '/v2/chat/completions' | `/doc-ai/v1/job/${string}`
   /** A call without `json`, `sound` or `pages` is a GET. */
   json?: Record<string, unknown>
   /** Sound to be heard. Never used with a speech-making path. */
@@ -125,6 +125,28 @@ export async function hear(t: Transport, sound: Sound | Recording, lang: Lang | 
     langProbability: (body.language_probability as number | null | undefined) ?? null,
     words: ((body.words as Timed[] | undefined) ?? []).filter((w) => typeof w?.text === 'string'),
     requestId: body.request_id as string | undefined,
+  }
+}
+
+/** `heardIn`: the language it found. `there`: the same message in `to`, when that was asked for. */
+export type Written = { text: string; heardIn: string | null; there: string }
+
+/**
+ * Dictate turns a spoken message into the one that was meant: without "um", and with "Tuesday, no, Wednesday" as Wednesday.
+ * It names the language itself, because a parent may speak another one than the child. One call gives both texts.
+ */
+export async function dictate(t: Transport, sound: Recording, about: string, rules?: string): Promise<Written> {
+  const body = await send(t, {
+    path: '/v2/dictate',
+    sound: { bytes: sound.bytes, mime: sound.mime, fields: { model: 'dictate-v1', context: JSON.stringify({ text: about }), ...(rules ? { output_rules: rules } : {}) } },
+    timeoutMs: 40_000,
+  })
+  const output = body.output as { text?: unknown; degraded?: unknown } | undefined
+  return {
+    // Unfinished text is what was heard, with every slip in it. A parent can still mend it.
+    text: String(body.text ?? '').trim(),
+    heardIn: typeof body.language_code === 'string' ? body.language_code : null,
+    there: output && !output.degraded && typeof output.text === 'string' ? output.text.trim() : '',
   }
 }
 

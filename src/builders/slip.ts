@@ -15,5 +15,6 @@ export const SLIPS: Record<string, Slip[]> = {
   // What is carried back is only shown to her parent. The line that goes on is the Tamil one.
   carry: [hi, hi, ta, ta, ta, ta, ta, ta, { ...ta, as: 'angry' }, { ...ta, as: 'angry', lit: true }],
   ask: [{ text: 'her two boxes', lang: 'en' }, { text: 'her two boxes', lang: 'en' }, asks, asks, asks, asks, { ...asks, lit: true }],
+  note: [{ text: 'um, on Tuesday, no, Wednesday', lang: 'en' }, { text: 'on Wednesday', lang: 'en' }, { text: 'புதன்கிழமை', lang: 'ta' }],
   paper: [{ text: 'a photo of the strips', lang: 'en' }, hi],
 }

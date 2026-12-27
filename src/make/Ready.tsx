@@ -11,6 +11,8 @@ import { Qr } from '../ui/Qr.tsx'
 import { Across, type Crossed } from './Across.tsx'
 import { drawingOf, type Box } from './draft.ts'
 import { CURTAIN } from './HearStep.tsx'
+import { NO_KEY } from './SampleLines.tsx'
+import { SayMore, SayMoreButton, useSayMore } from './SayMore.tsx'
 import { scenesOf } from './scenes.ts'
 import './letter.css'
 import './ready.css'
@@ -36,7 +38,8 @@ export function Ready({ comic, theirs, trace, crossed, boxes, onChange, onAgain 
     title.current?.focus({ preventScroll: true })
     scrollTo(0, 0)
   }, [])
-  const message = [comic.names ? bothNames(comic.names) : '', hello, url].filter(Boolean).join('\n')
+  const more = useSayMore(theirs)
+  const message = [comic.names ? bothNames(comic.names) : '', more.text.trim(), hello, url].filter(Boolean).join('\n')
   return (
     <section aria-labelledby="ready" className={sent ? 'ready leaves' : 'ready'} onAnimationEnd={(e) => e.animationName === 'posted' && setSent(false)}>
       <Envelope boxes={boxes.map((b, i) => ({ n: i + 1, drawing: drawingOf(b), mouth: b.mouth }))} names={comic.names} move="closing" />
@@ -47,7 +50,9 @@ export function Ready({ comic, theirs, trace, crossed, boxes, onChange, onAgain 
           <h2>{t.theyHear}</h2>
           <Across rows={crossed} theirs={theirs} />
         </div>
+        <SayMore more={more} />
         <a className="button" target="_blank" rel="noreferrer" onClick={() => setSent(true)} href={`https://wa.me/?text=${encodeURIComponent(message)}`}>{t.whatsapp} <Icon name="next" /></a>
+        {!NO_KEY && <SayMoreButton more={more} />}
         <div className="ready-two">
         <button type="button" className="quiet" aria-live="polite" onClick={() => void navigator.clipboard.writeText(url).then(() => setCopied(true), () => setCopied(false))}>{copied ? t.copied : t.copy}</button>
         <a className="quiet" href={`/c/${comic.id}`}>{t.waitHere}</a>

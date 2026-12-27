@@ -100,6 +100,36 @@ async function makeLink(page: Page): Promise<string> {
   return page.getByLabel('Private link').inputValue()
 }
 
+test('a parent says a few words to go with it, in his language, and can change them or leave them out', async ({ page }) => {
+  test.setTimeout(90_000)
+  await makeLink(page)
+  const send = page.getByRole('link', { name: 'Send on WhatsApp' })
+  const goes = async () => new URL((await send.getAttribute('href'))!).searchParams.get('text')!
+  const plain = await goes()
+  await page.getByRole('button', { name: en.note }).click()
+  await expect(page.getByText(en.stopsAlone)).toBeVisible()
+  await page.waitForTimeout(700)
+  await page.getByRole('button', { name: en.stop }).click()
+  const field = page.getByLabel(en.noteField)
+  await expect(field).toHaveValue('மித்தி இன்னைக்கு ஒரு ராஜா கதை வரைஞ்சிருக்கா.', { timeout: 15_000 })
+  await expect(field).toBeFocused()
+  await expect(field).toHaveAttribute('lang', 'ta-IN')
+  await expect(page.locator('.more-say q')).toHaveText('मिठी ने आज राजा की कहानी बनाई है।')
+  await pageIsFine(page)
+  // It stands before the line that explains the link, and what the parent changes is what goes.
+  expect(await goes()).toMatch(/வரைஞ்சிருக்கா\.\n[^]*https?:/)
+  await field.fill('நானா, இதைப் பாருங்க.')
+  expect(await goes()).toContain('நானா, இதைப் பாருங்க.\n')
+  await page.getByRole('button', { name: en.noteOut }).click()
+  expect(await goes()).toBe(plain)
+  // With no microphone it can be typed.
+  await page.evaluate(() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('no', 'NotAllowedError')) })
+  await page.getByRole('button', { name: en.note }).click()
+  await expect(page.getByText(en.noMic)).toBeVisible()
+  await field.fill('Look, Nana')
+  expect(await goes()).toContain('Look, Nana\n')
+})
+
 test('she sends it, he guesses in Tamil and draws box four, she guesses his face', async ({ page: hers, browser }) => {
   test.setTimeout(90_000)
   const sentOut: string[] = []

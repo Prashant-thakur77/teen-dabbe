@@ -19,7 +19,7 @@ import type { Action } from './gate.ts'
 import { hunkaraAsks } from './hunkara.ts'
 import { kaanListens } from './kaan.ts'
 import { explain, latestIsOpen, natakPerforms, type Stage } from './natak.ts'
-import { munshiReads } from './munshi.ts'
+import { munshiReads, munshiWrites } from './munshi.ts'
 import { previewFor } from './preview.ts'
 import { replay } from './replay.ts'
 import { asCsv, reportRows } from './report.ts'
@@ -166,6 +166,19 @@ app.post('/api/hear', async (c) => {
   const sound = { mime, bytes: new Uint8Array(await file.arrayBuffer()) }
   const heard = await kaanListens(transportOf(c.env), sound, lang, Number(form.seconds) || 0)
   return c.json({ ...heard, trace: told(c.env, heard.trace) })
+})
+
+/** A parent's own few words for the message with the link. Only a grown-up is there: the page asks after a parent has made the link. */
+app.post('/api/note', async (c) => {
+  const form = await c.req.parseBody()
+  const file = form.audio
+  if (!(file instanceof File) || !isLang(form.to)) throw new Say('bad_input', 'That recording could not be read.')
+  if (file.size > LIMITS.clipBytes) throw new Say('too_big', 'That was too long. Twenty seconds is the most.')
+  const mime = file.type.replace(/\s/g, '')
+  if (!isSoundKind(mime) || file.size === 0) throw new Say('bad_input', 'That sound cannot be read.')
+  await allow(c, 'note')
+  const { trace, ...note } = await munshiWrites(transportOf(c.env), { mime, bytes: new Uint8Array(await file.arrayBuffer()) }, form.to)
+  return c.json({ ...note, trace: told(c.env, trace) })
 })
 
 app.post('/api/perform', async (c) => {

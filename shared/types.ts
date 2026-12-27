@@ -130,10 +130,15 @@ export type ErrorCode =
   | 'bad_input' | 'too_big' | 'no_speech' | 'not_for_children' | 'too_private' | 'unkind' | 'tell_someone' | 'limit_you' | 'limit_all'
   | 'voice_busy' | 'voice_off' | 'not_found' | 'gone' | 'not_yours' | 'consent_needed' | 'server'
 
+/** What a parent said to go with the comic, and the same in the language of the one who gets it. `theirs` is empty when that is in doubt. */
+export type Note = { said: string; theirs: string }
+
 export const LIMITS = {
   strokes: 400,
   points: 20_000,
   line: 160,
+  /** A message that goes with the link. */
+  note: 600,
   recordingMs: 15_000,
   clipBytes: 1_500_000,
   comicBytes: 8_000_000,

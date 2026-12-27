@@ -1,4 +1,4 @@
-import type { ApiError, Asked, Carried, ErrorCode, Face, Lang, Pair, StoredBox, Take, Trace, View, VoiceId } from '../shared/types.ts'
+import type { ApiError, Asked, Carried, ErrorCode, Face, Lang, Note, Pair, StoredBox, Take, Trace, View, VoiceId } from '../shared/types.ts'
 import type { Count, MissRow } from '../shared/evidence.ts'
 import { passOf } from './keep.ts'
 import type { Recording } from './sound.ts'
@@ -80,6 +80,13 @@ export const api = {
     form.append('audio', new File([bytes], 'line.wav', { type: r.clip.mime }))
     for (const [k, v] of Object.entries({ lang, whose, familyCode, seconds: String(r.seconds) })) form.append(k, v)
     return ask('POST', '/api/hear', form, { wait: LONG })
+  },
+  /** A message of a grown-up, to go with the link. */
+  note(r: Recording, to: Lang): Promise<Note & { trace: Trace[] }> {
+    const form = new FormData()
+    form.append('audio', new File([Uint8Array.from(atob(r.clip.b64), (c) => c.charCodeAt(0))], 'note.wav', { type: r.clip.mime }))
+    form.append('to', to)
+    return ask('POST', '/api/note', form, { wait: LONG })
   },
   perform: (p: Part, engine?: 'plain', signal?: AbortSignal) => ask<{ take: Take; proof: string; trace: Trace[] }>('POST', '/api/perform', { ...p, engine }, { signal, wait: LONG }),
   /** `his` is the line as a parent wrote it, or empty to let him hear hers. For words under a recording there is no face and no voice. */

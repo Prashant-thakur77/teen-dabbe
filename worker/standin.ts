@@ -38,6 +38,8 @@ export const standin: Transport = async (call) => {
       const own = readMumble(call.sound!.bytes)
       return ok({ transcript: own?.text ?? 'राजा आ गया', language_code: 'hi-IN', language_probability: 0.99, ...(own ? { words: own.words } : {}) })
     }
+    case '/v2/dictate':
+      return ok({ text: 'मिठी ने आज राजा की कहानी बनाई है।', language_code: 'hi-IN', output: { text: 'மித்தி இன்னைக்கு ஒரு ராஜா கதை வரைஞ்சிருக்கா.', degraded: null } })
     case '/translate':
       return ok({ translated_text: carried(String(call.json!.input), String(call.json!.target_language_code)) })
     case '/transliterate':

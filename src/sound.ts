@@ -143,9 +143,11 @@ export type Recorder = { level(): number; stop(): void; result: Promise<Recordin
 
 const LONGEST = 15
 const QUIET_ENDS_AFTER = 1.2
+/** Somebody who thinks of what to say next is not done yet. */
+export const MESSAGE = { longest: 20, quiet: 2.6 }
 
-/** Records until she stops talking, someone taps, or fifteen seconds pass. Gives a 16 kHz WAV every phone can play. */
-export async function record(): Promise<Recorder> {
+/** Records until she stops talking, someone taps, or fifteen seconds pass. A message has longer. Gives a 16 kHz WAV every phone can play. */
+export async function record({ longest, quiet } = { longest: LONGEST, quiet: QUIET_ENDS_AFTER }): Promise<Recorder> {
   hush()
   taping = true
   mode('play-and-record')
@@ -180,7 +182,7 @@ export async function record(): Promise<Recorder> {
       heard = true
       quietSince = now
     }
-    if (now >= LONGEST || (heard && now - quietSince > QUIET_ENDS_AFTER)) stop()
+    if (now >= longest || (heard && now - quietSince > quiet)) stop()
   }, 50)
   const stop = () => {
     clearInterval(watch)

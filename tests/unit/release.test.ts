@@ -43,7 +43,7 @@ describe('the products named on the pages', () => {
     expect(Object.fromEntries(PRODUCTS.map((p) => [p.id, p.line]))).toEqual(where())
   })
   it('are all the products the code calls', () => {
-    const calls = new Set(read('worker/sarvam.ts').match(/'(saaras|bulbul|mayura|sarvam-translate|sarvam-prism|sarvam-105b)(:[^']+)?'|\/transliterate'|\/doc-ai\/v1\/job\/parse'/g)!.map((m) => m.replace(/[':]|v\d.*/g, '')))
+    const calls = new Set(read('worker/sarvam.ts').match(/'(saaras|bulbul|mayura|sarvam-translate|sarvam-prism|sarvam-105b)(:[^']+)?'|\/transliterate'|\/v2\/dictate'|\/doc-ai\/v1\/job\/parse'/g)!.map((m) => m.replace(/[':]|v\d.*/g, '')))
     // The latest voice is the one more, because its name is not in the code.
     expect(PRODUCTS).toHaveLength(calls.size + 1)
   })

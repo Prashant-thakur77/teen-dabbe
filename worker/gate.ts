@@ -2,7 +2,7 @@ import { DurableObject } from 'cloudflare:workers'
 import { hex, sha256 } from './bytes.ts'
 import type { Env } from './env.ts'
 
-export type Action = 'hear' | 'perform' | 'link' | 'four' | 'paper' | 'family' | 'miss' | 'guess' | 'ask' | 'sit'
+export type Action = 'hear' | 'perform' | 'link' | 'four' | 'paper' | 'family' | 'miss' | 'guess' | 'ask' | 'sit' | 'note'
 
 /** Sarvam's credits that the whole day may use up. One credit is one rupee. */
 export const CREDITS_A_DAY = 250
@@ -15,13 +15,15 @@ export const CREDITS_A_DAY = 250
  */
 export const ALLOWED: Record<Action, { you: number; everyone: number; credits: number; first?: number }> = {
   hear: { you: 40, everyone: 400, credits: 0.1, first: 6 },
-  perform: { you: 80, everyone: 400, credits: 0.4, first: 12 },
+  perform: { you: 76, everyone: 380, credits: 0.4, first: 12 },
   // Links cost nothing at Sarvam, and a whole school or office can share one address.
   link: { you: 30, everyone: 1000, credits: 0 },
   four: { you: 30, everyone: 1000, credits: 0 },
   paper: { you: 6, everyone: 30, credits: 1 },
   family: { you: 5, everyone: 500, credits: 0 },
   ask: { you: 20, everyone: 300, credits: 0.05, first: 4 },
+  // Twenty seconds at Dictate, and one question to the guard.
+  note: { you: 8, everyone: 50, credits: 0.2, first: 3 },
   miss: { you: 60, everyone: 3000, credits: 0 },
   guess: { you: 200, everyone: 20_000, credits: 0 },
   sit: { you: 60, everyone: 2000, credits: 0 },
