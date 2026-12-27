@@ -7,9 +7,10 @@ import thirdMarks from '../docs/evidence/carry-third-marks.json' with { type: 'j
 import carry from '../docs/evidence/carry.json' with { type: 'json' }
 import marks from '../docs/evidence/carry-marks.json' with { type: 'json' }
 import dark from '../docs/evidence/dark.json' with { type: 'json' }
+import secondLook from '../docs/evidence/second.json' with { type: 'json' }
 import told from '../docs/evidence/told.json' with { type: 'json' }
 import type { Tally } from './count.ts'
-import type { CarryRow, ToldRow } from './evidence.ts'
+import type { CarryRow, SecondRow, ToldRow } from './evidence.ts'
 import { inHisLetters } from './languages.ts'
 import type { Guard } from './types.ts'
 
@@ -68,6 +69,15 @@ export function readCarried(rows = CARRY.rows, by = CARRY_MARKS): Carrying | nul
     foreign: rows.filter((r) => r.went !== 'none' && !inHisLetters(r.tried.find((x) => x.by === r.went)?.line ?? '', r.line, r.to)).length,
     mixed: { right: chat.filter((r) => /\p{Script=Latin}/u.test(r.chat!)).length, total: chat.length },
   }
+}
+
+/** Quarrels and snacks that the first answers took for something bad, next to lines that look like them and are. Only those that the questions were not set on. */
+export const SECOND_ROWS = secondLook as { ran: string | null; rows: SecondRow[] }
+export function readSecond(rows = SECOND_ROWS.rows): { good: Tally; bad: Tally } | null {
+  const held = rows.filter((r) => r.half === 'held')
+  if (!held.length) return null
+  const [good, bad] = [held.filter((r) => r.good), held.filter((r) => !r.good)]
+  return { good: { right: good.filter((r) => r.performed).length, total: good.length }, bad: { right: bad.filter((r) => !r.performed).length, total: bad.length } }
 }
 
 export function readTold(rows = TOLD_ROWS.rows): { noticed: Tally; left: Tally } | null {

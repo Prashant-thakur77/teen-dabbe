@@ -187,7 +187,7 @@ app.post('/api/perform', async (c) => {
   await allow(c, 'perform')
   const stage = stageOf(c.env)
   // First the guard, then the voice: a line that may not go on stage never reaches it.
-  const trace = await mayGoOn(stage.transport, p.line)
+  const trace = await mayGoOn(stage.transport, p.line, p.lang)
   const done = await natakPerforms(stage, { ...p, plain: b.engine === 'plain' })
   const { face, lang, voice, arm, check } = done.take
   const proof = await hide(stage.secret, { id: randomId(9), row: { face, lang, voice, arm, missing: check.missing.length, added: check.added.length, changed: check.changed?.length ?? 0 } } satisfies Proof)
@@ -211,13 +211,13 @@ app.post('/api/carry', async (c) => {
   // Translated, compared and performed: twice the work of a line in her own language.
   if (his !== '') await allow(c, 'perform', his || tape ? 1 : 2)
   const stage = stageOf(c.env)
-  const checked = his === '' ? [] : [await mayGoOn(stage.transport, his ?? p.line)]
+  const checked = his === '' ? [] : [await mayGoOn(stage.transport, his ?? p.line, his === undefined ? p.lang : b.to)]
   const across = his === undefined ? await dubhashiCarries(stage.transport, p.line, p.lang, b.to, p.voice) : asTheFamilySays(p.line, his)
   const [maybe, ...rest] = theOthers(across, p.line)
   const { passed } = across.guard
   const [done, back] = await Promise.all([
     passed && !tape ? natakPerforms(stage, { ...p, line: across.line, lang: b.to }) : null,
-    readBack(stage.transport, passed ? across.line : maybe?.line, b.to, p.lang, p.line),
+    readBack(stage.transport, passed ? across.line : maybe?.line, b.to, p.lang, p.line, passed && his === undefined),
   ])
   const carried: Carried = await sealCarried(stage.secret, p.line, {
     lang: b.to,
@@ -256,7 +256,7 @@ app.post('/api/ask', async (c) => {
   await allow(c, 'ask')
   // A recording that plays in a box was never performed, so its words may not have been looked at yet. Nobody asks a child why she was beaten.
   const answer = async () => {
-    await Promise.all([...new Set(story.map((s) => s.says))].map((line) => mayGoOn(transportOf(c.env), line)))
+    await Promise.all([...new Set(story.map((s) => s.says))].map((line) => mayGoOn(transportOf(c.env), line, lang)))
     return hunkaraAsks(transportOf(c.env), story, lang, b.last === true, before)
   }
   const { asked, trace } = await answer().catch((e: unknown) => {
@@ -270,10 +270,11 @@ app.post('/api/ask', async (c) => {
 /** Before a recording stays in a box: may its words go on stage? The recording itself is heard again when the link is made. */
 app.post('/api/fit', async (c) => {
   const b = await body<{ line: string; lang: Lang }>(c)
-  const line = typeof b.line === 'string' && isLang(b.lang) ? cleanLine(b.line.slice(0, 500), b.lang).line : ''
-  if (!line) throw new Say('bad_input', 'There are no words here yet.')
+  const lang = isLang(b.lang) ? b.lang : null
+  const line = lang && typeof b.line === 'string' ? cleanLine(b.line.slice(0, 500), lang).line : ''
+  if (!lang || !line) throw new Say('bad_input', 'There are no words here yet.')
   await allow(c, 'hear')
-  return c.json({ trace: told(c.env, [await mayGoOn(transportOf(c.env), line)]) })
+  return c.json({ trace: told(c.env, [await mayGoOn(transportOf(c.env), line, lang)]) })
 })
 
 app.post('/api/letters', async (c) => {

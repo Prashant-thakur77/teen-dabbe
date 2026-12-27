@@ -1,5 +1,5 @@
 import { cleanLine } from '../shared/line.ts'
-import type { Sound, StoredBox, Trace } from '../shared/types.ts'
+import type { Lang, Sound, StoredBox, Trace } from '../shared/types.ts'
 import { compareWords, hasLongNumber, toWords } from '../shared/words.ts'
 import { en } from '../src/text/en.ts'
 import { Say } from './errors.ts'
@@ -16,9 +16,9 @@ const UNKIND = new Set(['cruel', 'hateful'])
  * Stops a line that does not suit a small child's page. No answer from the guard is not a yes.
  * A child who tells of harm at home, or that she does not want to live, gets a kind answer. It is shown to nobody else, kept nowhere and counted nowhere.
  */
-export async function mayGoOn(t: Transport, line: string): Promise<Trace> {
-  const harm = hasLongNumber(line) ? null : tellsOfHarm(t, line).catch(() => null)
-  const { fit, why, trace } = await fitForChildren(t, line)
+export async function mayGoOn(t: Transport, line: string, lang: Lang): Promise<Trace> {
+  const harm = hasLongNumber(line) ? null : tellsOfHarm(t, line, lang).catch(() => null)
+  const { fit, why, trace } = await fitForChildren(t, line, lang)
   if ((await harm)?.yes) throw new Say('tell_someone', en.tellSomeone)
   if (fit === null) throw new Say('voice_busy', 'Pehredaar is away. Try again in a minute.', true)
   if (!fit && why && PRIVATE.has(why)) throw new Say('too_private', 'This tells something private, like a number, an address or who is at home. Leave that out, and it can go on.')
@@ -39,5 +39,5 @@ export async function heardFirst(t: Transport, box: StoredBox & { own: Sound; li
   const { text } = await hear(t, box.own, box.lang)
   if (!saysItsWords(box.line, text)) throw new Say('bad_input', `The recording in box ${box.n} says something else than the words under it. Record it again, or correct the words.`)
   const heard = cleanLine(text, box.lang).line
-  await Promise.all([...new Set([box.line, heard])].filter(Boolean).map((line) => mayGoOn(t, line)))
+  await Promise.all([...new Set([box.line, heard])].filter(Boolean).map((line) => mayGoOn(t, line, box.lang)))
 }

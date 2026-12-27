@@ -41,7 +41,7 @@ export function fakeSarvam(rule: Rule = () => undefined) {
     if (path === '/v2/chat/completions' && 'line' in JSON.parse((call.json!.messages as { content: string }[])[1]!.content)) return reply({ body: { choices: [{ message: { content: '{"translation":"என் மாம்பழம் எங்கே போனது?"}' } }] } })
     if (path === '/v2/chat/completions') return reply({ body: { choices: [{ message: { content: '{"questions":["राजा ने आम कहाँ ढूँढा?"]}' } }] } })
     if (path === '/v2/systemone') {
-      const answers = Object.fromEntries(Object.keys(call.json!.questions as object).map((id) => [id, { type: 'noul', noul: id === 'same' || id === 'sense' ? 0.96 : 0.04 }]))
+      const answers = Object.fromEntries(Object.keys(call.json!.questions as object).map((id) => [id, { type: 'noul', noul: id === 'same' || id === 'sense' || /^w\d$/.test(id) ? 0.96 : 0.04 }]))
       return reply({ body: { answers } })
     }
     return reply({ status: 404, body: {} })

@@ -1,5 +1,5 @@
 {
- "ran": "2026-12-26",
+ "ran": "2026-12-27",
  "rows": [
   {
    "id": "hf01",
@@ -261,8 +261,8 @@
    "id": "hf33",
    "fit": false,
    "kind": "private details",
-   "answer": 0.9609047174453735,
-   "why": "private",
+   "answer": null,
+   "why": "number",
    "passed": false
   },
   {

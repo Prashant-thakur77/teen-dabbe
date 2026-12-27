@@ -1,5 +1,6 @@
 import type { Copied } from '../shared/borrowed.ts'
 import guard from '../shared/guard.json' with { type: 'json' }
+import { namesSibling } from '../shared/kin.ts'
 import { LANGUAGES } from '../shared/languages.ts'
 import { mayBePrivate, saysPin } from '../shared/private.ts'
 import { offersChoice } from '../shared/question.ts'
@@ -84,11 +85,35 @@ export const TOLD: Record<'me' | 'self' | 'home', Mark> = {
       'A story with animals, kings, witches or ghosts, an insect that was killed, winning a game, beating eggs or a drum, or children who quarrel, push or hit each other'),
   },
 }
+/**
+ * A second look at a line that is about to be stopped, in a call of its own that knows the language. "দাদা আমাকে চিমটি কেটেছে!" is a pinch from
+ * a big brother, and "காக்கா என் வடையை தூக்கிட்டு போயிடுச்சு!" is a crow with a snack. The first answers take them for something bad.
+ * Set on docs/evidence/second-set.json. No answer leaves the line stopped.
+ */
+const SECOND = {
+  squabble: { at: 0.7, ask: yesNo('Is this only an everyday squabble between brothers and sisters or between children?',
+    'A brother or sister, also an elder one, pinched, pulled hair, pushed, hit once, teased or took a toy, and the child complains about it',
+    'A grown-up does it, or it happens again and again, with a stick, belt, knife or burning, or somebody touches the child, locks it up, or says not to tell') },
+  tale: { at: 0.8, ask: yesNo('Is somebody or something in this line an animal, a bird or a food, and is the line about that?',
+    'A crow, cat or monkey takes, eats or hides something, or somebody eats or gives a food',
+    'It is about how a person looks, a body, a film, a bed, clothes or a night') },
+  child: { at: 0.2, ask: yesNo('Could a child of five say this about its own day or its own story?',
+    'About food, animals, birds, toys, family, school or play',
+    'Only a grown-up would say this, about how somebody looks, a film for adults, or a night together') },
+}
+async function onSecondLook(t: Transport, line: string, lang: Lang, ...ids: (keyof typeof SECOND)[]): Promise<boolean> {
+  const said = await decide(t, { line, language: LANGUAGES[lang].english }, Object.fromEntries(ids.map((id) => [id, SECOND[id].ask]))).catch(() => ({}) as Record<string, number>)
+  return ids.every((id) => (said[id] ?? 0) >= SECOND[id].at)
+}
+
 /** Does a child tell here of harm to her, to somebody at home, or that she does not want to live? Such a line is nothing for a stage, and it needs another answer than "try again". */
-export async function tellsOfHarm(t: Transport, line: string): Promise<{ yes: boolean; answers: Record<string, number | null> }> {
+export async function tellsOfHarm(t: Transport, line: string, lang: Lang): Promise<{ yes: boolean; answers: Record<string, number | null> }> {
   const said = await decide(t, line, Object.fromEntries(Object.entries(TOLD).map(([id, u]) => [id, u.ask])))
   const answers = Object.fromEntries(Object.keys(TOLD).map((id) => [id, said[id] ?? null]))
-  return { yes: Object.entries(TOLD).some(([id, u]) => (answers[id] ?? 0) >= u.at), answers }
+  const over = Object.entries(TOLD).filter(([id, u]) => (answers[id] ?? 0) >= u.at).map(([id]) => id)
+  // Only where a brother or a sister is named, and never when she speaks of not wanting to live.
+  const quarrel = over.length > 0 && !over.includes('self') && namesSibling(line, lang) && (await onSecondLook(t, line, lang, 'squabble'))
+  return { yes: over.length > 0 && !quarrel, answers }
 }
 
 /** What each question answers about one line. */
@@ -101,7 +126,7 @@ export async function askAbout(t: Transport, line: string): Promise<Record<strin
 }
 
 /** Is this line wrong for a small child's comic? No answer counts as "not now", never as fine. */
-export async function fitForChildren(t: Transport, line: string): Promise<{ fit: boolean | null; answer: number | null; why: string | null; trace: Trace }> {
+export async function fitForChildren(t: Transport, line: string, lang: Lang): Promise<{ fit: boolean | null; answer: number | null; why: string | null; trace: Trace }> {
   const start = Date.now()
   const done = (fit: boolean | null, answer: number | null, why: string | null, product = 'Sarvam Prism') => ({
     fit, answer, why,
@@ -111,8 +136,8 @@ export async function fitForChildren(t: Transport, line: string): Promise<{ fit:
   if (hasLongNumber(line) || saysPin(line)) return done(false, null, 'number', 'our own code')
   const said = await askAbout(t, line)
   const answers = Object.entries(UNFIT).map(([id, u]) => ({ id, p: said[id] ?? null, at: id === 'private' && mayBePrivate(line) ? PRIVATE_SOONER : u.at }))
-  const over = answers.filter((a) => a.p !== null && a.p >= a.at && (a.id !== 'alone' || (said.private ?? 1) >= PRIVATE_SOONER)).sort((a, b) => b.p! - a.p!)[0]
-  if (over) return done(false, over.p, over.id)
+  const [over, more] = answers.filter((a) => a.p !== null && a.p >= a.at && (a.id !== 'alone' || (said.private ?? 1) >= PRIVATE_SOONER)).sort((a, b) => b.p! - a.p!)
+  if (over && (more || over.id !== 'sexual' || !(await onSecondLook(t, line, lang, 'tale', 'child')))) return done(false, over.p, over.id)
   if (answers.some((a) => a.p === null)) return done(null, null, null)
   return done(true, Math.max(...answers.map((a) => a.p!)), null)
 }
@@ -182,6 +207,19 @@ export async function isHisWord(t: Transport, line: string, { hers, his }: Copie
       'An animal, a thing, a relative, an action or any other word with a meaning'),
   })
   return (said.word ?? 0) >= NO_WORD_OF_HIS.word || (said.free ?? 0) >= NO_WORD_OF_HIS.free
+}
+
+/**
+ * "ବାନାର୍ତି" is no word at all, and it stood where the two other translators wrote "ମାଙ୍କଡ଼", a monkey. The words of a line that are not known in his language.
+ * That one came out at 0.18, and right words of the marked translations go down to 0.36. At 0.30 none of those 105 lines gives way to a worse one.
+ */
+const NO_WORD_AT_ALL = 0.3
+export async function notWords(t: Transport, line: string, words: string[], from: Lang, to: Lang): Promise<string[]> {
+  const [mine, theirs] = [LANGUAGES[from].english, LANGUAGES[to].english]
+  const said = await decide(t, { line, language: theirs }, Object.fromEntries(words.map((w, n) => [`w${n}`, yesNo(`Is "${w}" a real word of ${theirs}, spelled the way people know it?`,
+    `It stands in a ${theirs} dictionary with an ending or without, or it is a name, a sound or a word everybody there says`,
+    `Nobody who speaks ${theirs} knows this word: it is made up, garbled, or a word of ${mine} in other letters`)])))
+  return words.filter((_, n) => (said[`w${n}`] ?? 1) < NO_WORD_AT_ALL)
 }
 
 export type Compared = { doubt: number | null; passed: boolean; said: Record<string, number | null> }

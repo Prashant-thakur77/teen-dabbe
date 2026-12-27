@@ -53,7 +53,7 @@ describe('the link', () => {
     const after = ((await (await call('GET', `/api/comic/${id}`)).json()) as View).boxes[0]!
     // His line is lit in his language, so the times belong to the clip he hears.
     const lit = [[0, 0.4], [0.5, 0.9], [1, 1.4], [1.5, 1.9]]
-    expect(after).toMatchObject({ truth: { meant: 'laugh', line: 'என் மாம்பழம் எங்கே போனது?', beats: lit }, guess: { face: 'sad', right: false } })
+    expect(after).toMatchObject({ truth: { meant: 'laugh', line: 'என் மாம்பழம் எங்கே போச்சு?', beats: lit }, guess: { face: 'sad', right: false } })
   })
 
   it('says when a grandparent made it, so a child who opens it is asked whose voice it is', async () => {
@@ -77,7 +77,7 @@ describe('the link', () => {
     const { id, ownerKey } = await comic([await performed('laugh')])
     const seen = async (key?: string) => (await (await call('GET', `/api/comic/${id}?look=1`, undefined, key)).json()) as View
     const look = await seen(ownerKey)
-    expect(look).toMatchObject({ mine: false, boxes: [{ label: 'translated', truth: { meant: 'laugh', line: 'என் மாம்பழம் எங்கே போனது?' } }] })
+    expect(look).toMatchObject({ mine: false, boxes: [{ label: 'translated', truth: { meant: 'laugh', line: 'என் மாம்பழம் எங்கே போச்சு?' } }] })
     for (const key of [undefined, 'x'.repeat(ownerKey.length)]) expect((await seen(key)).boxes[0]!.truth).toBeUndefined()
     expect(((await (await call('GET', `/api/comic/${id}`)).json()) as View).boxes[0]!.guess).toBeUndefined()
   })

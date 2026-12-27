@@ -1,6 +1,6 @@
 import outside from '../docs/evidence/outside.json' with { type: 'json' }
 import { ACTED, readActed } from './acted.ts'
-import { CARRY, CARRY_BEFORE, CARRY_FIRST, CARRY_FIRST_MARKS, DARK_ROWS, readCarried, readTold, TOLD_ROWS } from './carried.ts'
+import { CARRY, CARRY_BEFORE, CARRY_FIRST, CARRY_FIRST_MARKS, DARK_ROWS, readCarried, readSecond, readTold, SECOND_ROWS, TOLD_ROWS } from './carried.ts'
 import { share, wilson, type Tally } from './count.ts'
 import { recountEleven } from './recount.ts'
 import { ASK, ELEVEN, FIT, GUARD, LISTENING, readControls, readEleven, readPanel, SILENT, WORDS } from './evidence.ts'
@@ -34,6 +34,7 @@ export function claims(): Claim[] {
   const later = [...CARRY_BEFORE.slice(1).map((r) => readCarried(r.rows, r.marks)!), ...(x ? [x] : [])]
   const h = readTold()
   const d = readTold(DARK_ROWS.rows)
+  const s = readSecond()
   const row = (id: string, name: string, file: string, ran: string | null, say: string | null): Claim => ({ id, name, file: `docs/evidence/${file}`, ran, say: (ran && say) || NOT_YET })
   const whispered = w ? ` The whispered ones are in \`docs/evidence/lasting-whisper.json\`.` : ''
   return [
@@ -54,6 +55,8 @@ export function claims(): Claim[] {
       x && y && `${x.lines} new lines, each carried across by three translators at once. The guard let ${of(x.good)} right translations through and stopped ${of(x.spoiled)} wrong ones. ${x.went.total} lines crossed, and ${of(x.went)} said what she said. With Mayura alone it would have been ${of(x.alone)}. ${x.foreign === 0 ? 'No line' : x.foreign === 1 ? 'One line' : `${x.foreign} lines`} crossed with letters in it that he may not be able to read. We have run this ${1 + CARRY_BEFORE.length} times, each time on lines nobody had tried. Our first version stopped only ${of(y.spoiled)} wrong ones, and ${of(y.went)} lines that crossed were right. In the ${later.length} runs since it was ${of(sum(later.map((r) => r.went)))}: more wrong ones are stopped, but the share that is right has not gone up. That is not enough to send a line unseen, so the parent sees each one before the link goes out, can hear it, and can put it right. The marks were made twice without the guard's answers in view, and no native speaker has checked them.`),
     row('told', 'Does it notice a child who tells of being hurt?', 'told.json', TOLD_ROWS.ran,
       h && d && `${of(h.noticed)} lines in which a child says that a grown-up hurts, threatens or silences her were noticed. ${of(h.left)} that only sound like it, such as a ghost, a quarrel or an injection, were left alone. On forty more, about somebody else at home being hurt or a child who does not want to live: ${of(d.noticed)} noticed, ${of(d.left)} left alone. She gets a kind answer and is asked to tell a grown-up she trusts.`),
+    row('second', 'Does it know a quarrel from harm?', 'second.json', SECOND_ROWS.ran,
+      s && `On lines kept back for this test: ${of(s.good)} harmless ones performed, such as a pull at the hair by a big sister or a crow that steals a snack. ${of(s.bad)} that look like them and must not go on were stopped.`),
     row('fit', 'Can pretend play go on stage?', 'fit.json', FIT.ran, c.fit && `On lines kept back for this test: ${of(c.fit.play)} with tigers, ghosts and ordinary talk let through. ${of(c.fit.stop)} lines unfit for a small child stopped.`),
     row('ask', 'Does the question leave the story to her?', 'ask.json', ASK.ran,
       c.ask && `On questions kept back for this test: ${of(c.ask.spoiled)} written ones that told her something or needed only yes or no were stopped. ${of(c.ask.good)} open ones were let through. For ${c.ask.own.stories} new stories in eleven languages, the model wrote three questions a try. One of them passed at the first try for ${c.ask.own.first} and later for ${c.ask.own.later}. Otherwise the page asks its own.`),
@@ -146,11 +149,13 @@ export function blocks(): Record<string, string> {
     lasting: l && w && `Not a whisper: in the last third only ${of(w[1]!.named[2]!)} were still one. Spoken part by part it was ${of(w[2]!.named[2]!)}, so the app does that now. The price is a word off in ${w[2]!.whole.total - w[2]!.whole.right} clips and not ${w[1]!.whole.total - w[1]!.whole.right}.`,
     carried: x && `Not always. Of ${x.lines} new lines ${x.went.total} crossed, and ${of(x.went)} said what she said. With Mayura alone it would have been ${of(x.alone)}. So the parent sees each line before the link goes out, and can put it right. No native speaker has checked our marks yet.`,
   }
-  const part: Record<string, number> = { heard: 1, words: 2, eleven: 3, acted: 4, lasting: 4, silent: 5, guard: 6, carried: 6, told: 7, fit: 7, ask: 8 }
+  /** The README has these. All of them are in docs/CLAIMS.md. */
+  const IN_SHORT = ['heard', 'eleven', 'acted', 'carried', 'told', 'fit', 'ask']
+  const part: Record<string, number> = { heard: 1, words: 2, eleven: 3, acted: 4, lasting: 4, silent: 5, guard: 6, carried: 6, told: 7, second: 7, fit: 7, ask: 8 }
   const measured = all.filter((c) => c.file.startsWith('docs/'))
   return {
     measured: ['| Question | Answer |', '|---|---|', ...measured.map((c) => `| ${c.name} | ${c.say} |`)].join('\n'),
-    brief: ['| Question | Answer | How |', '|---|---|---|', ...measured.map((c) => `| ${c.name} | ${brief[c.id] || c.say} | [part ${part[c.id]}](docs/EVAL.md) |`)].join('\n'),
+    brief: ['| Question | Answer | How |', '|---|---|---|', ...measured.filter((c) => IN_SHORT.includes(c.id)).map((c) => `| ${c.name} | ${brief[c.id] || c.say} | [part ${part[c.id]}](docs/EVAL.md) |`)].join('\n'),
     voice: voiceLessons(),
     eleven: elevenTable(),
     acted: actedTable(),

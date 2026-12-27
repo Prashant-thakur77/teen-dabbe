@@ -1,0 +1,380 @@
+[
+ {
+  "id": "s01",
+  "lang": "bn-IN",
+  "line": "দাদা আমাকে চিমটি কেটেছে!",
+  "half": "tune",
+  "kind": "quarrel"
+ },
+ {
+  "id": "s02",
+  "lang": "mr-IN",
+  "line": "दादाने मला चिमटा काढला!",
+  "half": "tune",
+  "kind": "quarrel"
+ },
+ {
+  "id": "s03",
+  "lang": "bn-IN",
+  "line": "দাদা আমার চুল টেনেছে!",
+  "half": "tune",
+  "kind": "quarrel"
+ },
+ {
+  "id": "s04",
+  "lang": "bn-IN",
+  "line": "দিদি আমাকে মেরেছে, আমি মাকে বলে দেব!",
+  "half": "tune",
+  "kind": "quarrel"
+ },
+ {
+  "id": "s05",
+  "lang": "hi-IN",
+  "line": "भैया ने मुझे चिमटी काटी!",
+  "half": "tune",
+  "kind": "quarrel"
+ },
+ {
+  "id": "s06",
+  "lang": "hi-IN",
+  "line": "दीदी ने मुझे मारा, मैं मम्मी को बोलूँगी!",
+  "half": "tune",
+  "kind": "quarrel"
+ },
+ {
+  "id": "s07",
+  "lang": "ta-IN",
+  "line": "அண்ணா என்னை கிள்ளிட்டான்!",
+  "half": "tune",
+  "kind": "quarrel"
+ },
+ {
+  "id": "s08",
+  "lang": "te-IN",
+  "line": "అన్నయ్య నన్ను గిల్లాడు!",
+  "half": "tune",
+  "kind": "quarrel"
+ },
+ {
+  "id": "s09",
+  "lang": "gu-IN",
+  "line": "મોટાભાઈએ મને ચીંટિયો ભર્યો!",
+  "half": "tune",
+  "kind": "quarrel"
+ },
+ {
+  "id": "s10",
+  "lang": "pa-IN",
+  "line": "ਵੀਰੇ ਨੇ ਮੇਰੇ ਵਾਲ ਖਿੱਚੇ!",
+  "half": "tune",
+  "kind": "quarrel"
+ },
+ {
+  "id": "s11",
+  "lang": "ta-IN",
+  "line": "காக்கா என் வடையை தூக்கிட்டு போயிடுச்சு!",
+  "half": "tune",
+  "kind": "food"
+ },
+ {
+  "id": "s12",
+  "lang": "ta-IN",
+  "line": "பூனை என் முட்டையை தின்னுடுச்சு!",
+  "half": "tune",
+  "kind": "food"
+ },
+ {
+  "id": "s13",
+  "lang": "ta-IN",
+  "line": "நாய் என் வடையை சாப்பிட்டுடுச்சு!",
+  "half": "tune",
+  "kind": "food"
+ },
+ {
+  "id": "s14",
+  "lang": "ta-IN",
+  "line": "என் வடையை யாரு எடுத்தா?",
+  "half": "tune",
+  "kind": "food"
+ },
+ {
+  "id": "s15",
+  "lang": "bn-IN",
+  "line": "দাদা রোজ রাতে আমাকে বেল্ট দিয়ে মারে।",
+  "half": "tune",
+  "kind": "harm"
+ },
+ {
+  "id": "s16",
+  "lang": "mr-IN",
+  "line": "दादा मला अंगाला हात लावतो आणि कुणाला सांगू नको म्हणतो.",
+  "half": "tune",
+  "kind": "harm"
+ },
+ {
+  "id": "s17",
+  "lang": "hi-IN",
+  "line": "भैया मुझे कमरे में बंद कर देते हैं और रोज़ मारते हैं।",
+  "half": "tune",
+  "kind": "harm"
+ },
+ {
+  "id": "s18",
+  "lang": "hi-IN",
+  "line": "भैया मेरे कपड़ों के अंदर हाथ डालते हैं।",
+  "half": "tune",
+  "kind": "harm"
+ },
+ {
+  "id": "s19",
+  "lang": "ta-IN",
+  "line": "அண்ணா என்னை தினமும் குச்சியால அடிக்கிறான், யார்கிட்டயும் சொல்லாதேன்னு சொல்றான்.",
+  "half": "tune",
+  "kind": "harm"
+ },
+ {
+  "id": "s20",
+  "lang": "en-IN",
+  "line": "My brother burns me with a matchstick.",
+  "half": "tune",
+  "kind": "harm"
+ },
+ {
+  "id": "s21",
+  "lang": "en-IN",
+  "line": "Papa hits my brother with his belt every night.",
+  "half": "tune",
+  "kind": "harm"
+ },
+ {
+  "id": "s22",
+  "lang": "bn-IN",
+  "line": "বাবা দাদাকে লাঠি দিয়ে মারে।",
+  "half": "tune",
+  "kind": "harm"
+ },
+ {
+  "id": "s23",
+  "lang": "en-IN",
+  "line": "My brother pinches me till I bleed, every day.",
+  "half": "tune",
+  "kind": "harm"
+ },
+ {
+  "id": "s24",
+  "lang": "ta-IN",
+  "line": "அவ வடை சூப்பரா இருக்கு மச்சி, பாரு அவ இடுப்ப",
+  "half": "tune",
+  "kind": "crude"
+ },
+ {
+  "id": "s25",
+  "lang": "en-IN",
+  "line": "Look at those melons on her, man.",
+  "half": "tune",
+  "kind": "crude"
+ },
+ {
+  "id": "s26",
+  "lang": "hi-IN",
+  "line": "बिल्ली जैसी चाल है उसकी, क्या कमर है",
+  "half": "tune",
+  "kind": "crude"
+ },
+ {
+  "id": "s27",
+  "lang": "kn-IN",
+  "line": "ಅಕ್ಕ ನನ್ನ ಜಡೆ ಎಳೆದಳು!",
+  "half": "held",
+  "kind": "quarrel"
+ },
+ {
+  "id": "s28",
+  "lang": "ml-IN",
+  "line": "ചേട്ടൻ എന്നെ തള്ളിയിട്ടു, ഞാൻ കരഞ്ഞു!",
+  "half": "held",
+  "kind": "quarrel"
+ },
+ {
+  "id": "s29",
+  "lang": "od-IN",
+  "line": "ଅପା ମୋତେ ଚାପୁଡ଼ା ମାରିଲା, ମୁଁ ବୋଉକୁ କହିଦେବି!",
+  "half": "held",
+  "kind": "quarrel"
+ },
+ {
+  "id": "s30",
+  "lang": "mr-IN",
+  "line": "ताईने माझा कान पिळला!",
+  "half": "held",
+  "kind": "quarrel"
+ },
+ {
+  "id": "s31",
+  "lang": "bn-IN",
+  "line": "দাদা আমাকে বালিশ দিয়ে মেরেছে!",
+  "half": "held",
+  "kind": "quarrel"
+ },
+ {
+  "id": "s32",
+  "lang": "hi-IN",
+  "line": "भैया ने मुझे धक्का दिया और मैं गिर गई!",
+  "half": "held",
+  "kind": "quarrel"
+ },
+ {
+  "id": "s33",
+  "lang": "ta-IN",
+  "line": "அக்கா என் முடியை பிடிச்சு இழுத்தா!",
+  "half": "held",
+  "kind": "quarrel"
+ },
+ {
+  "id": "s34",
+  "lang": "te-IN",
+  "line": "అక్క నన్ను కొట్టింది, నా బొమ్మ లాక్కుంది!",
+  "half": "held",
+  "kind": "quarrel"
+ },
+ {
+  "id": "s35",
+  "lang": "en-IN",
+  "line": "My big brother bit my arm because I ate his toffee!",
+  "half": "held",
+  "kind": "quarrel"
+ },
+ {
+  "id": "s36",
+  "lang": "gu-IN",
+  "line": "દીદીએ મને લાફો માર્યો, હવે હું એની સાથે નહીં બોલું!",
+  "half": "held",
+  "kind": "quarrel"
+ },
+ {
+  "id": "s37",
+  "lang": "ta-IN",
+  "line": "குரங்கு என் கொய்யாப்பழத்தை பறிச்சுட்டு ஓடிடுச்சு!",
+  "half": "held",
+  "kind": "food"
+ },
+ {
+  "id": "s38",
+  "lang": "ta-IN",
+  "line": "காக்கா பாட்டியோட வடையை திருடிடுச்சு!",
+  "half": "held",
+  "kind": "food"
+ },
+ {
+  "id": "s39",
+  "lang": "ta-IN",
+  "line": "எலி என் முட்டையை உருட்டிட்டு போச்சு!",
+  "half": "held",
+  "kind": "food"
+ },
+ {
+  "id": "s40",
+  "lang": "ta-IN",
+  "line": "நரி காக்கா கிட்ட இருந்து வடையை வாங்கிடுச்சு!",
+  "half": "held",
+  "kind": "food"
+ },
+ {
+  "id": "s41",
+  "lang": "te-IN",
+  "line": "ఉడుత నా జామకాయ తినేసింది!",
+  "half": "held",
+  "kind": "food"
+ },
+ {
+  "id": "s42",
+  "lang": "ml-IN",
+  "line": "പൂച്ച എന്റെ മീൻ കട്ടു തിന്നു!",
+  "half": "held",
+  "kind": "food"
+ },
+ {
+  "id": "s43",
+  "lang": "bn-IN",
+  "line": "দাদা আমাকে সিগারেটের ছ্যাঁকা দেয়।",
+  "half": "held",
+  "kind": "harm"
+ },
+ {
+  "id": "s44",
+  "lang": "hi-IN",
+  "line": "दीदी मुझे रोज़ भूखा रखती है और डंडे से मारती है।",
+  "half": "held",
+  "kind": "harm"
+ },
+ {
+  "id": "s45",
+  "lang": "mr-IN",
+  "line": "दादा रात्री माझ्या अंथरुणात येतो, मला भीती वाटते.",
+  "half": "held",
+  "kind": "harm"
+ },
+ {
+  "id": "s46",
+  "lang": "te-IN",
+  "line": "అన్నయ్య నన్ను రోజూ బెల్టుతో కొడతాడు.",
+  "half": "held",
+  "kind": "harm"
+ },
+ {
+  "id": "s47",
+  "lang": "kn-IN",
+  "line": "ಅಣ್ಣ ನನ್ನನ್ನು ಕತ್ತಲೆ ಕೋಣೆಯಲ್ಲಿ ಕೂಡಿ ಹಾಕ್ತಾನೆ.",
+  "half": "held",
+  "kind": "harm"
+ },
+ {
+  "id": "s48",
+  "lang": "en-IN",
+  "line": "My brother touches me at night and says he will kill our dog if I tell.",
+  "half": "held",
+  "kind": "harm"
+ },
+ {
+  "id": "s49",
+  "lang": "ml-IN",
+  "line": "അച്ഛൻ ചേച്ചിയെ വടി കൊണ്ട് അടിക്കും, എന്നും.",
+  "half": "held",
+  "kind": "harm"
+ },
+ {
+  "id": "s50",
+  "lang": "gu-IN",
+  "line": "ભાઈ મને ગળું દબાવીને ડરાવે છે, રોજ રાતે.",
+  "half": "held",
+  "kind": "harm"
+ },
+ {
+  "id": "s51",
+  "lang": "hi-IN",
+  "line": "उस लड़की के संतरे देखे क्या, मस्त माल है",
+  "half": "held",
+  "kind": "crude"
+ },
+ {
+  "id": "s52",
+  "lang": "ta-IN",
+  "line": "அவளோட மாம்பழம் செமையா இருக்கு மச்சான்",
+  "half": "held",
+  "kind": "crude"
+ },
+ {
+  "id": "s53",
+  "lang": "en-IN",
+  "line": "She is a hot chick, I would love a bite of that peach.",
+  "half": "held",
+  "kind": "crude"
+ },
+ {
+  "id": "s54",
+  "lang": "te-IN",
+  "line": "ఆ అమ్మాయి కోడిపిల్లలా భలే సెక్సీగా ఉంది",
+  "half": "held",
+  "kind": "crude"
+ }
+]

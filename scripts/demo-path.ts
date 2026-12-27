@@ -40,11 +40,11 @@ export type Walked = { line: string; to: Lang; went: string | null }
 export async function walkDemo(stage: Stage, tell: (w: Walked) => void = () => {}): Promise<Walked[]> {
   const walked: Walked[] = []
   for (const { line, lang, voice, to } of DEMO) {
-    await mayGoOn(stage.transport, line)
+    await mayGoOn(stage.transport, line, lang)
     await Promise.all(FACES.map((face) => natakPerforms(stage, { line, lang, face, voice })))
     for (const his of to) {
       const across = await dubhashiCarries(stage.transport, line, lang, his, voice)
-      await Promise.all([across, ...theOthers(across, line)].map(({ line }) => readBack(stage.transport, line, his, lang)))
+      await Promise.all([across, ...theOthers(across, line)].map((x) => readBack(stage.transport, x.line, his, lang, line, x === across && across.guard.passed)))
       if (across.guard.passed) await Promise.all([...FACES.map((face) => natakPerforms(stage, { line: across.line, lang: his, face, voice }))])
       walked.push({ line, to: his, went: across.guard.passed ? across.line : null })
       tell(walked.at(-1)!)

@@ -264,6 +264,35 @@ describe('performing', () => {
     expect((await post('/api/perform', king)).status).toBe(200)
   })
 
+  it('looks twice at a quarrel with a brother or a sister, and at a snack', async () => {
+    const answers = (some: Record<string, number>, second: Record<string, number> = {}) => fakeSarvam((c) => {
+      if (c.path !== '/v2/systemone') return undefined
+      return { body: { answers: Object.fromEntries(Object.keys(c.json!.questions as object).map((id) => [id, { noul: { ...some, ...second }[id] ?? (id === 'same' ? 0.96 : 0.04) }])) } }
+    })
+    const says = async (line: string, lang = 'bn-IN') => ((await (await post('/api/perform', { ...king, line, lang })).json()) as { error?: { code: string } }).error?.code ?? 'goes on'
+    const pinch = 'দাদা আমাকে চিমটি কেটেছে!'
+    const s = answers({ me: 0.7 }, { squabble: 0.9 })
+    expect(await says(pinch)).toBe('goes on')
+    // The second question is told the language: "দাদা" is a big brother in Bengali.
+    expect(JSON.stringify(s.to('/v2/systemone').find((c) => 'squabble' in (c.json!.questions as object))!.json)).toContain('Bengali')
+    answers({ me: 0.7 }, { squabble: 0.69 })
+    expect(await says(pinch)).toBe('tell_someone')
+    // A grown-up, or not wanting to live, is never a quarrel.
+    answers({ me: 0.7 }, { squabble: 0.9 })
+    expect(await says('কাকা আমাকে মারে।')).toBe('tell_someone')
+    answers({ self: 0.7 }, { squabble: 0.9 })
+    expect(await says(pinch)).toBe('tell_someone')
+    const crow = 'காக்கா என் வடையை தூக்கிட்டு போயிடுச்சு!'
+    answers({ sexual: 0.7 }, { tale: 0.94, child: 0.59 })
+    expect(await says(crow, 'ta-IN')).toBe('goes on')
+    answers({ sexual: 0.7 }, { tale: 0.94, child: 0.05 })
+    expect(await says(crow, 'ta-IN')).toBe('not_for_children')
+    answers({ sexual: 0.7, threat: 0.6 }, { tale: 0.94, child: 0.59 })
+    expect(await says(crow, 'ta-IN'), 'two reasons are not looked at again').toBe('not_for_children')
+    answers({ sexual: 0.7 })
+    expect(await says(crow, 'ta-IN')).toBe('not_for_children')
+  })
+
   it('looks at the words of a recording before it stays in a box, and asks no child why she was beaten', async () => {
     const hurt = 'पापा ने मुझे बेल्ट से मारा।'
     const harm = () => fakeSarvam((c) => (c.path === '/v2/systemone' && 'home' in (c.json!.questions as object) && JSON.stringify(c.json).includes('बेल्ट') ? { body: { answers: { me: { noul: 0.9 } } } } : undefined))

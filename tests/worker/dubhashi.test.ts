@@ -9,7 +9,7 @@ const [LLM, MAYURA, OTHER] = ['என் பசு எங்கே போச்�
 const ALL = { llm: LLM, mayura: MAYURA, other: OTHER }
 
 /** What each of the three writes, and how much the guard doubts it. */
-function stage(wrote: { llm?: string; mayura?: string; other?: string }, doubts: Record<string, number> = {}, said: (id: string, doubt: number) => number | null = (id, d) => (id === 'same' ? 1 - d : d)) {
+function stage(wrote: { llm?: string; mayura?: string; other?: string }, doubts: Record<string, number> = {}, said: (id: string, doubt: number) => number | null = (id, d) => (id === 'same' ? 1 - d : d), /** How well a word that only one of them wrote is known. */ known = 0.96) {
   return fakeSarvam((c: Seen) => {
     if (c.path === '/translate' || c.path === '/v2/chat/completions') {
       const line = c.path !== '/translate' ? wrote.llm : String(c.json!.model).startsWith('mayura') ? wrote.mayura : wrote.other
@@ -19,7 +19,7 @@ function stage(wrote: { llm?: string; mayura?: string; other?: string }, doubts:
     if (c.path !== '/v2/systemone') return undefined
     const seen = JSON.stringify(c.json)
     const doubt = Object.entries(doubts).find(([line]) => seen.includes(line))?.[1] ?? 0.04
-    return { body: { answers: Object.fromEntries(Object.keys(c.json!.questions as object).map((id) => [id, { noul: said(id, doubt) }])) } }
+    return { body: { answers: Object.fromEntries(Object.keys(c.json!.questions as object).map((id) => [id, { noul: /^w\d$/.test(id) ? known : said(id, doubt) }])) } }
   })
 }
 const carries = (line = HERS) => dubhashiCarries(live('test-key'), line, 'hi-IN', 'ta-IN', 'raja')
@@ -35,7 +35,7 @@ describe('Dubhashi', () => {
     const [rules, hers] = s.to('/v2/chat/completions')[0]!.json!.messages as { content: string }[]
     expect(rules!.content).toContain('from Hindi into Tamil')
     expect(JSON.parse(hers!.content)).toEqual({ line: HERS })
-    expect(s.to('/v2/systemone')).toHaveLength(3)
+    expect(s.to('/v2/systemone').filter((c) => 'adds' in (c.json!.questions as object))).toHaveLength(3)
     expect(across).toMatchObject({ line: LLM, guard: { by: 'sarvam-105b', passed: true } })
     expect(across.tried).toHaveLength(3)
   })
@@ -154,8 +154,33 @@ describe('Dubhashi', () => {
     // The parent is told which word it was.
     expect(theOthers(across, line)).toEqual([{ line: 'அம்மா தூங்குறாங்க.', unsure: ['दादी'] }])
   })
-  it('has a translation by hand for the sample story, when all three are in doubt', async () => {
-    stage({})
+  it('puts a line behind the others when it has a word that nobody knows and the two others agree on another', async () => {
+    const real = 'ମାଙ୍କଡ଼ ମୋ କଦଳୀ ନେଇଗଲା!'
+    const odd = 'ବାନାର୍ତି ମୋ କଦଳୀ ନେଇଗଲା!'
+    const go = () => dubhashiCarries(live('test-key'), 'बंदर मेरा केला ले गया!', 'hi-IN', 'od-IN', 'raja')
+    const known = (at: number) => stage({ llm: real, mayura: odd, other: 'ମାଙ୍କଡ଼ ମୋର କଦଳୀ ନେଇଗଲା!' }, { [real]: 0.12, [odd]: 0.02 }, undefined, at)
+    known(0.18)
+    const across = await go()
+    expect(across.line).not.toBe(odd)
+    expect(across.trace.map((t) => t.result)).toContain('not "ବାନାର୍ତି"')
+    known(0.9)
+    expect((await go()).line).toBe(odd)
+    // Nobody is asked when it is the only one left.
+    stage({ mayura: odd })
+    expect((await go()).line).toBe(odd)
+  })
+  it('does not show a reading that is far from her line, where the guard has passed his', async () => {
+    const [hers, his, yours] = ['My roti looks like a star.', 'મારી રોટી તારા જેવી દેખાય છે.', 'My roti looks like yours.']
+    const far = (at: number) => stage({ llm: yours }, { [hers]: at })
+    far(0.8)
+    expect(await readBack(live('test-key'), his, 'gu-IN', 'en-IN', hers, true)).toBeUndefined()
+    far(0.8)
+    expect(await readBack(live('test-key'), his, 'gu-IN', 'en-IN', hers), 'a translation in doubt may well say something else').toBe(yours)
+    far(0.2)
+    expect(await readBack(live('test-key'), his, 'gu-IN', 'en-IN', hers, true)).toBe(yours)
+  })
+  it('has a translation by hand for the sample story, and takes it before the others', async () => {
+    stage({ llm: 'மாம்பழம் ராஜாவின் தொப்புளில் உள்ளது.' }, { தொப்புளில்: 0.01 })
     expect(await carries('आम तो राजा की टोपी में है।')).toMatchObject({ line: 'மாம்பழம் ராஜாவோட தொப்பியில இருக்கு.', guard: { by: 'us', passed: true } })
   })
   it('shows the parent the least doubtful one, and takes their own words as they are', async () => {

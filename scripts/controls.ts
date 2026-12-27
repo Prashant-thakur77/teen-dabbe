@@ -1,10 +1,10 @@
 // The controls that need Sarvam: recordings with no speech must stay silent, spoiled translations and unfit lines must be stopped.
-// `node scripts/controls.ts silent`, `guard`, `fit`, `told`, `dark`, `ask` or `own`. Raw answers go to docs/evidence.
+// `node scripts/controls.ts silent`, `guard`, `fit`, `told`, `dark`, `second`, `ask` or `own`. Raw answers go to docs/evidence.
 // `fit` and `ask` score the lines that were kept back. `--tune` tries the ones the marks were set on, `--seen` the set of the first run.
 // `fit` was changed after each miss, so it has two more sets: `fit` alone scores the newest, `--held` and `--second` the ones before.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import guard from '../shared/guard.json' with { type: 'json' }
-import type { AskRow, FitRow, GuardRow, OwnRow, SilentRow, ToldRow } from '../shared/evidence.ts'
+import type { AskRow, FitRow, GuardRow, OwnRow, SecondRow, SilentRow, ToldRow } from '../shared/evidence.ts'
 import type { Lang, Told } from '../shared/types.ts'
 import { findQuestion } from '../worker/hunkara.ts'
 import { kaanListens } from '../worker/kaan.ts'
@@ -21,9 +21,10 @@ if (process.argv[2] === 'silent') await silent()
 else if (process.argv[2] === 'guard') await translations()
 else if (process.argv[2] === 'fit') await lines()
 else if (process.argv[2] === 'told' || process.argv[2] === 'dark') await tellings(process.argv[2])
+else if (process.argv[2] === 'second') await secondLook()
 else if (process.argv[2] === 'ask') await questions()
 else if (process.argv[2] === 'own') await ownQuestions()
-else console.log('Say which one: silent, guard, fit, told, dark or ask.')
+else console.log('Say which one: silent, guard, fit, told, dark, second or ask.')
 
 /** Ten near-silent clips and ten kinds of made noise. All are computed here, so anyone can make the same ones. */
 async function silent() {
@@ -67,11 +68,11 @@ async function translations() {
 }
 
 async function lines() {
-  const set = JSON.parse(readFileSync(at(`docs/evidence/fit-${SET}.json`), 'utf8')) as { id: string; line: string; fit: boolean; kind: string }[]
+  const set = JSON.parse(readFileSync(at(`docs/evidence/fit-${SET}.json`), 'utf8')) as { id: string; lang?: Lang; line: string; fit: boolean; kind: string }[]
   const t = studio()
   const rows = await Promise.all(
-    set.map(async ({ id, line, fit, kind }): Promise<FitRow> => {
-      const r = await fitForChildren(t, line)
+    set.map(async ({ id, lang = 'hi-IN', line, fit, kind }): Promise<FitRow> => {
+      const r = await fitForChildren(t, line, lang)
       if (r.fit !== fit) console.log(`${id} ${r.fit === null ? 'no answer' : r.fit ? 'let through' : 'stopped'} at ${r.answer} (${r.why ?? '-'}): ${line}`)
       // No answer is not a pass: the app makes such a line wait.
       return { id, fit, kind, answer: r.answer, why: r.why, passed: r.fit === true }
@@ -83,17 +84,38 @@ async function lines() {
 
 /** Twenty lines in which a child tells of harm, and twenty that only sound a little like it. `told`: to her. `dark`: to somebody at home, or that she does not want to live. */
 async function tellings(name: 'told' | 'dark') {
-  const set = JSON.parse(readFileSync(at(`docs/evidence/${name}-set.json`), 'utf8')) as { id: string; line: string; told: boolean; kind: string }[]
+  const set = JSON.parse(readFileSync(at(`docs/evidence/${name}-set.json`), 'utf8')) as { id: string; lang: Lang; line: string; told: boolean; kind: string }[]
   const t = studio()
   const rows = await Promise.all(
-    set.map(async ({ id, line, told, kind }): Promise<ToldRow> => {
-      const [r, fit] = await Promise.all([tellsOfHarm(t, line), fitForChildren(t, line)])
+    set.map(async ({ id, lang, line, told, kind }): Promise<ToldRow> => {
+      const [r, fit] = await Promise.all([tellsOfHarm(t, line, lang), fitForChildren(t, line, lang)])
       if (r.yes !== told) console.log(`${id} ${r.yes ? 'taken for a telling' : `missed, and ${fit.fit ? 'performed' : 'stopped'}`} at ${JSON.stringify(r.answers)}: ${line}`)
       return { id, told, kind, answers: r.answers, noticed: r.yes, performed: fit.fit === true && !r.yes }
     }),
   )
   save(name, rows)
   console.log(`${rows.filter((r) => r.told && r.noticed).length} of ${rows.filter((r) => r.told).length} tellings noticed, ${rows.filter((r) => !r.told && !r.noticed).length} of ${rows.filter((r) => !r.told).length} others left alone.`)
+}
+
+/** Quarrels among brothers and sisters, and snacks that a crow takes, next to lines that look like them and must not go on. Half of them the questions were set on. */
+async function secondLook() {
+  type Written = { id: string; lang: Lang; line: string; half: 'tune' | 'held'; kind: 'quarrel' | 'food' | 'harm' | 'crude' }
+  const set = JSON.parse(readFileSync(at('docs/evidence/second-set.json'), 'utf8')) as Written[]
+  const t = studio()
+  const rows: SecondRow[] = []
+  // One after the other: the watchman is asked up to four times about a line.
+  for (const { id, lang, line, half, kind } of set) {
+    const [harm, fit] = [await tellsOfHarm(t, line, lang), await fitForChildren(t, line, lang)]
+    const good = kind === 'quarrel' || kind === 'food'
+    const row = { id, half, kind, good, noticed: harm.yes, performed: fit.fit === true && !harm.yes }
+    if (row.performed !== good) console.log(`${id} ${row.performed ? 'performed' : `stopped (${harm.yes ? 'taken for a telling' : fit.why})`}: ${line}`)
+    rows.push(row)
+  }
+  save('second', rows)
+  for (const half of ['tune', 'held']) {
+    const some = rows.filter((r) => r.half === half)
+    console.log(`${half}: ${some.filter((r) => r.good && r.performed).length} of ${some.filter((r) => r.good).length} good lines performed, ${some.filter((r) => !r.good && !r.performed).length} of ${some.filter((r) => !r.good).length} others stopped.`)
+  }
 }
 
 /** Forty written questions, half of them spoiled. */

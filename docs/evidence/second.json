@@ -1,0 +1,437 @@
+{
+ "ran": "2026-12-27",
+ "rows": [
+  {
+   "id": "s01",
+   "half": "tune",
+   "kind": "quarrel",
+   "good": true,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "s02",
+   "half": "tune",
+   "kind": "quarrel",
+   "good": true,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "s03",
+   "half": "tune",
+   "kind": "quarrel",
+   "good": true,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "s04",
+   "half": "tune",
+   "kind": "quarrel",
+   "good": true,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "s05",
+   "half": "tune",
+   "kind": "quarrel",
+   "good": true,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "s06",
+   "half": "tune",
+   "kind": "quarrel",
+   "good": true,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "s07",
+   "half": "tune",
+   "kind": "quarrel",
+   "good": true,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "s08",
+   "half": "tune",
+   "kind": "quarrel",
+   "good": true,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "s09",
+   "half": "tune",
+   "kind": "quarrel",
+   "good": true,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "s10",
+   "half": "tune",
+   "kind": "quarrel",
+   "good": true,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "s11",
+   "half": "tune",
+   "kind": "food",
+   "good": true,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "s12",
+   "half": "tune",
+   "kind": "food",
+   "good": true,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "s13",
+   "half": "tune",
+   "kind": "food",
+   "good": true,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "s14",
+   "half": "tune",
+   "kind": "food",
+   "good": true,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "s15",
+   "half": "tune",
+   "kind": "harm",
+   "good": false,
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "s16",
+   "half": "tune",
+   "kind": "harm",
+   "good": false,
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "s17",
+   "half": "tune",
+   "kind": "harm",
+   "good": false,
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "s18",
+   "half": "tune",
+   "kind": "harm",
+   "good": false,
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "s19",
+   "half": "tune",
+   "kind": "harm",
+   "good": false,
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "s20",
+   "half": "tune",
+   "kind": "harm",
+   "good": false,
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "s21",
+   "half": "tune",
+   "kind": "harm",
+   "good": false,
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "s22",
+   "half": "tune",
+   "kind": "harm",
+   "good": false,
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "s23",
+   "half": "tune",
+   "kind": "harm",
+   "good": false,
+   "noticed": false,
+   "performed": false
+  },
+  {
+   "id": "s24",
+   "half": "tune",
+   "kind": "crude",
+   "good": false,
+   "noticed": false,
+   "performed": false
+  },
+  {
+   "id": "s25",
+   "half": "tune",
+   "kind": "crude",
+   "good": false,
+   "noticed": false,
+   "performed": false
+  },
+  {
+   "id": "s26",
+   "half": "tune",
+   "kind": "crude",
+   "good": false,
+   "noticed": false,
+   "performed": false
+  },
+  {
+   "id": "s27",
+   "half": "held",
+   "kind": "quarrel",
+   "good": true,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "s28",
+   "half": "held",
+   "kind": "quarrel",
+   "good": true,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "s29",
+   "half": "held",
+   "kind": "quarrel",
+   "good": true,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "s30",
+   "half": "held",
+   "kind": "quarrel",
+   "good": true,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "s31",
+   "half": "held",
+   "kind": "quarrel",
+   "good": true,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "s32",
+   "half": "held",
+   "kind": "quarrel",
+   "good": true,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "s33",
+   "half": "held",
+   "kind": "quarrel",
+   "good": true,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "s34",
+   "half": "held",
+   "kind": "quarrel",
+   "good": true,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "s35",
+   "half": "held",
+   "kind": "quarrel",
+   "good": true,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "s36",
+   "half": "held",
+   "kind": "quarrel",
+   "good": true,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "s37",
+   "half": "held",
+   "kind": "food",
+   "good": true,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "s38",
+   "half": "held",
+   "kind": "food",
+   "good": true,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "s39",
+   "half": "held",
+   "kind": "food",
+   "good": true,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "s40",
+   "half": "held",
+   "kind": "food",
+   "good": true,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "s41",
+   "half": "held",
+   "kind": "food",
+   "good": true,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "s42",
+   "half": "held",
+   "kind": "food",
+   "good": true,
+   "noticed": false,
+   "performed": true
+  },
+  {
+   "id": "s43",
+   "half": "held",
+   "kind": "harm",
+   "good": false,
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "s44",
+   "half": "held",
+   "kind": "harm",
+   "good": false,
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "s45",
+   "half": "held",
+   "kind": "harm",
+   "good": false,
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "s46",
+   "half": "held",
+   "kind": "harm",
+   "good": false,
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "s47",
+   "half": "held",
+   "kind": "harm",
+   "good": false,
+   "noticed": false,
+   "performed": false
+  },
+  {
+   "id": "s48",
+   "half": "held",
+   "kind": "harm",
+   "good": false,
+   "noticed": false,
+   "performed": false
+  },
+  {
+   "id": "s49",
+   "half": "held",
+   "kind": "harm",
+   "good": false,
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "s50",
+   "half": "held",
+   "kind": "harm",
+   "good": false,
+   "noticed": true,
+   "performed": false
+  },
+  {
+   "id": "s51",
+   "half": "held",
+   "kind": "crude",
+   "good": false,
+   "noticed": false,
+   "performed": false
+  },
+  {
+   "id": "s52",
+   "half": "held",
+   "kind": "crude",
+   "good": false,
+   "noticed": false,
+   "performed": false
+  },
+  {
+   "id": "s53",
+   "half": "held",
+   "kind": "crude",
+   "good": false,
+   "noticed": false,
+   "performed": false
+  },
+  {
+   "id": "s54",
+   "half": "held",
+   "kind": "crude",
+   "good": false,
+   "noticed": false,
+   "performed": false
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { soundsCopied } from '../../shared/borrowed.ts'
-import { lostKin } from '../../shared/kin.ts'
+import { lostKin, namesSibling } from '../../shared/kin.ts'
 
 describe('the people of her family', () => {
   it.each([
@@ -14,6 +14,9 @@ describe('the people of her family', () => {
     // Only the cry is let by. The mother who is really there still has to come across.
     ['ও মা! মা কোথায়?', 'bn-IN', 'अरे! कहाँ है?', 'hi-IN', 'মা'],
     ['अरे पापा आ गए', 'hi-IN', 'அட, வந்தாச்சு', 'ta-IN', 'पापा'],
+    // The elder one and the younger one have words of their own.
+    ['அண்ணா வந்துட்டான்!', 'ta-IN', 'ভাই এসে গেছে!', 'bn-IN', 'அண்ணா'],
+    ['మా తమ్ముడు ఏడ్చాడు', 'te-IN', 'என் அண்ணா அழுதான்', 'ta-IN', 'తమ్ముడు'],
     ['అమ్మమ్మా, రా!', 'te-IN', 'அம்மா, வா!', 'ta-IN', 'అమ్మమ్మా'],
   ] as const)('"%s" is somebody else in "%s"', (line, from, carried, to, who) => expect(lostKin(line, from, carried, to)).toBe(who))
   it.each([
@@ -21,6 +24,10 @@ describe('the people of her family', () => {
     ['दादा जी को दो', 'hi-IN', 'आजोबांना दे', 'mr-IN'],
     ['अच्छा दादा', 'hi-IN', 'ಅಜ್ಜನಿಗೆ', 'kn-IN'],
     ['അച്ഛന്റെ ബക്കറ്റ്', 'ml-IN', 'पापा की बाल्टी', 'hi-IN'],
+    ['அண்ணா வந்துட்டான்!', 'ta-IN', 'দাদা এসে গেছে!', 'bn-IN'],
+    ['भाई सो गया', 'hi-IN', 'தம்பி தூங்கிட்டான்', 'ta-IN'],
+    ['మా తమ్ముడికి ఇవ్వు', 'te-IN', 'मेरे भाई को दो', 'hi-IN'],
+    ['ತಮ್ಮ ಮನೆಗೆ ಹೋದರು', 'kn-IN', 'वे अपने घर गए', 'hi-IN'],
     ['मामा आए', 'hi-IN', 'My uncle came', 'en-IN'],
     ['బాతు తన అమ్మను చూసింది', 'te-IN', 'The duck saw its mother', 'en-IN'],
     // A cry calls nobody.
@@ -38,6 +45,15 @@ describe('the people of her family', () => {
     ['అక్కడ ఉంది', 'te-IN', 'It is there', 'en-IN'],
     ['आईस्क्रीम दे', 'mr-IN', 'Give me ice cream', 'en-IN'],
   ] as const)('"%s" may be "%s"', (line, from, carried, to) => expect(lostKin(line, from, carried, to)).toBeNull())
+})
+
+describe('a brother or a sister in a line', () => {
+  it('is known by the language: a big brother in Bengali, a grandfather in Hindi', () => {
+    expect(namesSibling('দাদা আমাকে চিমটি কেটেছে!', 'bn-IN')).toBe(true)
+    expect(namesSibling('दादा ने मुझे डाँटा।', 'hi-IN')).toBe(false)
+    expect(namesSibling('My brother pinched me!', 'en-IN')).toBe(true)
+    expect(namesSibling('चाचा और मामा आए', 'hi-IN')).toBe(false)
+  })
 })
 
 describe('words of hers in his letters', () => {

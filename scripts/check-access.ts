@@ -30,7 +30,7 @@ if (plain) await check('Saaras v4', () => hear(t, plain, 'hi-IN'), (h) => h.text
 await check('Mayura', () => translate(t, 'mayura', line, 'hi-IN', 'ta-IN', 'Male'), String)
 await check('Sarvam Translate', () => translate(t, 'sarvam-translate', line, 'hi-IN', 'ta-IN', 'Male'), String)
 await check('Transliterate', () => transliterate(t, 'mera aam kahan gaya', 'hi-IN'), String)
-await check('Sarvam Prism, suits a child', () => fitForChildren(t, line), (r) => String(r.fit))
+await check('Sarvam Prism, suits a child', () => fitForChildren(t, line, 'hi-IN'), (r) => String(r.fit))
 await check('Sarvam Prism, translation', () => compareTranslation(t, line, 'hi-IN', 'என் மாம்பழம் எங்கே போச்சு?', 'ta-IN'), (r) => `doubt ${r.doubt}`)
 await check('Sarvam 105B', () => findQuestion(t, [{ says: line, feeling: 'sad' }], 'hi-IN', false), (r) => r.question ?? 'no question passed')
 const photo = { name: 'page.jpg', bytes: new Uint8Array(readFileSync('public/paper/made-photo.jpg')) }
