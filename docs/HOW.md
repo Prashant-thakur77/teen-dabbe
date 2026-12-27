@@ -1,0 +1,28 @@
+# What happens to one line
+
+The short version is in the [README](../README.md). This is each step with its rules.
+
+1. She draws, and touches who is talking. If the paper stays empty, she can start from a scribble and find somebody in it. Only that figure will move.
+2. A grown-up says her line just as she said it, or types it. She can say it herself once a parent has signed for it. Typed in English letters, it is first shown in her own. It is heard twice, and the two hearings have to agree on every word. If they do not, the page says it is not sure and marks the words. A grown-up then says yes to it, has it said again, or types it. If the performance is not like her, her own recording can play instead.
+3. She picks a face. A guard reads the line first. If it is unfit for a small child or gives away something private, it stops there and never reaches the voice. If she tells that somebody hurts her, the page asks her to tell a grown-up she trusts, and names the Child Helpline. A pinch from a big brother is looked at a second time, so that it is not taken for that. Then the line goes to the voice as text, with the feeling. Recordings of people never do.
+4. The finished performance is listened to and compared with her line, word by word. A word that was lost, added or came out as another one, such as खोया for खाया, means one more take, and if it is still off, the box says which word. A word in a spelling it knows, such as cycle for साइकिल, gets a dotted line for the grown-up to look at.
+5. A grown-up checks the words and picks a language. Three translators carry each line across, a guard asks of each if it still says what she said, and plain code turns down one that only copied her words. If two of them use the same word and the third has one that nobody knows, his line goes behind theirs. Then the one in least doubt is kept. If all are in doubt he hears her own language, with a label. Then the grown-up sees each line he will hear, and below it the same line carried back into her language by Sarvam 105B, for one who cannot read his. The guard compares that reading with his line and with hers, and one that it doubts is not shown. They can play it, take another translation, write a better one or keep hers. Only after that is there a link. A real recording is heard once more and compared with its words before it goes on a link. The names they call each other can go on the page too. They travel in the part of the link after `#`, which a browser never sends to a website, so we never get them.
+6. The parent can say a few words to go with the link. Dictate writes down what was meant, so "Tuesday, no, Wednesday" arrives as Wednesday, and once more in his language. A small filler word sometimes stays. The guard compares the two, and in doubt they stay as they were said. The parent can change them. Neither the voice nor the words are kept.
+7. He guesses before he sees any face. The server holds the answer until then.
+8. When the guesses are in, the comic can be kept: as a film that their phone makes by itself, on paper, or as stickers of her own drawings with their four faces. The film and the stickers are never uploaded.
+9. The story can go on. The last box of this comic stands before box one of the next, drawn by the other one of the two. To make a habit of it, the family picks a day and an hour, and a reminder for 52 weeks goes into their own calendar. Their phone makes the file, so we never learn the day or the names.
+10. The comic deletes itself after 1, 7 or 30 days. Whoever made it can do it sooner, and then the guesses that the family let us count go too. When it ends by itself, those counts stay. They have no words, names or drawings in them.
+
+## The question before the next box
+
+Many small children stop after the first box. In storytelling at home there is a listener who says "hmm, and then?", and in Hindi that is called giving *hunkara*. Here Sarvam 105B is that listener. When box one has been performed, it asks one question about it. In our test it was told that Grandpa snores like a lion, and asked why he does. She answers with a drawing.
+
+It may do nothing else. Plain code lets through one short question in her language and no other text. It must name somebody or something she told about, and nobody of the family who is not in her story. Then Sarvam Prism is asked if the question tells her something she has not said, or if she could answer it with only yes or no. If so, it is thrown away. So is a question that her story has already answered, or one that makes no sense after it. Of what is left, the clearest one about the newest box is asked. This stops most of them, not all: the count is under [What we measured](../README.md#what-we-measured). After three tries the page uses its own question, "And then what happened?", which was there from the start.
+
+A review of five studies with over 300 preschool children found that open questions while sharing a picture book had positive effects on spoken language ([What Works Clearinghouse](https://ies.ed.gov/ncee/wwc/Docs/InterventionReports/WWC_Dialogic_Reading_020807.pdf)). Those were books and trained adults. We have not tested ours with children.
+
+## On paper, and at bedtime
+
+Print the sheet at `/paper`, draw with real crayons, write a line under each box and take one photo. The page finds the three boxes in it, and Document AI reads the lines. A drawing from paper acts like one from the screen, once the page has found its lines in the picture. The small line she drew for a mouth rests while the new one shows, and the drawing that is kept has every line of hers.
+
+The family's screens have a night lamp. The room goes dark and only the paper stays lit. A phone that is set to dark turns it on by itself.
