@@ -40,7 +40,8 @@ const BOXES: Box[] = [
     ],
   },
 ]
-const COUNT = ['no', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten']
+const ASKED = BOXES.reduce((n, b) => n + b.asks.length, 0)
+const COUNT = ['no', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen']
 
 /** Side by side the open box needs the room of the others, so only one is open. */
 const SIDE_BY_SIDE = () => matchMedia('(min-width: 901px)').matches
@@ -50,7 +51,7 @@ export const Asked = () => (
   <section className="asked" aria-labelledby="asked">
     <div className="asked-top">
       <h2 id="asked">What a parent asks</h2>
-      <p className="lead">{COUNT[BOXES.reduce((n, b) => n + b.asks.length, 0)]} questions in three boxes. Push up a lid.</p>
+      <p className="lead">{COUNT[ASKED] ?? ASKED} questions in three boxes. Push up a lid.</p>
     </div>
     <div className="asked-boxes">
       {BOXES.map((b) => (

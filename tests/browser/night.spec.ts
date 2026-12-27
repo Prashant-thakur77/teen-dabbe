@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { makeBox, open, pageIsFine } from './help.ts'
+import { drawMan, makeBox, open, pageIsFine, touchMouth } from './help.ts'
 
 test('the night lamp darkens the room, keeps the paper lit, and is remembered', async ({ page }) => {
   await open(page, '/make')
@@ -17,6 +17,18 @@ test('the night lamp darkens the room, keeps the paper lit, and is remembered', 
   expect(await light('html')).toBeLessThan(40)
   expect(await light('.paper')).toBeGreaterThan(200)
   await makeBox(page, 'मेरा आम कहाँ गया?', 'Angry')
+  await pageIsFine(page)
+  // Her words on their slip stand on lit paper too.
+  await page.getByRole('button', { name: 'Next box' }).click()
+  await drawMan(page)
+  await page.getByRole('button', { name: 'Done drawing' }).click()
+  await touchMouth(page)
+  await page.getByRole('button', { name: 'This one' }).click()
+  await page.getByRole('button', { name: 'Type it' }).click()
+  await page.getByLabel('The words').fill('आम यहाँ है')
+  await page.getByRole('button', { name: 'These words' }).click()
+  await expect(page.locator('blockquote.line')).toBeVisible()
+  expect(await light('blockquote.line')).toBeGreaterThan(200)
   await pageIsFine(page)
   // The printed pages keep their printed colours.
   await page.goto('/')

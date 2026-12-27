@@ -412,3 +412,24 @@ test('a recording that stays as it is has to pass the watchman first, and no que
   await tape()
   await expect(page.getByRole('button', { name: /Next box/ })).toBeVisible()
 })
+
+test('a second tap in a hurry picks no face', async ({ page }) => {
+  await open(page, '/make')
+  await drawMan(page)
+  await page.getByRole('button', { name: 'Done drawing' }).click()
+  await touchMouth(page)
+  await page.getByRole('button', { name: 'This one' }).click()
+  await page.getByRole('button', { name: 'Type it' }).click()
+  await page.getByLabel('The words').fill('राजा आ गया')
+  // The four faces open where the button was, so the state is read in the moment they appear.
+  const early = page.evaluate(() => new Promise<boolean>((done) => {
+    new MutationObserver((_, o) => {
+      const face = document.querySelector('.bench-panel .face')
+      if (face) { o.disconnect(); done(getComputedStyle(face).pointerEvents === 'none') }
+    }).observe(document.body, { childList: true, subtree: true })
+  }))
+  await page.getByRole('button', { name: 'These words' }).click()
+  expect(await early).toBe(true)
+  await page.getByRole('button', { name: /Angry/ }).click()
+  await expect(page.getByRole('heading', { name: 'Raja said it.' })).toBeVisible()
+})

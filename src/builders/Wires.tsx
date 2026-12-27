@@ -77,23 +77,25 @@ function useTrip(id: string, calls: number, run: number, seen: boolean) {
 
 function Strip({ box, inside, slip }: { box: number; inside: boolean; slip: (typeof SLIPS)[string][number] }) {
   const ref = useRef<HTMLParagraphElement>(null)
-  const [place, setPlace] = useState({ x: 0, y: 0, w: 0, h: 0 })
+  const [place, setPlace] = useState({ x: 0, y: 0, w: 0, h: 0, own: 0, room: 0 })
   useLayoutEffect(() => {
     const el = ref.current!
     const measure = () => {
       const to = el.parentElement!.querySelectorAll<HTMLElement>('.matchbox')[box]!
       const li = to.parentElement!
       const row = li.parentElement!
-      setPlace({ x: row.offsetLeft + li.offsetLeft + to.offsetLeft, y: row.offsetTop + li.offsetTop + to.offsetTop, w: to.offsetWidth, h: to.offsetHeight })
+      setPlace({ x: row.offsetLeft + li.offsetLeft + to.offsetLeft, y: row.offsetTop + li.offsetTop + to.offsetTop, w: to.offsetWidth, h: to.offsetHeight, own: el.offsetWidth, room: el.parentElement!.clientWidth })
     }
     measure()
     const room = new ResizeObserver(measure)
     room.observe(el.parentElement!)
+    // The slip itself too: its width changes with its words and when the letters load.
+    room.observe(el)
     return () => room.disconnect()
-  }, [box])
-  const own = ref.current?.offsetWidth ?? 0
+  }, [box, slip.text])
+  const { own } = place
   // The last box of a full row stands at the edge, and a long line must not stick out.
-  const over = Math.min(place.x, Math.max(0, (ref.current?.parentElement?.clientWidth ?? 0) - own))
+  const over = Math.min(place.x, Math.max(0, place.room - own))
   const to = inside ? { translate: `${place.x + (place.w - own) / 2}px ${place.y + place.h * 0.35}px`, scale: '.4' } : { translate: `${over}px calc(${place.y}px - 100% - 12px)`, scale: '1' }
   return <p ref={ref} aria-hidden="true" lang={slip.lang} className={`strip-line print${slip.as ? ' angry' : ''}${slip.lit ? ' lit' : ''}`} style={to}>{slip.text}</p>
 }
