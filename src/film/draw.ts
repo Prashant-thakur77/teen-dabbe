@@ -4,6 +4,7 @@ import { pose } from '../../shared/motion.ts'
 import type { Face } from '../../shared/types.ts'
 import { written } from '../../shared/words.ts'
 import { MARGIN, paint, prepare, type Scene } from '../stage/crayon.ts'
+import { inFeeling } from '../stage/inFeeling.ts'
 import { FEATURES, HEAD, SKIN } from '../ui/faceArt.ts'
 import { drawnAt, FACE_AFTER, litAt, rows, type FilmBox, type Plan } from './plan.ts'
 
@@ -102,10 +103,18 @@ function lineUp(g: G, words: string[], letters: string) {
   return best
 }
 
-type Ready = { box: FilmBox; whole: Scene; words: string[]; level(seconds: number): number; members: number[] }
+type Ready = { box: FilmBox; whole: Scene; /** The same drawing once its feeling is out. */ felt: Scene; words: string[]; level(seconds: number): number; members: number[] }
 
 const upTo = ({ box, members }: Pick<Ready, 'box' | 'members'>, count: number): Promise<Scene> =>
   prepare({ ...box.drawing, strokes: box.drawing.strokes.slice(0, count) }, members.filter((i) => i < count), box.mouth, PAPER)
+
+/** The marks of a feeling belong to the figure that speaks. */
+async function feltScene(box: FilmBox, face: Face): Promise<Scene> {
+  const { drawing, mouth, marks = 0 } = await inFeeling(box.drawing, box.mouth, face)
+  const hers = drawing.strokes.length - marks
+  const every = drawing.strokes.map((_, i) => i)
+  return prepare(drawing, mouth && hers ? [...figureAt(drawing.strokes.slice(0, hers), mouth, 1500), ...every.slice(hers)] : every, mouth, PAPER)
+}
 
 /** What the frames need, made once. The half-drawn stages come one at a time, so a small phone has room for them. */
 export async function ready(boxes: (FilmBox & { level(seconds: number): number })[]): Promise<Ready[]> {
@@ -113,7 +122,8 @@ export async function ready(boxes: (FilmBox & { level(seconds: number): number }
   for (const box of boxes) {
     const { strokes } = box.drawing
     const members = box.mouth && strokes.length ? figureAt(strokes, box.mouth, 1500) : strokes.map((_, i) => i)
-    all.push({ box, members, whole: await upTo({ box, members }, strokes.length), words: box.line ? written(box.line) : [], level: box.level })
+    const whole = await upTo({ box, members }, strokes.length)
+    all.push({ box, members, whole, felt: box.face ? await feltScene(box, box.face) : whole, words: box.line ? written(box.line) : [], level: box.level })
   }
   return all
 }
@@ -169,7 +179,9 @@ export function painter(g: G, all: Ready[], plan: Plan, look: Look): (t: number)
     const since = t - cue.voice
     const talking = since >= 0 && since < r.box.seconds
     const drawn = drawnAt(cue, t)
-    if (drawn > 0) figure(await soFar(r, drawn), x, TOP, PAPER, t - cue.from, talking ? r.level(since) : 0, talking ? r.box.face : null)
+    // The feeling shows itself only after the voice, so whoever watches can guess it first.
+    const shown = since - r.box.seconds - FACE_AFTER
+    if (drawn > 0) figure(shown > 0 ? r.felt : await soFar(r, drawn), x, TOP, PAPER, t - cue.from, talking ? r.level(since) : 0, talking ? r.box.face : null)
     if (title) say(g, title, 130, 48, letters, 700)
     all.forEach((_, i) => {
       g.beginPath()
@@ -177,8 +189,6 @@ export function painter(g: G, all: Ready[], plan: Plan, look: Look): (t: number)
       g.fillStyle = i <= n ? INK : '#c98f0a'
       g.fill()
     })
-    // The feeling shows itself only after the voice, so whoever watches can guess it first.
-    const shown = since - r.box.seconds - FACE_AFTER
     if (r.box.face && shown > 0) {
       const grown = 150 * Math.min(1, 0.4 + shown * 4)
       face(g, r.box.face, x + PAPER - 60 - grown / 2, TOP + PAPER - 50 - grown / 2, grown)
@@ -217,7 +227,7 @@ export function painter(g: G, all: Ready[], plan: Plan, look: Look): (t: number)
       const x = i === 2 && !four ? (WIDE - size) / 2 : left + (i % 2) * (size + gap)
       const y = 150 + Math.floor(i / 2) * 500
       paper(g, x, y, size)
-      figure(r.whole, x, y, size, t, 0, null)
+      figure(r.felt, x, y, size, t, 0, null)
       const { face: meant, heard } = r.box
       if (!meant) return
       const [from, to] = [names?.from || words.picked, names?.to || words.heard]

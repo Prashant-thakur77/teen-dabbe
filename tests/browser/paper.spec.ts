@@ -1,3 +1,4 @@
+import { en } from '../../src/text/en.ts'
 import { expect, test, type Page } from '@playwright/test'
 import { pageIsFine, open } from './help.ts'
 import { madePhoto, type Shot } from './made-photo.ts'
@@ -45,8 +46,9 @@ test('a photo of paper becomes a comic that talks', async ({ page }) => {
     await page.getByRole('button', { name: /Next box|See the comic/ }).click()
   }
   await expect(page.getByRole('heading', { name: 'Three boxes. Your comic.' })).toBeVisible()
-  await page.getByRole('button', { name: /For the grown-up/ }).click({ delay: 1500 })
+  await page.getByRole('button', { name: en.hold }).click({ delay: 1500 })
   await expect(page.getByText('Your words')).toHaveCount(3)
+  await page.getByLabel(en.theirLang).selectOption('ta-IN')
   await page.getByLabel('I am the parent or guardian').check()
   await page.getByRole('button', { name: 'See what they will hear' }).click()
   await page.getByRole('button', { name: 'Make the link' }).click()

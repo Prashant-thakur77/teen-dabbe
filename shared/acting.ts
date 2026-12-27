@@ -84,6 +84,9 @@ function filled(m: Point, top: number, bottom: number, step: number, half: (t: n
   return p
 }
 
+/** What the face is made from: the place of every line of the figure, the size of its head, and her crayon. */
+export type Features = { boxes: Box[]; head: number; ink: number; width: number }
+
 /**
  * Gives a child's own drawing the look of its feeling: brows, eyes and a mouth, made from the place she touched.
  * Her drawing itself stays as it is in the comic. Only the small line she drew for a mouth rests while this one shows,
@@ -95,13 +98,27 @@ export function act(drawing: Drawing, mouth: Point, face: Face): Acting {
   const mine = figureAt(strokes, mouth, 1500)
   const boxes = strokes.map((s) => boundsOf([s]))
   const head = headOf(mine.map((i) => strokes[i]!), mouth)
-  const small = mine.filter((i) => longest(boxes[i]!) < head * 0.62 + strokes[i]!.w && boxes[i]!.h < head * 0.34 + strokes[i]!.w)
+  // Her crayon: the one she drew this figure with most.
+  const most = new Map<string, number>()
+  for (const i of mine) {
+    const s = strokes[i]!
+    most.set(`${s.c}/${s.w}`, (most.get(`${s.c}/${s.w}`) ?? 0) + s.p.length)
+  }
+  const [ink, width] = [...most].sort((a, b) => b[1] - a[1])[0]![0].split('/').map(Number) as [number, number]
+  const { marks, rests } = faceOn({ boxes: mine.map((i) => boxes[i]!), head, ink, width }, mouth, face)
+  const resting = new Set(rests.map((n) => mine[n]!))
+  return { drawing: { ...drawing, strokes: [...strokes.filter((_, i) => !resting.has(i)), ...marks] }, mouth, marks: marks.length }
+}
+
+/** The lines of a feeling, and which of her small lines rest while they show. */
+export function faceOn({ boxes, head, ink: c, width: w }: Features, mouth: Point, face: Face): { marks: Stroke[]; rests: number[] } {
+  const small = boxes.map((_, i) => i).filter((i) => longest(boxes[i]!) < head * 0.62 + w && boxes[i]!.h < head * 0.34 + w)
   const near = (i: number, reach: number) => Math.abs(middle(boxes[i]!).y - mouth.y) < head * reach && Math.abs(middle(boxes[i]!).x - mouth.x) < head * 0.3
   const lips = small.filter((i) => near(i, 0.13) && !hangs(boxes[i]!))
   const eyes = small.filter((i) => {
     const c = middle(boxes[i]!)
     const up = mouth.y - c.y
-    return !lips.includes(i) && up > head * 0.14 && up < head * 0.7 && Math.abs(c.x - mouth.x) < head * 0.45 && longest(boxes[i]!) < head * 0.32 + strokes[i]!.w
+    return !lips.includes(i) && up > head * 0.14 && up < head * 0.7 && Math.abs(c.x - mouth.x) < head * 0.45 && longest(boxes[i]!) < head * 0.32 + w
   })
   const left = eyes.filter((i) => middle(boxes[i]!).x < mouth.x)
   const right = eyes.filter((i) => middle(boxes[i]!).x >= mouth.x)
@@ -111,13 +128,6 @@ export function act(drawing: Drawing, mouth: Point, face: Face): Acting {
   const rx = both ? mean(right.map((i) => middle(boxes[i]!).x)) : mouth.x + head * 0.19
   const browY = both ? Math.min(...eyes.map((i) => boxes[i]!.y)) - head * 0.07 : mouth.y - head * 0.42
 
-  // Her crayon: the one she drew this figure with most.
-  const ink = new Map<string, number>()
-  for (const i of mine) {
-    const s = strokes[i]!
-    ink.set(`${s.c}/${s.w}`, (ink.get(`${s.c}/${s.w}`) ?? 0) + s.p.length)
-  }
-  const [c, w] = [...ink].sort((a, b) => b[1] - a[1])[0]![0].split('/').map(Number) as [number, number]
   const line = Math.max(9, Math.min(w, head * 0.085))
   const thin = Math.max(6, line * 0.55)
   const red = c === 1 ? 0 : 1
@@ -158,6 +168,5 @@ export function act(drawing: Drawing, mouth: Point, face: Face): Acting {
     const x = mouth.x + head * 0.2
     marks.push({ c, w: line, p: bow({ x, y: mouth.y - head * 0.17 }, { x: x + head * 0.15, y: mouth.y }, { x, y: mouth.y + head * 0.17 }) })
   }
-  const rests = new Set(face === 'laugh' && both ? [...lips, ...eyes] : lips)
-  return { drawing: { ...drawing, strokes: [...strokes.filter((_, i) => !rests.has(i)), ...marks] }, mouth, marks: marks.length }
+  return { marks, rests: face === 'laugh' && both ? [...lips, ...eyes] : lips }
 }

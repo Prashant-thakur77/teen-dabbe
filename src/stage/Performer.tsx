@@ -100,7 +100,7 @@ export function Performer({ drawing: whole, mouth, marks = 0, face, playing, wai
         timer = setTimeout(() => inTurn(() => next(i + 1)), 900 / drawing.strokes.length)
       }
       inTurn(() => next(0))
-    } else if (marks && shown.current && !lessMotion()) {
+    } else if (marks && shown.current && !lessMotion() && !drawing.image) {
       const figure = members.map((i) => drawing.strokes[i]!)
       const { whole, add } = growing(figure, size, size, size / 1000)
       const scene: Scene = { ...shown.current, figure: [whole] }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { act, likelyMouth } from '../../shared/acting.ts'
+import { act, faceOn, likelyMouth } from '../../shared/acting.ts'
 import { boundsOf } from '../../shared/figures.ts'
+import { featuresIn } from '../../src/stage/photoFace.ts'
 import { pose, standing } from '../../shared/motion.ts'
 import { FACES, type Stroke } from '../../shared/types.ts'
 
@@ -69,5 +70,32 @@ describe('a child’s own drawing in its feeling', () => {
     expect(standing(rest, 'sad', false).turn).toBeLessThan(0)
     const speaking = pose('sad', 0.5, 1)
     expect(standing(speaking, 'sad', true)).toEqual(speaking)
+  })
+})
+
+describe('a drawing from paper in its feeling', () => {
+  const size = 200
+  const ink = new Uint8Array(size * size)
+  const dot = (x: number, y: number) => { for (const dx of [0, 1]) for (const dy of [0, 1]) ink[(Math.round(y) + dy) * size + Math.round(x) + dx] = 1 }
+  // A head, two eyes and a mouth on a body. The arms hang on the head's own line, as they do on paper.
+  for (let a = 0; a < 700; a++) dot(100 + 30 * Math.cos(a / 100), 60 + 30 * Math.sin(a / 100))
+  for (let y = 90; y < 170; y++) dot(100, y)
+  for (const x of [88, 112]) for (let n = 0; n < 4; n++) dot(x + n, 52)
+  for (let x = 90; x < 111; x++) dot(x, 76)
+  const mouth = { x: 500, y: 380 }
+
+  it('finds the head, the eyes and the mouth in the ink', () => {
+    const found = featuresIn(ink, size, mouth)!
+    expect(found.boxes).toHaveLength(4)
+    expect(found.head).toBeGreaterThan(230)
+    expect(found.head).toBeLessThan(330)
+    const at = (n: number) => found.boxes[n]!
+    const rests = (face: 'angry' | 'laugh') => faceOn(found, mouth, face).rests.map((n) => Math.round(at(n).y))
+    expect(rests('angry')).toEqual([380])
+    // Laughing shuts the eyes, so they rest too.
+    expect(rests('laugh').sort()).toEqual([260, 260, 380])
+  })
+  it('is nothing on an empty sheet', () => {
+    expect(featuresIn(new Uint8Array(size * size), size, mouth)).toBeNull()
   })
 })
