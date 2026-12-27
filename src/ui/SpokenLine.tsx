@@ -32,7 +32,7 @@ export function SpokenLine({ line, lang, beats, playing, heading = false, large 
 
   const Tag = heading ? 'h1' : 'p'
   return (
-    <Tag ref={ref} {...(heading ? { id: 'step' } : {})} lang={webLang(langOf(line, lang ?? page))} {...(letters ? { style: { fontFamily: `'Anek', 'Anek Story', '${letters}', 'Baloo 2 Variable', 'Anek Wait', system-ui, sans-serif` } } : {})}>
+    <Tag ref={ref} {...(heading ? { id: 'step' } : {})} lang={webLang(langOf(line, lang ?? page))} {...(letters ? { style: { fontFamily: `'Anek', 'Anek Story', 'Anek Ask', '${letters}', 'Baloo 2 Variable', 'Anek Wait', system-ui, sans-serif` } } : {})}>
       {words.flatMap((w, i) => [i > 0 && ' ', <span key={i} className={i === now ? 'word said-now' : 'word'}>{w}</span>])}
     </Tag>
   )

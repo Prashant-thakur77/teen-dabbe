@@ -1,0 +1,9 @@
+/* The king's question, the lines of the ear game and the name of each language, in its own letters, and nothing else in these files */
+@font-face { font-family: 'Anek Ask'; src: url('../fonts/anek-ask-bn.woff2') format('woff2'); font-weight: 100 800; font-display: swap; unicode-range: U+0980-09FF; }
+@font-face { font-family: 'Anek Ask'; src: url('../fonts/anek-ask-gu.woff2') format('woff2'); font-weight: 100 800; font-display: swap; unicode-range: U+0A80-0AFF; }
+@font-face { font-family: 'Anek Ask'; src: url('../fonts/anek-ask-pa.woff2') format('woff2'); font-weight: 100 800; font-display: swap; unicode-range: U+0A00-0A7F; }
+@font-face { font-family: 'Anek Ask'; src: url('../fonts/anek-ask-kn.woff2') format('woff2'); font-weight: 100 800; font-display: swap; unicode-range: U+0C80-0CFF; }
+@font-face { font-family: 'Anek Ask'; src: url('../fonts/anek-ask-ml.woff2') format('woff2'); font-weight: 100 800; font-display: swap; unicode-range: U+0D00-0D7F; }
+@font-face { font-family: 'Anek Ask'; src: url('../fonts/anek-ask-od.woff2') format('woff2'); font-weight: 100 800; font-display: swap; unicode-range: U+0B00-0B7F; }
+@font-face { font-family: 'Anek Ask'; src: url('../fonts/anek-ask-te.woff2') format('woff2'); font-weight: 100 800; font-display: swap; unicode-range: U+0C00-0C7F; }
+.ask-letters, .dial li { font-family: 'Anek', 'Anek Story', 'Anek Ask', var(--letters, 'Baloo 2 Variable'), 'Anek Wait', system-ui, sans-serif; }

@@ -131,6 +131,8 @@ const toCounts = (rows: PanelRow[]): Count[] =>
   rows.map((r) => ({ set: 'fitting', lang: 'hi-IN', voice: r.voice, arm: r.arm, meant: r.meant, heard: r.heard, n: 1 }))
 
 const off = (r: Pick<WordRow, 'missing' | 'added' | 'changed'>) => r.missing + r.added + r.changed > 0
+/** It was said, and every word came back. */
+export const isWhole = (r: ElevenRow): boolean => r.said && !off(r)
 
 export type Eleven = {
   /** Clips that came back with every word: performed, and the same lines read plainly. */
@@ -145,7 +147,7 @@ export function readEleven(rows = ELEVEN.rows): Eleven | null {
   if (!rows.length) return null
   const whole = (keep: (r: ElevenRow) => boolean): Tally => {
     const mine = rows.filter(keep)
-    return { right: mine.filter((r) => r.said && !off(r)).length, total: mine.length }
+    return { right: mine.filter(isWhole).length, total: mine.length }
   }
   return {
     latest: whole((r) => r.face !== null),

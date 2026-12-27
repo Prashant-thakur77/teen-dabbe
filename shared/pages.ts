@@ -5,6 +5,7 @@ const PAGES: [RegExp, string][] = [
   [/^\/paper$/, 'Draw on paper'],
   [/^\/how$/, 'How it works'],
   [/^\/voices$/, 'The voices'],
+  [/^\/play$/, 'Play'],
   [/^\/families$/, 'For families'],
   [/^\/builders$/, 'For builders'],
   [/^\/results$/, 'What we measured'],

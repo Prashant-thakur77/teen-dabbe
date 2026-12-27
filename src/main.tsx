@@ -18,6 +18,7 @@ async function page(path: string): Promise<ReactNode> {
   if (path === '/paper') return make((await import('./pages/Paper.tsx')).Paper)
   if (path === '/how') return make((await import('./pages/How.tsx')).How)
   if (path === '/voices') return make((await import('./pages/Voices.tsx')).Voices)
+  if (path === '/play') return make((await import('./pages/Play.tsx')).Play)
   if (path === '/families') return make((await import('./pages/Families.tsx')).Families)
   if (path === '/builders') return make((await import('./pages/Builders.tsx')).Builders)
   if (path === '/results') return make((await import('./pages/Results.tsx')).Results)

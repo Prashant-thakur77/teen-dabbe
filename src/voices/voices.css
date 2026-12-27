@@ -1,13 +1,3 @@
-/* One line each in the letters of its own language, and nothing else in these files */
-@font-face { font-family: 'Anek Ask'; src: url('../fonts/anek-ask-bn.woff2') format('woff2'); font-weight: 100 800; font-display: swap; unicode-range: U+0980-09FF; }
-@font-face { font-family: 'Anek Ask'; src: url('../fonts/anek-ask-gu.woff2') format('woff2'); font-weight: 100 800; font-display: swap; unicode-range: U+0A80-0AFF; }
-@font-face { font-family: 'Anek Ask'; src: url('../fonts/anek-ask-pa.woff2') format('woff2'); font-weight: 100 800; font-display: swap; unicode-range: U+0A00-0A7F; }
-@font-face { font-family: 'Anek Ask'; src: url('../fonts/anek-ask-kn.woff2') format('woff2'); font-weight: 100 800; font-display: swap; unicode-range: U+0C80-0CFF; }
-@font-face { font-family: 'Anek Ask'; src: url('../fonts/anek-ask-ml.woff2') format('woff2'); font-weight: 100 800; font-display: swap; unicode-range: U+0D00-0D7F; }
-@font-face { font-family: 'Anek Ask'; src: url('../fonts/anek-ask-od.woff2') format('woff2'); font-weight: 100 800; font-display: swap; unicode-range: U+0B00-0B7F; }
-@font-face { font-family: 'Anek Ask'; src: url('../fonts/anek-ask-te.woff2') format('woff2'); font-weight: 100 800; font-display: swap; unicode-range: U+0C00-0C7F; }
-.ask-letters, .dial li { font-family: 'Anek', 'Anek Story', 'Anek Ask', var(--letters, 'Baloo 2 Variable'), 'Anek Wait', system-ui, sans-serif; }
-
 /* The cast stands in a row, four labels wide */
 .cast { display: grid; grid-template-rows: auto 1fr auto; min-height: 100svh; color: var(--cream); background: var(--navy); }
 .cast h1 { max-width: none; padding: 104px clamp(24px, 6vw, 110px) 34px; font-size: clamp(2.5rem, 7.2vw, 7.4rem); font-stretch: 78%; line-height: .94; letter-spacing: -.02em; }

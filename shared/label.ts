@@ -9,6 +9,7 @@ export const LABELS: Record<Figure, { en: string; hi: string; ta: string }> = {
 /** The six trays of the menu, in her language. */
 export const TRAYS = {
   '/': 'चेहरा पहचानो',
+  '/play': 'खेलो',
   '/how': 'कैसे चलता है',
   '/voices': 'आवाज़ें',
   '/families': 'घरवालों के लिए',

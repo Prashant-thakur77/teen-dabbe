@@ -51,7 +51,7 @@
 .menu { flex-direction: column; }
 .menu[open] { display: flex; }
 .menu-top { display: flex; align-items: center; justify-content: space-between; padding: 10px 20px; }
-.menu nav { flex: 1; display: grid; grid-template-rows: repeat(6, 1fr) 56px; }
+.menu nav { flex: 1; display: grid; grid-template-rows: repeat(7, 1fr) 56px; }
 .band { position: relative; overflow: clip; display: flex; align-items: center; padding: 6px 22px; color: var(--navy); background: var(--field); border-top: 5px solid var(--navy); text-decoration: none; animation: band-in .42s var(--tray) backwards; --n: 0; }
 .band:nth-child(2) { --n: 1; } .band:nth-child(3) { --n: 2; } .band:nth-child(4) { --n: 3; } .band:nth-child(5) { --n: 4; } .band:nth-child(6) { --n: 5; } .band:nth-child(7) { --n: 6; }
 .band { animation-delay: calc(var(--n) * 40ms); }
@@ -440,9 +440,10 @@ button.scene { cursor: pointer; }
   .foot-ways > div:not(.foot-make) { display: block; white-space: nowrap; }
   .site-foot .foot-ways > div:not(.foot-make) > a { display: inline-block; } .foot-ways > div:not(.foot-make) > a + a { margin-left: 24px; }
 }
-/* All nine links, on a page that is itself not one of them, need slightly smaller letters here. */
-@media (min-width: 1280px) and (max-width: 1420px) {
-  .site-foot .foot-ways:has(> div a:nth-of-type(6)):has(> div:last-child a:nth-of-type(3)) a:not(.button) { font-size: 1rem; }
+/* Nine or ten links in two rows need slightly smaller letters here. */
+@media (min-width: 1280px) and (max-width: 1560px) {
+  .site-foot .foot-ways:has(> div a:nth-of-type(6)) a:not(.button) { font-size: 1rem; }
+  .foot-ways:has(> div a:nth-of-type(6)) > div:not(.foot-make) > a + a { margin-left: 15px; }
 }
 .site-foot nav a:hover { color: var(--sun); }
 .fine { color: #c9c7e4; }

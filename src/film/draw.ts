@@ -5,7 +5,7 @@ import type { Face } from '../../shared/types.ts'
 import { written } from '../../shared/words.ts'
 import { MARGIN, paint, prepare, type Scene } from '../stage/crayon.ts'
 import { inFeeling } from '../stage/inFeeling.ts'
-import { FEATURES, HEAD, SKIN } from '../ui/faceArt.ts'
+import { drawFace } from '../ui/faceCanvas.ts'
 import { drawnAt, FACE_AFTER, litAt, rows, type FilmBox, type Plan } from './plan.ts'
 
 export const WIDE = 720
@@ -49,29 +49,6 @@ function paper(g: G, x: number, y: number, size: number, dashed = false): void {
   g.strokeStyle = INK
   g.lineWidth = 5
   g.stroke()
-}
-
-function face(g: G, which: Face, x: number, y: number, size: number): void {
-  g.save()
-  g.translate(x, y)
-  g.scale(size / 100, size / 100)
-  g.lineCap = g.lineJoin = 'round'
-  g.strokeStyle = INK
-  g.lineWidth = 5
-  const head = new Path2D(HEAD)
-  g.fillStyle = SKIN[which]
-  g.fill(head)
-  g.stroke(head)
-  for (const { d, kind } of FEATURES[which]) {
-    const line = new Path2D(d)
-    g.lineWidth = kind === 'dot' ? 11 : kind === 'tear' ? 3 : kind === 'mouth-dots' ? 6 : 5
-    if (kind === 'mouth' || kind === 'tear') {
-      g.fillStyle = kind === 'mouth' ? '#d9301f' : '#2467d6'
-      g.fill(line)
-    }
-    g.stroke(line)
-  }
-  g.restore()
 }
 
 /** One line of text, made smaller until it fits. */
@@ -191,7 +168,7 @@ export function painter(g: G, all: Ready[], plan: Plan, look: Look): (t: number)
     })
     if (r.box.face && shown > 0) {
       const grown = 150 * Math.min(1, 0.4 + shown * 4)
-      face(g, r.box.face, x + PAPER - 60 - grown / 2, TOP + PAPER - 50 - grown / 2, grown)
+      drawFace(g, r.box.face, x + PAPER - 60 - grown / 2, TOP + PAPER - 50 - grown / 2, grown)
     }
     // The words come with the voice. Before that the drawing has the screen to itself.
     if (r.words.length && since > -0.25) {
@@ -234,7 +211,7 @@ export function painter(g: G, all: Ready[], plan: Plan, look: Look): (t: number)
       const pair: [Face, string][] = [[meant, i === 3 ? names?.to || words.picked : from], ...(heard ? [[heard, i === 3 ? names?.from || words.heard : to] as [Face, string]] : [])]
       pair.forEach(([f, who], j) => {
         const mid = pair.length === 1 ? x + size / 2 : x + size * (0.25 + 0.5 * j)
-        face(g, f, mid - 40, y + size + 22, 80)
+        drawFace(g, f, mid - 40, y + size + 22, 80)
         say(g, who, y + size + 132, 28, letters, 600, INK, mid, size / 2 - 8)
       })
     })
