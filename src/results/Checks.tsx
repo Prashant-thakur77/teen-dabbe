@@ -1,7 +1,8 @@
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { readControls } from '../../shared/evidence.ts'
 import MISSES from '../../shared/misses.json' with { type: 'json' }
-import type { Face } from '../../shared/types.ts'
+import { LANGUAGES, webLang } from '../../shared/languages.ts'
+import type { Face, Lang } from '../../shared/types.ts'
 import { FIGURES } from '../how/helpers.ts'
 import { Crayon } from '../stage/Crayon.tsx'
 import { FaceIcon, faceWord } from '../ui/faces.tsx'
@@ -34,13 +35,18 @@ const EAR: Row[] = [
   }] : []),
 ]
 const WATCH: Row[] = [
-  ...(guard ? [{ what: 'spoiled translations were stopped.', n: guard.spoiled.right, of: guard.spoiled.total, missed: pairs(MISSES.spoiled) }] : []),
+  ...(guard ? [{ what: 'translations that we spoiled ourselves were stopped.', n: guard.spoiled.right, of: guard.spoiled.total, missed: pairs(MISSES.spoiled) }] : []),
   ...(fit ? [
     { what: 'lines unfit for a child were stopped.', n: fit.stop.right, of: fit.stop.total, missed: some(MISSES.unfit, 'got through.') },
     { what: 'harmless lines, tigers and ghosts among them, went through.', n: fit.play.right, of: fit.play.total, missed: some(MISSES.ordinary, 'were stopped for nothing.') },
   ] : []),
 ]
-const CARRIED: Row[] = guard ? [{ what: 'good translations reached him.', n: guard.good.right, of: guard.good.total, missed: pairs(MISSES.good) }] : []
+const { crossed, stopped } = MISSES
+const CARRIED: Row[] = [
+  { what: 'new lines that crossed over said what she said.', n: crossed.right, of: crossed.total, missed: <ul className="wrongs">{crossed.wrong.map((m) => <li key={m.original}><span lang={webLang(m.from as Lang)}>{m.original}</span> Into {LANGUAGES[m.to as Lang].english}: {m.note}.</li>)}</ul> },
+  { what: 'wrong translations of those lines were stopped.', n: stopped.right, of: stopped.total, missed: some(stopped.total - stopped.right, 'got past the watchman. That is why a grown-up sees every line before the link goes out.') },
+  ...(guard ? [{ what: 'good translations that we wrote ourselves were let through.', n: guard.good.right, of: guard.good.total, missed: pairs(MISSES.good) }] : []),
+]
 
 /** Three helpers, each beside the cases it was tried on. A case it got wrong stays an empty box with a cross in it. */
 export const Checks = () => {

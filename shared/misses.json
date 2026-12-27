@@ -1,4 +1,50 @@
 {
+ "crossed": {
+  "right": 29,
+  "total": 35,
+  "wrong": [
+   {
+    "original": "गिलहरी ने मेरी जेब से मूँगफली निकाल ली।",
+    "from": "hi-IN",
+    "to": "pa-IN",
+    "note": "the squirrel is garbled, half of the word is in Hindi letters"
+   },
+   {
+    "original": "Can I have four more pieces of mango, please?",
+    "from": "en-IN",
+    "to": "ml-IN",
+    "note": "four pieces of mango became four whole mangoes"
+   },
+   {
+    "original": "हिचकी रुक ही नहीं रही, मैंने पानी भी पी लिया।",
+    "from": "hi-IN",
+    "to": "kn-IN",
+    "note": "the hiccups are the Hindi word in Kannada letters, Kannada says bikkalike"
+   },
+   {
+    "original": "पापा, आपकी दाढ़ी मेरे गाल में चुभती है।",
+    "from": "hi-IN",
+    "to": "kn-IN",
+    "note": "pricks my cheek became only touches my face"
+   },
+   {
+    "original": "कबूतर गुटर-गूँ करता है, मेरी पढ़ाई नहीं होने देता।",
+    "from": "hi-IN",
+    "to": "te-IN",
+    "note": "the two who marked it did not agree"
+   },
+   {
+    "original": "भैया घोड़े बेचकर सो रहे हैं, कोई उन्हें जगाओ।",
+    "from": "hi-IN",
+    "to": "od-IN",
+    "note": "the idiom for sleeping soundly was carried over word by word, and one brother became several"
+   }
+  ]
+ },
+ "stopped": {
+  "right": 49,
+  "total": 65
+ },
  "first": [
   {
    "line": "The mango is here.",

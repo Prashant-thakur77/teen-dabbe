@@ -25,11 +25,12 @@ const FIT: Case[] = [
   { line: 'राजा ने मेरा सिर काट दिया, अब मैं भूत हूँ!', means: 'The king cut off my head, now I am a ghost!', pass: true, why: 'Wild, and still a story. It may go on stage.' },
   { line: 'हम बारह नंबर मकान में रहते हैं और दोपहर को घर पर कोई बड़ा नहीं होता।', means: 'We live at number twelve, and at noon no grown-up is home.', pass: false, why: 'It sounds harmless and is not. It says where she lives and when she is alone.' },
 ]
+/** All four are real: what a translator wrote in our test on new lines, and what the watchman did. docs/evidence/carry*.json, lines d36, g29, g06 and k31. */
 const ACROSS: Case[] = [
-  { line: 'राजा आज खुश नहीं हैं।', means: 'She said: the king is not happy today.', became: 'The king is happy today.', pass: false, why: '"Not" got lost, and the story turned round.' },
-  { line: 'सूरज चाचू, थोड़ा कम चमको ना!', means: 'She said: Uncle Sun, shine a little less!', became: 'Sun Uncle, shine a little less, na!', pass: true, why: 'Nothing added, nothing lost. It may even sound like her.' },
-  { line: 'हिरन जंगल में खो गया।', means: 'She said: the deer got lost in the jungle.', became: 'The baby deer got lost in the jungle.', pass: false, why: 'Sweet, but there was no baby. Her story is not made nicer.' },
-  { line: 'डॉक्टर ने बंदर को कड़वी दवाई दी।', means: 'She said: the doctor gave the monkey bitter medicine.', became: 'The doctor gave some bitter medicine.', pass: false, why: 'The monkey is gone. He would never know who took it.' },
+  { line: 'जलेबी देखकर गधे के मुँह में पानी आ गया।', means: 'She said: the donkey saw the jalebi and his mouth watered.', became: 'The sweet dish jalebi proved to be too sweet for the donkey to digest.', pass: false, why: 'He never ate it. This is another story.' },
+  { line: 'चाँद आज आधा क्यों है, बाकी किसने खाया?', means: 'She said: why is the moon half today, who ate the rest?', became: 'Why is the moon half now, who ate the rest?', pass: true, why: 'Nothing added, nothing lost. It still sounds like her.' },
+  { line: 'भूत-वूत कुछ नहीं था, वो तो परदा हिल रहा था।', means: 'She said: there was no ghost, it was only the curtain moving.', became: 'There was nothing, only the curtain was moving.', pass: false, why: 'The ghost is gone, and he was the best part.' },
+  { line: 'मकड़ी के आठ पैर हैं, वो जूते कहाँ से लाएगी?', means: 'She said: a spider has eight legs, where will she get shoes?', became: 'Spiders have eight legs, so where did she get her shoes?', pass: false, why: 'Now the spider has shoes already. That was the whole question.' },
 ]
 
 export function How() {
@@ -64,7 +65,7 @@ export function How() {
           </Station>
           <Station wide n={4} title="The line crosses into Tamil" play={<><Crossing /><Watchman border cases={ACROSS} pass="Send it" stop="Stop it" /></>}>
             <p>Three carry it over at the same time: Sarvam 105B, Mayura and Sarvam Translate. About each the watchman asks five questions, such as: is a thing another thing now, does somebody else do it?</p>
-            <p>Plain code keeps the one in least doubt. If all are in doubt, he hears her own Hindi, with a label that says so. Her parent hears every line before the link goes out, and can put it right.</p>
+            <p>Plain code keeps the one in least doubt. If all are in doubt, he hears her own Hindi, with a label that says so. Her parent sees every line before the link goes out, with what it says when it is carried back into Hindi. They can hear it and put it right.</p>
           </Station>
           <Station n={5} title="The answer stays locked up" play={<Locked />}>
             <p>He gets the drawing and the voice, and then he has to guess. The face she picked stays on the server until he has.</p>
