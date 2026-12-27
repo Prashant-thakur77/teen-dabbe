@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { actorsIn } from '../../shared/figures.ts'
+import { actorsIn, oneOfEach } from '../../shared/figures.ts'
 import { FACES, type Face, type HiddenBox } from '../../shared/types.ts'
 import { useText } from '../text/index.tsx'
 import { Alert } from '../ui/Alert.tsx'
@@ -26,7 +26,7 @@ export function Stickers({ boxes }: { boxes: HiddenBox[] }) {
     gone.current = false
     return () => { gone.current = true; urls.current.forEach((u) => URL.revokeObjectURL(u)) }
   }, [])
-  const cast = actorsIn(boxes).slice(0, MOST)
+  const cast = oneOfEach(actorsIn(boxes)).slice(0, MOST)
   useEffect(() => void load().then((m) => m.warm(cast)).catch(() => {}), [boxes.length])
   if (!cast.length) return null
 

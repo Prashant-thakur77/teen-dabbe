@@ -113,6 +113,17 @@ export function actorsIn(boxes: Actor[]): Actor[] {
   })
 }
 
+/** The king with a mango under his crown is still the king. Whoever shares most of their lines with somebody before them is left out. */
+export function oneOfEach(actors: Actor[]): Actor[] {
+  const kept: Set<string>[] = []
+  return actors.filter(({ drawing }) => {
+    const lines = new Set(drawing.strokes.map((s) => JSON.stringify(s)))
+    if (!drawing.image && kept.some((k) => [...lines].filter((l) => k.has(l)).length > Math.min(k.size, lines.size) * 0.7)) return false
+    kept.push(lines)
+    return true
+  })
+}
+
 export function boundsOf(strokes: Stroke[]): { x: number; y: number; w: number; h: number } {
   let x0 = Infinity
   let y0 = Infinity

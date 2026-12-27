@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { actorsIn, boundsOf, figureAt, groupStrokes } from '../../shared/figures.ts'
+import { actorsIn, boundsOf, figureAt, groupStrokes, oneOfEach } from '../../shared/figures.ts'
 import { pose } from '../../shared/motion.ts'
 import { FACES, type Stroke } from '../../shared/types.ts'
 import { figureInPicture } from '../../src/stage/split.ts'
@@ -125,5 +125,16 @@ describe('a touch on a photographed drawing', () => {
   })
   it('is nothing on an empty sheet', () => {
     expect(figureInPicture(new Uint8Array(size * size), size, { x: 5, y: 5 }).some(Boolean)).toBe(false)
+  })
+})
+
+describe('one of each', () => {
+  it('leaves out the same king with something added, and keeps the others', () => {
+    const line = (n: number) => ({ c: 0, w: 13, p: [n, n, n + 40, n + 9] })
+    const king = { drawing: { strokes: [1, 2, 3, 4, 5].map(line) } }
+    const withMango = { drawing: { strokes: [1, 2, 3, 4, 5, 60, 70].map(line) } }
+    const cat = { drawing: { strokes: [1, 200, 300, 400].map(line) } }
+    const photo = { drawing: { strokes: [], image: 'data:image/png;base64,AAAA' } }
+    expect(oneOfEach([king, withMango, cat, photo, photo])).toEqual([king, cat, photo, photo])
   })
 })
