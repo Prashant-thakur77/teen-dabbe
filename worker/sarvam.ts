@@ -230,18 +230,21 @@ export async function writeQuestions(t: Transport, rules: string, story: Told[],
   return Array.isArray(questions) ? questions.filter((q) => typeof q === 'string') : []
 }
 
-/** Sarvam 105B carries a line across by rules of our own. Nothing is returned when it does not come to an end. */
-export async function carryByRules(t: Transport, rules: string, line: string, tokens?: number): Promise<string> {
-  const said = await fillIn(t, rules, { line }, 'translation', { type: 'string' }, 0.2, tokens)
+/** Sarvam 105B, or the model named, carries a line across by rules of our own. Nothing is returned when it does not come to an end. */
+export async function carryByRules(t: Transport, rules: string, line: string, tokens?: number, model?: Chat): Promise<string> {
+  const said = await fillIn(t, rules, { line }, 'translation', { type: 'string' }, 0.2, tokens, model)
   return typeof said === 'string' ? said.trim() : ''
 }
 
+/** Sarvam's own large model, or an open one that Sarvam's Token Factory runs. */
+export type Chat = 'sarvam-105b' | 'gemma4'
+
 /** One answer of the large model, in one named field. An answer that is cut off or has another shape is nothing. */
-async function fillIn(t: Transport, rules: string, about: object, field: string, shape: object, temperature: number, tokens = 200): Promise<unknown> {
+async function fillIn(t: Transport, rules: string, about: object, field: string, shape: object, temperature: number, tokens = 200, model: Chat = 'sarvam-105b'): Promise<unknown> {
   const body = await send(t, {
     path: '/v2/chat/completions',
     json: {
-      model: 'sarvam-105b',
+      model,
       messages: [{ role: 'system', content: rules }, { role: 'user', content: JSON.stringify(about) }],
       reasoning_effort: null,
       temperature,

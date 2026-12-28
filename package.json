@@ -27,6 +27,7 @@
     "controls": "node scripts/controls.ts",
     "eleven": "node scripts/eleven.ts",
     "ranges": "node scripts/ranges.ts",
+    "backs": "node scripts/backs.ts",
     "acted": "node scripts/acted.ts",
     "lasting": "node scripts/lasting.ts",
     "record": "node scripts/record.ts",

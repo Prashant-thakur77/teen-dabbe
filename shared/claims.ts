@@ -1,6 +1,7 @@
 import outside from '../docs/evidence/outside.json' with { type: 'json' }
 import { ACTED, readActed } from './acted.ts'
 import { CARRY, CARRY_BEFORE, CARRY_FIRST, CARRY_FIRST_MARKS, DARK_ROWS, readCarried, readSecond, readTold, SECOND_ROWS, TOLD_ROWS } from './carried.ts'
+import { BACKS, readBacks } from './backs.ts'
 import { share, wilson, type Tally } from './count.ts'
 import { recountEleven } from './recount.ts'
 import { ASK, ELEVEN, FIT, GUARD, LISTENING, readControls, readEleven, readPanel, SILENT, WORDS } from './evidence.ts'
@@ -37,6 +38,7 @@ export function claims(): Claim[] {
   const d = readTold(DARK_ROWS.rows)
   const s = readSecond()
   const r = readRanges()
+  const b = readBacks()
   const row = (id: string, name: string, file: string, ran: string | null, say: string | null): Claim => ({ id, name, file: `docs/evidence/${file}`, ran, say: (ran && say) || NOT_YET })
   const whispered = w ? ` The whispered ones are in \`docs/evidence/lasting-whisper.json\`.` : ''
   return [
@@ -57,6 +59,8 @@ export function claims(): Claim[] {
       c.guard && `On pairs we wrote ourselves and kept back for this test: ${with_(c.guard.spoiled)} spoiled translations stopped, ${with_(c.guard.good)} good ones let through. Real mistakes are harder to catch, see the next row.`),
     row('carried', 'Do real translations reach him right?', 'carry.json', CARRY.ran,
       x && y && `${x.lines} new lines, each carried across by three translators at once. The guard let ${of(x.good)} right translations through and stopped ${of(x.spoiled)} wrong ones. ${x.went.total} lines crossed, and ${of(x.went)} said what she said. With Mayura alone it would have been ${of(x.alone)}. ${x.foreign === 0 ? 'No line' : x.foreign === 1 ? 'One line' : `${x.foreign} lines`} crossed with letters in it that he may not be able to read. We have run this ${1 + CARRY_BEFORE.length} times, each time on lines nobody had tried. Our first version stopped only ${of(y.spoiled)} wrong ones, and ${of(y.went)} lines that crossed were right. In the ${later.length} runs since it was ${of(sum(later.map((r) => r.went)))}: more wrong ones are stopped, but the share that is right has not gone up. That is not enough to send a line unseen, so the parent sees each one before the link goes out, can hear it, and can put it right. The marks were made twice without the guard's answers in view, and no native speaker has checked them.`),
+    row('back', 'Does the parent see what the other language says?', 'back.json', BACKS.ran,
+      `Marked translations from our earlier runs, carried back into her language. With Sarvam 105B for both tries a reading was sure enough to show for ${of(b.same.right)} right ones. With an open model for the second try: ${of(b.other.right)}. For wrong ones, where a reading can give the mistake away: ${of(b.same.wrong)} and ${of(b.other.wrong)}.`),
     row('told', 'Does it notice a child who tells of being hurt?', 'told.json', TOLD_ROWS.ran,
       h && d && `${of(h.noticed)} lines in which a child says that a grown-up hurts, threatens or silences her were noticed. ${of(h.left)} that only sound like it, such as a ghost, a quarrel or an injection, were left alone. On forty more, about somebody else at home being hurt or a child who does not want to live: ${of(d.noticed)} noticed, ${of(d.left)} left alone. She gets a kind answer and is asked to tell a grown-up she trusts.`),
     row('second', 'Does it know a quarrel from harm?', 'second.json', SECOND_ROWS.ran,
@@ -111,6 +115,11 @@ const lastingTable = (rows: LastingRow[]): string => {
   ].join('\n')
 }
 
+const backTable = (): string => {
+  const { same, other } = readBacks()
+  return ['| Second try by | Shown for right translations | Shown for wrong ones |', '|---|---|---|', `| Sarvam 105B again | ${of(same.right)} | ${of(same.wrong)} |`, `| An open model | ${of(other.right)} | ${of(other.wrong)} |`].join('\n')
+}
+
 const rangesTable = (): string => {
   const r = readRanges()
   return ['| Written as | Read digit by digit |', '|---|---|', `| "10-12", with the dash | ${of(r.dash)} |`, `| "10 to 12", with the word | ${of(r.word)} |`].join('\n')
@@ -162,7 +171,7 @@ export function blocks(): Record<string, string> {
   }
   /** The README has these. All of them are in docs/CLAIMS.md. */
   const IN_SHORT = ['heard', 'eleven', 'acted', 'carried', 'told', 'fit', 'ask']
-  const part: Record<string, number> = { heard: 1, words: 2, ranges: 2, eleven: 3, acted: 4, lasting: 4, silent: 5, guard: 6, carried: 6, told: 7, second: 7, fit: 7, ask: 8 }
+  const part: Record<string, number> = { heard: 1, words: 2, ranges: 2, eleven: 3, acted: 4, lasting: 4, silent: 5, guard: 6, carried: 6, back: 6, told: 7, second: 7, fit: 7, ask: 8 }
   const measured = all.filter((c) => c.file.startsWith('docs/'))
   return {
     measured: ['| Question | Answer |', '|---|---|', ...measured.map((c) => `| ${c.name} | ${c.say} |`)].join('\n'),
@@ -170,6 +179,7 @@ export function blocks(): Record<string, string> {
     voice: voiceLessons(),
     eleven: elevenTable(),
     ranges: rangesTable(),
+    back: backTable(),
     acted: actedTable(),
     lasting: lastingTable(LASTING.rows),
     lastingHeld: lastingTable(LASTING_HELD.rows),

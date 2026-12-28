@@ -259,7 +259,7 @@ test('for builders: a moment opens the boxes of the models it needs, in their or
   const steps = page.locator('.wires-run li')
   await expect(steps.nth(1)).toContainText("Sarvam's latest TTS model")
   await expect(steps).toHaveCount(3)
-  await expect(page.locator('.wires-rest li')).toHaveCount(7)
+  await expect(page.locator('.wires-rest li')).toHaveCount(8)
   await page.getByRole('button', { name: 'She drew on paper' }).click()
   await expect(steps.first()).toContainText('Document AI')
   await page.getByRole('button', { name: 'Somebody types "mera aam"' }).click()

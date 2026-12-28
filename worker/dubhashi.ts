@@ -7,7 +7,7 @@ import { HOME, HOME_FOUR } from '../shared/lines.ts'
 import type { Guard, Lang, Trace, VoiceId } from '../shared/types.ts'
 import { matchWord, toWords } from '../shared/words.ts'
 import { compareTranslation, isHisWord, notWords } from './pehredaar.ts'
-import { carryByRules, translate, transliterate, type Transport } from './sarvam.ts'
+import { carryByRules, type Chat, translate, transliterate, type Transport } from './sarvam.ts'
 
 const PRODUCT = { 'sarvam-105b': 'Sarvam 105B', mayura: 'Mayura', 'sarvam-translate': 'Sarvam Translate' } as const
 type By = keyof typeof PRODUCT
@@ -199,16 +199,19 @@ async function readsTrue(t: Transport, his: string, to: Lang, back: string, from
   return same.passed && near.doubt !== null && near.doubt < FAR_FROM_HERS
 }
 
+/** An open model on Sarvam's Token Factory, which was not the one that carried the line. */
+const SECOND_READER: Chat = 'gemma4'
+
 /**
  * What his line says, carried back into her language, for a parent who cannot read his. Nothing is decided by it, but she
  * judges by it, and a false one makes her throw a good line away. So one that may be made up is not shown, and the page says that there is none.
  * `hers`: her own line, which may have had English words in it. `same`: the guard has found his line to say the same as hers.
  */
-export async function readBack(t: Transport, his: string | undefined, to: Lang, from: Lang, hers = '', same = false): Promise<string | undefined> {
+export async function readBack(t: Transport, his: string | undefined, to: Lang, from: Lang, hers = '', same = false, second: Chat = SECOND_READER): Promise<string | undefined> {
   if (!his) return undefined
-  // Now and then nothing usable comes back, and the next time it does.
-  for (let i = 0; i < 2; i++) {
-    const { line, cut } = cleanLine(await carryByRules(t, backRules(LANGUAGES[to].english, LANGUAGES[from].english), his).catch(() => ''), from)
+  // When nothing usable comes back, somebody else reads it. Asking the same reader again saves fewer lines: docs/EVAL.md, part 6.
+  for (const reader of ['sarvam-105b', second] as const) {
+    const { line, cut } = cleanLine(await carryByRules(t, backRules(LANGUAGES[to].english, LANGUAGES[from].english), his, undefined, reader).catch(() => ''), from)
     if (line && !cut && inHisLetters(line, hers, from) && (await readsTrue(t, his, to, line, from, same ? hers : '').catch(() => false))) return line
   }
   return undefined

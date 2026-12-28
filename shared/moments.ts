@@ -26,7 +26,7 @@ export const MOMENTS: Moment[] = [
     { to: 'prism', does: 'compares that reading with his line, so that a made-up one is not shown' },
     { to: 'latest', does: 'says the Tamil line with her face' },
     { to: 'saaras', does: 'listens to that too' },
-  ], or: 'Plain code turns down one that changed a relative or mostly copied her words, and keeps the one in least doubt. If a word looks copied, Prism is asked about that word too. If all are in doubt, he hears her Hindi, with a label. The parent sees every line before the link goes out, and can put it right.' },
+  ], or: 'Plain code turns down one that changed a relative or mostly copied her words, and keeps the one in least doubt. If a word looks copied, Prism is asked about that word too. If all are in doubt, he hears her Hindi, with a label. If the reading back is in doubt, an open model on Token Factory reads the line instead. The parent sees every line before the link goes out, and can put it right.' },
   { id: 'ask', when: 'She is stuck', calls: [
     { to: 'prism', times: 2, does: 'looks at her line, also when it is a recording' },
     { to: 'llm', does: 'thinks of one question about her own story' },

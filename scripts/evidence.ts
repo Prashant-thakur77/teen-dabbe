@@ -5,6 +5,7 @@ import { LASTING, LASTING_HELD, LASTING_WHISPER, readLasting } from '../shared/l
 import { goOrNoGo, share, wilson, type Tally } from '../shared/count.ts'
 import { ASK, ELEVEN, FIT, GUARD, LISTENING, readControls, readEleven, readPanel, SILENT, WORDS } from '../shared/evidence.ts'
 import { CARRY, CARRY_BEFORE, CARRY_FIRST, CARRY_FIRST_MARKS, DARK_ROWS, readCarried, readTold, TOLD_ROWS } from '../shared/carried.ts'
+import { BACKS, readBacks } from '../shared/backs.ts'
 import { RANGES, readRanges } from '../shared/read-ranges.ts'
 import { saveMisses } from './misses.ts'
 import { at, saveWhere } from './where.ts'
@@ -63,6 +64,9 @@ for (const [i, r] of CARRY_BEFORE.slice(1).entries()) {
   const b = readCarried(r.rows, r.marks)!
   console.log(`  Run ${i + 2}, other lines: right ones through ${show(b.good)}, wrong ones stopped ${show(b.spoiled)}, crossed and right ${show(b.went)}`)
 }
+head('Lines carried back for the parent, shown', BACKS.ran)
+const k = readBacks()
+console.log(`  Sarvam 105B twice        right ones ${show(k.same.right)}, wrong ones ${show(k.same.wrong)}\n  An open model second     right ones ${show(k.other.right)}, wrong ones ${show(k.other.wrong)}`)
 head('A child who tells of being hurt', TOLD_ROWS.ran)
 const h = readTold()
 if (h) console.log(`  Noticed        ${show(h.noticed)}\n  Left alone     ${show(h.left)}`)

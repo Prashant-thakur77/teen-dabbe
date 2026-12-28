@@ -84,7 +84,7 @@ describe('Dubhashi', () => {
     // What stands in no line of his is made up: a doubtful guard, or somebody of the family who is new.
     const made = stage({ llm: 'छोटे चूहे, तुम कहाँ जा रहे हो?' }, { चूहे: 0.9 })
     expect(await readBack(live('test-key'), LLM, 'ta-IN', 'hi-IN')).toBeUndefined()
-    expect(made.to('/v2/chat/completions'), 'it was asked once more').toHaveLength(2)
+    expect(made.to('/v2/chat/completions').map((c) => c.json!.model), 'somebody else is asked once').toEqual(['sarvam-105b', 'gemma4'])
     stage({ llm: 'मेरी दादी की गाय कहाँ गई?' })
     expect(await readBack(live('test-key'), LLM, 'ta-IN', 'hi-IN')).toBeUndefined()
     fakeSarvam((c) => (c.path === '/v2/systemone' ? { status: 504, body: {} } : undefined))
