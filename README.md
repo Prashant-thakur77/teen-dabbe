@@ -66,6 +66,7 @@ It may do nothing else. A question that tells her something, or needs only yes o
 A ruler in plain code measured the clips of Sarvam's latest TTS model. It is no listener, so these are hints for whoever builds with the voice. The feedback file for each missed feeling comes from `/results`.
 
 <!-- figures:voice -->
+- **Write "10 to 12", not "10-12".** With the dash, 22 of 22 lines were read digit by digit, in 11 languages. With the word for "to" it was 0 of 22. The app writes it that way now.
 - **The sound changes with the feeling in every language we tried.** Our ruler learned each feeling from ten languages and still named it in the eleventh in 101 of 132 clips.
 - **Whispering is the clearest** (30 of 33). **Laughing is the least clear** (21 of 33), and is most often taken for sad.
 - **A long whisper wears off.** By the last third only 9 of 18 were still a whisper. Each sentence spoken by itself, it was 18 of 18. The app does that now. The price: 2 more clips with a word off.

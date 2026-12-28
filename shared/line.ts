@@ -1,4 +1,5 @@
 import { asks } from './asks.ts'
+import { rangesInWords } from './ranges.ts'
 import { LIMITS, type Face, type Lang } from './types.ts'
 
 const DANDA: ReadonlySet<Lang> = new Set<Lang>(['hi-IN', 'mr-IN', 'bn-IN', 'od-IN', 'pa-IN'])
@@ -25,6 +26,7 @@ export function cleanLine(raw: string, lang: Lang): { line: string; cut: boolean
     .replace(/\p{Cc}/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim()
+  line = rangesInWords(line, lang)
 
   let cut = false
   const letters = [...line]

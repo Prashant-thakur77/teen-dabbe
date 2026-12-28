@@ -17,6 +17,17 @@ describe('cleanLine', () => {
     expect(cleanLine('मेरा (बड़ा) आम [खो] गया', 'hi-IN').line).toBe('मेरा बड़ा आम खो गया।')
     expect(cleanLine('Call me (9811054321)', 'en-IN').line).toBe('Call me 9811054321.')
   })
+
+  it('writes the word for "to" between the ends of a range, because the voice reads a dash digit by digit', () => {
+    expect(cleanLine('मेले में 10-12 दोस्त आए', 'hi-IN').line).toBe('मेले में 10 से 12 दोस्त आए।')
+    expect(cleanLine('मेले में १०–१२ दोस्त आए', 'hi-IN').line).toBe('मेले में १० से १२ दोस्त आए।')
+    expect(cleanLine('The bus came in 5 - 10 minutes', 'en-IN').line).toBe('The bus came in 5 to 10 minutes.')
+    expect(cleanLine('বাস 10-15টা', 'bn-IN').line).toBe('বাস 10 থেকে 15টা।')
+    expect(cleanLine('બસ 10-15 મિનિટમાં આવી', 'gu-IN').line).toBe('બસ 10થી 15 મિનિટમાં આવી.')
+    // People say "two three laddoos". A score, a date, a phone number and a model of a car are no ranges.
+    for (const l of ['The lion ate 2-3 laddoos.', 'We won 21-10.', 'Born on 10-12-2020.', 'Call 98110-54321.', 'Call 022-2345-6789.', 'My car is an A10-12.', 'At 5:30-10:45.'])
+      expect(cleanLine(l, 'en-IN').line).toBe(l)
+  })
   it('does not cut a number at its point', () => {
     expect(withFeeling('मेरे पास 3.5 रुपये हैं।', 'angry')).toBe('<angry>मेरे पास 3.5 रुपये हैं।')
   })

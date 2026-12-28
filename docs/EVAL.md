@@ -8,6 +8,7 @@ Each method below was written before its run, except one that part 4 names. Rows
 | Can adults hear the feeling? | Not measured yet. |
 | Does the voice keep her words? | In the stored clips a word was lost, added or perhaps changed in 3 of 56 first takes, and in 2 of 56 after it listened to itself and tried once more. |
 | Does it keep them in every language? | Three short lines in 11 languages, first take, no retry. Performed in four feelings, every word came back in 123 of 132. Read plainly, in 32 of 33. Counted again after the check had learned more spellings, some of them from these clips: 128 of 132 and 33 of 33. |
+| Does it say "10-12 friends" right? | Two lines in 11 languages, one take each. With the dash as typed, 22 of 22 were read digit by digit, such as "one zero one two friends". With the word for "to", as the app writes it now: 0 of 22. |
 | Does the sound change with the face? | The same clips, measured in plain code: pitch, loudness, length and breath, each against the plain reading of the same line. A rule that learned from ten languages named the feeling in the eleventh in 101 of 132 clips, where luck gets 33. Without the laughing face: 90 of 99, luck 33. This is a ruler and not a listener. |
 | Does the feeling last to the end of a long line? | Nine lines kept back for this test, three sentences each, four faces, cut into thirds. The same rule named the feeling in the last third of 20 of 36 clips when it was asked for once, in 19 of 36 when it was asked for in each sentence, and in 22 of 36 when each part was spoken by itself. Luck gets 9. On 18 more lines, whispered only: 9 in one piece and 18 part by part, so the app whispers part by part. The whispered ones are in `docs/evidence/lasting-whisper.json`. |
 | Does it stay quiet when nobody speaks? | 19 of 20 recordings with no speech gave no words. |
@@ -40,6 +41,17 @@ Each method below was written before its run, except one that part 4 names. Rows
 Every stored clip is transcribed by Saaras v4 and compared with its line, word by word. We print how many had a word lost, added or perhaps changed in the first take, and how many still did after one retry, because the page makes two takes at most. Two words count as the same only if they are spelt alike or are known spellings of one word. खाया (ate) and खोया (lost) are not. A mistake by the transcriber counts against the voice, so the true number can be lower.
 
 A clip that is made again keeps its earlier takes in the count. Four takes are missing from it: the first two of each of two whispered lines, "The mango is here" and "I hid the mango under the bed". They were replaced on 26 December, before that rule was in place. All four lost or changed a word, so both lines count as wrong in both figures, with or without them. "I hid the mango under the bed" came out right only at a later take. That clip is the one you hear, and it still counts as wrong here.
+
+**Numbers with a dash.** On 28 December we found that "10-12 friends" is performed as "one zero one two friends". So a line with a range now gets the word for "to" of its own language before it is shown and performed (`shared/ranges.ts`). We tried two lines in each of the eleven languages, "10-12 friends came to the fair" and "The bus came in 15-20 minutes", both ways, one take each. Both have a number that ends in zero, so a voice that reads digit by digit has to say "zero", and plain code counts that. We wrote the lines after we had seen the fault, so this shows that the change works and not how often children need it. One spelling of the Odia zero was added to the counter after the run.
+
+<!-- figures:ranges -->
+| Written as | Read digit by digit |
+|---|---|
+| "10-12", with the dash | 22 of 22 |
+| "10 to 12", with the word | 0 of 22 |
+<!-- end -->
+
+"2-3" stays as it is. In the one Hindi line we tried, the voice said "two three", as people do. Scores, dates, times and phone numbers are left alone too. The rows are in [evidence/ranges.json](evidence/ranges.json).
 
 ## 3. Does it keep them in every language?
 

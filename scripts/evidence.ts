@@ -5,6 +5,7 @@ import { LASTING, LASTING_HELD, LASTING_WHISPER, readLasting } from '../shared/l
 import { goOrNoGo, share, wilson, type Tally } from '../shared/count.ts'
 import { ASK, ELEVEN, FIT, GUARD, LISTENING, readControls, readEleven, readPanel, SILENT, WORDS } from '../shared/evidence.ts'
 import { CARRY, CARRY_BEFORE, CARRY_FIRST, CARRY_FIRST_MARKS, DARK_ROWS, readCarried, readTold, TOLD_ROWS } from '../shared/carried.ts'
+import { RANGES, readRanges } from '../shared/read-ranges.ts'
 import { saveMisses } from './misses.ts'
 import { at, saveWhere } from './where.ts'
 
@@ -39,6 +40,9 @@ if (e) {
   console.log(`  Every word came back, performed  ${show(e.latest)}\n  The same lines read plainly      ${show(e.flat)}`)
   console.log(`  ${e.byLang.map((l) => `${l.lang} ${l.latest.right}/${l.latest.total}`).join(', ')}`)
 }
+head('"10-12 friends", read digit by digit', RANGES.ran)
+const g = readRanges()
+if (RANGES.ran) console.log(`  With the dash        ${show(g.dash)}\n  With the word "to"   ${show(g.word)}`)
 head('The feeling, by the sound alone, in a language the rule had not heard', ACTED.ran)
 const a = readActed()
 if (a) console.log(`  All four faces     ${show(a.all)}\n  Without laughing   ${show(a.noLaugh)}\n  ${a.byFace.map((f) => `${f.face} ${f.named.right}/${f.named.total}`).join(', ')}`)

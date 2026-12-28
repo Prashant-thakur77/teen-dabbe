@@ -1,5 +1,6 @@
 import { ABOVE_TEN, inTwoWords, isCounting } from './numbers.ts'
 import { sameCry, sameLoan } from './loans.ts'
+import { inDigits } from './ranges.ts'
 import { consonants, lips, mergedIn, swap, toDevanagari } from './sounds.ts'
 import { grownTogether, hung, inOneSpelling } from './spelt.ts'
 import type { Beat, Face, Pair, WordCheck } from './types.ts'
@@ -57,10 +58,12 @@ const NUMBERS = new Map(COUNT.flatMap((row) => row.split(' ').map((w, n) => [nor
 for (const [word, n] of ABOVE_TEN) NUMBERS.set(normalise(word), n)
 // "দুটো": Bengali shortens its two before the word that counts.
 NUMBERS.set('দু', '2')
+// Odia writes its zero in two ways.
+NUMBERS.set(normalise('ଶୂନ୍ୟ'), '0')
 const isNumber = (w: string): boolean => /^\p{N}+$/u.test(w)
 /** "३" and "तीन" both become "3". */
 export const asNumber = (w: string): string | undefined =>
-  NUMBERS.get(w) ?? (isNumber(w) ? [...w].map((c) => (/[0-9]/.test(c) ? c : String((c.codePointAt(0)! - 0x66) % 0x80))).join('') : undefined)
+  NUMBERS.get(w) ?? (isNumber(w) ? inDigits(w) : undefined)
 
 const TWICE = new Map([['double', 2], ['triple', 3], ['डबल', 2], ['ट्रिपल', 3]])
 /** Seven or more digits in a row, said or written, in any of the eleven languages. Counting is not a phone number. */

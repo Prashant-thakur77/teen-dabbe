@@ -7,6 +7,7 @@ import { ASK, ELEVEN, FIT, GUARD, LISTENING, readControls, readEleven, readPanel
 import { LANGUAGES } from './languages.ts'
 import { LASTING, LASTING_HELD, LASTING_WHISPER, readLasting, type LastingRow } from './lasting.ts'
 import { HOW_MANY, PRODUCTS } from './products.ts'
+import { RANGES, readRanges } from './read-ranges.ts'
 import { FACES, LANGS, type Face } from './types.ts'
 
 /** Every figure in the documents, in the words the documents use. Nobody types one by hand. */
@@ -35,6 +36,7 @@ export function claims(): Claim[] {
   const h = readTold()
   const d = readTold(DARK_ROWS.rows)
   const s = readSecond()
+  const r = readRanges()
   const row = (id: string, name: string, file: string, ran: string | null, say: string | null): Claim => ({ id, name, file: `docs/evidence/${file}`, ran, say: (ran && say) || NOT_YET })
   const whispered = w ? ` The whispered ones are in \`docs/evidence/lasting-whisper.json\`.` : ''
   return [
@@ -44,6 +46,8 @@ export function claims(): Claim[] {
       c.words && `In the stored clips a word was lost, added or perhaps changed in ${c.words.firstTake} of ${c.words.clips} first takes, and in ${c.words.kept} of ${c.words.clips} after it listened to itself and tried once more.`),
     row('eleven', 'Does it keep them in every language?', 'eleven.json', ELEVEN.ran,
       e && `Three short lines in ${LANGS.length} languages, first take, no retry. Performed in four feelings, every word came back in ${of(e.latest)}. Read plainly, in ${of(e.flat)}. Counted again after the check had learned more spellings, some of them from these clips: ${of(again!.latest)} and ${of(again!.flat)}.`),
+    row('ranges', 'Does it say "10-12 friends" right?', 'ranges.json', RANGES.ran,
+      `Two lines in ${LANGS.length} languages, one take each. With the dash as typed, ${of(r.dash)} were read digit by digit, such as "one zero one two friends". With the word for "to", as the app writes it now: ${of(r.word)}.`),
     row('acted', 'Does the sound change with the face?', 'acted.json', ACTED.ran,
       a && `The same clips, measured in plain code: pitch, loudness, length and breath, each against the plain reading of the same line. A rule that learned from ten languages named the feeling in the eleventh in ${of(a.all)} clips, where luck gets ${a.all.total / FACES.length}. Without the laughing face: ${of(a.noLaugh)}, luck ${a.noLaugh.total / (FACES.length - 1)}. This is a ruler and not a listener.`),
     row('lasting', 'Does the feeling last to the end of a long line?', 'lasting-held.json', LASTING_HELD.ran,
@@ -107,6 +111,11 @@ const lastingTable = (rows: LastingRow[]): string => {
   ].join('\n')
 }
 
+const rangesTable = (): string => {
+  const r = readRanges()
+  return ['| Written as | Read digit by digit |', '|---|---|', `| "10-12", with the dash | ${of(r.dash)} |`, `| "10 to 12", with the word | ${of(r.word)} |`].join('\n')
+}
+
 const elevenTable = (): string => {
   const [e, again] = [readEleven(), recountEleven()]
   if (!e || !again) return NOT_YET
@@ -126,7 +135,9 @@ const voiceLessons = (): string => {
   const mixed = FACES.filter((f) => f !== worst.face).sort((x, y) => a.instead[worst.face][y] - a.instead[worst.face][x])[0]!
   const again = recountEleven()!
   const last = (list: typeof w, k: number) => list[k]!.named[2]!
+  const r = readRanges()
   return [
+    ...(RANGES.ran ? [`- **Write "10 to 12", not "10-12".** With the dash, ${of(r.dash)} lines were read digit by digit, in ${LANGS.length} languages. With the word for "to" it was ${of(r.word)}. The app writes it that way now.`] : []),
     `- **The sound changes with the feeling in every language we tried.** Our ruler learned each feeling from ten languages and still named it in the eleventh in ${of(a.all)} clips.`,
     `- **${Named(best!.face)} is the clearest** (${of(best!.named)}). **${Named(worst.face)} is the least clear** (${of(worst.named)}), and is most often taken for ${NAMES[mixed]}.`,
     `- **A long whisper wears off.** By the last third only ${of(last(w, 1))} were still a whisper. Each sentence spoken by itself, it was ${of(last(w, 2))}. The app does that now. The price: ${w[1]!.whole.right - w[2]!.whole.right} more clips with a word off.`,
@@ -151,13 +162,14 @@ export function blocks(): Record<string, string> {
   }
   /** The README has these. All of them are in docs/CLAIMS.md. */
   const IN_SHORT = ['heard', 'eleven', 'acted', 'carried', 'told', 'fit', 'ask']
-  const part: Record<string, number> = { heard: 1, words: 2, eleven: 3, acted: 4, lasting: 4, silent: 5, guard: 6, carried: 6, told: 7, second: 7, fit: 7, ask: 8 }
+  const part: Record<string, number> = { heard: 1, words: 2, ranges: 2, eleven: 3, acted: 4, lasting: 4, silent: 5, guard: 6, carried: 6, told: 7, second: 7, fit: 7, ask: 8 }
   const measured = all.filter((c) => c.file.startsWith('docs/'))
   return {
     measured: ['| Question | Answer |', '|---|---|', ...measured.map((c) => `| ${c.name} | ${c.say} |`)].join('\n'),
     brief: ['| Question | Answer | How |', '|---|---|---|', ...measured.filter((c) => IN_SHORT.includes(c.id)).map((c) => `| ${c.name} | ${brief[c.id] || c.say} | [part ${part[c.id]}](docs/EVAL.md) |`)].join('\n'),
     voice: voiceLessons(),
     eleven: elevenTable(),
+    ranges: rangesTable(),
     acted: actedTable(),
     lasting: lastingTable(LASTING.rows),
     lastingHeld: lastingTable(LASTING_HELD.rows),
