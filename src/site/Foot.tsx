@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { FILM } from '../../shared/repo.ts'
 import { areStandins } from '../clips.ts'
 import { Icon } from '../ui/icons.tsx'
 import { FootMark } from './FootMark.tsx'
@@ -43,7 +44,7 @@ export function SiteFoot({ bare = false, short = false, asks }: { /** The page a
       <div className="foot-last">
         <FootMark />
         <p className="fine">
-          The voices are made by AI, by Sarvam. Mithi and her grandfather are a made-up family.
+          The voices are made by AI, by Sarvam. Mithi and her grandfather are a made-up family. <a href={FILM}>Watch the film</a>.
           {areStandins && ' These are stand-in sounds. The real voices are not in yet.'}
         </p>
       </div>
